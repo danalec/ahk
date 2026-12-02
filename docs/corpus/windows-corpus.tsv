@@ -1,0 +1,51 @@
+src/ComObject/EnumInstalledApps.ahk	blocked	
+src/FileObject/FileCountLines.ahk	refused	the script ran for more than 20s
+src/FileObject/FileFindString.ahk	refused	Value not enumerable.
+src/FileObject/FileReadLastLines.ahk	refused	Value not enumerable.
+src/FileObject/GetFilePEHeader.ahk	blocked	
+src/Gui/CreateGradient.ahk	refused	the machine has no control of the kind Pic: the kinds are Button, CheckBox, Radio, GroupBox, Text, Picture, Edit, ListBox, ComboBox, DDL, Progress, Slider, UpDown, DateTime, MonthCal, Hotkey, Link, Tab, StatusBar, TreeView and ListView.
+src/Gui/DisableCloseButton.ahk	ok	
+src/Gui/DisableMove.ahk	ok	
+src/Gui/TaskBarProgress.ahk	ok	
+src/Message/WM_DEVICECHANGE.ahk	ok	
+src/Network/DNSQuery.ahk	blocked	
+src/Network/DnsServerList.ahk	blocked	
+src/Network/GetAdaptersInfo.ahk	refused	Item has no value.
+src/Network/GetDnsServerList.ahk	blocked	
+src/Network/GetNetworkConnectivityHint.ahk	blocked	
+src/Network/ResolveHostname.ahk	ok	
+src/Network/ReverseLookup.ahk	ok	
+src/NetworkManagement/NetGetJoinInformation.ahk	ok	
+src/NetworkManagement/NetGroupEnum.ahk	refused	An exception was thrown.
+src/NetworkManagement/NetGroupGetInfo.ahk	refused	Value not enumerable.
+src/NetworkManagement/NetGroupGetUsers.ahk	refused	Value not enumerable.
+src/NetworkManagement/NetLocalGroupEnum.ahk	refused	Value not enumerable.
+src/NetworkManagement/NetLocalGroupGetInfo.ahk	refused	Value not enumerable.
+src/NetworkManagement/NetLocalGroupGetMembers.ahk	refused	Value not enumerable.
+src/Others/CreateGUID.ahk	ok	
+src/Others/CreateUUID.ahk	ok	
+src/Others/GetFileOwner.ahk	ok	
+src/Others/GetFileVersionInfo.ahk	refused	(2) The system cannot find the file specified.
+src/Others/IsRemoteSession.ahk	ok	
+src/ProcessThreadModule/GetModuleBaseAddr.ahk	refused	(6) The handle is invalid.
+src/ProcessThreadModule/GetProcessHandles.ahk	ok	
+src/ProcessThreadModule/GetProcessThreads.ahk	ok	
+src/ProcessThreadModule/GetThreadStartAddr.ahk	ok	
+src/ProcessThreadModule/IsProcessElevated.ahk	refused	(87) The parameter is incorrect.
+src/Strings/Base64ToString.ahk	blocked	
+src/Strings/CountLeadingChar.ahk	ok	
+src/Strings/GetCurrencyFormat.ahk	blocked	
+src/Strings/GetCurrencyFormatEx.ahk	blocked	
+src/Strings/GetDurationFormat.ahk	blocked	
+src/Strings/GetDurationFormatEx.ahk	ok	
+src/Strings/GetNumberFormat.ahk	ok	
+src/Strings/GetNumberFormatEx.ahk	ok	
+src/Strings/StringToBase64.ahk	ok	
+src/SystemInformation/SystemDeviceInformation.ahk	ok	
+src/SystemInformation/SystemHandleInformation.ahk	refused	the script ran for more than 20s
+src/SystemInformation/SystemPerformanceInformation.ahk	ok	
+src/SystemInformation/SystemProcessInformation.ahk	ok	
+src/SystemInformation/SystemProcessorInformation.ahk	ok	
+src/SystemInformation/SystemProcessorPerformanceInformation.ahk	ok	
+src/SystemInformation/SystemProcessorPowerInformation.ahk	ok	
+src/SystemInformation/SystemSecureBootInformation.ahk	ok	
