@@ -1,0 +1,1173 @@
+//! The hook of the input of the machine.
+//!
+//! The v2 has the class `InputHook`: it watches the keyboard and the mouse
+//! and tells the script which key went down and which came up. The way of
+//! it on Windows is the low-level hook of the machine: `SetWindowsHookExW`
+//! with `WH_KEYBOARD_LL` and `WH_MOUSE_LL`.
+//!
+//! The hook is called in the thread that pumps the messages of the
+//! machine, and the thread of the hotkeys is the one that is always in
+//! `GetMessageW`: so the install and the give-back are messages of the
+//! window of the hotkeys, and the procedure of that window does them.
+//!
+//! The names of the keys are the names of the v2, and they are the names
+//! that the tree uses on the box: "Enter", "Escape", "LControl", "a", and
+//! the rest. The mouse answers "LButton", "RButton", "MButton",
+//! "XButton1", "XButton2" and the wheel "WheelUp" and the rest -- the same
+//! names that the hook of the box gives.
+
+use std::sync::{Condvar, Mutex, OnceLock};
+use std::time::Duration;
+
+use ahk::desktop::InputHookEvent;
+use windows_sys::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+    MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN,
+};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    HHOOK, HOOKPROC, KBDLLHOOKSTRUCT, LLKHF_EXTENDED, LLKHF_INJECTED, LLMHF_INJECTED,
+    MSLLHOOKSTRUCT, SendMessageW, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN, WM_KEYUP,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP,
+    WM_SYSKEYDOWN, WM_SYSKEYUP, WM_XBUTTONDOWN, WM_XBUTTONUP,
+};
+
+// Dynamic `user32.dll` resolution for the four hook/translation calls so the
+// PE import table stays strictly within the measured Windows XP SP3 / XP x64
+// floor (`scripts/xp/floor-xp-*.txt`) while working on every Windows version.
+
+type SetWindowsHookExWFn =
+    unsafe extern "system" fn(i32, HOOKPROC, HINSTANCE, u32) -> HHOOK;
+type UnhookWindowsHookExFn = unsafe extern "system" fn(HHOOK) -> i32;
+type CallNextHookExFn = unsafe extern "system" fn(HHOOK, i32, WPARAM, LPARAM) -> LRESULT;
+type ToUnicodeExFn = unsafe extern "system" fn(
+    u32,
+    u32,
+    *const u8,
+    *mut u16,
+    i32,
+    u32,
+    *mut core::ffi::c_void,
+) -> i32;
+
+unsafe fn dyn_set_windows_hook_ex(
+    id_hook: i32,
+    lpfn: HOOKPROC,
+    hmod: HINSTANCE,
+    thread_id: u32,
+) -> HHOOK {
+    static FN: OnceLock<Option<SetWindowsHookExWFn>> = OnceLock::new();
+    let f = *FN.get_or_init(|| {
+        super::sys::the_symbol_of("user32.dll", "SetWindowsHookExW")
+            .map(|p| unsafe { core::mem::transmute::<*const core::ffi::c_void, SetWindowsHookExWFn>(p) })
+    });
+    match f {
+        Some(func) => unsafe { func(id_hook, lpfn, hmod, thread_id) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+unsafe fn dyn_unhook_windows_hook_ex(hhk: HHOOK) -> i32 {
+    static FN: OnceLock<Option<UnhookWindowsHookExFn>> = OnceLock::new();
+    let f = *FN.get_or_init(|| {
+        super::sys::the_symbol_of("user32.dll", "UnhookWindowsHookEx")
+            .map(|p| unsafe { core::mem::transmute::<*const core::ffi::c_void, UnhookWindowsHookExFn>(p) })
+    });
+    match f {
+        Some(func) => unsafe { func(hhk) },
+        None => 0,
+    }
+}
+
+unsafe fn dyn_call_next_hook_ex(
+    hhk: HHOOK,
+    n_code: i32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    static FN: OnceLock<Option<CallNextHookExFn>> = OnceLock::new();
+    let f = *FN.get_or_init(|| {
+        super::sys::the_symbol_of("user32.dll", "CallNextHookEx")
+            .map(|p| unsafe { core::mem::transmute::<*const core::ffi::c_void, CallNextHookExFn>(p) })
+    });
+    match f {
+        Some(func) => unsafe { func(hhk, n_code, wparam, lparam) },
+        None => 0,
+    }
+}
+
+unsafe fn dyn_to_unicode_ex(
+    wvirt_key: u32,
+    wscan_code: u32,
+    lp_key_state: *const u8,
+    pwsz_buff: *mut u16,
+    cch_buff: i32,
+    wflags: u32,
+    dwhkl: *mut core::ffi::c_void,
+) -> i32 {
+    static FN: OnceLock<Option<ToUnicodeExFn>> = OnceLock::new();
+    let f = *FN.get_or_init(|| {
+        super::sys::the_symbol_of("user32.dll", "ToUnicodeEx")
+            .map(|p| unsafe { core::mem::transmute::<*const core::ffi::c_void, ToUnicodeExFn>(p) })
+    });
+    match f {
+        Some(func) => unsafe {
+            func(
+                wvirt_key,
+                wscan_code,
+                lp_key_state,
+                pwsz_buff,
+                cch_buff,
+                wflags,
+                dwhkl,
+            )
+        },
+        None => 0,
+    }
+}
+
+/// The state of the hook of the input.
+#[derive(Debug)]
+pub struct TheState {
+    /// The hook of the keyboard, when it is installed.
+    ///
+    /// The handle is a number and not a pointer: the pointer of the
+    /// machine is not `Send`, and the state travels to the thread of the
+    /// machine.
+    pub keyboard: Option<usize>,
+    /// The hook of the mouse, when it is installed.
+    pub mouse: Option<usize>,
+    /// The events that the machine gave and that the script did not read.
+    pub events: Vec<InputHookEvent>,
+    /// The state of the keys of the machine, for the character of a key.
+    pub keys: [u8; 256],
+    /// The keys that write text, by their virtual key.
+    ///
+    /// The character of a key is the empty text when the key comes up, so
+    /// the rule of the capture cannot ask the event: it asks this.
+    pub writes_text: [bool; 256],
+    /// The modifiers that are down, and the side of each of them.
+    pub modifiers: TheModifiers,
+    /// Whether the keys that write text are seen by the window that has the
+    /// focus.
+    ///
+    /// The official of v2.0.33 captures them: the window does not see the
+    /// key, and the script does.
+    pub visible_text: bool,
+    /// Whether the keys that do not write text are seen by the window that
+    /// has the focus.
+    pub visible_non_text: bool,
+    /// The keys that the `KeyOpt` of the script suppresses, the names of
+    /// them separated by a comma.
+    pub suppressed: String,
+    /// Whether an `InputHook` object is actively consuming keyboard events.
+    pub input_hook_keyboard: bool,
+    /// Registered hotstrings watched on the same `WH_KEYBOARD_LL` hook.
+    pub hotstrings: crate::hotkeys::HotstringMatcher,
+    /// Registered keyboard-hook keybindings (`*a`, `~^c`, `$a`, `^a up`, `a & b`, `<^a`, `>^a`).
+    pub hook_hotkeys: crate::hotkeys::HookHotkeyMatcher,
+    /// The reason of the failure of the last install, when it failed.
+    pub failure: Option<String>,
+}
+
+impl Default for TheState {
+    fn default() -> Self {
+        Self {
+            keyboard: None,
+            mouse: None,
+            events: Vec::new(),
+            keys: [0; 256],
+            writes_text: [false; 256],
+            modifiers: TheModifiers::default(),
+            visible_text: false,
+            visible_non_text: false,
+            suppressed: String::new(),
+            input_hook_keyboard: false,
+            hotstrings: crate::hotkeys::HotstringMatcher::new(),
+            hook_hotkeys: crate::hotkeys::HookHotkeyMatcher::new(),
+            failure: None,
+        }
+    }
+}
+
+/// The modifiers that are down.
+///
+/// The side of each of them is what the prefix of the event says: `<^` is
+/// the control of the left, and `>^` is the one of the right.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct TheModifiers {
+    pub left_ctrl: bool,
+    pub right_ctrl: bool,
+    pub left_shift: bool,
+    pub right_shift: bool,
+    pub left_alt: bool,
+    pub right_alt: bool,
+    pub left_win: bool,
+    pub right_win: bool,
+}
+
+impl TheModifiers {
+    /// The prefix of the modifiers, the way the v2 spells it.
+    ///
+    /// The control comes first, then the shift, the alt and the win: the
+    /// order is the one of the v2, and it is the same that the hook of the
+    /// box gives.
+    pub fn the_prefix(&self) -> String {
+        let mut out = String::new();
+        if self.left_ctrl {
+            out.push_str("<^");
+        }
+        if self.right_ctrl {
+            out.push_str(">^");
+        }
+        if self.left_shift {
+            out.push_str("<+");
+        }
+        if self.right_shift {
+            out.push_str(">+");
+        }
+        if self.left_alt {
+            out.push_str("<!");
+        }
+        if self.right_alt {
+            out.push_str(">!");
+        }
+        if self.left_win {
+            out.push_str("<#");
+        }
+        if self.right_win {
+            out.push_str(">#");
+        }
+        out
+    }
+}
+
+/// The hook of the input and the wait of it.
+pub struct TheHook {
+    state: Mutex<TheState>,
+    signal: Condvar,
+}
+
+impl Default for TheHook {
+    fn default() -> Self {
+        Self {
+            state: Mutex::new(TheState::default()),
+            signal: Condvar::new(),
+        }
+    }
+}
+
+static THE_HOOK: OnceLock<TheHook> = OnceLock::new();
+
+/// The hook of the input of the machine.
+///
+/// The state is shared by the threads of the machine: the thread that
+/// pumps the messages installs the hook and receives the events of it, and
+/// the thread of the script reads them.
+pub fn the_hook() -> &'static TheHook {
+    THE_HOOK.get_or_init(TheHook::default)
+}
+
+/// The name of a key of the machine, the way the v2 spells it.
+///
+/// The names are the names of the v2: "Enter", "Escape", "LControl",
+/// "BackSpace", "F1", "Space" and the rest. A key that the table does not
+/// carry is named by its scan code, the way the v1 names it: "sc01E".
+const THE_NAMES_OF_THE_KEYS: &[(u16, &str)] = &[
+    (0x08, "BackSpace"),
+    (0x09, "Tab"),
+    (0x0D, "Enter"),
+    (0x12, "Alt"),
+    (0x14, "CapsLock"),
+    (0x1B, "Escape"),
+    (0x20, "Space"),
+    (0x21, "PgUp"),
+    (0x22, "PgDn"),
+    (0x23, "End"),
+    (0x24, "Home"),
+    (0x25, "Left"),
+    (0x26, "Up"),
+    (0x27, "Right"),
+    (0x28, "Down"),
+    (0x2C, "PrintScreen"),
+    (0x2D, "Insert"),
+    (0x2E, "Delete"),
+    (0x5B, "LWin"),
+    (0x5C, "RWin"),
+    (0x90, "NumLock"),
+    (0x91, "ScrollLock"),
+    (0xA0, "LShift"),
+    (0xA1, "RShift"),
+    (0xA2, "LControl"),
+    (0xA3, "RControl"),
+    (0xA4, "LAlt"),
+    (0xA5, "RAlt"),
+];
+
+/// The name of a key, from its virtual key.
+///
+/// A letter is its own name, a number is its own name, and a key of the
+/// machine that the table does not carry is named by its scan code.
+pub fn the_name_of_a_key(vk: u16, scan: u16) -> String {
+    the_name_of_a_key_with(vk, scan, false)
+}
+
+/// The name of a key, from its virtual key and from the flags of the hook.
+///
+/// The enter of the number pad is the enter of the machine (`VK_RETURN`), and
+/// the flag `LLKHF_EXTENDED` is what says that it came from the pad: the v2
+/// names that one "NumpadEnter", and the hook of the box tells them apart
+/// the same way.
+pub fn the_name_of_a_key_with(vk: u16, scan: u16, extended: bool) -> String {
+    if vk == 0x0D && extended {
+        return "NumpadEnter".to_string();
+    }
+    if let Some((_, name)) = THE_NAMES_OF_THE_KEYS.iter().find(|(code, _)| *code == vk) {
+        return (*name).to_string();
+    }
+    if (0x30..=0x39).contains(&vk) {
+        // The row of the numbers: the name of the key is the number.
+        let digit = (b'0' as u16 + (vk - 0x30)) as u8 as char;
+        return digit.to_string();
+    }
+    if (0x41..=0x5A).contains(&vk) {
+        // The letter: the name of it is the letter itself, in lower case.
+        let letter = (vk as u8) as char;
+        return letter.to_ascii_lowercase().to_string();
+    }
+    if (0x60..=0x69).contains(&vk) {
+        // The number pad: the v2 names them "Numpad0" and the rest.
+        return format!("Numpad{}", vk - 0x60);
+    }
+    if (0x70..=0x87).contains(&vk) {
+        // The function keys: from the F1 to the F24.
+        return format!("F{}", vk - 0x6F);
+    }
+    match vk {
+        0x6A => "NumpadMultiply".to_string(),
+        0x6B => "NumpadAdd".to_string(),
+        0x6D => "NumpadSubtract".to_string(),
+        0x6E => "NumpadDot".to_string(),
+        0x6F => "NumpadDivide".to_string(),
+        0x10 => "Shift".to_string(),
+        0x11 => "Ctrl".to_string(),
+        0x13 => "Pause".to_string(),
+        0x7B => "NumpadEnter".to_string(),
+        _ => format!("sc{scan:03X}"),
+    }
+}
+
+/// The character of a key, when it has one.
+///
+/// The machine translates the key with the state of the keyboard: the
+/// state is the one that the hook keeps, and the shift of it is in it.
+fn the_character_of_a_key(vk: u16, scan: u16, keys: &[u8; 256]) -> Option<char> {
+    let state = *keys;
+    let mut buffer = [0u16; 4];
+    // The translation can change the state of the dead keys of the
+    // machine, and the state of the hook is not changed by it.
+    let count = unsafe {
+        dyn_to_unicode_ex(
+            vk as u32,
+            scan as u32,
+            state.as_ptr(),
+            buffer.as_mut_ptr(),
+            buffer.len() as i32,
+            0,
+            std::ptr::null_mut(),
+        )
+    };
+    if count <= 0 {
+        return None;
+    }
+    char::from_u32(buffer[0] as u32)
+}
+
+/// The event of a key, put in the queue of the hook.
+///
+/// The state of the key is kept, the modifiers are followed, and the
+/// character is the one that the machine translates.
+fn the_event_of_a_key(
+    vk: u16,
+    scan: u16,
+    is_down: bool,
+    extended: bool,
+) -> (Option<InputHookEvent>, bool) {
+    let hook = the_hook();
+    let Ok(mut state) = hook.state.lock() else {
+        return (None, false);
+    };
+    if is_down {
+        state.keys[vk as usize] = 0x80;
+    } else {
+        state.keys[vk as usize] = 0;
+    }
+    match vk {
+        0xA2 => state.modifiers.left_ctrl = is_down,
+        0xA3 => state.modifiers.right_ctrl = is_down,
+        0xA0 => state.modifiers.left_shift = is_down,
+        0xA1 => state.modifiers.right_shift = is_down,
+        0xA4 => state.modifiers.left_alt = is_down,
+        0xA5 => state.modifiers.right_alt = is_down,
+        0x5B => state.modifiers.left_win = is_down,
+        0x5C => state.modifiers.right_win = is_down,
+        _ => {}
+    }
+    // Keep generic VK_SHIFT / VK_CONTROL / VK_MENU in sync so `ToUnicodeEx`
+    // translates shifted letters (e.g. for `:C:BTW:` hotstrings and InputHook).
+    state.keys[0x10] = if state.modifiers.left_shift || state.modifiers.right_shift {
+        0x80
+    } else {
+        0
+    };
+    state.keys[0x11] = if state.modifiers.left_ctrl || state.modifiers.right_ctrl {
+        0x80
+    } else {
+        0
+    };
+    state.keys[0x12] = if state.modifiers.left_alt || state.modifiers.right_alt {
+        0x80
+    } else {
+        0
+    };
+    let character = if is_down {
+        let character = the_character_of_a_key(vk, scan, &state.keys);
+        // The key writes text or it does not, and the answer is kept: the
+        // key coming up has no character of its own, and the rule of the
+        // capture asks the key, not the event.
+        state.writes_text[vk as usize] = character.is_some();
+        character
+    } else {
+        None
+    };
+    let event = InputHookEvent {
+        vk,
+        sc: scan,
+        key_name: the_name_of_a_key_with(vk, scan, extended),
+        ch: character,
+        is_down,
+        modifiers: state.modifiers.the_prefix(),
+    };
+    let (fired_hook_hotkeys, suppress_hotkey) = if !state.hook_hotkeys.is_empty() {
+        state.hook_hotkeys.feed_key(&event.key_name, is_down)
+    } else {
+        (Vec::new(), false)
+    };
+    let mut fired_hotstring = None;
+    if is_down && !state.hotstrings.is_empty() && !suppress_hotkey {
+        let ctrl_or_alt_or_win = state.modifiers.left_ctrl
+            || state.modifiers.right_ctrl
+            || state.modifiers.left_alt
+            || state.modifiers.right_alt
+            || state.modifiers.left_win
+            || state.modifiers.right_win;
+        if !ctrl_or_alt_or_win {
+            if vk == 0x08 {
+                state.hotstrings.feed_backspace();
+            } else if vk == 0x1B || (0x21..=0x28).contains(&vk) {
+                state.hotstrings.reset_buffer();
+            } else if let Some(ch) = character {
+                let normalized = if ch == '\r' { '\n' } else { ch };
+                if !normalized.is_control() || normalized == '\t' || normalized == '\n' {
+                    fired_hotstring = state.hotstrings.feed_char(normalized);
+                }
+            }
+        }
+    }
+    let notify_input_hook = state.input_hook_keyboard;
+    if notify_input_hook {
+        state.events.push(event.clone());
+    }
+    drop(state);
+    for matched in fired_hook_hotkeys {
+        super::hotkeys::push_fired(matched);
+    }
+    if let Some(matched) = fired_hotstring {
+        super::hotkeys::push_fired(matched);
+    }
+    if notify_input_hook {
+        // The script waits for the event: the wait ends here.
+        hook.signal.notify_all();
+        (Some(event), suppress_hotkey)
+    } else {
+        (None, suppress_hotkey)
+    }
+}
+
+/// The event of a button of the mouse, put in the queue of the hook.
+///
+/// The names are the names of the v1 and of the v2: "LButton",
+/// "RButton", "MButton", "XButton1" and "XButton2" -- the same names that
+/// the hook of the box gives.
+fn the_event_of_a_button(vk: u16, name: &str, is_down: bool) {
+    let hook = the_hook();
+    let Ok(mut state) = hook.state.lock() else {
+        return;
+    };
+    let event = InputHookEvent {
+        vk,
+        sc: vk,
+        key_name: name.to_string(),
+        ch: None,
+        is_down,
+        modifiers: state.modifiers.the_prefix(),
+    };
+    state.events.push(event);
+    drop(state);
+    hook.signal.notify_all();
+}
+
+/// The mask of the modifiers of the machine, the way `RegisterHotKey` wants
+/// them.
+fn the_mask_of_the_modifiers(modifiers: &TheModifiers) -> u32 {
+    let mut mask = 0;
+    if modifiers.left_ctrl || modifiers.right_ctrl {
+        mask |= MOD_CONTROL;
+    }
+    if modifiers.left_shift || modifiers.right_shift {
+        mask |= MOD_SHIFT;
+    }
+    if modifiers.left_alt || modifiers.right_alt {
+        mask |= MOD_ALT;
+    }
+    if modifiers.left_win || modifiers.right_win {
+        mask |= MOD_WIN;
+    }
+    mask
+}
+
+/// Whether a key writes text.
+///
+/// The character of a key is the empty text when the key comes up, so the
+/// rule of the capture asks the key: the answer is kept when the key goes
+/// down.
+pub fn the_key_writes_text(vk: u16) -> bool {
+    let hook = the_hook();
+    let Ok(state) = hook.state.lock() else {
+        return false;
+    };
+    state.writes_text[vk as usize]
+}
+
+/// Whether the key of an event is taken away from the window that has the
+/// focus.
+///
+/// The official of v2.0.33 captures the keys: the window does not see them,
+/// and the script does. The two rules are the property `VisibleText` and the
+/// property `VisibleNonText` of the `InputHook`.
+///
+/// **A key that is a hotkey of the script is never taken away.** The hotkey
+/// of the machine is fired by the system, and a key that the hook takes
+/// away never reaches it.
+fn the_key_is_captured(
+    event: &InputHookEvent,
+    writes_text: bool,
+    visible_text: bool,
+    visible_non_text: bool,
+    suppressed: &str,
+) -> bool {
+    // The `KeyOpt` of the script says that the key is not passed to the
+    // window that has the focus, whatever the two rules say.
+    if !suppressed.is_empty()
+        && suppressed
+            .split(',')
+            .any(|name| name.trim() == event.key_name.to_lowercase())
+    {
+        return true;
+    }
+    let visible = if writes_text {
+        visible_text
+    } else {
+        visible_non_text
+    };
+    if visible {
+        return false;
+    }
+    !super::hotkeys::the_key_is_a_hotkey(event.vk, the_mask_of_the_modifiers(&the_modifiers_of()))
+}
+
+/// The modifiers that are down, for the comparison with a hotkey.
+fn the_modifiers_of() -> TheModifiers {
+    the_hook()
+        .state
+        .lock()
+        .map(|state| state.modifiers)
+        .unwrap_or_default()
+}
+
+/// The procedure of the hook of the keyboard.
+///
+/// The machine calls it in the thread that pumps the messages of the
+/// session, and the event of the key goes in the queue of the hook.
+unsafe extern "system" fn the_hook_of_the_keyboard(
+    code: i32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    if code >= 0 {
+        let message = wparam as u32;
+        let is_down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
+        let is_up = message == WM_KEYUP || message == WM_SYSKEYUP;
+        if is_down || is_up {
+            let structure = unsafe { &*(lparam as *const KBDLLHOOKSTRUCT) };
+            // The keys that a program injects are not the keys of the
+            // person: the official of v2.0.33 does not see them either,
+            // and the hook of the box does not see them.
+            if structure.flags & LLKHF_INJECTED == 0 {
+                let (event, suppress_hotkey) = the_event_of_a_key(
+                    structure.vkCode as u16,
+                    structure.scanCode as u16,
+                    is_down,
+                    structure.flags & LLKHF_EXTENDED != 0,
+                );
+                if suppress_hotkey {
+                    return 1;
+                }
+                if let Some(event) = event {
+                    let (visible_text, visible_non_text, suppressed) = the_visibility_now();
+                    // The key is judged by the key: the character of a key
+                    // that comes up is the empty text, and the rule of the
+                    // capture must not answer differently for the going up
+                    // and the coming down of it.
+                    let writes_text = the_key_writes_text(event.vk);
+                    if the_key_is_captured(
+                        &event,
+                        writes_text,
+                        visible_text,
+                        visible_non_text,
+                        &suppressed,
+                    ) {
+                        // The key is taken away: the window that has the
+                        // focus does not see it, and the script does.
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    unsafe { dyn_call_next_hook_ex(std::ptr::null_mut(), code, wparam, lparam) }
+}
+
+/// The procedure of the hook of the mouse.
+unsafe extern "system" fn the_hook_of_the_mouse(
+    code: i32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    if code >= 0 {
+        let message = wparam as u32;
+        let button = match message {
+            WM_LBUTTONDOWN => Some((0x01u16, "LButton", true)),
+            WM_LBUTTONUP => Some((0x01u16, "LButton", false)),
+            WM_RBUTTONDOWN => Some((0x02u16, "RButton", true)),
+            WM_RBUTTONUP => Some((0x02u16, "RButton", false)),
+            WM_MBUTTONDOWN => Some((0x04u16, "MButton", true)),
+            WM_MBUTTONUP => Some((0x04u16, "MButton", false)),
+            WM_XBUTTONDOWN | WM_XBUTTONUP => {
+                let structure = unsafe { &*(lparam as *const MSLLHOOKSTRUCT) };
+                let which = if structure.mouseData >> 16 == 1 { 0x05 } else { 0x06 };
+                let name = if which == 0x05 { "XButton1" } else { "XButton2" };
+                Some((which, name, message == WM_XBUTTONDOWN))
+            }
+            _ => None,
+        };
+        if let Some((vk, name, is_down)) = button {
+            // The mouse that a program moves is not the mouse of the
+            // person: the official of v2.0.33 does not see it either.
+            let injected = unsafe { &*(lparam as *const MSLLHOOKSTRUCT) }.flags & LLMHF_INJECTED != 0;
+            if !injected {
+                the_event_of_a_button(vk, name, is_down);
+            }
+        }
+    }
+    unsafe { dyn_call_next_hook_ex(std::ptr::null_mut(), code, wparam, lparam) }
+}
+
+/// The rules of the capture that the hook has now: the keys that write
+/// text, and the keys that do not, are seen by the window that has the
+/// focus, and the keys that the `KeyOpt` of the script suppresses.
+pub fn the_visibility_now() -> (bool, bool, String) {
+    let hook = the_hook();
+    let Ok(state) = hook.state.lock() else {
+        return (false, false, String::new());
+    };
+    (
+        state.visible_text,
+        state.visible_non_text,
+        state.suppressed.clone(),
+    )
+}
+
+/// The rules of the capture: the keys that write text, and the keys that do
+/// not, are seen by the window that has the focus.
+///
+/// The official of v2.0.33 captures the keys: the window does not see them,
+/// and the script does. The property `VisibleText` and the property
+/// `VisibleNonText` of the `InputHook` are the two rules.
+pub fn the_capture_is_set(
+    visible_text: bool,
+    visible_non_text: bool,
+    suppressed: &str,
+) -> Result<(), String> {
+    let hook = the_hook();
+    let mut state = hook
+        .state
+        .lock()
+        .map_err(|_| "the machine is busy.".to_string())?;
+    state.visible_text = visible_text;
+    state.visible_non_text = visible_non_text;
+    state.suppressed = suppressed.to_lowercase();
+    Ok(())
+}
+
+/// The hook of the keyboard is installed, in the thread that pumps the
+/// messages of the machine.
+///
+/// The hook belongs to the thread that installs it: the machine calls the
+/// procedure of it in that thread, and the thread has to pump the messages
+/// for the events to arrive.
+pub fn the_hook_is_installed(keyboard: bool, mouse: bool) -> Result<(), String> {
+    let hook = the_hook();
+    let mut state = hook
+        .state
+        .lock()
+        .map_err(|_| "the machine is busy.".to_string())?;
+    state.failure = None;
+    if keyboard && state.keyboard.is_none() {
+        let module: HINSTANCE = unsafe { GetModuleHandleW(std::ptr::null()) };
+        let installed = unsafe {
+            dyn_set_windows_hook_ex(WH_KEYBOARD_LL, Some(the_hook_of_the_keyboard), module, 0)
+        };
+        if installed.is_null() {
+            let reason = "the machine did not give the hook of the keyboard.".to_string();
+            state.failure = Some(reason.clone());
+            return Err(reason);
+        }
+        state.keyboard = Some(installed as usize);
+    }
+    if mouse && state.mouse.is_none() {
+        let module: HINSTANCE = unsafe { GetModuleHandleW(std::ptr::null()) };
+        let installed =
+            unsafe { dyn_set_windows_hook_ex(WH_MOUSE_LL, Some(the_hook_of_the_mouse), module, 0) };
+        if installed.is_null() {
+            let reason = "the machine did not give the hook of the mouse.".to_string();
+            state.failure = Some(reason.clone());
+            return Err(reason);
+        }
+        state.mouse = Some(installed as usize);
+    }
+    Ok(())
+}
+
+/// The hook of the input is installed by the script.
+///
+/// The hook belongs to the thread that pumps the messages of the machine,
+/// and the thread of the hotkeys is that one: so the question goes to the
+/// window of the hotkeys, and the procedure of it installs the hook. The
+/// answer is the error of the machine, or zero when the machine gave it.
+pub fn install(shared: &super::hotkeys::TheShared, keyboard: bool, mouse: bool) -> Result<(), String> {
+    let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
+    let mut wanted = 0u32;
+    if keyboard {
+        wanted |= 1;
+    }
+    if mouse {
+        wanted |= 2;
+    }
+    let answer =
+        unsafe { SendMessageW(window, super::hotkeys::THE_INSTALL_OF_A_HOOK, wanted as WPARAM, 0) };
+    if answer != 0 {
+        let reason = the_failure();
+        return Err(reason.unwrap_or_else(|| "the machine did not give the hook.".to_string()));
+    }
+    if keyboard
+        && let Ok(mut state) = the_hook().state.lock()
+    {
+        state.input_hook_keyboard = true;
+    }
+    Ok(())
+}
+
+/// Register a hotstring on Windows using the shared `WH_KEYBOARD_LL` hook.
+pub fn register_hotstring(shared: &super::hotkeys::TheShared, name: &str) -> Result<String, String> {
+    let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
+    let answer = unsafe { SendMessageW(window, super::hotkeys::THE_INSTALL_OF_A_HOOK, 1, 0) };
+    if answer != 0 {
+        let reason = the_failure();
+        return Err(
+            reason.unwrap_or_else(|| "the machine did not give the keyboard hook for hotstrings.".to_string())
+        );
+    }
+    let mut state = the_hook()
+        .state
+        .lock()
+        .map_err(|_| "the machine is busy.".to_string())?;
+    state.hotstrings.register(name);
+    Ok(name.to_string())
+}
+
+/// Unregister a hotstring on Windows and release the keyboard hook if nothing
+/// else needs it.
+pub fn unregister_hotstring(
+    shared: &super::hotkeys::TheShared,
+    name: &str,
+) -> Result<String, String> {
+    let (removed, should_unhook) = {
+        let mut state = the_hook()
+            .state
+            .lock()
+            .map_err(|_| "the machine is busy.".to_string())?;
+        let removed = state.hotstrings.unregister(name);
+        let should_unhook = removed
+            && state.hotstrings.is_empty()
+            && state.hook_hotkeys.is_empty()
+            && !state.input_hook_keyboard
+            && state.mouse.is_none();
+        (removed, should_unhook)
+    };
+    if !removed {
+        return Err(format!("the machine has no hotstring named {name}."));
+    }
+    if should_unhook {
+        let _ = uninstall(shared);
+    }
+    Ok(name.to_string())
+}
+
+/// Register a keyboard-hook keybinding on Windows (`*a`, `~^c`, `$a`, `^a up`,
+/// `a & b`, `<^a`, `>^a`) using the shared `WH_KEYBOARD_LL` hook.
+pub fn register_hook_hotkey(shared: &super::hotkeys::TheShared, name: &str) -> Result<String, String> {
+    let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
+    let answer = unsafe { SendMessageW(window, super::hotkeys::THE_INSTALL_OF_A_HOOK, 1, 0) };
+    if answer != 0 {
+        let reason = the_failure();
+        return Err(
+            reason.unwrap_or_else(|| "the machine did not give the keyboard hook for hotkeys.".to_string())
+        );
+    }
+    let mut state = the_hook()
+        .state
+        .lock()
+        .map_err(|_| "the machine is busy.".to_string())?;
+    state.hook_hotkeys.register(name)?;
+    Ok(name.to_string())
+}
+
+/// Unregister a keyboard-hook keybinding on Windows and release the hook if
+/// nothing else needs it.
+pub fn unregister_hook_hotkey(
+    shared: &super::hotkeys::TheShared,
+    name: &str,
+) -> Result<String, String> {
+    let (removed, should_unhook) = {
+        let mut state = the_hook()
+            .state
+            .lock()
+            .map_err(|_| "the machine is busy.".to_string())?;
+        let removed = state.hook_hotkeys.unregister(name);
+        let should_unhook = removed
+            && state.hotstrings.is_empty()
+            && state.hook_hotkeys.is_empty()
+            && !state.input_hook_keyboard
+            && state.mouse.is_none();
+        (removed, should_unhook)
+    };
+    if !removed {
+        return Err(format!("the machine has no hotkey named {name}."));
+    }
+    if should_unhook {
+        let _ = uninstall(shared);
+    }
+    Ok(name.to_string())
+}
+
+/// List all keyboard-hook hotkeys currently registered on Windows.
+pub fn hook_hotkey_list() -> Vec<String> {
+    the_hook()
+        .state
+        .lock()
+        .map(|state| state.hook_hotkeys.list())
+        .unwrap_or_default()
+}
+
+/// List all hotstrings currently registered on Windows.
+pub fn hotstring_list() -> Vec<String> {
+    the_hook()
+        .state
+        .lock()
+        .map(|state| state.hotstrings.list())
+        .unwrap_or_default()
+}
+
+/// The hook of the input is given back by the script.
+///
+/// The give-back is a message of the window of the hotkeys, the same way
+/// the install was: the hook belongs to the thread of the machine.
+pub fn uninstall(shared: &super::hotkeys::TheShared) -> Result<(), String> {
+    let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
+    unsafe {
+        SendMessageW(window, super::hotkeys::THE_GIVE_BACK_OF_A_HOOK, 0, 0);
+    }
+    Ok(())
+}
+
+/// The reason of the failure of the last install.
+fn the_failure() -> Option<String> {
+    let hook = the_hook();
+    let state = hook.state.lock().ok()?;
+    state.failure.clone()
+}
+
+/// The hook of the input is given back to the machine.
+pub fn the_hook_is_given_back() {
+    let hook = the_hook();
+    let Ok(mut state) = hook.state.lock() else {
+        return;
+    };
+    state.input_hook_keyboard = false;
+    if state.hotstrings.is_empty()
+        && state.hook_hotkeys.is_empty()
+        && let Some(handle) = state.keyboard.take()
+    {
+        unsafe {
+            dyn_unhook_windows_hook_ex(handle as HHOOK);
+        }
+    }
+    if let Some(handle) = state.mouse.take() {
+        unsafe {
+            dyn_unhook_windows_hook_ex(handle as HHOOK);
+        }
+    }
+    state.events.clear();
+    if state.keyboard.is_none() {
+        state.keys = [0; 256];
+        state.modifiers = TheModifiers::default();
+        state.hook_hotkeys.reset();
+    }
+}
+
+/// The hook of the keyboard and the hook of the mouse, when they are
+/// installed.
+pub fn the_hook_is_installed_now() -> (bool, bool) {
+    let hook = the_hook();
+    let Ok(state) = hook.state.lock() else {
+        return (false, false);
+    };
+    (state.keyboard.is_some() && state.input_hook_keyboard, state.mouse.is_some())
+}
+
+/// The events of the hook that the script did not read yet.
+///
+/// The wait is the wait of the machine: the run asks for the events, and
+/// the answer is the ones that arrived, or the empty list when the time
+/// ends.
+pub fn the_events(timeout_ms: u64) -> Result<Vec<InputHookEvent>, String> {
+    let hook = the_hook();
+    let mut state = hook
+        .state
+        .lock()
+        .map_err(|_| "the machine is busy.".to_string())?;
+    if state.events.is_empty() && timeout_ms > 0 {
+        let duration = Duration::from_millis(timeout_ms);
+        let (guard, _waited) = hook
+            .signal
+            .wait_timeout(state, duration)
+            .map_err(|_| "the machine is busy.".to_string())?;
+        state = guard;
+    }
+    Ok(std::mem::take(&mut state.events))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        TheModifiers, the_capture_is_set, the_key_is_captured, the_mask_of_the_modifiers,
+        the_name_of_a_key, the_name_of_a_key_with, the_visibility_now,
+    };
+
+    /// The name of a key is the name of the v2.
+    #[test]
+    fn the_name_of_a_key_is_the_name_of_the_v2() {
+        assert_eq!(the_name_of_a_key(0x0D, 0x1C), "Enter");
+        assert_eq!(the_name_of_a_key(0x1B, 0x01), "Escape");
+        assert_eq!(the_name_of_a_key(0x08, 0x0E), "BackSpace");
+        assert_eq!(the_name_of_a_key(0xA2, 0x1D), "LControl");
+        assert_eq!(the_name_of_a_key(0x41, 0x1E), "a");
+        assert_eq!(the_name_of_a_key(0x31, 0x02), "1");
+        assert_eq!(the_name_of_a_key(0x70, 0x3B), "F1");
+    }
+
+    /// A key that the machine has and that the table does not carry is
+    /// named by its scan code, the way the v1 names it.
+    #[test]
+    fn a_key_that_is_not_known_is_named_by_its_scan_code() {
+        assert_eq!(the_name_of_a_key(0xFF, 0x01E), "sc01E");
+    }
+
+    /// The enter of the number pad is the enter of the machine, and the
+    /// flag of the hook is what says that it came from the pad.
+    #[test]
+    fn the_enter_of_the_number_pad_is_its_own_name() {
+        assert_eq!(the_name_of_a_key(0x0D, 0x1C), "Enter");
+        assert_eq!(the_name_of_a_key_with(0x0D, 0x1C, true), "NumpadEnter");
+    }
+
+    /// The prefix of the modifiers is the one of the v2: the control
+    /// first, and the side of each of them in the name of it.
+    #[test]
+    fn the_prefix_of_the_modifiers_is_the_one_of_the_v2() {
+        let mut modifiers = TheModifiers::default();
+        assert_eq!(modifiers.the_prefix(), "");
+        modifiers.left_ctrl = true;
+        modifiers.right_shift = true;
+        modifiers.left_win = true;
+        assert_eq!(modifiers.the_prefix(), "<^>+<#");
+    }
+
+    /// The mask of the modifiers is the one that `RegisterHotKey` wants: the
+    /// side of the key does not count, the key does.
+    #[test]
+    fn the_mask_of_the_modifiers_is_the_one_of_the_machine() {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN,
+        };
+        let mut modifiers = TheModifiers::default();
+        assert_eq!(the_mask_of_the_modifiers(&modifiers), 0);
+        modifiers.right_ctrl = true;
+        modifiers.left_shift = true;
+        modifiers.left_alt = true;
+        modifiers.right_win = true;
+        assert_eq!(
+            the_mask_of_the_modifiers(&modifiers),
+            MOD_CONTROL | MOD_SHIFT | MOD_ALT | MOD_WIN
+        );
+    }
+
+    /// The rules of the capture are kept by the hook: the keys that write
+    /// text, and the keys that do not, are seen by the window that has the
+    /// focus or they are not.
+    #[test]
+    fn the_rules_of_the_capture_are_kept() {
+        the_capture_is_set(true, false, "").expect("the machine takes the rules");
+        assert_eq!(the_visibility_now(), (true, false, String::new()));
+        the_capture_is_set(false, false, "").expect("the machine takes the rules");
+        assert_eq!(the_visibility_now(), (false, false, String::new()));
+        the_capture_is_set(false, true, "a,f9").expect("the machine takes the rules");
+        assert_eq!(
+            the_visibility_now(),
+            (false, true, "a,f9".to_string())
+        );
+    }
+
+    /// A key that writes text and a key that does not are judged by their
+    /// own rule.
+    #[test]
+    fn the_rule_of_a_key_is_the_one_of_its_text() {
+        let text = ahk::desktop::InputHookEvent {
+            vk: 0x41,
+            sc: 0x1E,
+            key_name: "a".to_string(),
+            ch: Some('a'),
+            is_down: true,
+            modifiers: String::new(),
+        };
+        let other = ahk::desktop::InputHookEvent {
+            vk: 0xA0,
+            sc: 0x2A,
+            key_name: "LShift".to_string(),
+            ch: None,
+            is_down: true,
+            modifiers: String::new(),
+        };
+        // The text is seen, the other key is taken away.
+        assert!(!the_key_is_captured(&text, true, true, false, ""));
+        assert!(the_key_is_captured(&other, false, true, false, ""));
+        // The other way round.
+        assert!(the_key_is_captured(&text, true, false, true, ""));
+        assert!(!the_key_is_captured(&other, false, false, true, ""));
+        // The two rules on: nothing is taken away.
+        assert!(!the_key_is_captured(&text, true, true, true, ""));
+        assert!(!the_key_is_captured(&other, false, true, true, ""));
+    }
+
+    /// **The key coming up is judged like the key going down.** The
+    /// character of a key is the empty text when it comes up, so the rule
+    /// that asks the event would answer differently for the two halves of
+    /// the same key — and a key that is seen when it goes down and taken
+    /// away when it comes up stays pressed on the screen.
+    #[test]
+    fn the_key_that_comes_up_is_judged_like_the_one_that_goes_down() {
+        let down = ahk::desktop::InputHookEvent {
+            vk: 0x41,
+            sc: 0x1E,
+            key_name: "a".to_string(),
+            ch: Some('a'),
+            is_down: true,
+            modifiers: String::new(),
+        };
+        let up = ahk::desktop::InputHookEvent {
+            vk: 0x41,
+            sc: 0x1E,
+            key_name: "a".to_string(),
+            ch: None,
+            is_down: false,
+            modifiers: String::new(),
+        };
+        // The text is seen: the going down and the coming up of it are both
+        // seen.
+        assert!(!the_key_is_captured(&down, true, true, false, ""));
+        assert!(!the_key_is_captured(&up, true, true, false, ""));
+        // The text is not seen: the two halves of it are both taken away.
+        assert!(the_key_is_captured(&down, true, false, false, ""));
+        assert!(the_key_is_captured(&up, true, false, false, ""));
+    }
+
+    /// **With the defaults of the official, the text is taken away and the
+    /// keys that do not write it are seen.**
+    ///
+    /// Measured on the binary of the v2.0.33: a fresh `InputHook` answers
+    /// `VisibleText` 0 and `VisibleNonText` 1. So the letters and the
+    /// numbers are taken away from the window that has the focus, and the
+    /// modifiers and the function keys are not.
+    #[test]
+    fn the_defaults_take_the_text_away_and_leave_the_rest() {
+        let text = ahk::desktop::InputHookEvent {
+            vk: 0x41,
+            sc: 0x1E,
+            key_name: "a".to_string(),
+            ch: Some('a'),
+            is_down: true,
+            modifiers: String::new(),
+        };
+        let modifier = ahk::desktop::InputHookEvent {
+            vk: 0xA0,
+            sc: 0x2A,
+            key_name: "LShift".to_string(),
+            ch: None,
+            is_down: true,
+            modifiers: String::new(),
+        };
+        // The rules of the official: the text is not seen, the rest is.
+        assert!(the_key_is_captured(&text, true, false, true, ""));
+        assert!(!the_key_is_captured(&modifier, false, false, true, ""));
+    }
+
+    /// The `KeyOpt` of the script says that the key is not passed to the
+    /// window that has the focus, whatever the two rules say.
+    #[test]
+    fn the_key_opt_of_the_script_takes_the_key_away() {
+        let text = ahk::desktop::InputHookEvent {
+            vk: 0x41,
+            sc: 0x1E,
+            key_name: "a".to_string(),
+            ch: Some('a'),
+            is_down: true,
+            modifiers: String::new(),
+        };
+        // The key is in the list of the `KeyOpt`: it is taken away.
+        assert!(the_key_is_captured(&text, true, true, true, "a"));
+        assert!(the_key_is_captured(&text, true, true, true, "a,f9"));
+        // The key is not in the list: the rules answer.
+        assert!(!the_key_is_captured(&text, true, true, true, "f9"));
+    }
+}

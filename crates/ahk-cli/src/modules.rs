@@ -1,0 +1,356 @@
+//! The modules a script imports, and the files they are read from.
+//!
+//! The v2.1 names a module with `#Module Name` and imports one with
+//! `#Import Name`. The resolution of the file is the work of the runner,
+//! the same way the resolution of an `#Include` is: the language crate
+//! does no I/O, and the runner is the one that has a disk.
+//!
+//! The search order is the one of v2.1-alpha.39
+//! (`source/script_module.cpp`, `FindIncludeFileIndex`): in each directory,
+//! try the name as written, then `Name\__Init.ahk` when the name is a
+//! directory, then `Name.ahk`. The directories are the directory of the
+//! file that asks for the module, and then the search path of the script.
+//!
+//! A module that is already loaded is not read twice: the same name in two
+//! imports is one file and one execution.
+//!
+//! The directives are found with the lexer and not with a scan of the
+//! lines: the lexer knows the comments, and a `#Import` inside a comment
+//! is not a directive at all.
+
+use std::collections::VecDeque;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use ahk::dialect::Dialect;
+use ahk::lexer::{Token, TokenKind, tokenize_with_lines};
+
+/// The refusal of a module: the words of it, and the line that asked.
+#[derive(Debug, Clone)]
+pub struct Refusal {
+    /// The words of the refusal.
+    pub message: String,
+    /// The line of the directive, from one.
+    pub line: u32,
+}
+
+/// A module that was found and read.
+#[derive(Debug, Clone)]
+pub struct Module {
+    /// The name the script imported.
+    pub name: String,
+    /// The source of the file, with the includes in it already resolved.
+    pub source: String,
+    /// The path of the file, for the notes of the run.
+    pub path: PathBuf,
+}
+
+/// An `#Import` as the runner reads it: the name or path to look for, the
+/// name the module is bound under when the script gives one, and the line.
+#[derive(Debug, Clone, PartialEq)]
+struct FoundImport {
+    lookup: String,
+    bound: Option<String>,
+    path: Option<String>,
+    line: u32,
+}
+
+/// The imports of a source, with the line of each one.
+///
+/// The `Export` of `#Import Export Name {*}` is a keyword and not the name
+/// of a module: the name follows it (alpha.17, `script_module.cpp`). A text
+/// argument may carry a path and a name, `"file:mod"` (alpha.24).
+fn the_imports_of(source: &str, dialect: &'static dyn Dialect) -> Vec<FoundImport> {
+    let Ok((tokens, _)) = tokenize_with_lines(source, dialect) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut at = 0usize;
+    while at < tokens.len() {
+        let token: &Token = &tokens[at];
+        if token.kind == TokenKind::Directive && token.value.eq_ignore_ascii_case("import") {
+            if let Some(next) = tokens.get(at + 1) {
+                if next.line == token.line
+                    && matches!(next.kind, TokenKind::Name | TokenKind::String)
+                {
+                    let raw = next.value.trim();
+                    // The list of the names that the import binds comes
+                    // after the module, and it opens with a brace: the
+                    // argument of the directive stops there.
+                    //
+                    // WHY: the lexer keeps the whole argument of the
+                    // directive in one token, and the name of the module is
+                    // the first word of it. A path between quotes ends with
+                    // a quote, and the quote was read as a part of the name
+                    // when the argument was not cut at the brace.
+                    let argument = raw.split('{').next().unwrap_or_default().trim();
+                    let mut words = argument.split_whitespace();
+                    let first = words.next().unwrap_or_default();
+                    // The lexer keeps the whole argument in one token, so
+                    // the keyword is the first word of it. It is skipped
+                    // only in the dialect that carries the re-export.
+                    let spec = if dialect.a_module_may_reexport_names()
+                        && first.eq_ignore_ascii_case("export")
+                    {
+                        words.next().unwrap_or_default()
+                    } else {
+                        first
+                    };
+                    if spec.is_empty() {
+                        continue;
+                    }
+                    // The quotes are the ones of the name of the module, and
+                    // not the ones of the argument: a path between quotes is
+                    // a path, and the quote that closes it is not a part of
+                    // the name of the file.
+                    let quoted = spec.len() >= 2
+                        && ((spec.starts_with('"') && spec.ends_with('"'))
+                            || (spec.starts_with('\'') && spec.ends_with('\'')));
+                    let spec = if quoted {
+                        spec.trim_matches(['"', '\''])
+                    } else {
+                        spec
+                    };
+                    let (path, bound) = if quoted || spec.contains(':') {
+                        let (path, bound) = ahk::modules::the_file_and_the_module_of(spec);
+                        (Some(path), bound)
+                    } else {
+                        (None, None)
+                    };
+                    let lookup = path.clone().unwrap_or_else(|| spec.to_string());
+                    out.push(FoundImport {
+                        lookup,
+                        bound,
+                        path,
+                        line: token.line,
+                    });
+                }
+            }
+        }
+        at += 1;
+    }
+    out
+}
+
+/// The name of a file, without its folder, as a module name.
+fn the_module_of_a_file(path: &Path) -> String {
+    path.file_stem()
+        .map(|stem| stem.to_string_lossy().to_string())
+        .unwrap_or_default()
+}
+
+/// The files a module name may name, in the order of the alpha.
+fn the_candidates_of(directory: &Path, name: &str) -> Vec<PathBuf> {
+    let plain = directory.join(name);
+    vec![
+        plain.clone(),
+        plain.join("__Init.ahk"),
+        directory.join(format!("{name}.ahk")),
+    ]
+}
+
+/// Whether a path is a file the runner can read as a module.
+fn is_a_file(path: &Path) -> bool {
+    path.is_file()
+}
+
+/// Find the file of a module name in one of the directories.
+fn find_in(directories: &[PathBuf], name: &str) -> Option<PathBuf> {
+    for directory in directories {
+        for candidate in the_candidates_of(directory, name) {
+            if is_a_file(&candidate) {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+/// Find the file a quoted `#Import` names, relative to the script's
+/// directory and then to each directory of the search path.
+fn find_a_file(directories: &[PathBuf], name: &str) -> Option<PathBuf> {
+    let given = PathBuf::from(name);
+    if given.is_absolute() {
+        return is_a_file(&given).then_some(given);
+    }
+    directories
+        .iter()
+        .map(|directory| directory.join(&given))
+        .find(|candidate| is_a_file(candidate))
+}
+
+/// Resolve every `#Import` of a source, and read the files.
+///
+/// `base` is the directory of the script that asks; the module search path
+/// is the one of the tree, and `dialect` is the one the script speaks.
+pub fn resolve_modules(
+    source: &str,
+    base: &Path,
+    search_path: &[PathBuf],
+    dialect: &'static dyn Dialect,
+) -> Result<Vec<Module>, Refusal> {
+    let mut directories = vec![base.to_path_buf()];
+    directories.extend(search_path.iter().cloned());
+    let mut modules: Vec<Module> = Vec::new();
+    let mut pending: VecDeque<FoundImport> = the_imports_of(source, dialect).into();
+    while let Some(found) = pending.pop_front() {
+        let wanted = found.bound.as_deref().unwrap_or(&found.lookup);
+        if modules
+            .iter()
+            .any(|module| module.name.eq_ignore_ascii_case(wanted))
+        {
+            continue;
+        }
+        let path = match &found.path {
+            Some(path) => find_a_file(&directories, path),
+            None => find_in(&directories, &found.lookup),
+        }
+        .ok_or_else(|| Refusal {
+            message: format!("Module not found: {}", found.lookup),
+            line: found.line,
+        })?;
+        let file_source = fs::read_to_string(&path).map_err(|error| Refusal {
+            message: format!("Module file {} cannot be opened: {error}", path.display()),
+            line: found.line,
+        })?;
+        // A module that re-exports names imports another one. The runner
+        // reads that file too, so the runtime can find the names when the
+        // first module passes them on. The queue keeps a cycle harmless.
+        if dialect.a_module_may_reexport_names() {
+            for inner in the_imports_of(&file_source, dialect) {
+                let inner_name = inner.bound.as_deref().unwrap_or(&inner.lookup);
+                if !modules
+                    .iter()
+                    .any(|module| module.name.eq_ignore_ascii_case(inner_name))
+                    && !pending.iter().any(|held| {
+                        held.bound
+                            .as_deref()
+                            .unwrap_or(&held.lookup)
+                            .eq_ignore_ascii_case(inner_name)
+                    })
+                {
+                    pending.push_back(inner);
+                }
+            }
+        }
+        // A module file may name itself with `#Module`: that is the name
+        // other scripts import, and it need not be the name of the file. An
+        // explicit name after the colon of a file path wins over both.
+        //
+        // WHY a file that is imported without a name is bound under the
+        // name of the file: it is the rule of the official (alpha.24), and
+        // the runtime looks the module under the same name.
+        let name = found.bound.clone().unwrap_or_else(|| {
+            if found.path.is_some() {
+                the_module_of_a_file(&path)
+            } else {
+                the_module_name_of(&file_source, dialect)
+                    .unwrap_or_else(|| the_module_of_a_file(&path))
+            }
+        });
+        modules.push(Module {
+            name,
+            source: file_source,
+            path,
+        });
+    }
+    Ok(modules)
+}
+
+/// The name a module file declares with `#Module`, when it declares one.
+fn the_module_name_of(source: &str, dialect: &'static dyn Dialect) -> Option<String> {
+    let (tokens, _) = tokenize_with_lines(source, dialect).ok()?;
+    for (at, token) in tokens.iter().enumerate() {
+        if token.kind == TokenKind::Directive && token.value.eq_ignore_ascii_case("module") {
+            if let Some(next) = tokens.get(at + 1) {
+                if next.line == token.line
+                    && matches!(next.kind, TokenKind::Name | TokenKind::String)
+                {
+                    let name = next.value.trim_matches(['"', '\'']).to_string();
+                    if !name.is_empty() {
+                        return Some(name);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{find_in, the_imports_of, the_module_name_of, FoundImport};
+    use std::path::PathBuf;
+
+    #[test]
+    fn the_imports_are_found_with_the_lexer_and_know_their_line() {
+        let source = concat!(
+            "#Import MyMod\n",
+            "; #Import NotAModule\n",
+            "MsgBox \"#Import NotAText\"\n",
+            "#Import Other\n",
+        );
+        let imports = the_imports_of(source, ahk::dialect::v2_1());
+        assert_eq!(
+            imports,
+            vec![
+                FoundImport { lookup: "MyMod".into(), bound: None, path: None, line: 1 },
+                FoundImport { lookup: "Other".into(), bound: None, path: None, line: 4 },
+            ]
+        );
+    }
+
+    #[test]
+    fn the_export_keyword_names_the_module_that_follows_it() {
+        let source = "#Import Export Base {*}\n";
+        assert_eq!(
+            the_imports_of(source, ahk::dialect::v2_1()),
+            vec![FoundImport {
+                lookup: "Base".into(),
+                bound: None,
+                path: None,
+                line: 1,
+            }]
+        );
+        // The v2 has no module directives: the lexer refuses the line and
+        // there is no module for the runner to read.
+        assert!(the_imports_of(source, ahk::dialect::v2()).is_empty());
+    }
+
+    #[test]
+    fn a_quoted_import_names_the_file_and_the_module_it_binds() {
+        let source = "#Import \"helpers.ahk:mod\"\n";
+        assert_eq!(
+            the_imports_of(source, ahk::dialect::v2_1()),
+            vec![FoundImport {
+                lookup: "helpers.ahk".into(),
+                bound: Some("mod".into()),
+                path: Some("helpers.ahk".into()),
+                line: 1,
+            }]
+        );
+    }
+
+    #[test]
+    fn a_module_file_declares_its_name() {
+        let source = "#Module Other\nMsgBox 1\n";
+        assert_eq!(
+            the_module_name_of(source, ahk::dialect::v2_1()),
+            Some("Other".to_string())
+        );
+    }
+
+    #[test]
+    fn the_search_order_is_the_one_of_the_alpha() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/modules/search");
+        let found = find_in(std::slice::from_ref(&root), "Thing")
+            .expect("the module is on the search path");
+        assert!(found.ends_with("Thing.ahk"), "found {}", found.display());
+        let found = find_in(&[root], "Folder").expect("the folder has an init");
+        assert!(
+            found.ends_with("Folder/__Init.ahk"),
+            "found {}",
+            found.display()
+        );
+    }
+}
