@@ -1,0 +1,16 @@
+{
+  "pid": 44728,
+  "desktop": "ahk-v1-refusal-1772-45029",
+  "box": {
+    "title": "include-then-directive.ahk",
+    "at_ms": 22.2
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 1.\n\n#Include file \"\"a-file-that-is-not-there.ahk\"\" cannot be opened.\n\nThe program will exit."
+  ],
+  "text_at_ms": 28.0,
+  "exit_code": null,
+  "killed": true
+}

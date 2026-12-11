@@ -1,0 +1,58 @@
+{
+  "probe": "official-rest3e.ahk",
+  "exe": "C:\\Program Files\\AutoHotkey\\v1.1.37.02\\AutoHotkeyU64.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-v1-regex-rest3\\scripts\\v1-regex-rest3-probes\\official-rest3e.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-v1-regex-rest3\\scripts\\v1-regex-rest3-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-49848-c6352477",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 43640,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 70,
+    "mean_interval_ms": 2.707,
+    "baseline_windows": 503,
+    "max_windows": 503,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 4788824,
+        "pid": 43640,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-v1-regex-rest3\\scripts\\v1-regex-rest3-probes\\official-rest3e.ahk - AutoHotkey v1.1.37.02",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 8720340,
+        "pid": 43640,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      }
+    ]
+  },
+  "violations": []
+}

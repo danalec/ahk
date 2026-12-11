@@ -1,0 +1,16 @@
+{
+  "pid": 43736,
+  "desktop": "ahk-v1-refusal-13824-11330",
+  "box": {
+    "title": "paren-then-directive.ahk",
+    "at_ms": 27.0
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 1.\n\nLine Text: )\nError: This line does not contain a recognized action.\n\nThe program will exit."
+  ],
+  "text_at_ms": 27.9,
+  "exit_code": null,
+  "killed": true
+}

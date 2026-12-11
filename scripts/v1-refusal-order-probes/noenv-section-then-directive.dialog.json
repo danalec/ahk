@@ -1,0 +1,16 @@
+{
+  "pid": 25016,
+  "desktop": "ahk-v1-refusal-43264-28946",
+  "box": {
+    "title": "noenv-section-then-directive.ahk",
+    "at_ms": 21.9
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 1.\n\nLine Text: #NoEnvbody\nError: This line does not contain a recognized action.\n\nThe program will exit."
+  ],
+  "text_at_ms": 22.2,
+  "exit_code": null,
+  "killed": true
+}

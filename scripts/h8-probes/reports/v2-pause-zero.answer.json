@@ -1,0 +1,55 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-pause-zero",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569981.27562,
+  "steps": [
+    {
+      "label": "ahkPause of the v2-H with the number 0 as its first parameter",
+      "at_ms": 2.8,
+      "note": "ahkPause of the v2-H with the number 0 as its first parameter"
+    },
+    {
+      "label": "NewThread",
+      "at_ms": 3.4,
+      "call": "NewThread",
+      "args": [
+        "; The thread of the v2-H the probes of the exports start: a script that\n; stays alive on a timer, so that the exports that are sent to the window of\n; the thread are served.\nSetTimer(() => 0, 500)\nmyvar := \"hello\"\ntouched := 0\nf(a, b) => a \"|\" b\nk(a, b, c) => a \"/\" b \"/\" c\nsetit() {\n    global posted\n    posted := 1\n}\nmylabel:\n    touched += 1\n",
+        "",
+        "probe"
+      ],
+      "answer": {
+        "value": 24632
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 19.3,
+      "sleep": 1200
+    },
+    {
+      "label": "ahkReady of the thread",
+      "at_ms": 1220.3,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkPause the number 0",
+      "at_ms": 1220.9,
+      "call": "ahkPause",
+      "args": [
+        0,
+        "NewThread"
+      ]
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

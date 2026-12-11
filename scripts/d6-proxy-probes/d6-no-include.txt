@@ -1,0 +1,2 @@
+main: before the call
+main: the call took 0 ms and isobject=yes

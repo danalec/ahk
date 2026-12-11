@@ -1,0 +1,8 @@
+main: before
+main: isobject=yes
+main: before the ExitApp of the object
+main: t.ExitApp() -> 
+main: after the ExitApp of the object
+main: t.tzz after the ExitApp failed -> (0x80010012) The callee (server [not server application]) is not available and disappeared; all connections are invalid. The call did not execute.
+main: ThreadObj(t) after the ExitApp -> 0
+main: the end of the script

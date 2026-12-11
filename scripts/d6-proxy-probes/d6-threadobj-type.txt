@@ -1,0 +1,8 @@
+main: before
+main: isobject=yes
+main: Type(t)=ComObject
+main: the keys of the answer failed -> (0x80020009) Exception occurred.
+This value of type "String" has no method named "Call".
+Source:	
+main: t.HasMethod(Call) -> 1
+main: t.HasProp(tzz) -> 0

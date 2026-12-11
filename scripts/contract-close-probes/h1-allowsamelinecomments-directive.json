@@ -1,0 +1,143 @@
+{
+  "probe": "h1-allowsamelinecomments-directive.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h1-allowsamelinecomments-directive.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-33604-34320d57",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 37920,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5749,
+    "mean_interval_ms": 2.639,
+    "baseline_windows": 415,
+    "max_windows": 417,
+    "new_windows": [
+      {
+        "hwnd": 3542418,
+        "pid": 34248,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 13866.1,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2362844,
+        "pid": 34248,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 13866.1,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 27069274,
+        "pid": 37920,
+        "class": "#32770",
+        "title": "h1-allowsamelinecomments-directive.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 3.\n\nLine Text: #AllowSameLineComments\nError: This line does not contain a recognized action.\n\nThe program will exit."
+        ],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 10488712,
+        "pid": 37920,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 21040090,
+        "pid": 37920,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 11470226,
+        "pid": 37920,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 6556856,
+        "pid": 37920,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.4
+      },
+      {
+        "hwnd": 12913588,
+        "pid": 37920,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.4
+      },
+      {
+        "hwnd": 43256634,
+        "pid": 37920,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.4
+      },
+      {
+        "hwnd": 2690486,
+        "pid": 37920,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.6
+      },
+      {
+        "hwnd": 3411242,
+        "pid": 37920,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.6
+      }
+    ]
+  },
+  "violations": []
+}

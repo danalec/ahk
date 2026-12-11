@@ -1,0 +1,7 @@
+version=2.0-beta.1
+span_own_path len=27 [<LF>Start:<LF>log("in the span")<LF>]
+span_other_path len=1 [<LF>]
+text_with_path len=7 [x := 1<LF>]
+text_with_password len=7 [x := 1<LF>]
+span_with_password len=27 [<LF>Start:<LF>log("in the span")<LF>]
+end

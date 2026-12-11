@@ -1,0 +1,128 @@
+{
+  "probe": "host.py",
+  "exe": "C:\\Users\\danalec\\scoop\\apps\\python\\current\\python.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\host.py",
+  "args": [
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+    "v1-broken",
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\reports\\v1-broken.answer.json"
+  ],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-42040-01f8e244",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 42096,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5728,
+    "mean_interval_ms": 2.648,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 13501842,
+        "pid": 42096,
+        "class": "#32770",
+        "title": "broken-v1.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 2.\n\nLine Text: this is not a script (((\nError: This line does not contain a recognized action.\n\nThe program will exit."
+        ],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 7867260,
+        "pid": 42096,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 13435914,
+        "pid": 42096,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 15469026,
+        "pid": 42096,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 11603116,
+        "pid": 42096,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 101.3
+      },
+      {
+        "hwnd": 19925842,
+        "pid": 42096,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 101.4
+      },
+      {
+        "hwnd": 21629678,
+        "pid": 42096,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 101.4
+      },
+      {
+        "hwnd": 6622602,
+        "pid": 42096,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 126.9
+      },
+      {
+        "hwnd": 25169206,
+        "pid": 42096,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 126.9
+      }
+    ]
+  },
+  "violations": []
+}

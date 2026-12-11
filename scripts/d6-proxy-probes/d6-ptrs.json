@@ -1,0 +1,189 @@
+{
+  "probe": "d6-ptrs.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-ptrs.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 20000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-37404-c4f31529",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 12680,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 840,
+    "mean_interval_ms": 2.649,
+    "baseline_windows": 383,
+    "max_windows": 385,
+    "new_windows": [
+      {
+        "hwnd": 1836038,
+        "pid": 32880,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 2078.3,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 7604412,
+        "pid": 32880,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 2078.3,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 15338416,
+        "pid": 12680,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-ptrs.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 2097334,
+        "pid": 12680,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 2098572,
+        "pid": 12680,
+        "class": "#32770",
+        "title": "",
+        "visible": false,
+        "children": [
+          "&Yes",
+          "&No",
+          "Error:  (6) The handle is invalid.\n\n\tLine#\n\t001: A_ParentThread := ObjShare(49398)\n\t002: NumPut(\"PTR\",ObjShare(ThreadObj.New()),10556264)\n\t003: SetEvent(800)\n--->\t004: FileAppend(\"x\", \"*\")\n\t001: {\n\t003: If IsObject(obj)\n\t004: Return LresultFromObject(IDispatch.Ptr, 0, ObjPtr(obj))\n\t005: Else\n\t005: If ObjectFromLresult(obj, IDispatch.Ptr, 0, getvar(com:=0))\n\t006: Return MsgBox(A_ThisFunc \": LResult"
+        ],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 11602770,
+        "pid": 12680,
+        "class": "AutoHotkey",
+        "title": "The Title Of The Pointers AutoHotkey v2.0-beta.1 - 4964",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 20840868,
+        "pid": 12680,
+        "class": "AutoHotkey",
+        "title": " AutoHotkey v2.0-beta.1 - 10520",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 22219118,
+        "pid": 12680,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 6620686,
+        "pid": 12680,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 18287470,
+        "pid": 12680,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 14552186,
+        "pid": 12680,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.6
+      },
+      {
+        "hwnd": 7472700,
+        "pid": 12680,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.6
+      },
+      {
+        "hwnd": 16976612,
+        "pid": 12680,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 15141614,
+        "pid": 12680,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.1
+      },
+      {
+        "hwnd": 7538876,
+        "pid": 12680,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 102.1
+      },
+      {
+        "hwnd": 17370292,
+        "pid": 12680,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.1
+      }
+    ]
+  },
+  "violations": []
+}

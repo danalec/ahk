@@ -1,0 +1,98 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-two",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569905.8489234,
+  "steps": [
+    {
+      "label": "two instances in one process: the exports of the v1-H take no id",
+      "at_ms": 2.5,
+      "note": "two instances in one process: the exports of the v1-H take no id"
+    },
+    {
+      "label": "ahkdll the first",
+      "at_ms": 3.1,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 636
+      }
+    },
+    {
+      "label": "a moment for the first script to load",
+      "at_ms": 29.0,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkgetvar myvar of the first",
+      "at_ms": 1530.0,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "hello"
+      }
+    },
+    {
+      "label": "ahkdll the second",
+      "at_ms": 1530.7,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1-second.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 652
+      }
+    },
+    {
+      "label": "a moment for the second script to load",
+      "at_ms": 1780.6,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 3281.8,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar after the second",
+      "at_ms": 3282.6,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "second"
+      }
+    },
+    {
+      "label": "ahkgetvar second",
+      "at_ms": 3283.2,
+      "call": "ahkgetvar",
+      "args": [
+        "second",
+        0
+      ],
+      "answer": {
+        "text": "1"
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

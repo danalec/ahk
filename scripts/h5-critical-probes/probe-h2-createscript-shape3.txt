@@ -1,0 +1,4 @@
+version=2.0-beta.1
+f len=27 [<LF>F3(a) {<LF>    return a<LF>}<LF><LF><LF><LF>]
+s len=20 [<LF>S3:<LF>y := 2<LF>z := 3<LF><LF>]
+end

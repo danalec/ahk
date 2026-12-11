@@ -1,0 +1,4 @@
+version=2.0-beta.1
+foreign -> type=Integer value=12345
+foreign failed -> An exception was thrown.
+end

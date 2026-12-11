@@ -1,0 +1,35 @@
+[package]
+name = "ahk-dll"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The C ABI of the embedding of the AHK_H: the export surface of the two forks, measured, and the exports this tree answers"
+repository.workspace = true
+documentation = "https://docs.rs/ahk-dll"
+keywords = ["autohotkey", "embedding", "ffi", "dll", "interpreter"]
+categories = ["api-bindings", "external-ffi-bindings"]
+
+[lib]
+# The library is the crate the tests and the probe read; the dynamic library
+# is what a client of the fork loads. An instance of a script is an instance
+# of the interpreter of `ahk`, which is the only dependency.
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "ahk-dll-probe"
+path = "src/bin/ahk-dll-probe.rs"
+
+[features]
+default = []
+# The shape of the exports of the v2-H: the id of the thread last. The two
+# forks name the same exports with two shapes and one library cannot carry
+# both; without this feature the crate is built with the shape of the v1-H,
+# which takes no id of a thread.
+v2-shape = []
+# AHK_H Mini DLL shape (`AutoHotkeyMini.dll`): sets `A_IsMini = 1` and omits
+# the six COM server exports.
+mini = ["ahk/mini"]
+
+[dependencies]
+ahk = { workspace = true }

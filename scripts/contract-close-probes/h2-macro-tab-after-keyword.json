@@ -1,0 +1,124 @@
+{
+  "probe": "h2-macro-tab-after-keyword.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-macro-tab-after-keyword.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-41656-53cf441e",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 37544,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5694,
+    "mean_interval_ms": 2.664,
+    "baseline_windows": 413,
+    "max_windows": 413,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 1640390,
+        "pid": 37544,
+        "class": "#32770",
+        "title": "h2-macro-tab-after-keyword.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error:  Return's parameter should be blank except inside a function.\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h2-macro-tab-after-keyword.txt\"\n\t004: If FileExist(out)\n\t005: FileDelete(out)\n\t006: macro(tabbed(p) {)\n--->\t007: Return p\n\nThe program will exit."
+        ],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 17763254,
+        "pid": 37544,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 19138554,
+        "pid": 37544,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 13700268,
+        "pid": 37544,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 9833340,
+        "pid": 37544,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 23530466,
+        "pid": 37544,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 25496538,
+        "pid": 37544,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 5246368,
+        "pid": 37544,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.3
+      },
+      {
+        "hwnd": 12127644,
+        "pid": 37544,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.3
+      }
+    ]
+  },
+  "violations": []
+}

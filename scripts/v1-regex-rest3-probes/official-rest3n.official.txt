@@ -1,0 +1,8 @@
+110d0-Lo|TAKEN|pos=0
+110d0-Cn|TAKEN|pos=1
+110d0-Sora|REFUSED|Compile error 47 at offset 7: unknown property name after \P or \p
+10980-Mero|REFUSED|Compile error 47 at offset 7: unknown property name after \P or \p
+1e8c0-Cn|TAKEN|pos=1
+2b740-Lo|TAKEN|pos=1
+2b740-Cn|TAKEN|pos=0
+END

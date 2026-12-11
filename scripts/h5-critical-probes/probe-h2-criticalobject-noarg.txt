@@ -1,0 +1,6 @@
+version=2.0-beta.1
+noarg -> type=Object isobject=1
+noarg_read=5
+second -> type=Object same=0
+second_read=7 first_read=5
+end

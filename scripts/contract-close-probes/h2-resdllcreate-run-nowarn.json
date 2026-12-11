@@ -1,0 +1,171 @@
+{
+  "probe": "h2-resdllcreate-run-nowarn.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-resdllcreate-run-nowarn.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-16532-0d837b4a",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 42432,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5699,
+    "mean_interval_ms": 2.66,
+    "baseline_windows": 413,
+    "max_windows": 415,
+    "new_windows": [
+      {
+        "hwnd": 23137250,
+        "pid": 36564,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 3087.5,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 20253094,
+        "pid": 36564,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 3087.5,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 23202786,
+        "pid": 8948,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 6961.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 20318630,
+        "pid": 8948,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 6961.4,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 31001434,
+        "pid": 42432,
+        "class": "#32770",
+        "title": "h2-resdllcreate-run-nowarn.ahk",
+        "visible": false,
+        "children": [
+          "&Yes",
+          "&No",
+          "Error:  Missing a required parameter.\n\nSpecifically: path\n\n\tLine#\n\t004: out := A_ScriptDir \"\\h2-resdllcreate-run-nowarn.txt\"\n\t005: If FileExist(out)\n\t006: FileDelete(out)\n\t007: FileAppend(\"before the call\n\", out)\n--->\t008: x := ResDllCreate()\n\t009: FileAppend(\"after the call\n\", out)\n\t010: ExitApp()\n\t001: {\n\t002: Static Trg:=Buffer(112,0)\n\t002: Static hex:=\"504B0304A443DDC85C0000000004000000000000F"
+        ],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 722886,
+        "pid": 42432,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-resdllcreate-run-nowarn.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 18221050,
+        "pid": 42432,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 25234394,
+        "pid": 42432,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 7540120,
+        "pid": 42432,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 10947768,
+        "pid": 42432,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.3
+      },
+      {
+        "hwnd": 17238966,
+        "pid": 42432,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.3
+      },
+      {
+        "hwnd": 6032904,
+        "pid": 42432,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 19533244,
+        "pid": 42432,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 11865500,
+        "pid": 42432,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.5
+      }
+    ]
+  },
+  "violations": []
+}

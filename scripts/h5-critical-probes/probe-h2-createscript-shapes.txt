@@ -1,0 +1,9 @@
+version=2.0-beta.1
+empty len=0 []
+one len=7 [x := 1<LF>]
+one_nl len=7 [x := 1<LF>]
+two len=14 [x := 1<LF>y := 2<LF>]
+two_nl len=14 [x := 1<LF>y := 2<LF>]
+span len=27 [<LF>Start:<LF>log("in the span")<LF>]
+func len=38 [<LF>TheFunc(a, b) {<LF>    return a + b<LF>}<LF><LF><LF>]
+end

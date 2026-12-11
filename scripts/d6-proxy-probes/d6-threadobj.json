@@ -1,0 +1,160 @@
+{
+  "probe": "d6-threadobj.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-threadobj.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 25000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-33616-7c31c9c7",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 17572,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 1197,
+    "mean_interval_ms": 2.618,
+    "baseline_windows": 383,
+    "max_windows": 383,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 10683130,
+        "pid": 17572,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-threadobj.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 7734796,
+        "pid": 17572,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 15076078,
+        "pid": 17572,
+        "class": "#32770",
+        "title": "The Second",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 4.\n\nLine Text: #Persistent\nError: This line does not contain a recognized action.\n\nThe program will exit."
+        ],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 1901942,
+        "pid": 17572,
+        "class": "AutoHotkey",
+        "title": "The Title Of D6 AutoHotkey v2.0-beta.1 - 7608",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 2228396,
+        "pid": 17572,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 1704966,
+        "pid": 17572,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 2032650,
+        "pid": 17572,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 1376342,
+        "pid": 17572,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 17304756,
+        "pid": 17572,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 1310750,
+        "pid": 17572,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 7407164,
+        "pid": 17572,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 18221934,
+        "pid": 17572,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.9
+      },
+      {
+        "hwnd": 1966250,
+        "pid": 17572,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.0
+      }
+    ]
+  },
+  "violations": []
+}

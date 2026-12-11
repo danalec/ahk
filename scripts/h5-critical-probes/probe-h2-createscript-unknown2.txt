@@ -1,0 +1,7 @@
+version=2.0-beta.1
+unknown_span len=1 [<LF>]
+unknown_func failed -> PCRE execution error.
+half_span len=1 [<LF>]
+reversed_span len=1 [<LF>]
+other_path_func failed -> PCRE execution error.
+end

@@ -1,0 +1,3 @@
+#NoSuchDirective
+x := "abc
+  , y

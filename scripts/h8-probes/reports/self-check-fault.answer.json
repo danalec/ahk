@@ -1,0 +1,30 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "self-check-fault",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796570011.8612037,
+  "steps": [
+    {
+      "label": "the self-check of a call that faults: the host reads the address 0",
+      "at_ms": 2.5,
+      "note": "the self-check of a call that faults: the host reads the address 0"
+    },
+    {
+      "label": "ahkIsUnicode",
+      "at_ms": 3.1,
+      "call": "ahkIsUnicode",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "a read of the address 0",
+      "at_ms": 3.6
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

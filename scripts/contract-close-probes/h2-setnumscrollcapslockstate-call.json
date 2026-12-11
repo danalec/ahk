@@ -1,0 +1,179 @@
+{
+  "probe": "h2-setnumscrollcapslockstate-call.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-setnumscrollcapslockstate-call.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-11392-ebac0bd4",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 15812,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5650,
+    "mean_interval_ms": 2.683,
+    "baseline_windows": 417,
+    "max_windows": 421,
+    "new_windows": [
+      {
+        "hwnd": 4525604,
+        "pid": 33636,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 2493.2,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 1707576,
+        "pid": 33636,
+        "class": "Cua.AgentCursorOverlay",
+        "title": "Cua.AgentCursorOverlay.default",
+        "visible": true,
+        "at_ms": 2505.3,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 1773112,
+        "pid": 21788,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 8150.1,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 4591140,
+        "pid": 21788,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 8150.1,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 5507280,
+        "pid": 24928,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 10172.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 12256266,
+        "pid": 24928,
+        "class": "WerFaultWndClass",
+        "title": "WER Fault",
+        "visible": false,
+        "at_ms": 10185.0,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 17894226,
+        "pid": 15812,
+        "class": "#32770",
+        "title": "h2-setnumscrollcapslockstate-call.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Warning:  This variable appears to never be assigned a value.\n\nSpecifically: local SetNumScrollCapsLockState\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h2-setnumscrollcapslockstate-call.txt\"\n\t004: If FileExist(out)\n\t005: FileDelete(out)\n\t006: FileAppend(\"loaded\n\", out)\n\t007: {\n--->\t008: x := SetNumScrollCapsLockState()\n\t009: }\n\t010: ExitApp()\n\t011: Exit\n\nFor more details, read the documentation for #Warn."
+        ],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 17960186,
+        "pid": 15812,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 3804008,
+        "pid": 15812,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 23137590,
+        "pid": 15812,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 21499154,
+        "pid": 15812,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 2690352,
+        "pid": 15812,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 3869966,
+        "pid": 15812,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 25038300,
+        "pid": 15812,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.6
+      },
+      {
+        "hwnd": 1772980,
+        "pid": 15812,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.6
+      }
+    ]
+  },
+  "violations": []
+}
