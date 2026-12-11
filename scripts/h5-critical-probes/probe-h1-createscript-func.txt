@@ -1,0 +1,12 @@
+version=1.1.37.02
+func=[
+TheFunc(a, b)
+{
+	Return a + b
+}
+
+]
+span=[
+Start:
+FileAppend, % "in the span`n", %out%
+]

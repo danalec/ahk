@@ -1,0 +1,26 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-nothing-pause",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796570108.5977366,
+  "steps": [
+    {
+      "label": "ahkPause of the v2-H with no thread at all (the pause)",
+      "at_ms": 2.4,
+      "note": "ahkPause of the v2-H with no thread at all (the pause)"
+    },
+    {
+      "label": "ahkPause of the id 0",
+      "at_ms": 3.1,
+      "call": "ahkPause",
+      "args": [
+        "",
+        0
+      ]
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "not installed: the fault of this probe does not reach it"
+}

@@ -1,0 +1,16 @@
+{
+  "pid": 46736,
+  "desktop": "ahk-v1-refusal-17388-85157",
+  "box": {
+    "title": "quote-then-directive.ahk",
+    "at_ms": 22.4
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 1.\n\nLine Text: \"abc\nError: Missing close-quote\n\nThe program will exit."
+  ],
+  "text_at_ms": 23.2,
+  "exit_code": null,
+  "killed": true
+}

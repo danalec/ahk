@@ -1,0 +1,39 @@
+{
+  "probe": "probe-h2-createscript-eofblank.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h2-createscript-eofblank.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-28484-46ba489b",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 7856,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 74,
+    "mean_interval_ms": 2.632,
+    "baseline_windows": 433,
+    "max_windows": 433,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": []
+  },
+  "violations": []
+}

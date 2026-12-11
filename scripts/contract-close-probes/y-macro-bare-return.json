@@ -1,0 +1,39 @@
+{
+  "probe": "y-macro-bare-return.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h2-macro\\scripts\\contract-close-probes\\y-macro-bare-return.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h2-macro\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-10132-5b508dcd",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 5152,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 67,
+    "mean_interval_ms": 2.628,
+    "baseline_windows": 495,
+    "max_windows": 495,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": []
+  },
+  "violations": []
+}

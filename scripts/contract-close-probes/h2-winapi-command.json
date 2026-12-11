@@ -1,0 +1,161 @@
+{
+  "probe": "h2-winapi-command.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-winapi-command.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-32328-7aaa5473",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 9304,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5600,
+    "mean_interval_ms": 2.706,
+    "baseline_windows": 417,
+    "max_windows": 419,
+    "new_windows": [
+      {
+        "hwnd": 1445432,
+        "pid": 40952,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 9036.6,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 4394532,
+        "pid": 40952,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 9036.6,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 6684854,
+        "pid": 38564,
+        "class": "Cua.AgentCursorOverlay",
+        "title": "Cua.AgentCursorOverlay.default",
+        "visible": true,
+        "at_ms": 15099.5,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 17763154,
+        "pid": 38564,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 15099.5,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 17697618,
+        "pid": 9304,
+        "class": "#32770",
+        "title": "h2-winapi-command.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 8.\n\nLine Text: WinApi, On\nError: Function calls require a space or \"(\".  Use comma only between parameters.\n\nThe program will exit."
+        ],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 3672936,
+        "pid": 9304,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 26.0
+      },
+      {
+        "hwnd": 5507964,
+        "pid": 9304,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 26.0
+      },
+      {
+        "hwnd": 23006518,
+        "pid": 9304,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 21302546,
+        "pid": 9304,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 2559280,
+        "pid": 9304,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 5704958,
+        "pid": 9304,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 24907228,
+        "pid": 9304,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 1641908,
+        "pid": 9304,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.4
+      }
+    ]
+  },
+  "violations": []
+}

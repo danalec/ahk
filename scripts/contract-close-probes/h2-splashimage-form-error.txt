@@ -1,0 +1,6 @@
+loaded
+message -> This variable has not been assigned a value.
+what -> 
+extra -> local SplashImage_Struct
+file -> *LIB\SPLASHIMAGE.AHK
+line -> 2

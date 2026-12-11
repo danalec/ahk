@@ -1,0 +1,6 @@
+version=1.1.37.02
+span len=26 [<LF>Start:<LF>; L26 in the span<LF>]
+func len=34 [<LF>TheFunc(a, b)<LF>{<LF>	Return a + b<LF>}<CR><LF>]
+included_span len=0 []
+included_func len=1 [<LF>]
+end

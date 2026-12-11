@@ -1,0 +1,176 @@
+# Documentation
+
+Everything you need to install, run, debug, and contribute to `ahk` — from
+getting-started guides and AI-agent playbooks to dialect specs, platform
+backends, and release notes. Large documents are split into focused chapters
+under `guide/`, `backend/`, `dialects/`, `installs/`, `changes/`, `design/`,
+`reports/`, and `surface/`.
+
+- [Reading paths](#reading-paths)
+- [Installation and user guides](#installation-and-user-guides)
+- [Reference and surface catalogues](#reference-and-surface-catalogues)
+- [Dialects](#dialects)
+- [Platforms and desktop backends](#platforms-and-desktop-backends)
+- [Design, performance and packaging](#design-performance-and-packaging)
+- [Status, gaps and audits](#status-gaps-and-audits)
+- [Release notes](#release-notes)
+- [Automated doc gates](#automated-doc-gates)
+
+---
+
+## Reading paths
+
+### New user: install and run a script
+
+1. **[../README.md#install](../README.md#install)** — quick install commands across Windows, macOS, Linux, and FreeBSD.
+2. **OS install guides** — step-by-step setup for [Windows](installs/windows-install.md), [macOS](installs/macos-install.md), [Linux](installs/linux-install.md), and [FreeBSD](installs/freebsd-install.md).
+3. **[language-guide.md](language-guide.md)** — learn the language in four chapters ([basics](guide/basics.md), [operators & control flow](guide/expressions-and-control.md), [functions & classes](guide/functions-and-classes.md), [errors, directives & hotkeys](guide/errors-directives-hotkeys.md)).
+4. **[runner-and-report.md](runner-and-report.md)** — CLI flags (`--check`, `--compile`, `--headless-gui`, `--spy`, `--debug`), stdin/stdout, and the JSON report schema.
+5. **[errors.md](errors.md)** — error hierarchy, `try` / `catch` / `throw`, `OnError`, and v1 leniency.
+6. **[desktop-backend.md](design/desktop-backend.md)** — how scripts drive keyboard, mouse, windows, screen, clipboard, and GUI.
+
+### AI agents & MCP integration
+
+1. **[../README.md#built-for-ai-agents--llms](../README.md#built-for-ai-agents--llms)** — overview of `ahk --mcp`, `--mcp-config`, and Security 3-Lite defaults.
+2. **[mcp.md](mcp.md)** — full JSON-RPC protocol reference: `check`, `run`, `surface`, `v1`, `diff`, `artifact_query`, MCP `prompts` & `resources`, `--serve` token auth, and `AHK_MCP_*` controls.
+3. **[../skills/ahk/SKILL.md](../skills/ahk/SKILL.md)** — token-efficient agent playbook for picking the lowest-cost path (`check` -> `run`, `surface`, `artifact_query`).
+
+### Look up a built-in name
+
+The surface subtree is generated in thirteen languages (English, Español,
+Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русский,
+日本語, 中文（简体）, 繁體中文, and 한국어):
+
+1. **[surface/README.md](surface/README.md)** — overview of the surface catalogue and language switcher.
+2. **[surface/index.md](surface/index.md)** — alphabetical index across v2, v1, and KeySharp.
+3. **[surface/v2.md](surface/v2.md)**, **[surface/v1.md](surface/v1.md)**, **[surface/keysharp.md](surface/keysharp.md)** — per-dialect summaries.
+4. **[surface/families/](surface/families/)** — per-family tables with parameters and states.
+5. **[surface/crosswalk.md](surface/crosswalk.md)** — v1 ↔ v2 ↔ KeySharp name crosswalk.
+6. **[reference/index.md](reference/index.md)** — CHM-shaped per-name reference pages.
+
+### Port a v1 script to v2 (or back)
+
+1. **[dialects.md](dialects/dialects.md)** — dialect gate, side-by-side comparison, and porting checklists.
+2. **[ahk-v1-reference.md](ahk-v1-reference.md)** & **[ahk-v2-reference.md](ahk-v2-reference.md)** — full name tables.
+3. **[errors.md](errors.md)** — v1 leniency vs. v2 strict errors.
+4. **[ahk-v1-dialect.md](dialects/ahk-v1-dialect.md)** — empirical v1.1.37.02 rules and design rationale.
+
+### Contribute to the tree
+
+1. **[pending.md](pending.md)** & **[ahk-gaps-report.md](ahk-gaps-report.md)** — live status dashboard and gap tracking.
+2. **[desktop-backend.md](design/desktop-backend.md)** & **[platforms.md](platforms.md)** — the 17 desktop traits and 5-host capability matrix.
+3. **[windows-backend.md](windows-backend.md)** & **[windows-legacy.md](windows-legacy.md)** — Windows 11/10 native backend and Windows XP/7 floors.
+4. **[ahk-v1-dialect.md](dialects/ahk-v1-dialect.md)**, **[ahk-v2.1-dialect.md](dialects/ahk-v2.1-dialect.md)**, **[ahk-h-dialect.md](dialects/ahk-h-dialect.md)** — dialect specifications and phase logs.
+5. **[../scripts/README.md](../scripts/README.md)** — verification, measurement, and doc-generation scripts.
+
+---
+
+## Installation and user guides
+
+| Document | Scope |
+|---|---|
+| [windows-install.md](installs/windows-install.md) | Step-by-step Windows installation: Winget, Scoop, portable ZIPs (`x86_64`, Windows 11 ARM64, 32-bit/XP), checksums, `PATH`, and troubleshooting |
+| [macos-install.md](installs/macos-install.md) | Step-by-step macOS installation: Homebrew, `universal2`/`aarch64`/`x86_64` archives, Gatekeeper quarantine, Accessibility/Input Monitoring permissions, and PyObjC helper |
+| [linux-install.md](installs/linux-install.md) | Step-by-step Linux installation: `.deb` (Debian, Ubuntu, Linux Mint), `.rpm` (Fedora, RHEL, Rocky, Alma, openSUSE), AUR (Arch), portable archive, `x86_64` and `aarch64`, verification, and troubleshooting |
+| [freebsd-install.md](installs/freebsd-install.md) | Step-by-step FreeBSD installation: X11 runtime packages, Cargo/source build, optional GTK helpers, and `procfs` |
+| [language-guide.md](language-guide.md) | Language overview and index to the four chapters: [basics](guide/basics.md), [expressions & control flow](guide/expressions-and-control.md), [functions & classes](guide/functions-and-classes.md), and [errors, directives & hotkeys](guide/errors-directives-hotkeys.md) |
+| [runner-and-report.md](runner-and-report.md) | `ahk` CLI flags, stdin/stdout, JSON report contract, includes, pid file, guard rails, and timeouts |
+| [errors.md](errors.md) | Load vs. run errors, the 14 v2 error classes, `try`/`catch`/`throw`/`OnError`, and v1 leniency |
+| [mcp.md](mcp.md) | Built-in MCP server (`ahk --mcp` / `--mcp-config` / `--serve`) with `check`, `run`, `surface`, `v1`, `diff`, `artifact_query`, MCP `prompts` & `resources`, and Security 3-Lite controls |
+| [repl-and-window-spy.md](repl-and-window-spy.md) | Interactive REPL and Window Spy architecture and usage |
+
+---
+
+## Reference and surface catalogues
+
+| Document | Scope |
+|---|---|
+| [surface/README.md](surface/README.md) | Multilingual surface catalogue hub ([index](surface/index.md), [crosswalk](surface/crosswalk.md), [v2](surface/v2.md), [v1](surface/v1.md), [keysharp](surface/keysharp.md), [families/](surface/families/)) |
+| [reference/index.md](reference/index.md) | CHM-shaped per-name reference pages across v2, v1, and KeySharp |
+| [ahk-v2-reference.md](ahk-v2-reference.md) | Every AutoHotkey v2.0.33 command, function, built-in variable, class, and method |
+| [ahk-v1-reference.md](ahk-v1-reference.md) | Every AutoHotkey v1.1.37.02 command, function, built-in variable, and directive |
+| [capabilities.md](capabilities.md) | Generated v2 capability grid across Windows, Linux X11, Linux Wayland, macOS, and FreeBSD |
+| [capabilities-v2.1.md](capabilities-v2.1.md) | Generated v2.1 (alpha.39) capability grid across the five hosts |
+| [capabilities-v1.md](capabilities-v1.md) | Generated v1.1.37.02 capability grid across the five hosts |
+
+---
+
+## Dialects
+
+| Document | Scope |
+|---|---|
+| [dialects.md](dialects/dialects.md) | Dialect selection gate (`--dialect`, `#Requires`), v2-vs-v1 reference, and porting guides |
+| [ahk-v1-dialect.md](dialects/ahk-v1-dialect.md) | AutoHotkey v1.1.37.02 plan and summary; detailed records in [dialects/v1-measurements.md](dialects/v1-measurements.md) and [dialects/v1-phases.md](dialects/v1-phases.md) |
+| [v1-differences.md](v1-differences.md) | Practical v1 runtime differences (timers, untyped catch, `DllCall`, method callbacks, icons) |
+| [v1-gui.md](v1-gui.md), [v1-menu.md](v1-menu.md), [v1-hook.md](v1-hook.md) | Focused records for v1 GUI, v1 menus, and v1 input hooks |
+| [ahk-v2.1-dialect.md](dialects/ahk-v2.1-dialect.md) | AutoHotkey v2.1 gate and carried mechanisms ([gap analysis](ahk-v2.1-gap-analysis.md), [reference matrix](ahk-v2.1-reference-matrix.md)) |
+| [ahk-ks-dialect.md](dialects/ahk-ks-dialect.md) | KeySharp extensions (`--dialect=ks`, `--dialect=ks20`) and surface audit |
+| [ahk-h-dialect.md](dialects/ahk-h-dialect.md) | AutoHotkey_H (`--dialect=h1`, `--dialect=h2`) comparison, guardrails, and gate; phase-by-phase H0–H8 record in [dialects/h-phases.md](dialects/h-phases.md) |
+| [reports/pending-deferred.md §3.7](reports/pending-deferred.md#37-the-successor-dialect-the-d) | Notes on the successor dialect ("the D") |
+
+---
+
+## Platforms and desktop backends
+
+| Document | Scope |
+|---|---|
+| [platforms.md](platforms.md) | Platform & installation portal, crate layout, 23-capability × 5-host map, targets, and CI gates; per-OS platform guides in [platforms/windows.md](platforms/windows.md), [platforms/linux.md](platforms/linux.md), [platforms/macos.md](platforms/macos.md), and [platforms/freebsd.md](platforms/freebsd.md) |
+| [desktop-backend.md](design/desktop-backend.md) | Desktop backend overview and trait map; deep dives in [backend/capabilities.md](backend/capabilities.md) (input, windows, hotkeys, X11, GUI) and [backend/native-and-ipc.md](backend/native-and-ipc.md) (`DllCall`, COM/D-Bus, Wayland/XKB, memory) |
+| [windows-backend.md](windows-backend.md) | Native Windows 10/11 backend architecture, Win32 mapping, DPI, and threading |
+| [desktop-backend-windows.md](design/desktop-backend-windows.md) | Supplemental Windows desktop backend notes |
+| [windows-legacy.md](windows-legacy.md) | Windows XP (SP3 / x64 SP2) and Windows 7 floors, import-table gate, and shared codebase rules |
+| [window-style-mapping.md](window-style-mapping.md) | `WinGetStyle` / `WinSetStyle` bit flags and X11 attribute mapping |
+| [wayland-toplevel-enumeration.md](wayland-toplevel-enumeration.md) | Wayland window listing via `ext_foreign_toplevel_list_v1` and `zcosmic_toplevel_info_v1` |
+| [freebsd-macos-audit.md](freebsd-macos-audit.md) | Measured FreeBSD X11 probes and macOS native desktop audit (CoreGraphics, `CGEventTap`, PyObjC) |
+| [compatibility.md](compatibility.md) | Cross-platform compatibility plan (`WindowsRead`/`WindowsChange`, `WinGetCapability`, verification checklist) |
+| [dllcall-macos-report.md](dllcall-macos-report.md) | macOS `DllCall` trampoline analysis and ABI notes ([implementation prompt](dllcall-macos-implementation-prompt.md)) |
+
+---
+
+## Design, performance and packaging
+
+| Document | Scope |
+|---|---|
+| [ahk2exe-design.md](design/ahk2exe-design.md) | Mainline `ahk2exe` direct Rust AOT design (`crates/ahk-exe`), `;@Ahk2Exe-*`, `FileInstall`, and PE `.rsrc` / Unix bundle packing |
+| [simd.md](design/simd.md) | Which workloads benefit from SIMD builds (`x86-64-v2/v3/v4`, ARM baselines) and CI/package flags |
+| [performance.md](performance.md) | Benchmarks against official AutoHotkey binaries, hot-path costs, and optimization levers |
+| [file-family-v2.md](file-family-v2.md) | Measured v2 file family semantics (`FileInstall`, `FileSetTime`, `FileSetAttrib`, `DirDelete`) |
+| [../packaging/README.md](../packaging/README.md) | Release archive layout, `.deb`/`.rpm` packaging, icons, Homebrew, Scoop, Nix, and AUR |
+
+---
+
+## Status, gaps and audits
+
+| Document | Scope |
+|---|---|
+| [pending.md](pending.md) | Live status dashboard of open vs. closed areas; detailed deferred & historical breakdown in [reports/pending-deferred.md](reports/pending-deferred.md) |
+| [ahk-gaps-report.md](ahk-gaps-report.md) | Surface summary and open gaps; detailed records in [reports/gaps-behaviour.md](reports/gaps-behaviour.md) and [reports/gaps-work-order.md](reports/gaps-work-order.md) |
+| [v2-capability-report.md](v2-capability-report.md) | Generated v2 surface counts broken down by area |
+| [ahk-x11-comparison.md](ahk-x11-comparison.md) | High-level comparison against AHK_X11 and roadmap; full inventory and suggestions in [reports/ahk-x11-inventory.md](reports/ahk-x11-inventory.md) and [reports/ahk-x11-suggestions.md](reports/ahk-x11-suggestions.md) |
+| [corpus/v2-corpus-gaps.md](corpus/v2-corpus-gaps.md) | 1,745 real-world v2 scripts checked against the runner ([Windows corpus TSV](corpus/windows-corpus.tsv), [Windows hook TSV](corpus/hook-windows.tsv)) |
+
+---
+
+## Release notes
+
+| Document | Scope |
+|---|---|
+| [v0.9.1-changes.md](changes/v0.9.1-changes.md) | Release 0.9.1: `jtanukison` 0.2.0 upgrade for `ahk-cli`, cross-platform `SplitPath` `VarRef` test fix, and dynamic `kernel32` job/memory loading for Windows XP compatibility |
+| [v0.9.0-changes.md](changes/v0.9.0-changes.md) | Release 0.9.0: 0/2537 v2.0/v2.1 context-matrix parity (`v2.1-alpha.40`), AI/MCP workflows (`--mcp-config`, `artifact_query`, `prompts`, `resources`), Security 3-Lite & hardened `--serve`, cross-platform headless GUI & faster startup, Rust 2024 & `jtanukison` |
+| [v0.8.1-changes.md](changes/v0.8.1-changes.md) | Release 0.8.1: Window Spy GUI (Windows UIA & Linux GTK/AT-SPI2), DBGp debugger & MCP structured trace, `AHK_REFERENCE_MCP`, parser parity Waves 1–7, QPV/v1 GUI & menu fixes, full 4-crate hardening |
+| [v0.8.0-changes.md](changes/v0.8.0-changes.md) | Release 0.8.0: AHK_H gates (`h1`/`h2`) at 0 pending, `ahk2exe` E0, v1.1.37.02 divergences closed, `ahk-dll`, Linux `.deb`/`.rpm` & Windows ARM64 assets |
+| [v2.0.33-changes.md](changes/v2.0.33-changes.md) | Alignment with upstream AutoHotkey v2.0.33 |
+
+
+---
+
+## Automated doc gates
+
+Several documents are checked automatically on every CI run (see
+[../scripts/README.md](../scripts/README.md)):
+
+- `python3 scripts/check-surface-docs.py --binary target/debug/ahk` — verifies `docs/surface/`, `docs/v2-capability-report.md`, and surface counts across `docs/ahk-gaps-report.md`, `docs/dialects/dialects.md`, `docs/runner-and-report.md`, and `docs/dialects/ahk-v1-dialect.md`.
+- `python3 scripts/gen-capability-matrix.py --check` — verifies `docs/capabilities.md`, `docs/capabilities-v2.1.md`, and `docs/capabilities-v1.md` against `crates/ahk/reference/ahk_platforms.py`.
+- `python3 scripts/gen-v1-reference.py --check --binary target/debug/ahk` — verifies `docs/ahk-v1-reference.md`.
+- `python3 scripts/take-the-today-out.py --check` — guards against calendar-dated phrasing in status prose.
+- `python3 scripts/check-docs-i18n.py` — verifies the pages of `docs/installs/`, `docs/changes/` and `docs/design/` and their twelve translations: the switcher, the anchors, the links and the encoding.

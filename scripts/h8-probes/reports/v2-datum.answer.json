@@ -1,0 +1,35 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-datum",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569932.3113072,
+  "steps": [
+    {
+      "label": "the two data exports of the v2-H with no thread at all",
+      "at_ms": 2.6,
+      "note": "the two data exports of the v2-H with no thread at all"
+    },
+    {
+      "label": "g_FirstThreadID",
+      "at_ms": 3.1,
+      "data": "g_FirstThreadID",
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "g_ThreadExitApp",
+      "at_ms": 3.6,
+      "data": "g_ThreadExitApp",
+      "answer": {
+        "value": 6442559792,
+        "hex": "0x18001a930"
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

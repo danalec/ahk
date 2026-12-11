@@ -1,0 +1,9 @@
+m-caret-lf|pos=0
+m-caret-crlf|pos=4
+m-dollar-lf|pos=0
+m-dollar-crlf|pos=1
+m-dot-crlf|pos=0
+m-dot-lf|pos=1
+m-end-lf|pos=0
+m-end-crlf|pos=1
+END

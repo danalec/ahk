@@ -1,0 +1,99 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-thread-tail",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796570000.608484,
+  "steps": [
+    {
+      "label": "addScript and ahkExecuteLine of the v2-H on a thread that runs",
+      "at_ms": 3.1,
+      "note": "addScript and ahkExecuteLine of the v2-H on a thread that runs"
+    },
+    {
+      "label": "NewThread",
+      "at_ms": 3.8,
+      "call": "NewThread",
+      "args": [
+        "; The thread of the v2-H the probes of the exports start: a script that\n; stays alive on a timer, so that the exports that are sent to the window of\n; the thread are served.\nSetTimer(() => 0, 500)\nmyvar := \"hello\"\ntouched := 0\nf(a, b) => a \"|\" b\nk(a, b, c) => a \"/\" b \"/\" c\nsetit() {\n    global posted\n    posted := 1\n}\nmylabel:\n    touched += 1\n",
+        "",
+        "probe"
+      ],
+      "answer": {
+        "value": 42084
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 19.6,
+      "sleep": 1200
+    },
+    {
+      "label": "ahkReady of the thread",
+      "at_ms": 1220.8,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "addScript that runs",
+      "at_ms": 1221.5,
+      "call": "addScript",
+      "args": [
+        "zz := 5",
+        1,
+        "NewThread"
+      ],
+      "answer": {
+        "value": 2129417767184,
+        "hex": "0x1efcb308910"
+      }
+    },
+    {
+      "label": "ahkgetvar zz",
+      "at_ms": 1222.2,
+      "call": "ahkgetvar",
+      "args": [
+        "zz",
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "text": "5"
+      }
+    },
+    {
+      "label": "ahkExecuteLine of NULL",
+      "at_ms": 1222.8,
+      "call": "ahkExecuteLine",
+      "args": [
+        0,
+        0,
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "value": 2129417761960,
+        "hex": "0x1efcb3074a8"
+      }
+    },
+    {
+      "label": "ahkReady after the calls",
+      "at_ms": 1223.5,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

@@ -1,0 +1,54 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-executeline-number",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569796.3382576,
+  "steps": [
+    {
+      "label": "ahkExecuteLine with a number where the pointer of a line is expected",
+      "at_ms": 2.5,
+      "note": "ahkExecuteLine with a number where the pointer of a line is expected"
+    },
+    {
+      "label": "ahkdll",
+      "at_ms": 3.1,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 648
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 14.1,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 1515.2,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkExecuteLine of the number 12345",
+      "at_ms": 1516.0,
+      "call": "ahkExecuteLine",
+      "args": [
+        12345,
+        1,
+        1
+      ]
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

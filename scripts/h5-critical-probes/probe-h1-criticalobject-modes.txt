@@ -1,0 +1,8 @@
+version=1.1.37.02
+p1=8875040 p2=8873304
+p1_again=8875040 p2_again=8873304
+rebuilt_isobject=1
+rebuilt_read=1 orig=1 through_c=1
+rebuilt_same_as_c=0
+p1_of_plain=0
+end

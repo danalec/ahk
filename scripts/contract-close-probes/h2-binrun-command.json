@@ -1,0 +1,179 @@
+{
+  "probe": "h2-binrun-command.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-binrun-command.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-24612-aa55eceb",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 44004,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5606,
+    "mean_interval_ms": 2.706,
+    "baseline_windows": 417,
+    "max_windows": 421,
+    "new_windows": [
+      {
+        "hwnd": 5049892,
+        "pid": 29448,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 3149.2,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2362936,
+        "pid": 29448,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 3149.2,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 22023442,
+        "pid": 32332,
+        "class": "WerFaultWndClass",
+        "title": "WER Fault",
+        "visible": false,
+        "at_ms": 3634.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 4656608,
+        "pid": 32332,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 3634.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 11340972,
+        "pid": 37404,
+        "class": "WerFaultWndClass",
+        "title": "WER Fault",
+        "visible": false,
+        "at_ms": 5751.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 12321802,
+        "pid": 37404,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 5751.9,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18352978,
+        "pid": 44004,
+        "class": "#32770",
+        "title": "h2-binrun-command.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 8.\n\nLine Text: BinRun, On\nError: Function calls require a space or \"(\".  Use comma only between parameters.\n\nThe program will exit."
+        ],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 18484474,
+        "pid": 44004,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 3083568,
+        "pid": 44004,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 4262760,
+        "pid": 44004,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 23530806,
+        "pid": 44004,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 20122350,
+        "pid": 44004,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 2362930,
+        "pid": 44004,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 25431516,
+        "pid": 44004,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 2166196,
+        "pid": 44004,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.5
+      }
+    ]
+  },
+  "violations": []
+}

@@ -1,0 +1,124 @@
+{
+  "probe": "h2-resdllcreate-command.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-resdllcreate-command.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-31508-580ad51d",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 29904,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5762,
+    "mean_interval_ms": 2.631,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18615122,
+        "pid": 29904,
+        "class": "#32770",
+        "title": "h2-resdllcreate-command.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 8.\n\nLine Text: ResDllCreate, On\nError: Function calls require a space or \"(\".  Use comma only between parameters.\n\nThe program will exit."
+        ],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 18681082,
+        "pid": 29904,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 3214640,
+        "pid": 29904,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 6359932,
+        "pid": 29904,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 20253422,
+        "pid": 29904,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 6948248,
+        "pid": 29904,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 5508490,
+        "pid": 29904,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 25562588,
+        "pid": 29904,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 2297268,
+        "pid": 29904,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.0
+      }
+    ]
+  },
+  "violations": []
+}

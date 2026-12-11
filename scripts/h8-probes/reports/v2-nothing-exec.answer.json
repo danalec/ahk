@@ -1,0 +1,26 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-nothing-exec",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796570107.5229769,
+  "steps": [
+    {
+      "label": "ahkExec of the v2-H with no thread at all (lines)",
+      "at_ms": 2.8,
+      "note": "ahkExec of the v2-H with no thread at all (lines)"
+    },
+    {
+      "label": "ahkExec of the id 0",
+      "at_ms": 3.3,
+      "call": "ahkExec",
+      "args": [
+        "myvar := 1",
+        0
+      ]
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "not installed: the fault of this probe does not reach it"
+}

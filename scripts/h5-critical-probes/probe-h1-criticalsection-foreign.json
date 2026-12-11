@@ -1,0 +1,135 @@
+{
+  "probe": "probe-h1-criticalsection-foreign.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical\\scripts\\h5-critical-probes\\probe-h1-criticalsection-foreign.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 10000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-20036-db556745",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 33020,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 3875,
+    "mean_interval_ms": 2.624,
+    "baseline_windows": 414,
+    "max_windows": 414,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 28575762,
+        "pid": 33020,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical\\scripts\\h5-critical-probes\\probe-h1-criticalsection-foreign.ahk - AutoHotkey v1.1.37.02",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 22940388,
+        "pid": 33020,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 27003854,
+        "pid": 33020,
+        "class": "#32770",
+        "title": "AutoHotkey",
+        "visible": true,
+        "children": [
+          "&Yes",
+          "&No",
+          "Cancel",
+          "Error: CONTINUABLE EXCEPTION_ACCESS_VIOLATION\n\nMouse and Keyboard hooks have been disabled.\n\n  -  Press yes to exit thread and continue execution.\n  -  Press no to continue thread (debug).\n  -  Press cancel to exit application.\n\nException was caused in thread id: 22244\nLine: 9\nLineFile: CriticalSection.ahk\nLine first arg: DeleteCriticalSection(cs),cs"
+        ],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 4459962,
+        "pid": 33020,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 10292710,
+        "pid": 33020,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 9375240,
+        "pid": 33020,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.1
+      },
+      {
+        "hwnd": 4066774,
+        "pid": 33020,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.1
+      },
+      {
+        "hwnd": 6950168,
+        "pid": 33020,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.1
+      },
+      {
+        "hwnd": 8522012,
+        "pid": 33020,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.2
+      },
+      {
+        "hwnd": 34540378,
+        "pid": 33020,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.2
+      }
+    ]
+  },
+  "violations": []
+}

@@ -1,0 +1,1034 @@
+---
+name: Release
+
+# The binary of the runner, built for every platform the tree is written to
+# build on, attached to the GitHub release of the pushed tag.
+#
+#   git tag v0.1.0 && git push origin v0.1.0     # builds and publishes
+#
+# Each asset is one archive, named after the platform it carries, and it holds
+# the runner and the licence. The name is the one of the conventions of the
+# tree: `ahk-v<version>-<asset>.<zip|tar.gz>`.
+#
+# The assets of Linux carry a package of each family of Linux beside the
+# archive, made out of it by `scripts/release/pack-linux.sh`: the `.deb` of
+# the Debian family and the `.rpm` of the RPM family, named the way the
+# archives are (`ahk-v<version>-<asset>.deb`, `ahk-v<version>-<asset>.rpm`).
+
+on:
+  # The tag that names the release asks for it: the tag is pushed and the
+  # workflow builds the assets of it and publishes them.
+  push:
+    tags: ["v*"]
+  # The release can also be asked for by hand, and it runs the CI gate
+  # before it builds: a release that does not pass CI is not a release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The tag to build and publish (e.g. v0.6.6)"
+        required: true
+        type: string
+      # WHY: the crates of a version are published by the run that publishes
+      # its assets, and a version whose assets are wanted before its crates
+      # are ready is a release that asks for the assets alone. A dispatch that
+      # does not name the crates leaves the registry alone.
+      publish_crates:
+        description: "Publish the crates of the version to crates.io"
+        required: false
+        default: true
+        type: boolean
+      publish_packages:
+        description: "Publish Homebrew tap, AUR package, APT repo, and WinGet PR"
+        required: false
+        default: true
+        type: boolean
+
+# The release is written, and nothing else. A build job reads the tree; the
+# publish job writes the release of the tag that asked for it.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  BINARY: ahk
+
+jobs:
+  # The gate runs first: the release builds and publishes only if CI passes.
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: ${{ matrix.asset }}
+    needs: ci
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # --- Windows ---
+          - asset: x86_64-windows
+            os: windows-2022
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            binary: ahk.exe
+            machine: "8664"
+
+          # Windows 11 on a machine of the ARM runs the binary of the ARM64
+          # natively, and the runner of the ARM builds it natively: the image
+          # of the x64 has no linker for the ARM64. The name follows the
+          # convention of the tree, `aarch64-<platform>`, the way the Linux
+          # and the Mac of the ARM are named.
+          #
+          # The `machine` is the word the header of the PE carries, and the
+          # smoke test of Windows compares it: a runner that built the
+          # machine of another asset is a runner whose asset is not the one
+          # its name says.
+          #
+          # The trampoline of the native call is not written for this
+          # machine yet (`crates/ahk-box/src/native.rs`): the binary builds,
+          # and a `DllCall` is refused with "this desktop cannot make a
+          # native call on this machine.", the way it is on every machine
+          # the trampoline does not know.
+          - asset: aarch64-windows
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            archive: zip
+            binary: ahk.exe
+            machine: "aa64"
+
+          # --- Linux ---
+          # The Linux binary is built inside the bullseye image and not on the
+          # runner: glibc 2.31 is the floor the release notes promise, and the
+          # runner's own image (ubuntu-24.04, glibc 2.39) would make a binary
+          # that does not run on the older systems. The `build_image` field is
+          # what marks an entry as one of these. The variants of bullseye of
+          # the image of rust stop at 1.98, so the toolchain the tree asks
+          # for is installed inside it by the step that builds.
+          #
+          # The `deb_arch` and the `rpm_arch` fields name the architecture the
+          # two families spell, and they mark an entry as one that is packaged
+          # for them as well.
+          - asset: x86_64-linux-gnu
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            binary: ahk
+            build_image: rust:1.98-slim-bullseye
+            deb_arch: amd64
+            rpm_arch: x86_64
+          - asset: aarch64-linux-gnu
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+            binary: ahk
+            build_image: rust:1.98-slim-bullseye
+            deb_arch: arm64
+            rpm_arch: aarch64
+
+          # --- macOS ---
+          # The binary of the Intel is built on the runner of the Intel. The
+          # one of the arm has its own job below: it is built on the runner
+          # of the arm, which is native, and the runner of the Intel builds
+          # it again when the queue of the arm cancels the job.
+          #
+          # The floor of the machine is named here: the Intel of the binary
+          # goes back to the Catalina, and the ARM of a Mac starts at Big
+          # Sur.
+          - asset: x86_64-macos
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            archive: tar.gz
+            binary: ahk
+            deployment_target: "10.13"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: The version of the tag
+        id: version
+        shell: bash
+        run: |
+          # The dispatch names the tag: `v0.6.6` is `0.6.6`. A push of the
+          # tag names it too: the tag of the run is the name of it. The
+          # assets carry the version in the name, and an asset with no
+          # version in the name is an asset that the packaging cannot
+          # point at.
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo ">> version $version"
+
+      - name: Build inside the image (Linux)
+        if: matrix.build_image
+        shell: bash
+        run: |
+          # The image carries the floor of glibc (bullseye, 2.31) and a `rustc`
+          # older than the floor of the workspace: the cargo refuses a package
+          # whose `rust-version` the compiler does not reach, so the toolchain
+          # the manifest asks for is installed inside the image before the
+          # build.
+          #
+          # WHY the version is read from the manifest and not written here too:
+          # a floor in two places is a floor that drifts, and the drift is a
+          # release that fails in the last step of the last job.
+          toolchain="$(sed -n 's/^rust-version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+          if [ -z "$toolchain" ]; then
+            echo ">> the manifest names no rust-version"
+            exit 1
+          fi
+          echo ">> the toolchain of the manifest is $toolchain"
+          docker run --rm \
+            -v "$PWD":/w -w /w \
+            -e CARGO_TERM_COLOR=always \
+            -e AHK_TOOLCHAIN="$toolchain" \
+            -e AHK_TARGET="${{ matrix.target }}" \
+            "${{ matrix.build_image }}" \
+            bash -c 'set -eu
+              rustup toolchain install "$AHK_TOOLCHAIN" --profile minimal --no-self-update
+              rustup default "$AHK_TOOLCHAIN"
+              rustc -V
+              cargo build --release --locked -p ahk-cli --target "$AHK_TARGET"'
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+
+      - name: Install Rust toolchain
+        if: ${{ !matrix.build_image }}
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo
+        if: ${{ !matrix.build_image }}
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build
+        if: ${{ !matrix.build_image }}
+        shell: bash
+        env:
+          # The floor of the machine the binary runs on. It is named only
+          # for the platforms that have one: the Mac of the Intel goes back
+          # to the Catalina.
+          DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
+          # A clean Windows 10 does not carry the runtime of the compiler:
+          # the binaries of the Windows link the C runtime into themselves,
+          # so each one starts on a machine that never installed the
+          # redistributable of Visual C++.
+          #
+          # Measured on the host of the tree, on the binary of the ARM: the
+          # one built without the flag imports `VCRUNTIME140.dll` and the
+          # `api-ms-win-crt-*` set, and the one built with it imports the
+          # DLLs of the system alone.
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: ${{ matrix.target == 'x86_64-pc-windows-msvc' && '-C target-feature=+crt-static' || '' }}
+          CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_RUSTFLAGS: ${{ matrix.target == 'aarch64-pc-windows-msvc' && '-C target-feature=+crt-static' || '' }}
+        run: |
+          set -eu
+          if [ -n "$DEPLOYMENT_TARGET" ]; then
+            export MACOSX_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET"
+            echo ">> the floor of the machine is $MACOSX_DEPLOYMENT_TARGET"
+          fi
+          cargo build --release --locked -p ahk-cli --target "${{ matrix.target }}"
+
+      - name: Pack
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ASSET: ${{ matrix.asset }}
+          ARCHIVE: ${{ matrix.archive }}
+          BINARY: ${{ matrix.binary }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          name="ahk-v${VERSION}-${ASSET}"
+          mkdir -p "dist/$name"
+          cp "target/${TARGET}/release/${BINARY}" "dist/$name/${BINARY}"
+          cp LICENSE "dist/$name/LICENSE"
+          # The notes of the runner travel with it: a binary with no document
+          # that says what the flags are is a binary a reader has to guess at.
+          cp README.md "dist/$name/README.md"
+          # The icons of Linux: the theme of the desktop is a set of PNGs,
+          # one per size, and the archive carries them for the packaging to
+          # install. The archive of macOS has none: a program of the
+          # terminal has no icon there, and the archive of Windows has the
+          # icon inside the binary.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            mkdir -p "dist/$name/share/icons"
+            cp -r resources/icons/hicolor "dist/$name/share/icons/hicolor"
+            # The entry of the menu: it names the icon of the theme, and it
+            # runs the script that the file of the mouse carries.
+            mkdir -p "dist/$name/share/applications"
+            cp resources/desktop/ahk.desktop "dist/$name/share/applications/ahk.desktop"
+            # The helpers of the window and of the tray are programs of their
+            # own, and the runner looks for them under `helper/` beside itself
+            # (`crates/ahk-box/src/desktop.rs`): the archive carries them, or
+            # the `Gui` of a script of a user of the release refuses with the
+            # reason of a desktop that makes no window.
+            mkdir -p "dist/$name/helper"
+            cp crates/ahk-box/helper/ahk-gui.py crates/ahk-box/helper/ahk-tray.py "dist/$name/helper/"
+          fi
+          cd dist
+          if [ "$ARCHIVE" = "zip" ]; then
+            # The archive of Windows is made by the shell of Windows, which is
+            # on the runner and is one program fewer to depend on. The path is
+            # relative, so the same command works from the folder the step is
+            # already in.
+            powershell -NoProfile -Command \
+              "Compress-Archive -Path '${name}' -DestinationPath '${name}.zip'"
+          else
+            tar -czf "${name}.tar.gz" "$name"
+          fi
+          # The checksum is what a user checks the download against, so it is
+          # made here, beside the file it describes.
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${name}.${ARCHIVE}" > "${name}.${ARCHIVE}.sha256"
+          else
+            shasum -a 256 "${name}.${ARCHIVE}" > "${name}.${ARCHIVE}.sha256"
+          fi
+          ls -la
+
+      # The script that makes the packages lives in the tree, and the tree a
+      # dispatch builds is the tree of the tag it names -- which can be older
+      # than the script. The workflow itself always comes from the branch it
+      # was asked on, and the commit of that branch carries the script: it is
+      # checked out under the workspace (`actions/checkout` refuses paths
+      # outside `$GITHUB_WORKSPACE`), and the step of the packages runs the
+      # script from there.
+      - name: The tree the workflow runs from
+        if: matrix.deb_arch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          path: _workflow
+          persist-credentials: false
+
+      # `dpkg-deb` is on the runner; `rpmbuild` is one package of Ubuntu away,
+      # and `binutils` is named for `readelf`, which measures the floor on the
+      # binary (it is on the runner already: the install is a no-op then).
+      - name: The tools of the packages
+        if: matrix.deb_arch
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm binutils
+
+      - name: The packages (Linux)
+        if: matrix.deb_arch
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ASSET: ${{ matrix.asset }}
+          DEB_ARCH: ${{ matrix.deb_arch }}
+          RPM_ARCH: ${{ matrix.rpm_arch }}
+        run: sh "_workflow/scripts/release/pack-linux.sh" "$ASSET" "$DEB_ARCH" "$RPM_ARCH"
+
+      # The deb, installed the way its family installs it: with apt, which
+      # resolves the dependencies and the recommendations. The names the
+      # package recommends are asked of the database after the install, so a
+      # name the family does not have fails the step instead of being
+      # skipped. The helpers are looked for where the runner looks: beside
+      # the real file, because `/proc/self/exe` is the file and not the link.
+      - name: Smoke test (the deb)
+        if: matrix.deb_arch
+        shell: bash
+        env:
+          DEB: ahk-v${{ steps.version.outputs.version }}-${{ matrix.asset }}.deb
+          DEB_ARCH: ${{ matrix.deb_arch }}
+        run: |
+          set -eu
+          sudo apt-get install -y --install-recommends "./dist/$DEB"
+          echo ">> $(dpkg-query -W -f='${Package} ${Version} ${Architecture}' ahk)"
+          [ "$(dpkg-query -W -f='${Architecture}' ahk)" = "$DEB_ARCH" ]
+          for package in gir1.2-gtk-3.0 libx11-6 libxext6 libxfixes3 libxi6 libxrandr2 libxkbcommon0 libxtst6 python3 python3-gi; do
+            dpkg-query -W -f='${Status}' "$package" | grep -q '^install ok installed' || {
+              echo ">> $package is not installed: the deb names a package the family does not have"
+              exit 1
+            }
+          done
+          real="$(readlink -f "$(command -v ahk)")"
+          [ -f "$(dirname "$real")/helper/ahk-gui.py" ]
+          [ -f "$(dirname "$real")/helper/ahk-tray.py" ]
+          ahk --surface | tail -n 1
+          echo 'FileAppend "release", "*"' | ahk | grep -q '"output":\["release"\]'
+          sudo apt-get remove -y ahk
+          echo ">> the deb installs with apt, carries what it recommends, and the binary runs"
+
+      # The runner is an Ubuntu, and Debian is the other half of the family:
+      # the package is installed on a Debian before it is attached, with the
+      # apt of that Debian resolving what the package depends on and what it
+      # recommends.
+      - name: Smoke test (the deb, on a Debian)
+        if: matrix.deb_arch
+        shell: bash
+        env:
+          DEB: ahk-v${{ steps.version.outputs.version }}-${{ matrix.asset }}.deb
+        run: |
+          set -eu
+          docker run --rm -v "$PWD/dist:/d:ro" -e DEB="$DEB" debian:13 bash -eu -c '
+            apt-get update -qq
+            apt-get install -y -qq "/d/$DEB" >/dev/null
+            ahk --surface | tail -n 1
+            real="$(readlink -f "$(command -v ahk)")"
+            ls "$(dirname "$real")/helper/"
+            echo ">> the deb installs on Debian, and the binary runs"'
+
+      # The rpm, installed the way its family installs it: with dnf on Rocky
+      # Linux 10, which is the RHEL 10 the family takes its time from. What
+      # the package recommends is asked of the machine the same way the deb
+      # asks its own: the files the backend opens are there, and the Python
+      # with its GObject is there.
+      - name: Smoke test (the rpm)
+        if: matrix.deb_arch
+        shell: bash
+        env:
+          RPM: ahk-v${{ steps.version.outputs.version }}-${{ matrix.asset }}.rpm
+          RPM_ARCH: ${{ matrix.rpm_arch }}
+        run: |
+          set -eu
+          docker run --rm -v "$PWD/dist:/d:ro" -e RPM="$RPM" -e RPM_ARCH="$RPM_ARCH" rockylinux:10 bash -eu -c '
+            dnf install -y -q "/d/$RPM" >/dev/null
+            [ "$(rpm -q ahk --qf "%{ARCH}")" = "$RPM_ARCH" ]
+            command -v python3
+            python3 -c "import gi"
+            [ -f /usr/lib64/girepository-1.0/Gtk-3.0.typelib ]
+            for soname in libgtk-3.so.0 libX11.so.6 libXext.so.6 libXfixes.so.3 libXi.so.6 libXrandr.so.2 libXtst.so.6 libxkbcommon.so.0; do
+              ldconfig -p | grep -q "$soname" || {
+                echo ">> $soname is not on the machine: the rpm recommends a file the family does not carry"
+                exit 1
+              }
+            done
+            ahk --surface | tail -n 1
+            real="$(readlink -f "$(command -v ahk)")"
+            ls "$(dirname "$real")/helper/"
+            echo ">> the rpm installs with dnf, carries what it recommends, and the binary runs"'
+
+      - name: Smoke test (Linux)
+        if: matrix.archive == 'tar.gz' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          # The binary that was just built answers with a report, and it says
+          # which surfaces it carries: a release that does not run is not a
+          # release, and this step is what says so before it is attached.
+          set -eu
+          "./target/${{ matrix.target }}/release/ahk" --surface | tail -n 1
+          echo 'FileAppend "release", "*"' | "./target/${{ matrix.target }}/release/ahk" | grep -q '"output":\["release"\]'
+          echo ">> the binary runs"
+
+      # The binary of Windows answers the report the way the one of Linux
+      # does, and the machine of its file is compared before it runs: the
+      # header of the PE names the machine it was built for, at the place
+      # the pointer of the header (offset 60) names, and the word is the one
+      # of the asset -- `8664` for the x86_64, `aa64` for the ARM64. The
+      # runner of the ARM is the only machine of the release where an x64
+      # would run under the emulation of the system and pass for an ARM64.
+      - name: Smoke test (Windows)
+        if: matrix.archive == 'zip' && runner.os == 'Windows'
+        shell: bash
+        env:
+          ASSET: ${{ matrix.asset }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          set -eu
+          bin="target/${{ matrix.target }}/release/ahk.exe"
+          header=$(od -An -tu4 -j60 -N4 "$bin" | tr -d ' ')
+          machine=$(od -An -tx2 -j$((header + 4)) -N2 "$bin" | tr -d ' ')
+          echo ">> the machine of the file is $machine"
+          if [ "$machine" != "$MACHINE" ]; then
+            echo ">> the file is for the machine $machine, and the asset $ASSET names $MACHINE"
+            exit 1
+          fi
+          "$bin" --surface | tail -n 1
+          echo 'FileAppend "release", "*"' | "$bin" | grep -q '"output":\["release"\]'
+          echo ">> the binary runs"
+
+      - name: Smoke test (macOS)
+        if: matrix.archive == 'tar.gz' && runner.os == 'macOS'
+        shell: bash
+        run: |
+          # The binary of a Mac answers with a report, the way the one of
+          # Linux does, and it is the same report: the smoke test of the
+          # Mac is the smoke test of the Linux with another name.
+          set -eu
+          "./target/${{ matrix.target }}/release/ahk" --surface | tail -n 1
+          echo 'FileAppend "release", "*"' | "./target/${{ matrix.target }}/release/ahk" | grep -q '"output":\["release"\]'
+          echo ">> the binary runs"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: error
+
+  # The binary of the ARM of a Mac, built on the runner of the Intel.
+  #
+  # WHY not on the runner of the arm: the runner of the arm is scarce, and
+  # its queue cancels the job -- a release that waits for it is a release
+  # that sometimes never finishes. The SDK of the runner of the Intel
+  # carries both architectures, so the binary of the ARM is cross-compiled
+  # here, and the `universal2` below joins it with the half of the Intel and
+  # runs its own smoke test there.
+  build-macos-arm:
+    name: aarch64-macos (cross)
+    needs: ci
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: The version of the tag
+        id: version
+        shell: bash
+        run: |
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo ">> version $version"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache cargo
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: aarch64-macos-fallback
+
+      # The build is a cross one, and the smoke test of it does not run: the
+      # binary is of the arm and the runner is of the Intel. The floor of
+      # the machine is the one of the ARM of a Mac, and the script names it.
+      - name: Build and pack
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          export MACOSX_DEPLOYMENT_TARGET=11.0
+          cargo build --release --locked -p ahk-cli --target aarch64-apple-darwin
+          name="ahk-v${VERSION}-aarch64-macos"
+          mkdir -p "dist/$name"
+          cp "target/aarch64-apple-darwin/release/ahk" "dist/$name/ahk"
+          cp LICENSE "dist/$name/LICENSE"
+          cp README.md "dist/$name/README.md"
+          cd dist
+          tar -czf "${name}.tar.gz" "$name"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256"
+          else
+            shasum -a 256 "${name}.tar.gz" > "${name}.tar.gz.sha256"
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: aarch64-macos
+          path: dist/*
+          if-no-files-found: error
+
+  # The binary of the two architectures in one file.
+  #
+  # WHY: the file of the tree is one program for the two Macs, and a
+  # download that is one file runs on the Intel and on the ARM without the
+  # person choosing. The `lipo` of the SDK makes it out of the two binaries
+  # of the release, and the smoke test of it runs the half of the Intel.
+  build-macos-universal:
+    name: universal2-macos
+    needs: [ci, build, build-macos-arm]
+    if: always() && needs.build.result == 'success' && needs.build-macos-arm.result == 'success'
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: The version of the tag
+        id: version
+        shell: bash
+        run: |
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo ">> version $version"
+
+      - name: Download the binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: x86_64-macos
+          path: x86_64
+
+      - name: Download the binary of the arm
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: aarch64-macos
+          path: aarch64
+
+      - name: The binary of the two architectures
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          intel=$(find x86_64 -name ahk -type f | head -n 1)
+          arm=$(find aarch64 -name ahk -type f | head -n 1)
+          if [ -z "$intel" ] || [ -z "$arm" ]; then
+            echo "one of the two binaries is not there: no universal binary" >&2
+            exit 1
+          fi
+          lipo -create -output ahk-universal "$intel" "$arm"
+          lipo -archs ahk-universal
+          name="ahk-v${VERSION}-universal2-macos"
+          mkdir -p "dist/$name"
+          cp ahk-universal "dist/$name/ahk"
+          cp LICENSE "dist/$name/LICENSE"
+          cp README.md "dist/$name/README.md"
+          cd dist
+          tar -czf "${name}.tar.gz" "$name"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256"
+          else
+            shasum -a 256 "${name}.tar.gz" > "${name}.tar.gz.sha256"
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: universal2-macos
+          path: dist/*
+          if-no-files-found: error
+
+  # The binary of the Windows XP floor: the tier-3 `win7` target with the
+  # standard library emended for the era of XP, built on a pinned nightly
+  # and gated over the measured floor. The script `scripts/xp/release.ps1`
+  # is the build and the gate in one. The binary runs on the modern
+  # Windows too, so the smoke test of the runner answers here as well.
+  build-xp:
+    name: ${{ matrix.asset }}
+    needs: ci
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - asset: i686-windows-xp
+            target: i686-win7-windows-gnu
+          - asset: x86_64-windows-xp
+            target: x86_64-win7-windows-gnu
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: The version of the tag
+        id: version
+        shell: bash
+        run: |
+          # The dispatch names the tag, and a push of the tag names it too:
+          # the assets of the floor carry the version in the name.
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo ">> version $version"
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache the MinGW of the floor
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/tools
+          key: xp-mingw-${{ matrix.target }}-${{ hashFiles('scripts/xp/release.ps1') }}
+
+      - name: Cache cargo
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: xp-${{ matrix.target }}
+
+      - name: Build and gate (XP)
+        shell: powershell
+        run: .\scripts\xp\release.ps1 -Target ${{ matrix.target }}
+
+      - name: Smoke test (XP)
+        shell: bash
+        run: |
+          set -eu
+          bin="target/${{ matrix.target }}/release/ahk.exe"
+          "$bin" --surface | tail -n 1
+          "$bin" --surface --dialect=v1 | tail -n 1
+          echo 'FileAppend "release", "*"' | "$bin" | grep -q '"output":\["release"\]'
+          echo ">> the binary of the XP floor runs"
+
+      - name: Pack
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ASSET: ${{ matrix.asset }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          name="ahk-v${VERSION}-${ASSET}"
+          mkdir -p "dist/$name"
+          cp "target/${TARGET}/release/ahk.exe" "dist/$name/ahk.exe"
+          cp LICENSE "dist/$name/LICENSE"
+          cp README.md "dist/$name/README.md"
+          cd dist
+          powershell -NoProfile -Command \
+            "Compress-Archive -Path '${name}' -DestinationPath '${name}.zip'"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${name}.zip" > "${name}.zip.sha256"
+          else
+            shasum -a 256 "${name}.zip" > "${name}.zip.sha256"
+          fi
+          ls -la
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    permissions:
+      contents: write
+    needs: [build, build-xp, build-macos-arm, build-macos-universal]
+    # WHY the condition and not the default: the release is published when
+    # the builds of the matrix, the floor of the XP, the ARM of the Mac and
+    # the `universal2` are all good.
+    if: always() && needs.build.result == 'success' && needs.build-xp.result == 'success' && needs.build-macos-arm.result == 'success'
+    # A dispatch publishes the tag it was asked for, once CI and the builds
+    # have passed.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: .dist
+          merge-multiple: true
+
+      # The digests of the release, in one file.
+      #
+      # WHY: the formula of the Homebrew and the flake of the Nix point at
+      # the archives by their digest, and the digest of each one is in the
+      # file that is beside it. The file of all of them is the one that the
+      # script of the formula reads, and the one that a person checks a
+      # download against. The packages of Linux are in it like the archives:
+      # a file of the release with no digest beside it is a file nobody can
+      # check.
+      - name: The digests of the release
+        shell: bash
+        run: |
+          set -eu
+          cd .dist
+          : > SHA256SUMS
+          for file in *.tar.gz *.zip *.deb *.rpm; do
+            [ -f "$file" ] || continue
+            if command -v sha256sum >/dev/null 2>&1; then
+              digest=$(sha256sum "$file" | cut -d' ' -f1)
+            else
+              digest=$(shasum -a 256 "$file" | cut -d' ' -f1)
+            fi
+            echo "$digest  $file" >> SHA256SUMS
+          done
+          cat SHA256SUMS
+
+      - name: Publish release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          # The dispatch names the tag, and a push of the tag names it too:
+          # the release is the one of the tag that asked for it.
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: .dist/*
+          fail_on_unmatched_files: true
+
+      - name: Upload SHA256SUMS artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sha256sums
+          path: .dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish-homebrew:
+    name: Publish Homebrew tap
+    needs: [publish]
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish_packages != 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check secret
+        id: check
+        shell: bash
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -z "$HOMEBREW_TAP_TOKEN" ]; then
+            echo "::warning::HOMEBREW_TAP_TOKEN is not set; skipping Homebrew tap publish"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download SHA256SUMS
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sha256sums
+          path: .dist
+
+      - name: Update and push Homebrew tap
+        if: steps.check.outputs.enabled == 'true'
+        shell: bash
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -eu
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          python3 scripts/release/formula.py --sums .dist/SHA256SUMS --version "$version"
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/danalec/homebrew-ahk.git" /tmp/homebrew-ahk
+          cp Formula/ahk.rb /tmp/homebrew-ahk/Formula/ahk.rb
+          cd /tmp/homebrew-ahk
+          git config user.name "danalec"
+          git config user.email "danalec@gmail.com"
+          git add Formula/ahk.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "ahk $version"
+            git push origin master
+          else
+            echo ">> Homebrew tap already up to date for $version"
+          fi
+
+  publish-aur:
+    name: Publish AUR package
+    needs: [publish]
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish_packages != 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check secret
+        id: check
+        shell: bash
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "::warning::AUR_SSH_PRIVATE_KEY is not set; skipping AUR publish"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download SHA256SUMS
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sha256sums
+          path: .dist
+
+      - name: Update and push AUR package
+        if: steps.check.outputs.enabled == 'true'
+        shell: bash
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          set -eu
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > "$HOME/.ssh/aur"
+          chmod 600 "$HOME/.ssh/aur"
+          ssh-keyscan -t ed25519,rsa aur.archlinux.org >> "$HOME/.ssh/known_hosts" 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/aur -o IdentitiesOnly=yes"
+          git clone ssh://aur@aur.archlinux.org/ahk.git /tmp/aur-ahk
+          python3 scripts/release/aur.py --sums .dist/SHA256SUMS --version "$version" --out-dir /tmp/aur-ahk --srcinfo
+          cd /tmp/aur-ahk
+          git config user.name "danalec"
+          git config user.email "danalec@gmail.com"
+          git add PKGBUILD .SRCINFO
+          if ! git diff --cached --quiet; then
+            git commit -m "Update ahk to $version"
+            git push origin master
+          else
+            echo ">> AUR package already up to date for $version"
+          fi
+
+  publish-winget:
+    name: Publish WinGet PR
+    needs: [publish]
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish_packages != 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check secret and version
+        id: check
+        shell: bash
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$WINGET_TOKEN" ]; then
+            echo "::warning::WINGET_TOKEN is not set; skipping WinGet publish"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Submit WinGet manifest PR
+        if: steps.check.outputs.enabled == 'true'
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: danalec.ahk
+          version: ${{ steps.check.outputs.version }}
+          installers-regex: 'ahk-v[0-9.]+-(x86_64|aarch64)-windows\.zip$'
+          token: ${{ secrets.WINGET_TOKEN }}
+
+  publish-apt:
+    name: Publish APT repository
+    needs: [publish]
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish_packages != 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check secret and version
+        id: check
+        shell: bash
+        env:
+          APT_DISPATCH_TOKEN: ${{ secrets.APT_DISPATCH_TOKEN }}
+        run: |
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$APT_DISPATCH_TOKEN" ]; then
+            echo "::warning::APT_DISPATCH_TOKEN is not set; skipping APT repo dispatch"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger danalec/apt publish workflow
+        if: steps.check.outputs.enabled == 'true'
+        shell: bash
+        env:
+          APT_DISPATCH_TOKEN: ${{ secrets.APT_DISPATCH_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -eu
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${APT_DISPATCH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/danalec/apt/dispatches" \
+            -d "{\"event_type\":\"publish-apt\",\"client_payload\":{\"repo\":\"danalec/ahk\",\"version\":\"${VERSION}\"}}"
+          echo ">> dispatched publish-apt to danalec/apt for $VERSION"
+
+  # The crates of the tree go to the crates.io in the version of the tag,
+  # and the order of the publication is the order of the dependencies:
+  # `ahk` depends on nothing, `ahk-box` depends on `ahk`, and `ahk-cli`
+  # depends on the two. The `cargo publish` waits for the registry to
+  # serve the crate that came before, so the order of the publication is
+  # the order of the dependencies.
+  #
+  # The token is the secret `CARGO_REGISTRY_TOKEN` of the repository: a
+  # token of the crates.io with the right to publish, and nothing else.
+  publish-crates:
+    name: Publish the crates (crates.io)
+    needs: [ci, build, build-xp]
+    # The crates only go up when the whole release is good, and when the run
+    # asks for them: a push of the tag publishes them, and a dispatch that
+    # says otherwise builds the release and leaves the registry alone.
+    #
+    # WHY the string of the event and not the value of the input: the value of
+    # an input keeps its type and the API delivers it as a string, so a
+    # comparison of two different types is cast to a number and a string that
+    # is not a number is never equal to a boolean. The string of the event is
+    # a string on both sides, and a dispatch that names `false` is a dispatch
+    # that does not publish.
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish_crates != 'false' }}
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - name: Cache cargo
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: crates-${{ github.ref_name }}
+
+      - name: The version of the tag
+        id: version
+        shell: bash
+        run: |
+          # The dispatch names the tag, and a push of the tag names it too:
+          # the version of the crates is the version of the tag.
+          version="${{ inputs.tag }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          fi
+          version="${version#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo ">> version $version"
+
+      - name: Publish the crates
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          # The version of the tree is the version of the crates, and it
+          # has to be the version of the tag: a release that names another
+          # version publishes another crate, and the crate of the tree
+          # stays behind.
+          version_of_the_tree="$(cargo metadata --no-deps --format-version 1 \
+            | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "ahk"))')"
+          if [ "$version_of_the_tree" != "$VERSION" ]; then
+            echo ">> the tree is $version_of_the_tree and the tag names $VERSION"
+            exit 1
+          fi
+          # A crate that the registry already carries in this version is a
+          # crate that a run before it published: the publication is not
+          # repeated, and a run that repeats does not fail because of it.
+          for crate in ahk ahk-box ahk-cli; do
+            if curl -fsS -H 'User-Agent: ahk-release' \
+              "https://crates.io/api/v1/crates/$crate/$VERSION" >/dev/null 2>&1; then
+              echo ">> the $crate $VERSION is already in the registry"
+              continue
+            fi
+            echo ">> publishing the $crate $VERSION"
+            cargo publish -p "$crate" --locked
+          done

@@ -1,0 +1,8 @@
+version=2.0-beta.1
+p1=9006672 p2=9387200
+p1_again=9006672 p2_again=9387200
+rebuilt -> type=Object isobject=1
+rebuilt_read=1 orig=1 through_c=1
+rebuilt_same_as_c=0
+p1_of_plain -> type=Integer value=30118294961324108
+end

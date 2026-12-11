@@ -1,0 +1,124 @@
+{
+  "probe": "smoke-h1-unknown.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\smoke-h1-unknown.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-43360-2dcd8957",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 38520,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5699,
+    "mean_interval_ms": 2.66,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 20384730,
+        "pid": 38520,
+        "class": "#32770",
+        "title": "smoke-h1-unknown.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error:  Call to nonexistent function.\n\nSpecifically: NoSuchFunctionHere()\n\n\tLine#\n\t005: out := A_ScriptDir \"\\smoke-h1-unknown.txt\"\n\t006: FileDelete,%out%\n\t007: FileAppend,before the call\n,%out%\n--->\t008: x := NoSuchFunctionHere()\n\t009: FileAppend,after the call\n,%out%\n\t010: ExitApp\n\t011: Exit\n\nThe program will exit."
+        ],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 12389300,
+        "pid": 38520,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 10814866,
+        "pid": 38520,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 26544986,
+        "pid": 38520,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 2166198,
+        "pid": 38520,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 6032568,
+        "pid": 38520,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 1904096,
+        "pid": 38520,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 12584954,
+        "pid": 38520,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 15469396,
+        "pid": 38520,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      }
+    ]
+  },
+  "violations": []
+}

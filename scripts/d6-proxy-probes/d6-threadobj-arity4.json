@@ -1,0 +1,200 @@
+{
+  "probe": "d6-threadobj-arity4.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-threadobj-arity4.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 12000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-35732-35eb86d7",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 37184,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 4550,
+    "mean_interval_ms": 2.675,
+    "baseline_windows": 383,
+    "max_windows": 385,
+    "new_windows": [
+      {
+        "hwnd": 18877294,
+        "pid": 41576,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 4682.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2491788,
+        "pid": 41576,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 4682.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2557324,
+        "pid": 5104,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 7475.7,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 18942830,
+        "pid": 5104,
+        "class": "Cua.AgentCursorOverlay",
+        "title": "Cua.AgentCursorOverlay.default",
+        "visible": true,
+        "at_ms": 7486.2,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": [
+      {
+        "at_ms": 6427.5,
+        "from": 67734,
+        "to": 0,
+        "pid": 0,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 6430.0,
+        "from": 0,
+        "to": 131500,
+        "pid": 6456,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 7890.7,
+        "from": 131500,
+        "to": 0,
+        "pid": 0,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 7893.2,
+        "from": 0,
+        "to": 67734,
+        "pid": 27896,
+        "of_the_probe": false
+      }
+    ]
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 2490538,
+        "pid": 37184,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-threadobj-arity4.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 21234084,
+        "pid": 37184,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 2425866,
+        "pid": 37184,
+        "class": "#32770",
+        "title": "d6-threadobj-arity4.ahk",
+        "visible": false,
+        "children": [
+          "&Yes",
+          "&No",
+          "Error:  Too many parameters passed to function.\n\nSpecifically: ThreadObj.Call\n\n\tLine#\n\t006: out := A_ScriptDir \"\\d6-threadobj-arity4.txt\"\n\t007: If FileExist(out)\n\t008: FileDelete(out)\n\t009: {\n\t009: Return FileAppend(s \"\n\", out)\n\t009: }\n\t011: log(\"main: before the call of four arguments\")\n--->\t012: t := ThreadObj(\"FileAppend(\"x\", \"*\")\", \"\", \"The Title\", \"one more\")\n\t013: log(\"main: after the call o"
+        ],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 7669308,
+        "pid": 37184,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 4263254,
+        "pid": 37184,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 15011054,
+        "pid": 37184,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 13634296,
+        "pid": 37184,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 14158982,
+        "pid": 37184,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.3
+      },
+      {
+        "hwnd": 6294838,
+        "pid": 37184,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.3
+      },
+      {
+        "hwnd": 1967110,
+        "pid": 37184,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      }
+    ]
+  },
+  "violations": []
+}

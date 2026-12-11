@@ -1,0 +1,8 @@
+main: before
+main: isobject=yes
+main: t.FuncPtr(f) -> 10844920 isobject=0
+main: t.FuncPtr(nofunc) -> 0
+main: t.LabelPtr(mylabel) -> 10856576
+main: t.LabelPtr(nolabel) -> 0
+main: the call of the pointer failed -> This value of type "Integer" has no method named "Call".
+main: the call of one argument took 16 ms and isobject=yes

@@ -1,0 +1,4 @@
+version=2.0-beta.1
+pointers obj=9004592 cs=9383648 same_cs=1
+turns=10 overlaps=0
+end

@@ -1,0 +1,14 @@
+ucp-s-nbsp|TAKEN|pos=1
+ucp-s-tab|TAKEN|pos=1
+ucp-s-vt|TAKEN|pos=0
+s-vt|TAKEN|pos=0
+v-vt|TAKEN|pos=1
+v-space|TAKEN|pos=0
+v-2028|TAKEN|pos=1
+xan-mark|TAKEN|pos=0
+xps|TAKEN|pos=1
+xwd|TAKEN|pos=1
+xwd-a|TAKEN|pos=1
+grp-property|TAKEN|pos=1
+ucp-w-class|TAKEN|pos=1
+prop-in-class-range|TAKEN|pos=1

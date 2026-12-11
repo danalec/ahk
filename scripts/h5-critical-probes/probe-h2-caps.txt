@@ -1,0 +1,9 @@
+version=2.0-beta.1
+EnterCriticalSection: read failed -> Variable not found.
+LeaveCriticalSection: read failed -> Variable not found.
+TryEnterCriticalSection: read failed -> Variable not found.
+InitializeCriticalSection: read failed -> Variable not found.
+DeleteCriticalSection: read failed -> Variable not found.
+ObjPtr: read -> type=Func
+TlsThread: read failed -> Variable not found.
+NewThread: read failed -> Variable not found.

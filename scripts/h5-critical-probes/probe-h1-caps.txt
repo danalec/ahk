@@ -1,0 +1,9 @@
+version=1.1.37.02
+EnterCriticalSection: isfunc=0
+LeaveCriticalSection: isfunc=0
+TryEnterCriticalSection: isfunc=0
+InitializeCriticalSection: isfunc=0
+DeleteCriticalSection: isfunc=0
+ObjPtr: isfunc=0
+TlsThread: isfunc=0
+AhkThread: isfunc=0

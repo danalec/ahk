@@ -1,0 +1,6 @@
+loaded
+message -> This variable has not been assigned a value.
+what -> SplashImage
+extra -> 
+file -> C:\Users\danalec\Documents\src\ahk-project\ahk\.worktrees\feat-contract-rows\scripts\contract-close-probes\tree-h2-splashimage-form-error.ahk
+line -> 9
