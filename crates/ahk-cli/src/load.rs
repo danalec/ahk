@@ -25,7 +25,7 @@
 use std::path::{Path, PathBuf};
 
 use ahk::dialect::{self, Dialect};
-use ahk::lexer::{MergedLines, Token, tokenize_with_lines};
+use ahk::lexer::tokenize_with_lines;
 
 use crate::includes;
 use crate::modules;
@@ -134,7 +134,7 @@ pub fn the_load(
     // The tokens of the source come with it: the source is read once, and
     // the parse of the whole script reads the tokens of it instead of
     // reading the source again.
-    let (source, lexed) = if dialect.is_the_v1() {
+    let (source, prepared) = if dialect.is_the_v1() {
         include_the_function_libraries(
             source,
             base,
@@ -145,10 +145,8 @@ pub fn the_load(
         (source, None)
     };
 
-    let statements = match lexed {
-        Some((tokens, merged_lines)) => ahk::Parser::with_dialect(&source, tokens, dialect)
-            .with_merged_lines(merged_lines)
-            .parse_script(),
+    let statements = match prepared {
+        Some(prepared) => prepared.finish(),
         None => ahk::parse_with(&source, dialect),
     }
     .map_err(|error| Refusal {
@@ -240,22 +238,28 @@ fn include_the_function_libraries(
     base: &Path,
     dialect: &'static dyn Dialect,
     mut line_meta: Option<(&mut includes::LineFileSpans, &mut includes::LineOriginMap)>,
-) -> (String, Option<(Vec<Token>, MergedLines)>) {
+) -> (String, Option<ahk::parser::PreparedV1Parse>) {
     let script_dir = includes::absolute_dir(base);
-    let mut seen: Vec<PathBuf> = Vec::new();
+    let lib_roots = includes::the_library_roots(&script_dir);
+    let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
+    let mut source_newlines = if line_meta.is_some() {
+        source.bytes().filter(|&b| b == b'\n').count() as u32
+    } else {
+        0
+    };
     for _ in 0..64 {
         // The names the script calls but does not define. The source is
-        // lexed once here, and the tokens of it are the ones of the parse
-        // of the whole script.
-        let (missing, lexed) = match tokenize_with_lines(&source, dialect) {
+        // lexed and parsed once here, and the prepared parse state is reused
+        // when no more libraries are needed.
+        let (missing, prepared) = match tokenize_with_lines(&source, dialect) {
             Ok((lexed, merged_lines)) => {
-                let (missing, lexed) = ahk::parser::the_undefined_functions_of_the_tokens_with_lines(
+                let (missing, prepared) = ahk::parser::prepare_v1_with_lines(
                     &source,
                     lexed,
-                    merged_lines.clone(),
+                    merged_lines,
                     dialect,
                 );
-                (missing, Some((lexed, merged_lines)))
+                (missing, Some(prepared))
             }
             // The source does not lex: there is no name to look for, and
             // the parse of the whole script is the one that says so.
@@ -263,15 +267,15 @@ fn include_the_function_libraries(
         };
         let mut added = false;
         for name in missing {
-            let Some(path) = includes::find_library(&name, &script_dir) else {
+            let Some(path) = includes::find_library_in_roots(&name, &lib_roots) else {
                 continue;
             };
             let canon = path.canonicalize().unwrap_or_else(|_| path.clone());
             if seen.contains(&canon) {
                 continue;
             }
-            seen.push(canon);
             let Ok(text) = includes::read_script_file(&path) else {
+                seen.insert(canon);
                 continue;
             };
             let directory = path.parent().unwrap_or(Path::new(".")).to_path_buf();
@@ -284,11 +288,12 @@ fn include_the_function_libraries(
             )
             .unwrap_or_else(|_| (text, Vec::new(), Vec::new()));
             source.push('\n');
+            source_newlines += 1;
             if let Some((ref mut line_files, ref mut line_origins)) = line_meta {
-                let offset = source.bytes().filter(|&b| b == b'\n').count() as u32;
-                let added_lines = resolved.bytes().filter(|&b| b == b'\n').count() as u32 + 1;
-                let clean_path =
-                    includes::clean_origin_path(&path.canonicalize().unwrap_or_else(|_| path.clone()));
+                let offset = source_newlines;
+                let resolved_newlines = resolved.bytes().filter(|&b| b == b'\n').count() as u32;
+                let added_lines = resolved_newlines + 1;
+                let clean_path = includes::clean_origin_path(&canon);
                 for (s, e, p) in lib_spans {
                     line_files.push((s + offset, e + offset, p));
                 }
@@ -296,17 +301,18 @@ fn include_the_function_libraries(
                 for (s, e, orig, p) in lib_origins {
                     line_origins.push((s + offset, e + offset, orig, p));
                 }
+                source_newlines += resolved_newlines;
             }
+            seen.insert(canon);
             source.push_str(&resolved);
             added = true;
         }
         if !added {
-            // The source is the one the tokens are of.
-            return (source, lexed);
+            // The source is the one the prepared parse was built from.
+            return (source, prepared);
         }
     }
-    // The loop ended with the source changed: the tokens are of the source
-    // before the last library, and the parse of the whole script reads the
-    // source again.
+    // The loop ended with the source changed: the parse of the whole script
+    // reads the source again.
     (source, None)
 }

@@ -893,14 +893,14 @@ pub fn read_script_file(path: &Path) -> Result<String, String> {
         }
     }
     let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    Ok(decode_script_bytes(&bytes))
+    Ok(decode_script_bytes(bytes))
 }
 
 /// The bytes of a script as text: UTF-8 or UTF-16 when a BOM says so, and
 /// otherwise UTF-8 first, the ANSI code page second. Standalone `\r` line
 /// endings are normalized to `\n` so files using CR-only endings keep lines
 /// separated cleanly.
-fn decode_script_bytes(bytes: &[u8]) -> String {
+fn decode_script_bytes(bytes: Vec<u8>) -> String {
     let mut text = if let Some(rest) = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
         String::from_utf8_lossy(rest).into_owned()
     } else if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
@@ -908,20 +908,41 @@ fn decode_script_bytes(bytes: &[u8]) -> String {
     } else if let Some(rest) = bytes.strip_prefix(&[0xFE, 0xFF]) {
         decode_utf16(rest, false)
     } else {
-        match std::str::from_utf8(bytes) {
-            Ok(text) => text.to_string(),
-            Err(_) => decode_ansi(bytes),
+        match String::from_utf8(bytes) {
+            Ok(text) => text,
+            Err(err) => decode_ansi(err.as_bytes()),
         }
     };
     // Official AutoHotkey treats script buffers as NUL-terminated text.
-    if let Some(nul) = text.find('\0') {
+    if let Some(nul) = text.as_bytes().iter().position(|&b| b == 0) {
         text.truncate(nul);
     }
-    if text.contains('\r') {
-        text.replace("\r\n", "\n").replace('\r', "\n")
-    } else {
-        text
+    if text.as_bytes().contains(&b'\r') {
+        // SAFETY: '\r' (0x0D) and '\n' (0x0A) are single-byte ASCII and never
+        // appear inside multibyte UTF-8 sequences, so replacing "\r\n" and
+        // standalone '\r' with '\n' preserves UTF-8 validity.
+        let vec = unsafe { text.as_mut_vec() };
+        let len = vec.len();
+        let mut r = 0usize;
+        let mut w = 0usize;
+        while r < len {
+            let b = vec[r];
+            if b == b'\r' {
+                vec[w] = b'\n';
+                w += 1;
+                if r + 1 < len && vec[r + 1] == b'\n' {
+                    r += 2;
+                    continue;
+                }
+            } else {
+                vec[w] = b;
+                w += 1;
+            }
+            r += 1;
+        }
+        vec.truncate(w);
     }
+    text
 }
 
 /// UTF-16 as text, little or big endian, an unpaired surrogate replaced.
@@ -1117,7 +1138,7 @@ fn expand_include_vars(path: &str, script_dir: &Path, line_file: &str) -> String
 ///
 /// Measured on the binary of the v2.0.33: the three folders are the ones
 /// that the official searches, in this order.
-pub fn find_library(name: &str, script_dir: &Path) -> Option<PathBuf> {
+pub fn the_library_roots(script_dir: &Path) -> Vec<PathBuf> {
     let mut roots = vec![script_dir.join("Lib")];
     if let Some(target) = resolve_lib_lnk(&script_dir.join("Lib.lnk")) {
         roots.push(target);
@@ -1137,6 +1158,11 @@ pub fn find_library(name: &str, script_dir: &Path) -> Option<PathBuf> {
             roots.push(target);
         }
     }
+    roots
+}
+
+/// Find a library file inside precomputed library root directories.
+pub fn find_library_in_roots(name: &str, roots: &[PathBuf]) -> Option<PathBuf> {
     let (library, function) = match name.split_once('\\') {
         Some((library, function)) => (library, Some(function)),
         None => (name, None),
@@ -1165,6 +1191,11 @@ pub fn find_library(name: &str, script_dir: &Path) -> Option<PathBuf> {
         }
     }
     None
+}
+
+pub fn find_library(name: &str, script_dir: &Path) -> Option<PathBuf> {
+    let roots = the_library_roots(script_dir);
+    find_library_in_roots(name, &roots)
 }
 
 /// Resolve an AHK_H `Lib.lnk` shortcut file into a target directory path.
@@ -1353,7 +1384,7 @@ mod tests {
 
     #[test]
     fn decode_script_bytes_truncates_at_nul() {
-        let bytes = b"x := 1\n\0\0garbage syntax (((";
+        let bytes = b"x := 1\n\0\0garbage syntax (((".to_vec();
         assert_eq!(super::decode_script_bytes(bytes), "x := 1\n");
     }
 

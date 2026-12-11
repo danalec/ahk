@@ -58,11 +58,7 @@ fn the_process_is_aware_of_the_dpi() {
     });
 }
 
-/// The pixels of a region of the screen.
-///
-/// The answer is the picture of the tree: three bytes for every pixel,
-/// the red first.
-pub fn the_picture_of(x: i64, y: i64, width: i64, height: i64) -> Result<Picture, String> {
+fn capture_bgra(x: i64, y: i64, width: i64, height: i64) -> Result<(Vec<u8>, usize, usize), String> {
     the_process_is_aware_of_the_dpi();
     if width <= 0 || height <= 0 {
         return Err("the region of the screen has no size.".to_string());
@@ -133,20 +129,65 @@ pub fn the_picture_of(x: i64, y: i64, width: i64, height: i64) -> Result<Picture
         if read == 0 {
             return Err("the machine did not read the pixels of the screen.".to_string());
         }
-        // The bits of the machine are blue, green and red, and the
-        // picture of the tree is red, green and blue.
-        let mut pixels = Vec::with_capacity(bits.len() / 4 * 3);
-        for pixel in bits.as_chunks::<4>().0 {
-            pixels.push(pixel[2]);
-            pixels.push(pixel[1]);
-            pixels.push(pixel[0]);
-        }
-        Ok(Picture {
-            pixels,
-            width: width as usize,
-            height: height as usize,
-        })
+        Ok((bits, width as usize, height as usize))
     }
+}
+
+/// The pixels of a region of the screen.
+///
+/// The answer is the picture of the tree: three bytes for every pixel,
+/// the red first.
+pub fn the_picture_of(x: i64, y: i64, width: i64, height: i64) -> Result<Picture, String> {
+    let (bits, w, h) = capture_bgra(x, y, width, height)?;
+    // The bits of the machine are blue, green and red, and the
+    // picture of the tree is red, green and blue.
+    let mut pixels = Vec::with_capacity(bits.len() / 4 * 3);
+    for pixel in bits.as_chunks::<4>().0 {
+        pixels.push(pixel[2]);
+        pixels.push(pixel[1]);
+        pixels.push(pixel[0]);
+    }
+    Ok(Picture {
+        pixels,
+        width: w,
+        height: h,
+    })
+}
+
+/// Direct BGRA pixel search in a screen region without converting the full
+/// capture to a 24-bit RGB `Picture`.
+pub fn pixel_search(
+    x: i64,
+    y: i64,
+    width: i64,
+    height: i64,
+    target: [u8; 3],
+    variation: i64,
+) -> Result<Option<(i64, i64)>, String> {
+    let (bits, w, _h) = capture_bgra(x, y, width, height)?;
+    let variation = variation.clamp(0, 255) as i32;
+    let [tr, tg, tb] = target;
+    if variation == 0 {
+        for (idx, pixel) in bits.as_chunks::<4>().0.iter().enumerate() {
+            if pixel[2] == tr && pixel[1] == tg && pixel[0] == tb {
+                let py = (idx / w) as i64;
+                let px = (idx % w) as i64;
+                return Ok(Some((px, py)));
+            }
+        }
+        return Ok(None);
+    }
+    for (idx, pixel) in bits.as_chunks::<4>().0.iter().enumerate() {
+        if (pixel[2] as i32 - tr as i32).abs() <= variation
+            && (pixel[1] as i32 - tg as i32).abs() <= variation
+            && (pixel[0] as i32 - tb as i32).abs() <= variation
+        {
+            let py = (idx / w) as i64;
+            let px = (idx % w) as i64;
+            return Ok(Some((px, py)));
+        }
+    }
+    Ok(None)
 }
 
 /// A region of the screen is written as a picture of a file.

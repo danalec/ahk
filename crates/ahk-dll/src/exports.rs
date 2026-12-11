@@ -862,7 +862,6 @@ unsafe fn the_text_of_an_argument(export: &'static str, pointer: *const u16) -> 
     if pointer.is_null() {
         return None;
     }
-    let mut units = Vec::new();
     let mut at = 0usize;
     loop {
         if at >= THE_UNITS_OF_A_TEXT {
@@ -874,14 +873,14 @@ unsafe fn the_text_of_an_argument(export: &'static str, pointer: *const u16) -> 
         }
         // SAFETY: the caller keeps the text alive for the length of the call,
         // and the terminator ends it.
-        let unit = unsafe { *pointer.add(at) };
-        if unit == 0 {
+        if unsafe { *pointer.add(at) } == 0 {
             break;
         }
-        units.push(unit);
         at += 1;
     }
-    Some(String::from_utf16_lossy(&units))
+    // SAFETY: `pointer` points to at least `at` valid `u16` units before NUL.
+    let units = unsafe { std::slice::from_raw_parts(pointer, at) };
+    Some(String::from_utf16_lossy(units))
 }
 
 /// The ten parameters of a call, as the exports carry them: a parameter that

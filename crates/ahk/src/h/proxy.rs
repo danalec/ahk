@@ -496,7 +496,7 @@ pub(crate) fn read(
 pub(crate) fn write(
     target: &Value,
     name: &str,
-    value: Value,
+    value: &Value,
     rt: &mut Runtime<'_>,
     line: u32,
 ) -> Option<Result<(), RuntimeFailure>> {
@@ -507,15 +507,16 @@ pub(crate) fn write(
         };
         if is_the_own_record(rt, &thread) {
             return Some(
-                serve_a_shared(rt, &thread, place, name, Some(&value), None)
+                serve_a_shared(rt, &thread, place, name, Some(value), None)
                     .map(|_| ())
                     .map_err(|reason| the_failure(reason, line)),
             );
         }
+        let cloned = value.clone();
         ask(&thread, |reply| crate::h::threads::live::TheAsk::Shared {
             place,
             name: name.to_string(),
-            write: Some(value),
+            write: Some(cloned),
             values: None,
             reply: Some(reply),
         })
@@ -523,14 +524,15 @@ pub(crate) fn write(
         let thread = the_record_of(kind, token)?;
         if is_the_own_record(rt, &thread) {
             return Some(
-                write_a_global_of_the_script(rt, name, &value)
+                write_a_global_of_the_script(rt, name, value)
                     .map(|_| ())
                     .map_err(|reason| the_failure(reason, line)),
             );
         }
+        let cloned = value.clone();
         ask(&thread, |reply| crate::h::threads::live::TheAsk::Global {
             name: name.to_string(),
-            write: Some(value),
+            write: Some(cloned),
             reply: Some(reply),
         })
     };

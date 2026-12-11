@@ -163,11 +163,16 @@ pub(crate) fn construct_with_holes(
 /// The array of the items: for the values that cross a thread and come
 /// back as an array of the script.
 pub(crate) fn of_items(items: Vec<Value>) -> Value {
-    let array = crate::classes::object_with("array", vec![(STATE, new_state(Vec::new(), 0))]);
+    let mut elements = Vec::with_capacity(items.len());
     for value in items {
-        push_value(&array, value);
+        elements.push(if matches!(value, Value::Unset | Value::Skipped) {
+            crate::runtime::the_mark_of_a_value_without_one()
+        } else {
+            value
+        });
     }
-    array
+    let cap = elements.len() as i64;
+    crate::classes::object_with("array", vec![(STATE, new_state(elements, cap))])
 }
 
 /// A method of an `Array`.

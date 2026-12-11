@@ -143,8 +143,23 @@ pub fn the_failure_of(answer: BOOL) -> Result<(), String> {
 /// XP refuses the program before the first line of it runs. The name of
 /// the function is asked to the DLL at the time of the call, and the
 /// program answers that the function is not there.
+pub(crate) fn debug_callback_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("AHK_DEBUG_CALLBACK").is_some())
+}
+
 pub fn the_symbol_of(dll: &str, name: &str) -> Option<*const core::ffi::c_void> {
-    unsafe {
+    type CacheMap = std::collections::HashMap<(String, String), Option<usize>>;
+    static SYMBOLS: std::sync::OnceLock<std::sync::Mutex<CacheMap>> =
+        std::sync::OnceLock::new();
+    let key = (dll.to_ascii_lowercase(), name.to_string());
+    let cache = SYMBOLS.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    if let Ok(guard) = cache.lock()
+        && let Some(cached) = guard.get(&key)
+    {
+        return cached.map(|addr| addr as *const core::ffi::c_void);
+    }
+    let resolved = unsafe {
         let mut module = GetModuleHandleW(Wide::of(dll).as_ptr());
         if module.is_null() {
             // The DLL that the program has not loaded yet: the machine
@@ -153,15 +168,19 @@ pub fn the_symbol_of(dll: &str, name: &str) -> Option<*const core::ffi::c_void> 
             module = LoadLibraryW(Wide::of(dll).as_ptr());
         }
         if module.is_null() {
-            return None;
+            None
+        } else {
+            // The name that the `GetProcAddress` asks ends in zero: the `&str`
+            // of the tree does not end, and the name without the zero is
+            // another name.
+            let cname = std::ffi::CString::new(name).ok()?;
+            GetProcAddress(module, cname.as_ptr() as *const u8).map(|symbol| symbol as usize)
         }
-        // The name that the `GetProcAddress` asks ends in zero: the `&str`
-        // of the tree does not end, and the name without the zero is
-        // another name.
-        let name = std::ffi::CString::new(name).ok()?;
-        GetProcAddress(module, name.as_ptr() as *const u8)
-            .map(|symbol| symbol as *const core::ffi::c_void)
+    };
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert(key, resolved);
     }
+    resolved.map(|addr| addr as *const core::ffi::c_void)
 }
 
 #[cfg(test)]

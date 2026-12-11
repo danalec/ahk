@@ -6,6 +6,7 @@
 //! variable name answers the address of its memory, and an expression
 //! answers the number that is the address.
 
+use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
@@ -564,7 +565,7 @@ pub(crate) fn str_put(
     if let Some(reference) = variable {
         let full = rt.the_bytes_of_variable_memory(&reference);
         let text = the_text_of(full.as_deref().unwrap_or(&bytes), encoding, None);
-        rt.write_reference(&Value::Reference(reference), Value::Text(text.into()));
+        rt.write_reference(&Value::Reference(Box::new(reference)), Value::Text(text.into()));
     }
     let _ = line;
     Ok(Value::Int(units as i64))

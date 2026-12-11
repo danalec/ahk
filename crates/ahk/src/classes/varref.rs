@@ -7,6 +7,7 @@
 //! tree makes it a reference with the empty name, and the three places
 //! that read, write and unset a reference know the empty name.
 
+use alloc::boxed::Box;
 use alloc::string::String;
 
 use crate::runtime::{Reference, Runtime, RuntimeFailure, Scope, Value};
@@ -23,13 +24,13 @@ pub(crate) fn property(
         return None;
     }
     match name.to_lowercase().as_str() {
-        "empty" => Some(Ok(Value::Reference(Reference {
+        "empty" => Some(Ok(Value::Reference(Box::new(Reference {
             name: String::new(),
             scope: Scope::Global,
             alias: true,
             owner: None,
             scope_cell: None,
-        }))),
+        })))),
         _ => None,
     }
 }

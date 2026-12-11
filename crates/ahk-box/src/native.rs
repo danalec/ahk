@@ -961,6 +961,15 @@ fn the_sonames_of_the_library(library: &str) -> Vec<String> {
     if library.is_empty() || library.contains('/') || library.contains('.') {
         return Vec::new();
     }
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<String, Vec<String>>>,
+    > = std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    if let Ok(guard) = cache.lock()
+        && let Some(cached) = guard.get(library)
+    {
+        return cached.clone();
+    }
     let prefix = format!("lib{library}.so.");
     let plain = format!("{library}.so.");
     let mut found: Vec<String> = Vec::new();
@@ -980,6 +989,9 @@ fn the_sonames_of_the_library(library: &str) -> Vec<String> {
                 found.push(shape);
             }
         }
+    }
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert(library.to_string(), found.clone());
     }
     found
 }
@@ -1211,10 +1223,10 @@ impl Libraries {
         // A library that is not loaded yet is loaded now.
         let handle =
             load_the_library(library).ok_or_else(|| NativeFailure::no_library("Failed to load DLL."))?;
-        // The libraries that are loaded are part of the answer of a call
-        // that names no library: the cache of those is emptied.
-        self.standard.clear();
         if what == TheLibrary::Kept {
+            // The kept libraries participate in unqualified symbol lookups:
+            // reset the standard cache so subsequent lookups see the new library.
+            self.standard.clear();
             self.loaded.push((library.to_string(), handle));
             let address = self.the_address_in_the_library(handle, function, TheLibrary::Kept)?;
             return Ok((address, None));
@@ -1429,16 +1441,30 @@ pub mod memory {
     /// The read stops at the end of the memory that can be read: a page
     /// that is not there is not read, and the answer holds the bytes of
     /// the pages that are.
+    fn mem_handle() -> Option<&'static std::fs::File> {
+        static MEM_FILE: std::sync::OnceLock<Option<std::fs::File>> = std::sync::OnceLock::new();
+        MEM_FILE
+            .get_or_init(|| {
+                std::fs::OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .open("/proc/self/mem")
+                    .ok()
+                    .or_else(|| std::fs::File::open("/proc/self/mem").ok())
+            })
+            .as_ref()
+    }
+
     pub fn read(address: u64, length: usize) -> Option<Vec<u8>> {
         if length == 0 {
             return Some(Vec::new());
         }
-        let file = std::fs::File::open("/proc/self/mem").ok()?;
-        let mut bytes: Vec<u8> = Vec::with_capacity(length);
+        let file = mem_handle()?;
+        let mut bytes: Vec<u8> = vec![0u8; length];
+        let mut filled = 0usize;
         let mut at = address;
-        while bytes.len() < length {
-            let mut chunk = vec![0u8; length - bytes.len()];
-            let read = match file.read_at(&mut chunk, at) {
+        while filled < length {
+            let read = match file.read_at(&mut bytes[filled..], at) {
                 Ok(read) => read,
                 // A page that is not there cannot be read, and the bytes
                 // that were read are the answer.
@@ -1447,11 +1473,15 @@ pub mod memory {
             if read == 0 {
                 break;
             }
-            chunk.truncate(read);
-            bytes.extend_from_slice(&chunk);
+            filled += read;
             at += read as u64;
         }
-        if bytes.is_empty() { None } else { Some(bytes) }
+        if filled == 0 {
+            None
+        } else {
+            bytes.truncate(filled);
+            Some(bytes)
+        }
     }
 
     /// Write bytes into the memory of the machine at an address.
@@ -1459,10 +1489,7 @@ pub mod memory {
         if bytes.is_empty() {
             return true;
         }
-        let Ok(file) = std::fs::OpenOptions::new()
-            .write(true)
-            .open("/proc/self/mem")
-        else {
+        let Some(file) = mem_handle() else {
             return false;
         };
         file.write_all_at(bytes, address).is_ok()
@@ -1676,30 +1703,36 @@ mod linux_fault_guard {
         ensure_installed();
         struct RestoreGuard {
             prev_active: bool,
-            prev_buf: [u64; 64],
+            prev_buf: Option<[u64; 64]>,
             prev_faulted: u32,
         }
         impl Drop for RestoreGuard {
             fn drop(&mut self) {
-                JMP_BUF.with(|buf| unsafe {
-                    (*buf.get()).0 = self.prev_buf;
-                });
+                if let Some(prev) = self.prev_buf {
+                    JMP_BUF.with(|buf| unsafe {
+                        (*buf.get()).0 = prev;
+                    });
+                }
                 FAULTED.with(|fl| fl.set(self.prev_faulted));
                 ACTIVE.with(|flag| flag.set(self.prev_active));
             }
         }
         let prev_active = ACTIVE.with(|flag| flag.replace(true));
         let prev_faulted = FAULTED.with(|fl| fl.replace(0));
-        let prev_buf = JMP_BUF.with(|buf| unsafe { (*buf.get()).0 });
+        let prev_buf = if prev_active {
+            Some(JMP_BUF.with(|buf| unsafe { (*buf.get()).0 }))
+        } else {
+            None
+        };
         let _restore = RestoreGuard {
             prev_active,
             prev_buf,
             prev_faulted,
         };
         let buf_ptr = JMP_BUF.with(|buf| buf.get() as *mut u64);
-        // `__sigsetjmp` MUST be invoked directly in the same stack frame that
-        // executes `f()` (never inside a helper closure that returns first).
-        let jumped = unsafe { __sigsetjmp(buf_ptr, 1) };
+        // `__sigsetjmp(..., 0)` skips saving/restoring the signal mask on every
+        // call since the installed handler uses `SA_NODEFER`.
+        let jumped = unsafe { __sigsetjmp(buf_ptr, 0) };
         if std::hint::black_box(jumped) != 0 {
             let code = FAULTED.with(|fl| fl.get());
             return Err(if code == 0 { ACCESS_VIOLATION } else { code });

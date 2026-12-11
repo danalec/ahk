@@ -2889,10 +2889,18 @@ impl ahk::desktop::Screen for LabDesktop {
         }
         #[cfg(not(target_os = "macos"))]
         {
-        let path = self.capture(x, y, 1, 1, &format!("ahk-pixel-{}.png", millis()))?;
-        let colour = read_pixel(&path)?;
-        let _ = std::fs::remove_file(&path);
-        Ok(colour)
+            if let Some(pic) = grim_capture_rgb((x, y, 1, 1))
+                && pic.pixels.len() >= 3
+            {
+                return Ok(format!(
+                    "#{:02x}{:02x}{:02x}",
+                    pic.pixels[0], pic.pixels[1], pic.pixels[2]
+                ));
+            }
+            let path = self.capture(x, y, 1, 1, &format!("ahk-pixel-{}.png", millis()))?;
+            let colour = read_pixel(&path)?;
+            let _ = std::fs::remove_file(&path);
+            Ok(colour)
         }
     }
     fn pixel_search(
@@ -2911,24 +2919,28 @@ impl ahk::desktop::Screen for LabDesktop {
         }
         #[cfg(not(target_os = "macos"))]
         {
-        let target = parse_colour(colour)?;
-        let (left, top) = (x1.min(x2), y1.min(y2));
-        let (right, bottom) = (x1.max(x2), y1.max(y2));
-        let width = right - left + 1;
-        let height = bottom - top + 1;
-        if width <= 0 || height <= 0 {
-            return Ok(None);
-        }
-        let path = self.capture(
-            left,
-            top,
-            width,
-            height,
-            &format!("ahk-search-{}.png", millis()),
-        )?;
-        let found = search_pixel(&path, target);
-        let _ = std::fs::remove_file(&path);
-        Ok(found.map(|(x, y)| (x + left, y + top)))
+            let target = parse_colour(colour)?;
+            let (left, top) = (x1.min(x2), y1.min(y2));
+            let (right, bottom) = (x1.max(x2), y1.max(y2));
+            let width = right - left + 1;
+            let height = bottom - top + 1;
+            if width <= 0 || height <= 0 {
+                return Ok(None);
+            }
+            if let Some(pic) = grim_capture_rgb((left, top, width, height)) {
+                let found = search_rgb_pixel(&pic.pixels, pic.width, target);
+                return Ok(found.map(|(x, y)| (x + left, y + top)));
+            }
+            let path = self.capture(
+                left,
+                top,
+                width,
+                height,
+                &format!("ahk-search-{}.png", millis()),
+            )?;
+            let found = search_pixel(&path, target);
+            let _ = std::fs::remove_file(&path);
+            Ok(found.map(|(x, y)| (x + left, y + top)))
         }
     }
 
@@ -11102,6 +11114,77 @@ fn read_pixel(path: &str) -> Result<String, String> {
         .colour_at(0, 0)
         .ok_or_else(|| "the capture is empty".to_string())?;
     Ok(format!("#{red:02x}{green:02x}{blue:02x}"))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn parse_ppm_p6(bytes: &[u8]) -> Option<crate::pictures::Picture> {
+    if !bytes.starts_with(b"P6") {
+        return None;
+    }
+    let mut pos = 2usize;
+    let mut next_token = || -> Option<usize> {
+        while pos < bytes.len() {
+            let b = bytes[pos];
+            if b.is_ascii_whitespace() {
+                pos += 1;
+            } else if b == b'#' {
+                while pos < bytes.len() && bytes[pos] != b'\n' {
+                    pos += 1;
+                }
+            } else {
+                break;
+            }
+        }
+        let start = pos;
+        while pos < bytes.len() && bytes[pos].is_ascii_digit() {
+            pos += 1;
+        }
+        if start == pos {
+            return None;
+        }
+        std::str::from_utf8(&bytes[start..pos]).ok()?.parse().ok()
+    };
+    let width = next_token()?;
+    let height = next_token()?;
+    let maxval = next_token()?;
+    if maxval != 255 || !bytes.get(pos).is_some_and(u8::is_ascii_whitespace) {
+        return None;
+    }
+    pos += 1;
+    let needed = width.checked_mul(height)?.checked_mul(3)?;
+    let data = bytes.get(pos..pos.checked_add(needed)?)?;
+    Some(crate::pictures::Picture {
+        pixels: data.to_vec(),
+        width,
+        height,
+    })
+}
+
+/// Capture a region via `grim -t ppm -` directly in memory without touching disk.
+#[cfg(not(target_os = "macos"))]
+fn grim_capture_rgb(region: (i64, i64, i64, i64)) -> Option<crate::pictures::Picture> {
+    let (x, y, w, h) = region;
+    let out = Command::new("grim")
+        .args(["-t", "ppm", "-g", &format!("{x},{y} {w}x{h}"), "-"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    parse_ppm_p6(&out.stdout)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn search_rgb_pixel(pixels: &[u8], width: usize, target: [u8; 3]) -> Option<(i64, i64)> {
+    if width == 0 {
+        return None;
+    }
+    for (idx, chunk) in pixels.as_chunks::<3>().0.iter().enumerate() {
+        if *chunk == target {
+            return Some(((idx % width) as i64, (idx / width) as i64));
+        }
+    }
+    None
 }
 
 /// Find a colour in an image; the position is relative to the image.

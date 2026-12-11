@@ -301,14 +301,14 @@ pub(crate) fn the_memory(
                     .map(|value| value.to_text())
                     .unwrap_or_default();
                 return Ok((
-                    TheMemory::Variable(reference.clone()),
+                    TheMemory::Variable((**reference).clone()),
                     the_bytes_of_a_text(&text),
                 ));
             }
             None => None,
         };
         let bytes = the_bytes_at(rt, address, length, name, line)?;
-        return Ok((TheMemory::Variable(reference.clone()), bytes));
+        return Ok((TheMemory::Variable((**reference).clone()), bytes));
     }
     let Some(address) = the_address_of(&value) else {
         return Err(fail(

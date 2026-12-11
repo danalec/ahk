@@ -182,6 +182,7 @@
 // kept whole for the phase that carries them.
 #![allow(dead_code)]
 
+use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
@@ -434,7 +435,7 @@ pub(crate) fn call_a_function(
 fn line_runs(line: &Node) -> bool {
     !matches!(
         line,
-        Node::FunctionDef { .. } | Node::Label { .. }
+        Node::FunctionDef(..) | Node::Label { .. }
     )
 }
 
@@ -599,7 +600,7 @@ pub(crate) fn the_answer_of_an_assign(name: &str) -> i64 {
 /// The name of the export is a text: a value of any other kind is its text.
 pub(crate) fn write_a_variable(rt: &mut Runtime<'_>, name: &Value, written: &Value) -> i64 {
     if let Some(handles::TheNamed::Variable(reference)) = handles::the_named_of(name) {
-        rt.write_reference(&Value::Reference(reference), written.clone());
+        rt.write_reference(&Value::Reference(Box::new(reference)), written.clone());
         return 0;
     }
     let text = name.to_text();
@@ -1548,6 +1549,7 @@ pub mod live {
         first: TheScript,
         dialect_name: &'static str,
     ) {
+        crate::runtime::enable_shared_cell_multithreading();
         thread.alive.store(true, Ordering::Relaxed);
         let dialect: &'static dyn crate::dialect::Dialect = match dialect_name {
             "h1" => crate::dialect::h1(),

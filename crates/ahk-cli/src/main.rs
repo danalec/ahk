@@ -607,9 +607,13 @@ fn main() -> std::process::ExitCode {
         } else {
             drop(runtime);
         }
-        let mut notes = report.notes.clone();
-        notes.extend(desktop.notes());
-        let payload = report::the_report(&report, &notes);
+        let payload = if is_debugging || is_error_stdout {
+            String::new()
+        } else {
+            let mut notes = report.notes.clone();
+            notes.extend(desktop.notes());
+            report::the_report(&report, &notes)
+        };
         (
             payload,
             report.console,

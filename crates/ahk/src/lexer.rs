@@ -517,35 +517,164 @@ fn the_line_is_the_hotkey_of_the_colon(chars: &[char], from: usize) -> bool {
     true
 }
 
-/// The operators of the dialect.
-fn the_operators_of(dialect: &'static dyn crate::dialect::Dialect) -> Vec<&'static str> {
-    if dialect.the_lexer_knows_the_null_assignment() {
-        // The v2.1 has `??=` and `!~=`: insert each before shorter prefixes
-        // so longest-match wins.
-        let mut operators = OPERATORS.to_vec();
-        let at = operators
-            .iter()
-            .position(|operator| *operator == "??")
-            .unwrap_or(0);
-        operators.insert(at, "??=");
-        let bang = operators
-            .iter()
-            .position(|operator| *operator == "!=")
-            .unwrap_or(0);
-        operators.insert(bang, "!~=");
-        return operators;
+#[derive(Clone)]
+enum LineCode {
+    Span(usize, usize),
+    Owned(String),
+}
+
+impl LineCode {
+    fn materialize(&self, chars: &[char]) -> String {
+        match self {
+            LineCode::Span(start, end) => {
+                let mut text: String = chars[*start..*end].iter().collect();
+                while text.ends_with(['\r', ' ', '\t']) {
+                    text.pop();
+                }
+                text
+            }
+            LineCode::Owned(s) => s.clone(),
+        }
     }
-    if !dialect.the_lexer_knows_the_legacy_operators() {
-        return OPERATORS.to_vec();
+}
+
+#[inline]
+fn is_keyword_word(word: &str, dialect: &'static dyn crate::dialect::Dialect) -> bool {
+    let bytes = word.as_bytes();
+    if bytes.len() < 2 || bytes.len() > 8 || !word.is_ascii() {
+        return false;
     }
-    let mut operators = OPERATORS.to_vec();
-    // The `<>` comes before the `<`, because the longest match wins.
-    let at = operators
-        .iter()
-        .position(|operator| *operator == "<")
-        .unwrap_or(0);
-    operators.insert(at, "<>");
-    operators
+    let mut buf = [0u8; 8];
+    for (dst, &src) in buf.iter_mut().zip(bytes) {
+        *dst = src.to_ascii_lowercase();
+    }
+    let lower = &buf[..bytes.len()];
+    let is_kw = match bytes.len() {
+        2 => matches!(lower, b"if" | b"or" | b"is" | b"in" | b"as"),
+        3 => matches!(lower, b"for" | b"try" | b"and" | b"not"),
+        4 => matches!(lower, b"else" | b"case" | b"loop" | b"true" | b"goto"),
+        5 => matches!(
+            lower,
+            b"while" | b"until" | b"catch" | b"throw" | b"break" | b"false" | b"class" | b"local"
+            | b"super"
+        ),
+        6 => matches!(lower, b"switch" | b"return" | b"static" | b"global"),
+        7 => matches!(lower, b"finally" | b"exitapp"),
+        8 => matches!(lower, b"contains" | b"continue"),
+        _ => false,
+    };
+    if !is_kw {
+        return false;
+    }
+    !(dialect.the_words_may_be_the_name_of_a_variable()
+        && matches!(lower, b"is" | b"as" | b"in" | b"contains" | b"super"))
+}
+
+#[inline]
+fn match_operator_at(
+    chars: &[char],
+    index: usize,
+    before: bool,
+    dialect: &'static dyn crate::dialect::Dialect,
+    last_is_number: bool,
+) -> Option<&'static str> {
+    let c0 = *chars.get(index)?;
+    let c1 = chars.get(index + 1).copied();
+    let c2 = chars.get(index + 2).copied();
+    let c3 = chars.get(index + 3).copied();
+    let skip_incdec =
+        !before && !dialect.the_increment_after_a_number_is_an_operator() && last_is_number;
+    let op = match c0 {
+        '>' => match (c1, c2, c3) {
+            (Some('>'), Some('>'), Some('=')) => ">>>=",
+            (Some('>'), Some('>'), _) => ">>>",
+            (Some('>'), Some('='), _) => ">>=",
+            (Some('>'), _, _) => ">>",
+            (Some('='), _, _) => ">=",
+            _ => ">",
+        },
+        '<' => match (c1, c2) {
+            (Some('<'), Some('=')) => "<<=",
+            (Some('<'), _) => "<<",
+            (Some('='), _) => "<=",
+            (Some('>'), _) if dialect.the_lexer_knows_the_legacy_operators() => "<>",
+            _ => "<",
+        },
+        '/' => match (c1, c2) {
+            (Some('/'), Some('=')) => "//=",
+            (Some('/'), _) => "//",
+            (Some('='), _) => "/=",
+            _ => "/",
+        },
+        ':' => match c1 {
+            Some('=') => ":=",
+            Some(':') => "::",
+            _ => ":",
+        },
+        '+' => match c1 {
+            Some('=') => "+=",
+            Some('+') if !skip_incdec => "++",
+            _ => "+",
+        },
+        '-' => match c1 {
+            Some('=') => "-=",
+            Some('-') if !skip_incdec => "--",
+            _ => "-",
+        },
+        '*' => match c1 {
+            Some('=') => "*=",
+            Some('*') => "**",
+            _ => "*",
+        },
+        '.' => match c1 {
+            Some('=') => ".=",
+            _ => ".",
+        },
+        '|' => match c1 {
+            Some('=') => "|=",
+            Some('|') => "||",
+            _ => "|",
+        },
+        '^' => match c1 {
+            Some('=') => "^=",
+            _ => "^",
+        },
+        '&' => match c1 {
+            Some('=') => "&=",
+            Some('&') => "&&",
+            _ => "&",
+        },
+        '~' => match c1 {
+            Some('=') => "~=",
+            _ => "~",
+        },
+        '!' => match (c1, c2) {
+            (Some('='), Some('=')) => "!==",
+            (Some('~'), Some('=')) if dialect.the_lexer_knows_the_null_assignment() => "!~=",
+            (Some('='), _) => "!=",
+            _ => "!",
+        },
+        '=' => match c1 {
+            Some('=') => "==",
+            Some('>') => "=>",
+            _ => "=",
+        },
+        '?' => match (c1, c2) {
+            (Some('?'), Some('=')) if dialect.the_lexer_knows_the_null_assignment() => "??=",
+            (Some('?'), _) => "??",
+            _ => "?",
+        },
+        '%' => "%",
+        '(' => "(",
+        ')' => ")",
+        ',' => ",",
+        '{' => "{",
+        '}' => "}",
+        '[' => "[",
+        ']' => "]",
+        _ => return None,
+    };
+    Some(op)
 }
 
 /// The script does not parse.
@@ -1864,7 +1993,7 @@ pub(crate) fn the_comment_flags_of_the_source(source: &str, dialect: &dyn crate:
 /// directive is only one when it is at the start of a line: the answer
 /// here is a question that is wider than the one of the directive, and the
 /// walk of the lines answers it when the answer is yes.
-fn the_source_has_the_directive(source: &str, name: &str) -> bool {
+pub(crate) fn the_source_has_the_directive(source: &str, name: &str) -> bool {
     let bytes = source.as_bytes();
     let name = name.as_bytes();
     if name.is_empty() || bytes.len() < name.len() {
@@ -2088,9 +2217,6 @@ fn tokenize_the_source(
     // variable of the v1 may carry the "#", the "$" and the "@", and the v2
     // does not read them.
     let marks = dialect.accepts_a_hash_a_dollar_and_an_at_in_a_name();
-    // The operators of the dialect: the v1 knows the `<>`, and the v2 does
-    // not.
-    let operators = the_operators_of(dialect);
     let mut tokens: Vec<Token> = Vec::with_capacity((chars.len() / 4).max(8));
     let mut open_delimiters = 0usize;
     let mut merged_lines: Vec<(u32, String)> = Vec::new();
@@ -2110,7 +2236,8 @@ fn tokenize_the_source(
     // blank lines and the comments between are of no account -- so the last
     // line that has code is the one that is kept, and not the line that
     // happens to come before the section.
-    let mut the_line_with_code: Option<(u32, String)> = None;
+    let mut the_line_with_code: Option<(u32, LineCode)> = None;
+    let mut hotkey_colon_line: Option<(usize, bool)> = None;
     // Where the tokens of that line begin, and where the physical line that
     // is being read begins.
     let mut the_token_start_of_the_line_with_code = 0usize;
@@ -2177,11 +2304,8 @@ fn tokenize_the_source(
             // it has code: the text is kept before the section is looked
             // for.
             if tokens.len() > the_start_of_the_current_line_tokens && !a_section_was_merged {
-                let mut text: String = chars[the_start_of_the_current_line..index].iter().collect();
-                while text.ends_with(['\r', ' ', '\t']) {
-                    text.pop();
-                }
-                the_line_with_code = Some((line, text));
+                the_line_with_code =
+                    Some((line, LineCode::Span(the_start_of_the_current_line, index)));
                 the_token_start_of_the_line_with_code = the_start_of_the_current_line_tokens;
                 open_delimiters_at_line_with_code = open_delimiters_at_line_start;
             }
@@ -2205,7 +2329,9 @@ fn tokenize_the_source(
             };
             if let Some((section, the_skipped_lines)) = section_match
             {
-                let the_line_above = the_line_with_code.clone();
+                let the_line_above = the_line_with_code
+                    .as_ref()
+                    .map(|(num, code)| (*num, code.materialize(&chars)));
                 // The escape character of the line of the section is the one
                 // in force for it.
                 let escape_of_the_section = the_escape_chars
@@ -2421,7 +2547,7 @@ fn tokenize_the_source(
                     )?;
                     tokens.extend(the_merged_tokens);
                     merged_lines.push((the_number, merged.clone()));
-                    the_line_with_code = Some((the_number, merged));
+                    the_line_with_code = Some((the_number, LineCode::Owned(merged)));
                     the_start_of_the_current_line_tokens = the_token_start_of_the_line_with_code;
                     open_delimiters_at_line_start = open_delimiters_at_line_with_code;
                     a_section_was_merged = true;
@@ -2940,12 +3066,33 @@ fn tokenize_the_source(
             if is_quote_remap
                 || (open_delimiters == 0
                     && (dialect.the_hotkeys_are_of_the_v2() || dialect.the_hotkeys_are_labels())
-                    && the_character_is_in_the_name_of_a_hotkey(
-                        &chars,
-                        the_start_of_the_current_line,
-                        index,
-                        dialect,
-                    ))
+                    && {
+                        let has_colon = match hotkey_colon_line {
+                            Some((line_idx, has)) if line_idx == the_start_of_the_current_line => {
+                                has
+                            }
+                            _ => {
+                                let mut found = false;
+                                let mut scan = the_start_of_the_current_line;
+                                while scan + 1 < chars.len() && chars[scan] != '\n' {
+                                    if chars[scan] == ':' && chars[scan + 1] == ':' {
+                                        found = true;
+                                        break;
+                                    }
+                                    scan += 1;
+                                }
+                                hotkey_colon_line = Some((the_start_of_the_current_line, found));
+                                found
+                            }
+                        };
+                        has_colon
+                            && the_character_is_in_the_name_of_a_hotkey(
+                                &chars,
+                                the_start_of_the_current_line,
+                                index,
+                                dialect,
+                            )
+                    })
             {
                 tokens.push(Token {
                     kind: TokenKind::Op,
@@ -3156,7 +3303,7 @@ fn tokenize_the_source(
                         _ => line,
                     };
                     let mut merged = match &the_line_with_code {
-                        Some((_, text)) if a_section_was_merged => text.clone(),
+                        Some((_, code)) if a_section_was_merged => code.materialize(&chars),
                         _ => the_source_of_the_chars(&chars, the_start_of_the_current_line, index),
                     };
                     merged = the_text_without_the_comment(&merged).to_string();
@@ -3194,7 +3341,7 @@ fn tokenize_the_source(
                     )?;
                     tokens.extend(merged_tokens);
                     merged_lines.push((the_number, merged.clone()));
-                    the_line_with_code = Some((the_number, merged));
+                    the_line_with_code = Some((the_number, LineCode::Owned(merged)));
                     the_token_start_of_the_line_with_code = start_of_the_tokens;
                     the_start_of_the_current_line_tokens = start_of_the_tokens;
                     open_delimiters_at_line_with_code = open_delimiters_at_line_start;
@@ -3634,7 +3781,6 @@ fn tokenize_the_source(
             }
             let word = name.name;
             let word_is_empty = word.is_empty();
-            let lower = word.to_lowercase();
             // Measured on the binary of v1.1.37.02: the escape that carries
             // an operator and no name is the operator alone: the `(1)`?`
             // is the ternary question, and not a name that is empty.
@@ -3642,10 +3788,7 @@ fn tokenize_the_source(
                 // Measured on the binary of AutoHotkey v1.1.37.02 the words of the v1 may be the name of a
                 // variable, and the ones that are not operators of the v1
                 // are names: the `is` is a name and not an operator.
-                let kind = if KEYWORDS.contains(&lower.as_str())
-                    && !(dialect.the_words_may_be_the_name_of_a_variable()
-                        && matches!(lower.as_str(), "is" | "as" | "in" | "contains" | "super"))
-                {
+                let kind = if is_keyword_word(&word, dialect) {
                     TokenKind::Keyword
                 } else {
                     TokenKind::Name
@@ -3870,44 +4013,32 @@ fn tokenize_the_source(
             });
             continue;
         }
-        let mut matched = false;
-        for operator in operators.iter().copied() {
-            // A `++` or a `--` right after a number is a subtraction: `5--3`
-            // is five minus three, and not a decrement of a literal.
-            //
-            // Measured on the binary of AutoHotkey v1.1.37.02:
-            // the v1 reads them as the increment: the `0++` is the increment
-            // of the variable "0".
-            if matches!(operator, "++" | "--")
-                && !before
-                && !dialect.the_increment_after_a_number_is_an_operator()
-                && tokens
-                    .last()
-                    .map(|token| token.kind == TokenKind::Number)
-                    .unwrap_or(false)
-            {
-                continue;
+        let last_is_number = tokens
+            .last()
+            .is_some_and(|token| token.kind == TokenKind::Number);
+        let matched = if let Some(operator) =
+            match_operator_at(&chars, index, before, dialect, last_is_number)
+        {
+            tokens.push(Token {
+                kind: TokenKind::Op,
+                value: operator.to_string(),
+                quote: None,
+                line,
+                column,
+                spaced: before,
+            });
+            match operator {
+                "(" | "[" => open_delimiters += 1,
+                ")" | "]" => open_delimiters = open_delimiters.saturating_sub(1),
+                _ => {}
             }
-            if chars[index..].starts_with(&operator.chars().collect::<Vec<char>>()[..]) {
-                tokens.push(Token {
-                    kind: TokenKind::Op,
-                    value: (*operator).to_string(),
-                    quote: None,
-                    line,
-                    column,
-                    spaced: before,
-                });
-                match operator {
-                    "(" | "[" => open_delimiters += 1,
-                    ")" | "]" => open_delimiters = open_delimiters.saturating_sub(1),
-                    _ => {}
-                }
-                index += operator.chars().count();
-                column += operator.chars().count() as u32;
-                matched = true;
-                break;
-            }
-        }
+            let len = operator.len();
+            index += len;
+            column += len as u32;
+            true
+        } else {
+            false
+        };
         if !matched {
             // Measured on the binary of v2.0.19: the `$` of the
             // spelling of a hotkey is the mark of the keyboard hook, and it is

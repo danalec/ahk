@@ -1025,6 +1025,102 @@ mod ffi {
     /// WHY: `XGetPixel` is a macro, so there is no symbol to resolve. The
     /// colour masks are Xlib's own and are scaled to eight bits, so a 24-
     /// and a 32-bit visual answer the same `#rrggbb`.
+    pub(super) fn ximage_to_rgb(image: *mut c_void, width: c_int, height: c_int) -> Result<Vec<u8>, String> {
+        if image.is_null() {
+            return Err("the XImage has a null pointer".to_string());
+        }
+        let layout = super::ximage_pixel_layout();
+        unsafe {
+            let base = image.cast::<u8>();
+            let img_width = std::ptr::read_unaligned(base.add(layout.width).cast::<c_int>());
+            let img_height = std::ptr::read_unaligned(base.add(layout.height).cast::<c_int>());
+            let depth = std::ptr::read_unaligned(base.add(layout.depth).cast::<c_int>());
+            let stride = std::ptr::read_unaligned(base.add(layout.bytes_per_line).cast::<c_int>());
+            let bpp = std::ptr::read_unaligned(base.add(layout.bpp).cast::<c_int>());
+            let data = std::ptr::read_unaligned(base.add(layout.data).cast::<*const u8>());
+            if width <= 0
+                || height <= 0
+                || width > img_width
+                || height > img_height
+                || data.is_null()
+                || bpp < 8
+                || depth <= 0
+                || stride <= 0
+            {
+                return Err("the XImage has a pixel layout this backend cannot read".to_string());
+            }
+            let w = width as usize;
+            let h = height as usize;
+            let bytes = (bpp / 8) as usize;
+            if bytes > 4 {
+                return Err("the XImage has a pixel layout this backend cannot read".to_string());
+            }
+            let r_mask = std::ptr::read_unaligned(base.add(layout.red_mask).cast::<c_ulong>()) as usize;
+            let g_mask = std::ptr::read_unaligned(base.add(layout.green_mask).cast::<c_ulong>()) as usize;
+            let b_mask = std::ptr::read_unaligned(base.add(layout.blue_mask).cast::<c_ulong>()) as usize;
+            let stride_u = stride as usize;
+            let mut rgb = Vec::with_capacity(w * h * 3);
+
+            // Fast path for the ubiquitous X11 32-bit BGRX pixel layout.
+            if bytes == 4
+                && r_mask == 0x00ff_0000
+                && g_mask == 0x0000_ff00
+                && b_mask == 0x0000_00ff
+            {
+                for row in 0..h {
+                    let row_slice = std::slice::from_raw_parts(data.add(row * stride_u), w * 4);
+                    for px in row_slice.as_chunks::<4>().0 {
+                        rgb.extend_from_slice(&[px[2], px[1], px[0]]);
+                    }
+                }
+                return Ok(rgb);
+            }
+
+            let decode = |mask: usize| -> (usize, usize) {
+                if mask == 0 {
+                    (0, 1)
+                } else {
+                    let shift = mask.trailing_zeros() as usize;
+                    let maximum = (mask >> shift).max(1);
+                    (shift, maximum)
+                }
+            };
+            let (r_shift, r_max) = decode(r_mask);
+            let (g_shift, g_max) = decode(g_mask);
+            let (b_shift, b_max) = decode(b_mask);
+
+            for row in 0..h {
+                let row_ptr = data.add(row * stride_u);
+                for col in 0..w {
+                    let at = row_ptr.add(col * bytes);
+                    let pixel: usize = match bytes {
+                        1 => *at as usize,
+                        2 => std::ptr::read_unaligned(at.cast::<u16>()) as usize,
+                        3 => {
+                            (*at as usize)
+                                | ((*at.add(1) as usize) << 8)
+                                | ((*at.add(2) as usize) << 16)
+                        }
+                        _ => std::ptr::read_unaligned(at.cast::<u32>()) as usize,
+                    };
+                    let ch = |mask: usize, shift: usize, max: usize| -> u8 {
+                        if mask == 0 {
+                            (pixel & 0xff) as u8
+                        } else {
+                            let v = (pixel & mask) >> shift;
+                            (v.saturating_mul(255) / max) as u8
+                        }
+                    };
+                    rgb.push(ch(r_mask, r_shift, r_max));
+                    rgb.push(ch(g_mask, g_shift, g_max));
+                    rgb.push(ch(b_mask, b_shift, b_max));
+                }
+            }
+            Ok(rgb)
+        }
+    }
+
+    #[allow(dead_code)]
     pub(super) fn ximage_pixel(image: *mut c_void, x: c_int, y: c_int) -> Option<(u8, u8, u8)> {
         if image.is_null() {
             return None;
@@ -2996,29 +3092,9 @@ impl X11Desktop {
                 format!("XGetImage({x}, {y}, {w}x{h}) failed on the root window")
             }));
         }
-        let mut rgb = Vec::with_capacity((w as usize) * (h as usize) * 3);
-        let mut problem = None;
-        for row in 0..h {
-            for column in 0..w {
-                match ffi::ximage_pixel(image, column as c_int, row as c_int) {
-                    Some((red, green, blue)) => rgb.extend_from_slice(&[red, green, blue]),
-                    None => {
-                        problem = Some(format!(
-                            "the XImage at ({column}, {row}) has a pixel layout this backend cannot read"
-                        ));
-                        break;
-                    }
-                }
-            }
-            if problem.is_some() {
-                break;
-            }
-        }
+        let res = ffi::ximage_to_rgb(image, w as c_int, h as c_int);
         ffi::ximage_free(image);
-        match problem {
-            Some(reason) => Err(reason),
-            None => Ok(rgb),
-        }
+        res
     }
 
     /// The children of the root, and the id of the active one.
@@ -3146,6 +3222,7 @@ impl Drop for X11Desktop {
             }
             ffi::XFlush(self.display);
             ffi::XCloseDisplay(self.display);
+            Self::invalidate_atoms(self.display);
             self.display = std::ptr::null_mut();
         }
     }
@@ -7802,10 +7879,42 @@ impl X11Desktop {
         Ok(())
     }
 
+    fn atom_cache() -> &'static std::sync::Mutex<std::collections::HashMap<(usize, String), c_ulong>> {
+        static CACHE: std::sync::OnceLock<
+            std::sync::Mutex<std::collections::HashMap<(usize, String), c_ulong>>,
+        > = std::sync::OnceLock::new();
+        CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+    }
+
+    fn invalidate_atoms(display: *mut c_void) {
+        let key = display as usize;
+        if let Ok(mut guard) = Self::atom_cache().lock() {
+            guard.retain(|(d, _), _| *d != key);
+        }
+    }
+
     fn the_atom(display: *mut c_void, name: &str) -> c_ulong {
-        let mut bytes = name.as_bytes().to_vec();
-        bytes.push(0);
-        ffi::XInternAtom(display, bytes.as_ptr().cast::<c_char>(), 0)
+        let dkey = display as usize;
+        if let Ok(guard) = Self::atom_cache().lock()
+            && let Some(&atom) = guard.get(&(dkey, name.to_string()))
+        {
+            return atom;
+        }
+        let atom = if name.len() < 64 {
+            let mut buf = [0u8; 64];
+            buf[..name.len()].copy_from_slice(name.as_bytes());
+            ffi::XInternAtom(display, buf.as_ptr().cast::<c_char>(), 0)
+        } else {
+            let mut bytes = name.as_bytes().to_vec();
+            bytes.push(0);
+            ffi::XInternAtom(display, bytes.as_ptr().cast::<c_char>(), 0)
+        };
+        if atom != 0
+            && let Ok(mut guard) = Self::atom_cache().lock()
+        {
+            guard.insert((dkey, name.to_string()), atom);
+        }
+        atom
     }
 
     /// The window of the script that owns the clipboard of the session.

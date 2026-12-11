@@ -649,7 +649,7 @@ pub fn set_icon(&mut self, name: &str, bitmap: HBITMAP) -> Result<(), String> {
             return Err(format!("the menu has no item named {name:?}."));
         };
         let id = self.items[place].id;
-        if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+        if super::sys::debug_callback_enabled() {
             eprintln!(
                 "the icon of the item {name:?} of the menu 0x{:X} is {bitmap:?}: the id is {id}",
                 self.handle as usize

@@ -823,7 +823,7 @@ pub(crate) fn the_function_of_the_native_call(
         });
     }
     arguments.push(Node::Literal { value: LiteralValue::Text(answer.to_string().into()), line });
-    Node::FunctionDef {
+    Node::FunctionDef(Box::new(crate::ast::FunctionDefNode {
         name: name.to_string(),
         parameters: names,
         body: vec![Node::Return {
@@ -836,7 +836,7 @@ pub(crate) fn the_function_of_the_native_call(
         line,
         body_line: line,
         is_macro: false,
-    }
+    }))
 }
 
 /// The value as a literal of the script.
@@ -1463,9 +1463,10 @@ mod tests {
     fn an_import_is_a_function_whose_body_is_one_call() {
         let node = the_import("SendMsg,user32\\SendMessage,PTR,0,UInt,0x999,PTR,111,PTR,222,PTR", 3, true)
             .expect("it is read");
-        let Node::FunctionDef { name, parameters, body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let crate::ast::FunctionDefNode { name, parameters, body, .. } = func_def.as_ref();
         assert_eq!(name, "SendMsg");
         assert_eq!(parameters.len(), 4);
         assert!(parameters.iter().all(|parameter| !parameter.is_required() && !parameter.by_ref));
@@ -1474,9 +1475,10 @@ mod tests {
         // The page writes the directive with a comma and a space, and the
         // answer may follow the pairs with `CDecl` in front of it.
         let node = the_import("ExecScript, %A_AhkPath%\\ahkExec, Str, , CDecl", 1, true).expect("it is read");
-        let Node::FunctionDef { parameters, body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let crate::ast::FunctionDefNode { parameters, body, .. } = func_def.as_ref();
         assert_eq!(parameters.len(), 1);
         let Node::Return { value: Some(value), .. } = &body[0] else {
             panic!("the body returns the call");
@@ -1488,9 +1490,10 @@ mod tests {
         // The target may be the built-in variables of the page, and the
         // answer is an `Int` when `CDecl` is written alone.
         let node = the_import("ExecScript, %A_AhkPath%\\ahkExec, Str, , CDecl", 1, true).expect("it is read");
-        let Node::FunctionDef { body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let body = &func_def.body;
         let Node::Return { value: Some(value), .. } = &body[0] else {
             panic!("the body returns the call");
         };
@@ -1503,9 +1506,10 @@ mod tests {
         assert!(the_import("F", 1, true).is_err());
         // A target of machine code carries the mark of it.
         let node = the_import("RGB_TO_BGR,8B4C:C3,UInt,,CDecl UInt", 1, true).expect("it is read");
-        let Node::FunctionDef { body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let body = &func_def.body;
         let Node::Return { value: Some(value), .. } = &body[0] else {
             panic!("the body returns the call");
         };
@@ -1519,9 +1523,10 @@ mod tests {
         // The parameters that write a variable are the ones of the call,
         // and they are by reference under the two gates.
         let node = the_import("F, x, UInt*, 0", 1, true).expect("it is read");
-        let Node::FunctionDef { parameters, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let parameters = &func_def.parameters;
         assert!(parameters[0].by_ref);
     }
 
@@ -1577,20 +1582,20 @@ mod tests {
         );
         // `6, 0, 7`: the count is two, so the items are one pair.
         let node = the_import("F, x, 6, 0, 7", 1, true).expect("it is read");
-        let Node::FunctionDef { parameters, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
-        assert_eq!(parameters.len(), 1);
+        assert_eq!(func_def.parameters.len(), 1);
         // A single item that is a number is a third parameter the fork
         // asks for.
         assert!(the_import("F, x, 6", 1, true).is_err());
         // A target alone makes a function of no parameter, and the answer
         // is an `Int`.
         let node = the_import("F, x", 1, true).expect("it is read");
-        let Node::FunctionDef { parameters, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
-        assert!(parameters.is_empty());
+        assert!(func_def.parameters.is_empty());
         // An item that is empty where the answer is read is refused.
         assert_eq!(
             the_import("F, x, i, 0,", 1, true).expect_err("the answer is empty"),
@@ -1607,9 +1612,10 @@ mod tests {
     #[test]
     fn the_h2_reads_the_definition_and_the_defaults() {
         let node = the_import("F, kernel32\\MulDiv, i=iii, 1, 3, 1", 1, false).expect("it is read");
-        let Node::FunctionDef { parameters, body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
+        let crate::ast::FunctionDefNode { parameters, body, .. } = func_def.as_ref();
         assert_eq!(parameters.len(), 3);
         let Node::Return { value: Some(value), .. } = &body[0] else {
             panic!("the body returns the call");
@@ -1623,10 +1629,10 @@ mod tests {
         // `ii6` is three parameters of the walk of the letters, and a
         // default beyond the parameters is not read.
         let node = the_import("F, kernel32\\MulDiv, ii6, 1, 3, 1, 9", 1, false).expect("it is read");
-        let Node::FunctionDef { parameters, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
-        assert_eq!(parameters.len(), 3);
+        assert_eq!(func_def.parameters.len(), 3);
         // A name of `DllCall` is no definition, and neither is a
         // definition that holds a space.
         assert!(the_import("F, x, Int", 1, false).is_err());
@@ -1640,10 +1646,10 @@ mod tests {
         // The first item that is a number is the definition, and the last
         // item is not read: `6, 0` is one `Int64` parameter.
         let node = the_import("F, x, 6, 0", 1, false).expect("it is read");
-        let Node::FunctionDef { parameters, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the directive makes a function");
         };
-        assert_eq!(parameters.len(), 1);
+        assert_eq!(func_def.parameters.len(), 1);
     }
 
     /// A default of a parameter of the h2 that is no number is refused
@@ -1695,9 +1701,10 @@ mod tests {
     fn a_row_of_the_winapi_is_a_function_with_the_last_letter_for_the_answer() {
         let node = the_function_of_the_winapi("IsWindowVisible", "user32", "IsWindowVisible", "ti", 0)
             .expect("it is made");
-        let Node::FunctionDef { name, parameters, body, .. } = &node else {
+        let Node::FunctionDef(func_def) = &node else {
             panic!("the row makes a function");
         };
+        let crate::ast::FunctionDefNode { name, parameters, body, .. } = func_def.as_ref();
         assert_eq!(name, "IsWindowVisible");
         assert_eq!(parameters.len(), 1);
         let Node::Return { value: Some(value), .. } = &body[0] else {

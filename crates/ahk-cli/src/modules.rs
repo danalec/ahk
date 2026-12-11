@@ -59,13 +59,11 @@ struct FoundImport {
 /// The `Export` of `#Import Export Name {*}` is a keyword and not the name
 /// of a module: the name follows it (alpha.17, `script_module.cpp`). A text
 /// argument may carry a path and a name, `"file:mod"` (alpha.24).
-fn the_imports_of(source: &str, dialect: &'static dyn Dialect) -> Vec<FoundImport> {
-    if !crate::includes::contains_ascii_case(source, b"#import") {
-        return Vec::new();
-    }
-    let Ok((tokens, _)) = tokenize_with_lines(source, dialect) else {
-        return Vec::new();
-    };
+/// Extract `#Import` directives from an already-lexed token stream.
+fn extract_imports_from_tokens(
+    tokens: &[Token],
+    dialect: &'static dyn Dialect,
+) -> Vec<FoundImport> {
     let mut out = Vec::new();
     let mut at = 0usize;
     while at < tokens.len() {
@@ -131,6 +129,63 @@ fn the_imports_of(source: &str, dialect: &'static dyn Dialect) -> Vec<FoundImpor
         at += 1;
     }
     out
+}
+
+/// Extract `#Module` names from an already-lexed token stream.
+fn extract_inline_modules_from_tokens(tokens: &[Token]) -> Vec<String> {
+    let mut names = Vec::new();
+    for (at, token) in tokens.iter().enumerate() {
+        if token.kind == TokenKind::Directive
+            && token.value.eq_ignore_ascii_case("module")
+            && let Some(next) = tokens.get(at + 1)
+            && next.line == token.line
+            && matches!(next.kind, TokenKind::Name | TokenKind::String)
+        {
+            let name = next.value.trim_matches(['"', '\'']).to_string();
+            if !name.is_empty() {
+                names.push(name);
+            }
+        }
+    }
+    names
+}
+
+/// Scan a script for both inline `#Module` declarations and `#Import`s in a
+/// single lexer pass.
+fn scan_module_directives(
+    source: &str,
+    dialect: &'static dyn Dialect,
+    want_imports: bool,
+) -> (Vec<String>, Vec<FoundImport>) {
+    let has_module = crate::includes::contains_ascii_case(source, b"#module");
+    let has_import = want_imports && crate::includes::contains_ascii_case(source, b"#import");
+    if !has_module && !has_import {
+        return (Vec::new(), Vec::new());
+    }
+    let Ok((tokens, _)) = tokenize_with_lines(source, dialect) else {
+        return (Vec::new(), Vec::new());
+    };
+    let inline = if has_module {
+        extract_inline_modules_from_tokens(&tokens)
+    } else {
+        Vec::new()
+    };
+    let imports = if has_import {
+        extract_imports_from_tokens(&tokens, dialect)
+    } else {
+        Vec::new()
+    };
+    (inline, imports)
+}
+
+fn the_imports_of(source: &str, dialect: &'static dyn Dialect) -> Vec<FoundImport> {
+    if !crate::includes::contains_ascii_case(source, b"#import") {
+        return Vec::new();
+    }
+    let Ok((tokens, _)) = tokenize_with_lines(source, dialect) else {
+        return Vec::new();
+    };
+    extract_imports_from_tokens(&tokens, dialect)
 }
 
 /// The name of a file, without its folder, as a module name.
@@ -249,9 +304,15 @@ pub fn resolve_modules(
         // A module that re-exports names imports another one. The runner
         // reads that file too, so the runtime can find the names when the
         // first module passes them on. The queue keeps a cycle harmless.
-        inline_modules.extend(the_inline_modules_of(&file_source, dialect));
+        let (file_inline, file_imports) = scan_module_directives(
+            &file_source,
+            dialect,
+            dialect.a_module_may_reexport_names(),
+        );
+        let first_inline_name = file_inline.first().cloned();
+        inline_modules.extend(file_inline);
         if dialect.a_module_may_reexport_names() {
-            for inner in the_imports_of(&file_source, dialect) {
+            for inner in file_imports {
                 let inner_name = inner.bound.as_deref().unwrap_or(&inner.lookup);
                 if !modules
                     .iter()
@@ -278,8 +339,7 @@ pub fn resolve_modules(
             if found.path.is_some() {
                 the_module_of_a_file(&path)
             } else {
-                the_module_name_of(&file_source, dialect)
-                    .unwrap_or_else(|| the_module_of_a_file(&path))
+                first_inline_name.unwrap_or_else(|| the_module_of_a_file(&path))
             }
         });
         modules.push(Module {
@@ -299,24 +359,11 @@ fn the_inline_modules_of(source: &str, dialect: &'static dyn Dialect) -> Vec<Str
     let Ok((tokens, _)) = tokenize_with_lines(source, dialect) else {
         return Vec::new();
     };
-    let mut names = Vec::new();
-    for (at, token) in tokens.iter().enumerate() {
-        if token.kind == TokenKind::Directive
-            && token.value.eq_ignore_ascii_case("module")
-            && let Some(next) = tokens.get(at + 1)
-            && next.line == token.line
-            && matches!(next.kind, TokenKind::Name | TokenKind::String)
-        {
-            let name = next.value.trim_matches(['"', '\'']).to_string();
-            if !name.is_empty() {
-                names.push(name);
-            }
-        }
-    }
-    names
+    extract_inline_modules_from_tokens(&tokens)
 }
 
 /// The name a module file declares with `#Module`, when it declares one.
+#[cfg(test)]
 fn the_module_name_of(source: &str, dialect: &'static dyn Dialect) -> Option<String> {
     the_inline_modules_of(source, dialect).into_iter().next()
 }

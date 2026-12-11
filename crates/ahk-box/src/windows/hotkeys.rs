@@ -986,11 +986,15 @@ pub fn the_fired(shared: &TheShared) -> Result<Option<String>, String> {
 ///
 /// The `OnMessage` registers a handler for the number, and the window
 /// queues the message when it arrives.
+static HAS_WATCHED_MESSAGES: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
 pub fn watch_a_message(shared: &TheShared, number: i64) -> Result<(), String> {
     let mut hotkeys = shared.lock().map_err(|_| "the machine is busy.".to_string())?;
     if !hotkeys.watched_messages.contains(&number) {
         hotkeys.watched_messages.push(number);
     }
+    HAS_WATCHED_MESSAGES.store(true, std::sync::atomic::Ordering::Release);
     Ok(())
 }
 
@@ -1002,6 +1006,9 @@ pub fn watch_a_message(shared: &TheShared, number: i64) -> Result<(), String> {
 /// own (`source/script_gui.cpp:7930` of the v1, the procedure of the
 /// window of a GUI).
 pub fn the_message_is_watched(number: u32) -> bool {
+    if !HAS_WATCHED_MESSAGES.load(std::sync::atomic::Ordering::Acquire) {
+        return false;
+    }
     let Ok(machine) = THE_MACHINE.lock() else {
         return false;
     };

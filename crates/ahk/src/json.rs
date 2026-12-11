@@ -116,6 +116,92 @@ impl Object {
     }
 }
 
+/// Zero-allocation streaming builder writing a JSON object directly into an
+/// existing output `String`.
+pub struct ObjectWriter<'a> {
+    out: &'a mut String,
+    first: bool,
+}
+
+impl<'a> ObjectWriter<'a> {
+    /// Start writing a JSON object into `out`.
+    pub fn new(out: &'a mut String) -> Self {
+        Self { out, first: true }
+    }
+
+    /// Write the name of a field and its value via closure into the shared buffer.
+    pub fn field<F>(&mut self, name: &str, value: F) -> &mut Self
+    where
+        F: FnOnce(&mut String),
+    {
+        if self.first {
+            self.out.push('{');
+            self.first = false;
+        } else {
+            self.out.push(',');
+        }
+        write_name(self.out, name);
+        self.out.push(':');
+        value(self.out);
+        self
+    }
+
+    /// Write a field whose value is a text.
+    pub fn text(&mut self, name: &str, value: &str) -> &mut Self {
+        self.field(name, |out| write_text(out, value))
+    }
+
+    /// Write a field whose value is a whole number.
+    pub fn number(&mut self, name: &str, value: i64) -> &mut Self {
+        self.field(name, |out| {
+            let _ = write!(out, "{value}");
+        })
+    }
+
+    /// Write a field whose value is a truth value.
+    pub fn boolean(&mut self, name: &str, value: bool) -> &mut Self {
+        self.field(name, |out| {
+            out.push_str(if value { "true" } else { "false" });
+        })
+    }
+
+    /// Write a field whose value is null.
+    pub fn nothing(&mut self, name: &str) -> &mut Self {
+        self.field(name, |out| out.push_str("null"))
+    }
+
+    /// Write a field whose value is a whole number, or null when absent.
+    pub fn optional_number(&mut self, name: &str, value: Option<i64>) -> &mut Self {
+        match value {
+            Some(value) => self.number(name, value),
+            None => self.nothing(name),
+        }
+    }
+
+    /// Write a field whose value is an array of texts.
+    pub fn texts(&mut self, name: &str, values: &[String]) -> &mut Self {
+        self.field(name, |out| {
+            out.push('[');
+            for (index, value) in values.iter().enumerate() {
+                if index > 0 {
+                    out.push(',');
+                }
+                write_text(out, value);
+            }
+            out.push(']');
+        })
+    }
+
+    /// Close the JSON object in `out`.
+    pub fn finish(self) {
+        if self.first {
+            self.out.push_str("{}");
+        } else {
+            self.out.push('}');
+        }
+    }
+}
+
 /// Write the name of a field: the text, quoted and escaped.
 fn write_name(out: &mut String, name: &str) {
     write_text(out, name);
@@ -130,20 +216,35 @@ fn write_name(out: &mut String, name: &str) {
 /// of a script in the language the script was written in.
 pub fn write_text(out: &mut String, value: &str) {
     out.push('"');
-    for letter in value.chars() {
-        match letter {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\u{08}' => out.push_str("\\b"),
-            '\u{0C}' => out.push_str("\\f"),
-            other if (other as u32) < 0x20 => {
-                let _ = write!(out, "\\u{:04x}", other as u32);
+    let bytes = value.as_bytes();
+    let mut chunk_start = 0usize;
+    for (i, &b) in bytes.iter().enumerate() {
+        let esc = match b {
+            b'"' => "\\\"",
+            b'\\' => "\\\\",
+            b'\n' => "\\n",
+            b'\r' => "\\r",
+            b'\t' => "\\t",
+            0x08 => "\\b",
+            0x0C => "\\f",
+            0x00..=0x1F => {
+                if chunk_start < i {
+                    out.push_str(&value[chunk_start..i]);
+                }
+                let _ = write!(out, "\\u{:04x}", b as u32);
+                chunk_start = i + 1;
+                continue;
             }
-            other => out.push(other),
+            _ => continue,
+        };
+        if chunk_start < i {
+            out.push_str(&value[chunk_start..i]);
         }
+        out.push_str(esc);
+        chunk_start = i + 1;
+    }
+    if chunk_start < bytes.len() {
+        out.push_str(&value[chunk_start..]);
     }
     out.push('"');
 }

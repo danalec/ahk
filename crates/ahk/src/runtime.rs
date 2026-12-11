@@ -515,30 +515,24 @@ fn the_bodies_of_a_statement_of_the_v1(statement: &Node) -> Vec<&[Node]> {
             bodies
         }
         Node::Switch { cases, .. } => cases.iter().map(|case| case.body.as_slice()).collect(),
-        Node::While { body, otherwise, .. } => match otherwise {
-            Some(otherwise) => vec![body, otherwise.as_slice()],
-            None => vec![body],
+        Node::While(w) => match &w.otherwise {
+            Some(otherwise) => vec![&w.body, otherwise.as_slice()],
+            None => vec![&w.body],
         },
-        Node::Loop { body, otherwise, .. } => match otherwise {
-            Some(otherwise) => vec![body, otherwise.as_slice()],
-            None => vec![body],
+        Node::Loop(l) => match &l.otherwise {
+            Some(otherwise) => vec![&l.body, otherwise.as_slice()],
+            None => vec![&l.body],
         },
-        Node::For { body, otherwise, .. } => match otherwise {
-            Some(otherwise) => vec![body, otherwise.as_slice()],
-            None => vec![body],
+        Node::For(f) => match &f.otherwise {
+            Some(otherwise) => vec![&f.body, otherwise.as_slice()],
+            None => vec![&f.body],
         },
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            let mut bodies: Vec<&[Node]> = vec![body, otherwise, finally];
-            bodies.extend(catches.iter().map(|catch| catch.body.as_slice()));
+        Node::Try(t) => {
+            let mut bodies: Vec<&[Node]> = vec![&t.body, &t.otherwise, &t.finally];
+            bodies.extend(t.catches.iter().map(|catch| catch.body.as_slice()));
             bodies
         }
-        Node::LegacyIf { body, otherwise, .. } => vec![body, otherwise],
+        Node::LegacyIf(li) => vec![&li.body, &li.otherwise],
         Node::HotkeyDefinition { body, .. } => vec![body],
         _ => Vec::new(),
     }
@@ -585,11 +579,9 @@ fn the_names_of_the_variables_of_the_parameters_of_the_v1(
                 }
             }
         }
-        Node::LegacyIf {
-            name, parameters, ..
-        } => {
-            for (index, text) in parameters.iter().enumerate() {
-                if the_parameter_of_the_v1_is_the_name_of_a_variable(name, index) {
+        Node::LegacyIf(li) => {
+            for (index, text) in li.parameters.iter().enumerate() {
+                if the_parameter_of_the_v1_is_the_name_of_a_variable(&li.name, index) {
                     names.insert(the_key_of(text));
                 }
             }
@@ -909,11 +901,10 @@ fn the_directives_of_the_targets_of(statements: &[Node], found: &mut Vec<(u32, b
                     the_word_of_a_directive_of_the_targets(argument),
                 ));
             }
-            Node::Block { body, .. }
-            | Node::FunctionDef { body, .. }
-            | Node::HotkeyDefinition { body, .. } => {
+            Node::Block { body, .. } | Node::HotkeyDefinition { body, .. } => {
                 the_directives_of_the_targets_of(body, found)
             }
+            Node::FunctionDef(fd) => the_directives_of_the_targets_of(&fd.body, found),
             Node::If {
                 branches,
                 otherwise,
@@ -929,44 +920,37 @@ fn the_directives_of_the_targets_of(statements: &[Node], found: &mut Vec<(u32, b
                     the_directives_of_the_targets_of(&case.body, found);
                 }
             }
-            Node::While {
-                body, otherwise, ..
-            }
-            | Node::Loop {
-                body, otherwise, ..
-            }
-            | Node::For {
-                body, otherwise, ..
-            } => {
-                the_directives_of_the_targets_of(body, found);
-                if let Some(otherwise) = otherwise {
+            Node::While(w) => {
+                the_directives_of_the_targets_of(&w.body, found);
+                if let Some(otherwise) = &w.otherwise {
                     the_directives_of_the_targets_of(otherwise, found);
                 }
             }
-            Node::Try {
-                body,
-                catches,
-                otherwise,
-                finally,
-                ..
-            } => {
-                the_directives_of_the_targets_of(body, found);
-                for catch in catches {
+            Node::Loop(l) => {
+                the_directives_of_the_targets_of(&l.body, found);
+                if let Some(otherwise) = &l.otherwise {
+                    the_directives_of_the_targets_of(otherwise, found);
+                }
+            }
+            Node::For(f) => {
+                the_directives_of_the_targets_of(&f.body, found);
+                if let Some(otherwise) = &f.otherwise {
+                    the_directives_of_the_targets_of(otherwise, found);
+                }
+            }
+            Node::Try(t) => {
+                the_directives_of_the_targets_of(&t.body, found);
+                for catch in &t.catches {
                     the_directives_of_the_targets_of(&catch.body, found);
                 }
-                the_directives_of_the_targets_of(otherwise, found);
-                the_directives_of_the_targets_of(finally, found);
+                the_directives_of_the_targets_of(&t.otherwise, found);
+                the_directives_of_the_targets_of(&t.finally, found);
             }
-            Node::ClassDef {
-                methods,
-                accessors,
-                nested,
-                ..
-            } => {
-                for method in methods {
+            Node::ClassDef(cd) => {
+                for method in &cd.methods {
                     the_directives_of_the_targets_of(&method.body, found);
                 }
-                for accessor in accessors {
+                for accessor in &cd.accessors {
                     if let Some(getter) = &accessor.getter {
                         the_directives_of_the_targets_of(&getter.body, found);
                     }
@@ -974,13 +958,11 @@ fn the_directives_of_the_targets_of(statements: &[Node], found: &mut Vec<(u32, b
                         the_directives_of_the_targets_of(&setter.body, found);
                     }
                 }
-                the_directives_of_the_targets_of(nested, found);
+                the_directives_of_the_targets_of(&cd.nested, found);
             }
-            Node::LegacyIf {
-                body, otherwise, ..
-            } => {
-                the_directives_of_the_targets_of(body, found);
-                the_directives_of_the_targets_of(otherwise, found);
+            Node::LegacyIf(li) => {
+                the_directives_of_the_targets_of(&li.body, found);
+                the_directives_of_the_targets_of(&li.otherwise, found);
             }
             Node::Return { tail, .. } => the_directives_of_the_targets_of(tail, found),
             _ => {}
@@ -1237,7 +1219,36 @@ pub struct SharedCell<T>(std::sync::Arc<ReentrantInner<T>>);
 pub struct SharedCell<T>(alloc::rc::Rc<core::cell::RefCell<T>>);
 
 #[cfg(feature = "std")]
-pub(crate) fn enable_shared_cell_multithreading() {}
+static SHARED_CELL_MULTITHREADED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Flip [`SharedCell`] from its atomic-free single-thread fast path into
+/// reentrant multi-thread locking before spawning worker / AHK_H threads.
+pub fn enable_shared_cell_multithreading() {
+    #[cfg(feature = "std")]
+    {
+        SHARED_CELL_MULTITHREADED.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+#[cfg(feature = "std")]
+struct WaitBucket {
+    mutex: std::sync::Mutex<()>,
+    ready: std::sync::Condvar,
+}
+
+#[cfg(feature = "std")]
+#[inline]
+fn wait_bucket_for(addr: usize) -> &'static WaitBucket {
+    static WAIT_TABLE: std::sync::OnceLock<[WaitBucket; 64]> = std::sync::OnceLock::new();
+    let table = WAIT_TABLE.get_or_init(|| {
+        core::array::from_fn(|_| WaitBucket {
+            mutex: std::sync::Mutex::new(()),
+            ready: std::sync::Condvar::new(),
+        })
+    });
+    &table[(addr >> 6) & 63]
+}
 
 #[cfg(feature = "std")]
 fn current_fast_thread_id() -> u64 {
@@ -1257,8 +1268,6 @@ struct ReentrantInner<T> {
     /// readers, `-1` = active exclusive writer.
     borrow_state: core::cell::Cell<isize>,
     waiters: std::sync::atomic::AtomicUsize,
-    state: std::sync::Mutex<()>,
-    ready: std::sync::Condvar,
 }
 
 // The lock keeps the threads apart, so the cell is shared across them.
@@ -1290,10 +1299,13 @@ impl<T> Drop for SharedGuard<'_, T> {
         self.inner.borrow_state.set(next);
         if next == 0 {
             use std::sync::atomic::Ordering;
-            self.inner.owner.store(0, Ordering::SeqCst);
-            if self.inner.waiters.load(Ordering::SeqCst) != 0 {
-                let _guard = self.inner.state.lock().unwrap();
-                self.inner.ready.notify_all();
+            if self.inner.owner.load(Ordering::Relaxed) != 0 {
+                self.inner.owner.store(0, Ordering::SeqCst);
+                if self.inner.waiters.load(Ordering::SeqCst) != 0 {
+                    let bucket = wait_bucket_for(self.inner as *const _ as usize);
+                    let _guard = bucket.mutex.lock().unwrap();
+                    bucket.ready.notify_all();
+                }
             }
         }
     }
@@ -1328,10 +1340,13 @@ impl<T> Drop for SharedGuardMut<'_, T> {
     fn drop(&mut self) {
         self.inner.borrow_state.set(0);
         use std::sync::atomic::Ordering;
-        self.inner.owner.store(0, Ordering::SeqCst);
-        if self.inner.waiters.load(Ordering::SeqCst) != 0 {
-            let _guard = self.inner.state.lock().unwrap();
-            self.inner.ready.notify_all();
+        if self.inner.owner.load(Ordering::Relaxed) != 0 {
+            self.inner.owner.store(0, Ordering::SeqCst);
+            if self.inner.waiters.load(Ordering::SeqCst) != 0 {
+                let bucket = wait_bucket_for(self.inner as *const _ as usize);
+                let _guard = bucket.mutex.lock().unwrap();
+                bucket.ready.notify_all();
+            }
         }
     }
 }
@@ -1355,8 +1370,6 @@ impl<T> SharedCell<T> {
             owner: std::sync::atomic::AtomicU64::new(0),
             borrow_state: core::cell::Cell::new(0),
             waiters: std::sync::atomic::AtomicUsize::new(0),
-            state: std::sync::Mutex::new(()),
-            ready: std::sync::Condvar::new(),
         }));
         #[cfg(not(feature = "std"))]
         return SharedCell(alloc::rc::Rc::new(core::cell::RefCell::new(value)));
@@ -1381,9 +1394,12 @@ impl<T> SharedCell<T> {
     }
 
     #[cfg(feature = "std")]
-    #[inline]
+    #[inline(always)]
     fn acquire_thread_ownership(&self) {
         use std::sync::atomic::Ordering;
+        if !SHARED_CELL_MULTITHREADED.load(Ordering::Relaxed) {
+            return;
+        }
         let me = current_fast_thread_id();
         if self.0.owner.load(Ordering::Relaxed) == me {
             return;
@@ -1422,7 +1438,8 @@ impl<T> SharedCell<T> {
     #[cold]
     fn lock_slow(&self, me: u64) {
         use std::sync::atomic::Ordering;
-        let mut guard = self.0.state.lock().unwrap();
+        let bucket = wait_bucket_for(&*self.0 as *const _ as usize);
+        let mut guard = bucket.mutex.lock().unwrap();
         self.0.waiters.fetch_add(1, Ordering::SeqCst);
         loop {
             if self
@@ -1435,7 +1452,7 @@ impl<T> SharedCell<T> {
                 drop(guard);
                 return;
             }
-            guard = self.0.ready.wait(guard).unwrap();
+            guard = bucket.ready.wait(guard).unwrap();
         }
     }
 
@@ -1445,6 +1462,14 @@ impl<T> SharedCell<T> {
     #[inline]
     fn try_lock(&self) -> Option<SharedGuard<'_, T>> {
         use std::sync::atomic::Ordering;
+        if !SHARED_CELL_MULTITHREADED.load(Ordering::Relaxed) {
+            let state = self.0.borrow_state.get();
+            if state < 0 {
+                return None;
+            }
+            self.0.borrow_state.set(state + 1);
+            return Some(SharedGuard { inner: &self.0 });
+        }
         let me = current_fast_thread_id();
         let owner = self.0.owner.load(Ordering::Relaxed);
         if owner == me {
@@ -1592,6 +1617,8 @@ impl<T: core::fmt::Debug> core::fmt::Debug for SharedCell<T> {
 }
 
 const INLINE_TEXT_CAP: usize = 22;
+const INLINE_NON_ASCII_BIT: u8 = 0x80;
+const INLINE_LEN_MASK: u8 = 0x7F;
 
 #[repr(C)]
 struct SharedStrHeader {
@@ -1600,6 +1627,11 @@ struct SharedStrHeader {
     #[cfg(not(feature = "std"))]
     count: core::cell::Cell<usize>,
     len: usize,
+    cap: usize,
+    #[cfg(feature = "std")]
+    ascii_state: std::sync::atomic::AtomicU8,
+    #[cfg(not(feature = "std"))]
+    ascii_state: core::cell::Cell<u8>,
 }
 
 struct SharedStr(core::ptr::NonNull<u8>);
@@ -1611,17 +1643,16 @@ unsafe impl Sync for SharedStr {}
 
 impl SharedStr {
     #[inline]
-    fn layout_for(len: usize) -> core::alloc::Layout {
+    fn layout_for(cap: usize) -> core::alloc::Layout {
         let size = core::mem::size_of::<SharedStrHeader>()
-            .checked_add(len)
+            .checked_add(cap)
             .expect("string length overflow");
         core::alloc::Layout::from_size_align(size, core::mem::align_of::<SharedStrHeader>())
             .expect("string layout overflow")
     }
 
-    fn from_slice(s: &str) -> Self {
-        let len = s.len();
-        let layout = Self::layout_for(len);
+    fn with_capacity(cap: usize, ascii_state: u8) -> Self {
+        let layout = Self::layout_for(cap);
         // SAFETY: `size_of::<SharedStrHeader>() > 0` and alignment is valid.
         let raw = unsafe { alloc::alloc::alloc(layout) };
         let Some(ptr) = core::ptr::NonNull::new(raw) else {
@@ -1633,15 +1664,70 @@ impl SharedStr {
                 count: std::sync::atomic::AtomicUsize::new(1),
                 #[cfg(not(feature = "std"))]
                 count: core::cell::Cell::new(1),
-                len,
+                len: 0,
+                cap,
+                #[cfg(feature = "std")]
+                ascii_state: std::sync::atomic::AtomicU8::new(ascii_state),
+                #[cfg(not(feature = "std"))]
+                ascii_state: core::cell::Cell::new(ascii_state),
             });
+        }
+        SharedStr(ptr)
+    }
+
+    fn from_slice(s: &str) -> Self {
+        let len = s.len();
+        let shared = Self::with_capacity(len, 0);
+        unsafe {
+            (*shared.0.cast::<SharedStrHeader>().as_ptr()).len = len;
             core::ptr::copy_nonoverlapping(
                 s.as_ptr(),
-                ptr.as_ptr().add(core::mem::size_of::<SharedStrHeader>()),
+                shared.0.as_ptr().add(core::mem::size_of::<SharedStrHeader>()),
                 len,
             );
         }
-        SharedStr(ptr)
+        shared
+    }
+
+    #[inline(always)]
+    fn is_unique(&self) -> bool {
+        #[cfg(feature = "std")]
+        unsafe {
+            let header = self.0.cast::<SharedStrHeader>().as_ref();
+            header.count.load(std::sync::atomic::Ordering::Acquire) == 1
+        }
+        #[cfg(not(feature = "std"))]
+        unsafe {
+            self.0.cast::<SharedStrHeader>().as_ref().count.get() == 1
+        }
+    }
+
+    #[inline]
+    fn is_ascii_fast(&self) -> bool {
+        let header = unsafe { self.0.cast::<SharedStrHeader>().as_ref() };
+        #[cfg(feature = "std")]
+        {
+            use std::sync::atomic::Ordering;
+            let state = header.ascii_state.load(Ordering::Relaxed);
+            if state != 0 {
+                return state == 1;
+            }
+            let ascii = self.as_str().is_ascii();
+            header
+                .ascii_state
+                .store(if ascii { 1 } else { 2 }, Ordering::Relaxed);
+            ascii
+        }
+        #[cfg(not(feature = "std"))]
+        {
+            let state = header.ascii_state.get();
+            if state != 0 {
+                return state == 1;
+            }
+            let ascii = self.as_str().is_ascii();
+            header.ascii_state.set(if ascii { 1 } else { 2 });
+            ascii
+        }
     }
 
     #[inline(always)]
@@ -1657,8 +1743,8 @@ impl SharedStr {
     }
 
     #[cold]
-    unsafe fn dealloc_ptr(ptr: core::ptr::NonNull<u8>, len: usize) {
-        let layout = Self::layout_for(len);
+    unsafe fn dealloc_ptr(ptr: core::ptr::NonNull<u8>, cap: usize) {
+        let layout = Self::layout_for(cap);
         unsafe {
             alloc::alloc::dealloc(ptr.as_ptr(), layout);
         }
@@ -1697,7 +1783,7 @@ impl Drop for SharedStr {
                 return;
             }
             std::sync::atomic::fence(Ordering::Acquire);
-            Self::dealloc_ptr(self.0, header.len);
+            Self::dealloc_ptr(self.0, header.cap);
         }
         #[cfg(not(feature = "std"))]
         unsafe {
@@ -1707,7 +1793,7 @@ impl Drop for SharedStr {
                 header.count.set(c - 1);
                 return;
             }
-            Self::dealloc_ptr(self.0, header.len);
+            Self::dealloc_ptr(self.0, header.cap);
         }
     }
 }
@@ -1721,11 +1807,11 @@ enum TextRepr {
     Shared(SharedStr),
 }
 
-/// Shared, immutable text carried by [`Value::Text`] and string literals.
+/// Shared, copy-on-write text carried by [`Value::Text`] and string literals.
 ///
 /// Short strings (`<= 22` bytes) live inline without touching the allocator;
-/// longer strings share a reference-counted heap slice so copying a literal,
-/// variable, or call argument never copies its bytes.
+/// longer strings share a reference-counted heap slice with geometric growth
+/// for unique in-place concatenation and cached ASCII status.
 #[derive(Clone)]
 pub struct Text(TextRepr);
 
@@ -1746,12 +1832,16 @@ impl Text {
         let src = s.as_bytes();
         let mut bytes = [0u8; INLINE_TEXT_CAP];
         let mut i = 0;
+        let mut non_ascii = 0u8;
         while i < src.len() {
             bytes[i] = src[i];
+            if src[i] >= 0x80 {
+                non_ascii = INLINE_NON_ASCII_BIT;
+            }
             i += 1;
         }
         Text(TextRepr::Inline {
-            len: src.len() as u8,
+            len: (src.len() as u8) | non_ascii,
             bytes,
         })
     }
@@ -1763,12 +1853,125 @@ impl Text {
         if len <= INLINE_TEXT_CAP {
             let mut bytes = [0u8; INLINE_TEXT_CAP];
             bytes[..len].copy_from_slice(s.as_bytes());
+            let flag = if s.is_ascii() { 0 } else { INLINE_NON_ASCII_BIT };
             Text(TextRepr::Inline {
-                len: len as u8,
+                len: (len as u8) | flag,
                 bytes,
             })
         } else {
             Text(TextRepr::Shared(SharedStr::from_slice(s)))
+        }
+    }
+
+    /// Whether the text is pure ASCII, using the cached flag when available.
+    #[inline]
+    pub fn is_ascii_fast(&self) -> bool {
+        match &self.0 {
+            TextRepr::Inline { len, .. } => (*len & INLINE_NON_ASCII_BIT) == 0,
+            TextRepr::Shared(shared) => shared.is_ascii_fast(),
+        }
+    }
+
+    /// Append `other` in place when this text holds the sole reference.
+    pub(crate) fn push_str(&mut self, other: &str) {
+        if other.is_empty() {
+            return;
+        }
+        let add_len = other.len();
+        match &mut self.0 {
+            TextRepr::Inline { len, bytes } => {
+                let cur_len = (*len & INLINE_LEN_MASK) as usize;
+                let new_len = cur_len + add_len;
+                if new_len <= INLINE_TEXT_CAP {
+                    bytes[cur_len..new_len].copy_from_slice(other.as_bytes());
+                    let non_ascii = (*len & INLINE_NON_ASCII_BIT)
+                        | if other.is_ascii() {
+                            0
+                        } else {
+                            INLINE_NON_ASCII_BIT
+                        };
+                    *len = (new_len as u8) | non_ascii;
+                    return;
+                }
+                let new_cap = new_len.next_power_of_two().max(64);
+                let cur_non_ascii = (*len & INLINE_NON_ASCII_BIT) != 0;
+                let ascii_state = if !cur_non_ascii && other.is_ascii() {
+                    1
+                } else {
+                    2
+                };
+                let shared = SharedStr::with_capacity(new_cap, ascii_state);
+                unsafe {
+                    let dst = shared.0.as_ptr().add(core::mem::size_of::<SharedStrHeader>());
+                    core::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, cur_len);
+                    core::ptr::copy_nonoverlapping(other.as_ptr(), dst.add(cur_len), add_len);
+                    (*shared.0.cast::<SharedStrHeader>().as_ptr()).len = new_len;
+                }
+                self.0 = TextRepr::Shared(shared);
+            }
+            TextRepr::Shared(shared) => {
+                if shared.is_unique() {
+                    unsafe {
+                        let hdr = shared.0.cast::<SharedStrHeader>().as_mut();
+                        let cur_len = hdr.len;
+                        let new_len = cur_len
+                            .checked_add(add_len)
+                            .expect("string length overflow");
+                        if new_len > hdr.cap {
+                            let old_cap = hdr.cap;
+                            let new_cap = old_cap.saturating_mul(2).max(new_len).max(64);
+                            let old_layout = SharedStr::layout_for(old_cap);
+                            let new_layout = SharedStr::layout_for(new_cap);
+                            let raw = alloc::alloc::realloc(
+                                shared.0.as_ptr(),
+                                old_layout,
+                                new_layout.size(),
+                            );
+                            let Some(ptr) = core::ptr::NonNull::new(raw) else {
+                                alloc::alloc::handle_alloc_error(new_layout);
+                            };
+                            shared.0 = ptr;
+                            (*shared.0.cast::<SharedStrHeader>().as_ptr()).cap = new_cap;
+                        }
+                        let hdr = shared.0.cast::<SharedStrHeader>().as_mut();
+                        let dst = shared.0.as_ptr().add(core::mem::size_of::<SharedStrHeader>());
+                        core::ptr::copy_nonoverlapping(other.as_ptr(), dst.add(cur_len), add_len);
+                        hdr.len = new_len;
+                        #[cfg(feature = "std")]
+                        {
+                            let st = hdr.ascii_state.load(std::sync::atomic::Ordering::Relaxed);
+                            if st == 1 && !other.is_ascii() {
+                                hdr.ascii_state
+                                    .store(2, std::sync::atomic::Ordering::Relaxed);
+                            }
+                        }
+                        #[cfg(not(feature = "std"))]
+                        {
+                            if hdr.ascii_state.get() == 1 && !other.is_ascii() {
+                                hdr.ascii_state.set(2);
+                            }
+                        }
+                    }
+                    return;
+                }
+                let cur_str = shared.as_str();
+                let cur_len = cur_str.len();
+                let new_len = cur_len
+                    .checked_add(add_len)
+                    .expect("string length overflow");
+                let new_cap = new_len.next_power_of_two().max(64);
+                let new_shared = SharedStr::with_capacity(new_cap, 0);
+                unsafe {
+                    let dst = new_shared
+                        .0
+                        .as_ptr()
+                        .add(core::mem::size_of::<SharedStrHeader>());
+                    core::ptr::copy_nonoverlapping(cur_str.as_ptr(), dst, cur_len);
+                    core::ptr::copy_nonoverlapping(other.as_ptr(), dst.add(cur_len), add_len);
+                    (*new_shared.0.cast::<SharedStrHeader>().as_ptr()).len = new_len;
+                }
+                self.0 = TextRepr::Shared(new_shared);
+            }
         }
     }
 
@@ -1778,8 +1981,12 @@ impl Text {
         match &self.0 {
             TextRepr::Inline { len, bytes } => {
                 // SAFETY: `Inline` is only constructed from valid UTF-8 `&str`
-                // slices with `len <= INLINE_TEXT_CAP`.
-                unsafe { core::str::from_utf8_unchecked(bytes.get_unchecked(..*len as usize)) }
+                // slices with `(len & INLINE_LEN_MASK) <= INLINE_TEXT_CAP`.
+                unsafe {
+                    core::str::from_utf8_unchecked(
+                        bytes.get_unchecked(..(*len & INLINE_LEN_MASK) as usize),
+                    )
+                }
             }
             TextRepr::Shared(shared) => shared.as_str(),
         }
@@ -2165,7 +2372,7 @@ pub enum Value {
     ///
     /// The operator is carried by the arguments of a call, and the
     /// value of a reference is the value of the variable it points at.
-    Reference(Reference),
+    Reference(Box<Reference>),
     /// The value of an access that the mark of the v2.1 passed over.
     ///
     /// Measured on the test suite of KeySharp (the corpus script
@@ -2186,6 +2393,34 @@ pub enum Value {
     /// not written -- and the value of a property of an object literal is
     /// left out when it is `unset`.
     Unset,
+}
+
+const _: () = assert!(core::mem::size_of::<Value>() <= 32);
+
+enum IndexKeys {
+    One([Value; 1]),
+    Many(Vec<Value>),
+}
+
+impl IndexKeys {
+    #[inline]
+    fn into_vec(self) -> Vec<Value> {
+        match self {
+            IndexKeys::One([v]) => alloc::vec![v],
+            IndexKeys::Many(v) => v,
+        }
+    }
+}
+
+impl core::ops::Deref for IndexKeys {
+    type Target = [Value];
+    #[inline]
+    fn deref(&self) -> &[Value] {
+        match self {
+            IndexKeys::One(pair) => pair.as_slice(),
+            IndexKeys::Many(vec) => vec.as_slice(),
+        }
+    }
 }
 
 /// What the operand of the v1 that is not there did to the line that holds
@@ -4432,7 +4667,7 @@ impl<'a> Runtime<'a> {
     /// statements is kept apart, in `steps_taken`.
     pub const MAX_RECORDED_STEPS: usize = 4_000;
     /// The most patterns of the regexes that the runtime keeps.
-    pub const MAX_CACHED_REGEXES: usize = 16;
+    pub const MAX_CACHED_REGEXES: usize = 128;
     /// The most steps the report keeps in its list of the slow ones.
     pub const MAX_SLOW_STEPS: usize = 64;
     /// The most details of steps that are formatted.
@@ -6156,9 +6391,9 @@ impl<'a> Runtime<'a> {
                 // The declarations of functions and classes are already
                 // collected; a statement of the module runs here for its
                 // effect, and its variables are the ones of the module.
-                Node::FunctionDef { .. } => {}
-                Node::ClassDef { name, .. } => {
-                    let class_name = name.clone();
+                Node::FunctionDef(..) => {}
+                Node::ClassDef(cd) => {
+                    let class_name = cd.name.clone();
                     let _ = self.execute(node);
                     if let Some(value) = self.class_value_of(&class_name) {
                         self.module_variables
@@ -6347,22 +6582,22 @@ impl<'a> Runtime<'a> {
             .insert(module.to_lowercase(), nodes.clone());
         let class_nodes: Vec<Node> = nodes
             .iter()
-            .filter(|node| matches!(node, Node::ClassDef { .. }))
+            .filter(|node| matches!(node, Node::ClassDef(..)))
             .cloned()
             .collect();
         if !class_nodes.is_empty() {
             self.collect_functions(&class_nodes);
         }
         for node in &nodes {
-            if let Node::FunctionDef {
-                name,
-                parameters,
-                body,
-                declarations,
-                is_macro,
-                ..
-            } = node
-            {
+            if let Node::FunctionDef(fd) = node {
+                let crate::ast::FunctionDefNode {
+                    name,
+                    parameters,
+                    body,
+                    declarations,
+                    is_macro,
+                    ..
+                } = fd.as_ref();
                 let qualified = format!("{module}.{name}");
                 self.functions.insert(
                     qualified.to_lowercase(),
@@ -6622,24 +6857,20 @@ impl<'a> Runtime<'a> {
         // value of a static of the v1 is read in the scope of the script.
         for statement in statements {
             match statement {
-                Node::FunctionDef {
-                    name,
-                    body,
-                    declarations,
-                    ..
-                } => {
+                Node::FunctionDef(fd) => {
                     self.the_statics_of_a_body_are_initialised(
-                        name,
-                        body,
-                        declarations,
+                        &fd.name,
+                        &fd.body,
+                        &fd.declarations,
                     )?;
                 }
-                Node::ClassDef {
-                    name,
-                    methods,
-                    properties,
-                    ..
-                } => {
+                Node::ClassDef(cd) => {
+                    let crate::ast::ClassDefNode {
+                        name,
+                        methods,
+                        properties,
+                        ..
+                    } = cd.as_ref();
                     // The class object is made when the script loads, and
                     // the static variables of the class are assigned then.
                     let key = name.to_lowercase();
@@ -7238,18 +7469,19 @@ impl<'a> Runtime<'a> {
     pub(crate) fn collect_functions(&mut self, statements: &[Node]) {
         for statement in statements {
             match statement {
-                Node::ClassDef {
-                    name,
-                    extends,
-                    methods,
-                    properties,
-                    accessors,
-                    nested,
-                    is_struct,
-                    fields,
-                    pack,
-                    ..
-                } => {
+                Node::ClassDef(cd) => {
+                    let crate::ast::ClassDefNode {
+                        name,
+                        extends,
+                        methods,
+                        properties,
+                        accessors,
+                        nested,
+                        is_struct,
+                        fields,
+                        pack,
+                        ..
+                    } = cd.as_ref();
                     let mut table: BTreeMap<String, Rc<CompiledMethod>> = BTreeMap::new();
                     let mut static_table: BTreeMap<String, Rc<CompiledMethod>> = BTreeMap::new();
                     for method in methods {
@@ -7267,8 +7499,8 @@ impl<'a> Runtime<'a> {
                     // The classes that a class holds are classes of their own.
                     let mut held = Vec::new();
                     for node in nested {
-                        if let Node::ClassDef { name, .. } = node {
-                            held.push(name.to_lowercase());
+                        if let Node::ClassDef(inner_cd) = node {
+                            held.push(inner_cd.name.to_lowercase());
                         }
                     }
                     if name.eq_ignore_ascii_case("numget") {
@@ -7291,14 +7523,15 @@ impl<'a> Runtime<'a> {
                     );
                     self.collect_functions(nested);
                 }
-                Node::FunctionDef {
-                    name,
-                    parameters,
-                    body,
-                    declarations,
-                    is_macro,
-                    ..
-                } => {
+                Node::FunctionDef(fd) => {
+                    let crate::ast::FunctionDefNode {
+                        name,
+                        parameters,
+                        body,
+                        declarations,
+                        is_macro,
+                        ..
+                    } = fd.as_ref();
                     if name.eq_ignore_ascii_case("numget") {
                         self.numget_shadowed = true;
                     }
@@ -7343,11 +7576,9 @@ impl<'a> Runtime<'a> {
                     }
                 }
                 Node::Block { body, .. } => self.collect_functions(body),
-                Node::LegacyIf {
-                    body, otherwise, ..
-                } => {
-                    self.collect_functions(body);
-                    self.collect_functions(otherwise);
+                Node::LegacyIf(li) => {
+                    self.collect_functions(&li.body);
+                    self.collect_functions(&li.otherwise);
                 }
                 Node::If {
                     branches,
@@ -7365,20 +7596,15 @@ impl<'a> Runtime<'a> {
                         self.collect_functions(&case.body);
                     }
                 }
-                Node::While { body, .. } | Node::Loop { body, .. } => self.collect_functions(body),
-                Node::Try {
-                    body,
-                    catches,
-                    otherwise,
-                    finally,
-                    ..
-                } => {
-                    self.collect_functions(body);
-                    for catch in catches {
+                Node::While(w) => self.collect_functions(&w.body),
+                Node::Loop(l) => self.collect_functions(&l.body),
+                Node::Try(t) => {
+                    self.collect_functions(&t.body);
+                    for catch in &t.catches {
                         self.collect_functions(&catch.body);
                     }
-                    self.collect_functions(otherwise);
-                    self.collect_functions(finally);
+                    self.collect_functions(&t.otherwise);
+                    self.collect_functions(&t.finally);
                 }
                 _ => {}
             }
@@ -7393,15 +7619,15 @@ impl<'a> Runtime<'a> {
             Node::CallValue { target, .. } => &**target,
             other => other,
         };
-        if let Node::FunctionDef {
-            name,
-            parameters,
-            body,
-            declarations,
-            is_macro,
-            ..
-        } = value
-        {
+        if let Node::FunctionDef(fd) = value {
+            let crate::ast::FunctionDefNode {
+                name,
+                parameters,
+                body,
+                declarations,
+                is_macro,
+                ..
+            } = fd.as_ref();
             self.functions.insert(
                 name.to_lowercase(),
                 Function::new(
@@ -7426,15 +7652,16 @@ impl<'a> Runtime<'a> {
     fn collect_the_nested_functions(&mut self, statements: &[Node]) {
         for statement in statements {
             match statement {
-                Node::FunctionDef {
-                    name,
-                    parameters,
-                    body,
-                    declarations,
-                    line,
-                    is_macro,
-                    ..
-                } => {
+                Node::FunctionDef(fd) => {
+                    let crate::ast::FunctionDefNode {
+                        name,
+                        parameters,
+                        body,
+                        declarations,
+                        line,
+                        is_macro,
+                        ..
+                    } = fd.as_ref();
                     let static_key = self.nested_static_key(name, *line);
                     let mut function = Function::new(
                         name.clone(),
@@ -7452,11 +7679,9 @@ impl<'a> Runtime<'a> {
                     self.assign_in_the_scope(name, value);
                 }
                 Node::Block { body, .. } => self.collect_the_nested_functions(body),
-                Node::LegacyIf {
-                    body, otherwise, ..
-                } => {
-                    self.collect_the_nested_functions(body);
-                    self.collect_the_nested_functions(otherwise);
+                Node::LegacyIf(li) => {
+                    self.collect_the_nested_functions(&li.body);
+                    self.collect_the_nested_functions(&li.otherwise);
                 }
                 Node::If {
                     branches,
@@ -7473,22 +7698,15 @@ impl<'a> Runtime<'a> {
                         self.collect_the_nested_functions(&case.body);
                     }
                 }
-                Node::While { body, .. } | Node::Loop { body, .. } => {
-                    self.collect_the_nested_functions(body)
-                }
-                Node::Try {
-                    body,
-                    catches,
-                    otherwise,
-                    finally,
-                    ..
-                } => {
-                    self.collect_the_nested_functions(body);
-                    for catch in catches {
+                Node::While(w) => self.collect_the_nested_functions(&w.body),
+                Node::Loop(l) => self.collect_the_nested_functions(&l.body),
+                Node::Try(t) => {
+                    self.collect_the_nested_functions(&t.body);
+                    for catch in &t.catches {
                         self.collect_the_nested_functions(&catch.body);
                     }
-                    self.collect_the_nested_functions(otherwise);
-                    self.collect_the_nested_functions(finally);
+                    self.collect_the_nested_functions(&t.otherwise);
+                    self.collect_the_nested_functions(&t.finally);
                 }
                 _ => {}
             }
@@ -9325,20 +9543,7 @@ impl<'a> Runtime<'a> {
         // a step is not formatted, so a loop of a million turns does not
         // pay for a million details.
         let tracing = self.details_formatted < Self::MAX_FORMATTED_DETAILS;
-        let measure_time = tracing
-            || self.slow_threshold > 0
-            || (self.steps_taken & 63) == 0
-            || matches!(
-                statement,
-                Node::Call { .. }
-                    | Node::LegacyCall { .. }
-                    | Node::MethodCall { .. }
-                    | Node::CallValue { .. }
-                    | Node::CallDynamic { .. }
-                    | Node::Loop { .. }
-                    | Node::While { .. }
-                    | Node::For { .. }
-            );
+        let measure_time = tracing || self.slow_threshold > 0 || (self.steps_taken & 63) == 0;
         let started = if measure_time { self.now_ms() } else { 0 };
 
         // The body of the statement runs inside a closure, so that the
@@ -9436,30 +9641,25 @@ impl<'a> Runtime<'a> {
                         detail = value.to_text();
                     }
                 }
-                Node::LegacyIf {
-                    name,
-                    parameters,
-                    body,
-                    otherwise,
-                    line,
-                } => {
+                Node::LegacyIf(li) => {
                     // Measured on the binary of v1.1.37.02: the
                     // command of the v1 that has a body runs its action when the
                     // condition holds, and the action of the other side when it
                     // does not.
-                    let holds = self.the_condition_of_a_legacy_if(name, parameters, *line)?;
+                    let holds =
+                        self.the_condition_of_a_legacy_if(&li.name, &li.parameters, li.line)?;
                     if holds {
-                        self.run_block(body)?;
+                        self.run_block(&li.body)?;
                     } else {
-                        self.run_block(otherwise)?;
+                        self.run_block(&li.otherwise)?;
                     }
                 }
-                Node::ClassDef { name, line, .. } => {
+                Node::ClassDef(cd) => {
                     // Measured on the binary of v2.0.19: the class
                     // is initialised when it is first used, and the statement
                     // that defines it is a use.
-                    self.initialise_the_class(name, *line)?;
-                    detail = format!("the class {name} is defined");
+                    self.initialise_the_class(&cd.name, cd.line)?;
+                    detail = format!("the class {} is defined", cd.name);
                 }
                 Node::ArrayLiteral { .. } => {
                     // An array literal is an expression: the parser never
@@ -9471,15 +9671,15 @@ impl<'a> Runtime<'a> {
                 Node::Lambda { .. } => {
                     // The literal of a function is an expression too.
                 }
-                Node::For {
-                    variables,
-                    source,
-                    body,
-                    until,
-                    otherwise,
-                    line,
-                } => {
-                    self.for_loop(variables, source, body, until, otherwise, *line)?;
+                Node::For(f) => {
+                    self.for_loop(
+                        &f.variables,
+                        &f.source,
+                        &f.body,
+                        &f.until,
+                        &f.otherwise,
+                        f.line,
+                    )?;
                 }
                 Node::MethodCall {
                     target,
@@ -9609,8 +9809,8 @@ impl<'a> Runtime<'a> {
                         // the brackets after it: `string["char"][2] := "A"`.
                         let target_value = self.evaluate(inner)?;
                         if crate::h::struct_object::is_an_instance(&target_value) {
-                            let mut all = self.the_keys_of_an_index(inner_index, inner_also)?;
-                            all.extend(self.the_keys_of_an_index(index, also)?);
+                            let mut all = self.the_keys_of_an_index(inner_index, inner_also)?.into_vec();
+                            all.extend(self.the_keys_of_an_index(index, also)?.into_vec());
                             let evaluated = self.evaluate(value)?;
                             let stored = if *op == AssignOp::Set {
                                 evaluated
@@ -9816,13 +10016,14 @@ impl<'a> Runtime<'a> {
                     }
                     let _ = (matched, line);
                 }
-                Node::While {
-                    condition,
-                    body,
-                    until,
-                    otherwise,
-                    ..
-                } => {
+                Node::While(w) => {
+                    let crate::ast::WhileNode {
+                        condition,
+                        body,
+                        until,
+                        otherwise,
+                        ..
+                    } = w.as_ref();
                     // Measured on the binary of AutoHotkey v1.1.37.02:
                     // the v1 takes the body of the loop from the statement that
                     // comes next, and the script that has none ends at the loop:
@@ -9875,7 +10076,9 @@ impl<'a> Runtime<'a> {
                         // never ends. The turn of a loop whose body has no
                         // statement in it never goes through the check of
                         // the statements, and the turn asks for itself.
-                        if self.the_budget_is_over() {
+                        if (iterations == 1 || (iterations & 63) == 0 || self.timeout.is_zero())
+                            && self.the_budget_is_over()
+                        {
                             self.the_index_is_given_back(saved);
                             return Err(RuntimeFailure::Timeout(Timeout {
                                 seconds: self.timeout.as_secs_f64(),
@@ -9916,14 +10119,8 @@ impl<'a> Runtime<'a> {
                     }
                     self.the_index_is_given_back(saved);
                 }
-                Node::Try {
-                    body,
-                    catches,
-                    otherwise,
-                    finally,
-                    ..
-                } => {
-                    self.run_try(body, catches, otherwise, finally)?;
+                Node::Try(t) => {
+                    self.run_try(&t.body, &t.catches, &t.otherwise, &t.finally)?;
                 }
                 Node::Super { line } => {
                     // A static method may name `super` alone: it is the base
@@ -10022,14 +10219,15 @@ impl<'a> Runtime<'a> {
                     // or of the function that failed.
                     return Err(RuntimeFailure::Thrown(value, *line));
                 }
-                Node::Loop {
-                    mode,
-                    arguments,
-                    body,
-                    until,
-                    otherwise,
-                    line,
-                } => {
+                Node::Loop(l) => {
+                    let crate::ast::LoopNode {
+                        mode,
+                        arguments,
+                        body,
+                        until,
+                        otherwise,
+                        line,
+                    } = l.as_ref();
                     // Measured on the binary of v2.0.19: every loop
                     // saves the value of `A_Index` when it starts and gives it
                     // back when it ends.
@@ -10718,8 +10916,8 @@ impl<'a> Runtime<'a> {
                     self.exit_requested = Some(code);
                     return Err(RuntimeFailure::Flow(Flow::Exit(code)));
                 }
-                Node::FunctionDef { name, .. } => {
-                    detail = format!("{name} is defined");
+                Node::FunctionDef(fd) => {
+                    detail = format!("{} is defined", fd.name);
                 }
                 Node::Unary { op, operand, line } => {
                     // `x++` and `x--` are statements of their own: they have
@@ -10995,7 +11193,9 @@ impl<'a> Runtime<'a> {
             // keys of an array: an array of a thousand names is a script of
             // the v1. The budget of the run is what stops a loop that
             // never ends.
-            if self.the_budget_is_over() {
+            if (turns == 1 || (turns & 63) == 0 || self.timeout.is_zero())
+                && self.the_budget_is_over()
+            {
                 outcome = Err(RuntimeFailure::Timeout(Timeout {
                     seconds: self.timeout.as_secs_f64(),
                 }));
@@ -11259,13 +11459,13 @@ impl<'a> Runtime<'a> {
             .filter(|name| !name.is_empty())
             .map(|name| {
                 let scope = self.the_scope_of(name);
-                Value::Reference(Reference {
+                Value::Reference(Box::new(Reference {
                     name: name.clone(),
                     scope,
                     alias: true,
                     owner: self.the_owner_of_the_static(name),
                     scope_cell: self.scope_cell_of(scope),
-                })
+                }))
             })
             .collect();
         let answer = if self.is_a_function(enumerator) {
@@ -11330,12 +11530,20 @@ impl<'a> Runtime<'a> {
             crate::regex::Newline::Engine
         };
         {
-            let cache = self.regexes.borrow();
-            if let Some((_, regex)) = cache
+            let mut cache = self.regexes.borrow_mut();
+            if let Some(pos) = cache
                 .iter()
-                .find(|(cached, regex)| cached == pattern && regex.options().newline == newline)
+                .rposition(|(cached, regex)| cached == pattern && regex.options().newline == newline)
             {
-                return Ok(regex.clone());
+                let regex = if pos + 1 == cache.len() {
+                    cache[pos].1.clone()
+                } else {
+                    let entry = cache.remove(pos);
+                    let regex = entry.1.clone();
+                    cache.push(entry);
+                    regex
+                };
+                return Ok(regex);
             }
         }
         let regex = Rc::new(crate::regex::Regex::new_with_the_newline(
@@ -11514,7 +11722,7 @@ impl<'a> Runtime<'a> {
         // A parameter that is an alias of a variable of the caller: the
         // variable of the caller goes without a value.
         if let Some(reference) = self.alias_of(name) {
-            self.unset_reference(&Value::Reference(reference));
+            self.unset_reference(&Value::Reference(Box::new(reference)));
             return;
         }
         let name = the_key_of(name);
@@ -11526,7 +11734,7 @@ impl<'a> Runtime<'a> {
             if self.an_alias_was_made
                 && let Some(reference) = self.the_alias_of_the_static(&name)
             {
-                self.unset_reference(&Value::Reference(reference));
+                self.unset_reference(&Value::Reference(Box::new(reference)));
                 return;
             }
             self.the_statics_of_the_frame().remove(name.as_str());
@@ -12666,7 +12874,7 @@ impl<'a> Runtime<'a> {
             };
             if let Value::Reference(reference) = found
                 && reference.alias {
-                    return Some(reference);
+                    return Some(*reference);
                 }
             return None;
         }
@@ -12692,7 +12900,7 @@ impl<'a> Runtime<'a> {
         let mut target = reference.clone();
         for _ in 0..Self::MAX_ALIAS_DEPTH {
             match self.read_the_variable(&target) {
-                Some(Value::Reference(inner)) if inner.alias => target = inner,
+                Some(Value::Reference(inner)) if inner.alias => target = *inner,
                 other => return other,
             }
         }
@@ -12861,7 +13069,7 @@ impl<'a> Runtime<'a> {
         let mut target = reference.clone();
         for _ in 0..Self::MAX_ALIAS_DEPTH {
             match self.read_the_variable(&target) {
-                Some(Value::Reference(inner)) if inner.alias => target = inner,
+                Some(Value::Reference(inner)) if inner.alias => target = *inner,
                 _ => break,
             }
         }
@@ -12986,7 +13194,7 @@ impl<'a> Runtime<'a> {
         let held = self.statics.get(&frame.static_key)?;
         match held.get(name) {
             Some(Value::Reference(reference)) if !reference.name.is_empty() && reference.alias => {
-                Some(reference.clone())
+                Some((**reference).clone())
             }
             _ => None,
         }
@@ -12995,7 +13203,7 @@ impl<'a> Runtime<'a> {
     /// The alias the variable a reference names is, when its slot holds one.
     fn the_alias_at(&self, reference: &Reference) -> Option<Reference> {
         match self.read_the_variable(reference) {
-            Some(Value::Reference(inner)) if inner.alias => Some(inner),
+            Some(Value::Reference(inner)) if inner.alias => Some(*inner),
             _ => None,
         }
     }
@@ -13023,7 +13231,7 @@ impl<'a> Runtime<'a> {
                 return true;
             }
             match self.read_the_variable(&reached) {
-                Some(Value::Reference(inner)) if inner.alias => reached = inner,
+                Some(Value::Reference(inner)) if inner.alias => reached = *inner,
                 _ => return false,
             }
         }
@@ -13136,10 +13344,10 @@ impl<'a> Runtime<'a> {
     /// written.
     pub(crate) fn the_variable_is_made_an_alias(&mut self, name: &str, target: Reference) {
         let key = the_key_of(name);
-        let alias = Value::Reference(Reference {
+        let alias = Value::Reference(Box::new(Reference {
             alias: true,
             ..target
-        });
+        }));
         // From here on the reads and the writes of the scope of the script
         // and of the statics ask whether the variable they found is an
         // alias.
@@ -13285,6 +13493,12 @@ impl<'a> Runtime<'a> {
     /// capacity of it goes away with the call, so that a second call of the
     /// same function does not find the capacity of the first one.
     fn forget_the_capacities_beyond_the_stack(&mut self) {
+        if self.string_capacities.is_empty()
+            && self.variable_memory.borrow().is_empty()
+            && self.owned_memory.borrow().is_empty()
+        {
+            return;
+        }
         let deepest = if self.scopes.is_empty() {
             0
         } else {
@@ -13296,14 +13510,18 @@ impl<'a> Runtime<'a> {
                 VariableMemoryKey::Static(_, _) => true,
             });
         }
-        self.variable_memory.borrow_mut().retain(|key, _| match key {
-            VariableMemoryKey::Scope(scope, _) => *scope <= deepest,
-            VariableMemoryKey::Static(_, _) => true,
-        });
-        self.owned_memory.borrow_mut().retain(|key, _| match key {
-            VariableMemoryKey::Scope(scope, _) => *scope <= deepest,
-            VariableMemoryKey::Static(_, _) => true,
-        });
+        if !self.variable_memory.borrow().is_empty() {
+            self.variable_memory.borrow_mut().retain(|key, _| match key {
+                VariableMemoryKey::Scope(scope, _) => *scope <= deepest,
+                VariableMemoryKey::Static(_, _) => true,
+            });
+        }
+        if !self.owned_memory.borrow().is_empty() {
+            self.owned_memory.borrow_mut().retain(|key, _| match key {
+                VariableMemoryKey::Scope(scope, _) => *scope <= deepest,
+                VariableMemoryKey::Static(_, _) => true,
+            });
+        }
     }
 
     /// The key of the memory of a variable: static owner + name when static,
@@ -13592,7 +13810,7 @@ impl<'a> Runtime<'a> {
             .unwrap_or(0);
         let text = crate::dll::decode(&bytes, crate::dll::NativeType::WStr);
         let text: String = text.chars().take(length).collect();
-        self.write_reference(&Value::Reference(reference), Value::Text(text.into()));
+        self.write_reference(&Value::Reference(Box::new(reference)), Value::Text(text.into()));
     }
 
     /// The key of the variable whose memory holds an address, and the
@@ -13969,7 +14187,7 @@ impl<'a> Runtime<'a> {
                 }
             }
         if let Some(reference) = self.alias_of(name) {
-            self.write_reference(&Value::Reference(reference), value);
+            self.write_reference(&Value::Reference(Box::new(reference)), value);
             return;
         }
         // A static variable belongs to the function that declares it: it is
@@ -13984,7 +14202,7 @@ impl<'a> Runtime<'a> {
             if self.an_alias_was_made
                 && let Some(reference) = self.the_alias_of_the_static(&key)
             {
-                self.write_reference(&Value::Reference(reference), value);
+                self.write_reference(&Value::Reference(Box::new(reference)), value);
                 return;
             }
             let statics = self.the_statics_of_the_frame();
@@ -14080,7 +14298,7 @@ impl<'a> Runtime<'a> {
                 // aliases: what a caller put under the name of the alias
                 // before this write is taken away.
                 self.write_shared_global(name, &Value::Unset);
-                self.write_reference(&Value::Reference(target), value);
+                self.write_reference(&Value::Reference(Box::new(target)), value);
                 return;
             }
             // A ring of aliases: `Alias` refuses to close one, and should one
@@ -17125,7 +17343,8 @@ impl<'a> Runtime<'a> {
                 return Ok(Value::Text("".into()));
             }
             let values = self.the_aliases_of_the_v1(arguments, values, &method.parameters);
-            return self.call_method_with_missing(class, method, this, &values, line, &missing);
+            let missing_slice = if has_empty || has_spread { missing.as_slice() } else { &[] };
+            return self.call_method_with_missing(class, method, this, &values, line, missing_slice);
         }
         let mut values: Vec<Value> = Vec::with_capacity(arguments.len());
         for argument in arguments {
@@ -21250,7 +21469,7 @@ impl<'a> Runtime<'a> {
         // write of a property of `ThreadObj`, of `A_ParentThread` or of the
         // proxy of `ObjShare` is a write of the script of another thread.
         #[cfg(feature = "std")]
-        if let Some(result) = crate::h::proxy::write(target, name, value.clone(), self, line) {
+        if let Some(result) = crate::h::proxy::write(target, name, &value, self, line) {
             return result;
         }
         // A critical object of the AHK_H writes the member of the object it
@@ -21258,7 +21477,7 @@ impl<'a> Runtime<'a> {
         // record.
         #[cfg(feature = "std")]
         if let Some(result) =
-            crate::h::critical::write(target, name, params, value.clone(), self, line)
+            crate::h::critical::write(target, name, params, &value, self, line)
         {
             return result;
         }
@@ -22678,11 +22897,27 @@ impl<'a> Runtime<'a> {
                 // an empty text, and the write makes the variable. The
                 // other operators want a value that is there, and a
                 // variable that has no value is an error for them.
-                let current = match current {
-                    Some(value) => value,
-                    None => Value::Text("".into()),
-                };
-                Value::Text((format!("{}{}", current.to_text(), value.to_text())).into())
+                match current {
+                    Some(Value::Text(mut lhs)) => {
+                        match &value {
+                            Value::Text(rhs) => lhs.push_str(rhs.as_str()),
+                            other => lhs.push_str(&other.to_text()),
+                        }
+                        Value::Text(lhs)
+                    }
+                    Some(other) => {
+                        let mut lhs = Text::from(other.to_text());
+                        match &value {
+                            Value::Text(rhs) => lhs.push_str(rhs.as_str()),
+                            rhs => lhs.push_str(&rhs.to_text()),
+                        }
+                        Value::Text(lhs)
+                    }
+                    None => match value {
+                        Value::Text(rhs) => Value::Text(rhs),
+                        other => Value::Text(other.to_text().into()),
+                    },
+                }
             }
             AssignOp::BitwiseAnd => {
                 // Measured on the binary of v2.0.19: the
@@ -23228,7 +23463,15 @@ impl<'a> Runtime<'a> {
         &mut self,
         index: &Node,
         also: &[Node],
-    ) -> Result<Vec<Value>, RuntimeFailure> {
+    ) -> Result<IndexKeys, RuntimeFailure> {
+        if also.is_empty() && !matches!(index, Node::Spread { .. }) {
+            let key = if !self.dialect.is_the_v1() && the_node_is_unset(index) {
+                Value::Unset
+            } else {
+                self.evaluate(index)?
+            };
+            return Ok(IndexKeys::One([key]));
+        }
         let mut keys = Vec::with_capacity(1 + also.len());
         // Measured on the binary of v2.1-alpha.39: the last key of an index
         // may carry a star -- the `o[arr*]` gives `__Item` every item of
@@ -23250,7 +23493,7 @@ impl<'a> Runtime<'a> {
                 keys.push(self.evaluate(item)?);
             }
         }
-        Ok(keys)
+        Ok(IndexKeys::Many(keys))
     }
 
     /// The literal node of a value, for a call that takes the values of an
@@ -24321,13 +24564,13 @@ impl<'a> Runtime<'a> {
     /// writes.
     fn the_alias_of_a_variable(&self, name: &str) -> Value {
         let scope = self.the_scope_of(name);
-        Value::Reference(Reference {
+        Value::Reference(Box::new(Reference {
             name: name.to_string(),
             scope,
             alias: true,
             owner: self.the_owner_of_the_static(name),
             scope_cell: self.scope_cell_of(scope),
-        })
+        }))
     }
 
     /// The refusal of a name of a method of a `DynaCall` that is no type of
@@ -24626,17 +24869,17 @@ impl<'a> Runtime<'a> {
                 }));
             }
         };
-        let Node::FunctionDef {
+        let Node::FunctionDef(fd) = made else {
+            unreachable!("the row makes a function")
+        };
+        let crate::ast::FunctionDefNode {
             name: spelled,
             parameters,
             body,
             declarations,
             is_macro,
             ..
-        } = made
-        else {
-            unreachable!("the row makes a function")
-        };
+        } = *fd;
         let kept = Function::new(
             spelled.as_str(),
             parameters,
@@ -24703,15 +24946,15 @@ impl<'a> Runtime<'a> {
             }
         };
         for node in parsed {
-            if let Node::FunctionDef {
-                name: spelled,
-                parameters,
-                body,
-                declarations,
-                is_macro,
-                ..
-            } = node
-            {
+            if let Node::FunctionDef(fd) = node {
+                let crate::ast::FunctionDefNode {
+                    name: spelled,
+                    parameters,
+                    body,
+                    declarations,
+                    is_macro,
+                    ..
+                } = *fd;
                 let kept = Function::new(
                     spelled.as_str(),
                     parameters,
@@ -25026,25 +25269,25 @@ impl<'a> Runtime<'a> {
             if keeps_the_variable
                 && let Node::Var { name, .. } = argument {
                     let scope = self.the_scope_of(name);
-                    values.push(Value::Reference(Reference {
+                    values.push(Value::Reference(Box::new(Reference {
                         name: name.clone(),
                         scope,
                         alias: false,
                         owner: self.the_owner_of_the_static(name),
                         scope_cell: self.scope_cell_of(scope),
-                    }));
+                    })));
                     continue;
                 }
             if wants_the_variable == Some(index)
                 && let Node::Var { name, .. } = argument {
                     let scope = self.the_scope_of(name);
-                    values.push(Value::Reference(Reference {
+                    values.push(Value::Reference(Box::new(Reference {
                         name: name.clone(),
                         scope,
                         alias: true,
                         owner: self.the_owner_of_the_static(name),
                         scope_cell: self.scope_cell_of(scope),
-                    }));
+                    })));
                     continue;
                 }
             if wants_the_name == Some(index)
@@ -25059,13 +25302,13 @@ impl<'a> Runtime<'a> {
                 && the_outputs.contains(&index)
                 && let Node::Var { name, .. } = argument {
                     let scope = self.the_scope_of(name);
-                    values.push(Value::Reference(Reference {
+                    values.push(Value::Reference(Box::new(Reference {
                         name: name.clone(),
                         scope,
                         alias: true,
                         owner: self.the_owner_of_the_static(name),
                         scope_cell: self.scope_cell_of(scope),
-                    }));
+                    })));
                     continue;
                 }
             // The text of a native call is the buffer of the variable of
@@ -25081,13 +25324,13 @@ impl<'a> Runtime<'a> {
                 && let Node::Var { name, .. } = argument
                     && the_type_is_a_text(&values[index - 1]) {
                         let scope = self.the_scope_of(name);
-                        values.push(Value::Reference(Reference {
+                        values.push(Value::Reference(Box::new(Reference {
                             name: name.clone(),
                             scope,
                             alias: false,
                             owner: self.the_owner_of_the_static(name),
                             scope_cell: self.scope_cell_of(scope),
-                        }));
+                        })));
                         continue;
                     }
             // Measured on the binary of v2.0.19: an argument that
@@ -25212,7 +25455,8 @@ impl<'a> Runtime<'a> {
                 return Ok(Value::Text("".into()));
             }
             let values = self.the_aliases_of_the_v1(arguments, values, &function.parameters);
-            return self.call_function_with(function, &values, line, route, &missing);
+            let missing_slice = if has_empty || has_spread { missing.as_slice() } else { &[] };
+            return self.call_function_with(function, &values, line, route, missing_slice);
         }
         let values = self.evaluate_all(arguments)?;
         let values = self.the_aliases_of_the_v1(arguments, values, &function.parameters);
@@ -25246,13 +25490,13 @@ impl<'a> Runtime<'a> {
                 // the call: the alias names the function that owns it, so
                 // that the read and the write of it go to its table.
                 let owner = self.the_owner_of_the_static(name);
-                values[index] = Value::Reference(Reference {
+                values[index] = Value::Reference(Box::new(Reference {
                     name: name.clone(),
                     scope,
                     alias: true,
                     owner,
                     scope_cell: self.scope_cell_of(scope),
-                });
+                }));
             }
         }
         values
@@ -25805,6 +26049,63 @@ impl<'a> Runtime<'a> {
                 Ok(stored)
             }
             None => {
+                if matches!(op, AssignOp::Concat)
+                    && !self.an_alias_was_made
+                    && self.string_capacities.is_empty()
+                    && crate::variables::the_kind_of_the_write(name).is_none()
+                    && !crate::trace::the_vars_are_asked()
+                {
+                    let b = name.as_bytes();
+                    let is_a_prefix =
+                        b.len() >= 2 && (b[0] == b'a' || b[0] == b'A') && b[1] == b'_';
+                    let has_shared = {
+                        #[cfg(feature = "std")]
+                        {
+                            self.shared_globals.is_some()
+                        }
+                        #[cfg(not(feature = "std"))]
+                        {
+                            false
+                        }
+                    };
+                    if !is_a_prefix && !has_shared {
+                        let key = the_borrowed_key(name);
+                        if self.scopes.is_empty() {
+                            if let Some(Value::Text(lhs)) = self.variables.get_mut(&*key) {
+                                match &value {
+                                    Value::Text(rhs) => lhs.push_str(rhs.as_str()),
+                                    other => lhs.push_str(&other.to_text()),
+                                }
+                                return Ok(Value::Text(lhs.clone()));
+                            }
+                        } else {
+                            let plain_local = self.macro_overlays.is_empty()
+                                && self
+                                    .declarations
+                                    .last()
+                                    .map(|frame| {
+                                        frame.statics.is_empty()
+                                            && frame.globals.is_empty()
+                                            && !frame.assume_global
+                                    })
+                                    .unwrap_or(true)
+                                && self.super_globals.is_empty()
+                                && !self.the_scopes_around_are_shared();
+                            if plain_local
+                                && let Some(scope) = self.scopes.last()
+                            {
+                                let mut map = scope.borrow_mut();
+                                if let Some(Value::Text(lhs)) = map.get_mut(&key) {
+                                    match &value {
+                                        Value::Text(rhs) => lhs.push_str(rhs.as_str()),
+                                        other => lhs.push_str(&other.to_text()),
+                                    }
+                                    return Ok(Value::Text(lhs.clone()));
+                                }
+                            }
+                        }
+                    }
+                }
                 // The value that is there before the write: the variable
                 // of the script, or the built-in variable of the same
                 // name. The plain write does not read it: `x := 0` puts the
@@ -26436,13 +26737,13 @@ impl<'a> Runtime<'a> {
                 } else {
                     (self.the_scope_of(&name), self.the_owner_of_the_static(&name))
                 };
-                Ok(Value::Reference(Reference {
+                Ok(Value::Reference(Box::new(Reference {
                     name,
                     scope,
                     alias: true,
                     owner,
                     scope_cell: self.scope_cell_of(scope),
-                }))
+                })))
             }
             // The name of a variable of the script: the value of it is the
             // parameter.
@@ -27786,6 +28087,10 @@ impl<'a> Runtime<'a> {
                         (AssignOp::Multiply, Value::Int(lhs), Value::Int(rhs)) => {
                             *lhs = lhs.wrapping_mul(rhs);
                         }
+                        (AssignOp::Concat, Value::Text(lhs), val) => match val {
+                            Value::Text(rhs) => lhs.push_str(rhs.as_str()),
+                            other => lhs.push_str(&other.to_text()),
+                        },
                         (op, slot, val) => {
                             let current = if matches!(slot, Value::Unset) {
                                 None
@@ -28275,6 +28580,17 @@ impl<'a> Runtime<'a> {
                         line: *line,
                     }));
                 };
+                if arguments.len() <= 8 {
+                    let mut buf: [Value; 8] = core::array::from_fn(|_| Value::Unset);
+                    for (slot, argument) in buf.iter_mut().zip(arguments.iter()) {
+                        *slot = self.eval_fast_expr(argument, names, registers, caches, turn)?;
+                    }
+                    let slice = &buf[..arguments.len()];
+                    self.the_arity_of_a_call(&function, slice.len(), *line, Route::Written)?;
+                    let answer =
+                        self.call_function_with(&function, slice, *line, Route::Written, &[]);
+                    return self.the_gate_of_a_fast_call(answer, *line, the_no_value_is_tolerated);
+                }
                 let mut values = Vec::with_capacity(arguments.len());
                 for argument in arguments {
                     values.push(self.eval_fast_expr(argument, names, registers, caches, turn)?);
@@ -31031,13 +31347,13 @@ impl<'a> Runtime<'a> {
             // writes back into the variable.
             Node::VarRef { name, .. } => {
                 let scope = self.the_scope_of(name);
-                Ok(Value::Reference(Reference {
+                Ok(Value::Reference(Box::new(Reference {
                     name: name.clone(),
                     scope,
                     alias: false,
                     owner: self.the_owner_of_the_static(name),
                     scope_cell: self.scope_cell_of(scope),
-                }))
+                })))
             }
             Node::Unset { .. } => {
                 // Measured on the binary of AutoHotkey v1.1.37.02 the value of the expression whose operand is
@@ -31569,12 +31885,12 @@ impl<'a> Runtime<'a> {
                 // of it is the value of its condition.
                 self.evaluate(condition)
             }
-            Node::For { line, .. } => {
+            Node::For(f) => {
                 // A for loop is a statement: the parser never gives one
                 // where an expression is asked for.
                 Err(RuntimeFailure::Error(RuntimeError {
                     message: "the for loop is not an expression.".into(),
-                    line: *line,
+                    line: f.line,
                 }))
             }
             Node::Declare { line, .. } => {
@@ -31875,13 +32191,13 @@ impl<'a> Runtime<'a> {
                     // global, enclosing local in a nested function closure,
                     // or local of the current function).
                     let scope = self.the_scope_of(name);
-                    Ok(Value::Reference(Reference {
+                    Ok(Value::Reference(Box::new(Reference {
                         name: name.clone(),
                         scope,
                         alias: false,
                         owner: self.the_owner_of_the_static(name),
                         scope_cell: self.scope_cell_of(scope),
-                    }))
+                    })))
                 }
             },
             Node::Binary {
@@ -32742,8 +33058,8 @@ impl<'a> Runtime<'a> {
                 {
                     let value = self.evaluate(inner)?;
                     if crate::h::struct_object::is_an_instance(&value) {
-                        let mut all = self.the_keys_of_an_index(inner_index, inner_also)?;
-                        all.extend(self.the_keys_of_an_index(index, also)?);
+                        let mut all = self.the_keys_of_an_index(inner_index, inner_also)?.into_vec();
+                        all.extend(self.the_keys_of_an_index(index, also)?.into_vec());
                         return crate::h::struct_object::the_keys(&value, &all, self, *inner_line);
                     }
                     let inner_keys = self.the_keys_of_an_index(inner_index, inner_also)?;
@@ -32961,15 +33277,16 @@ impl<'a> Runtime<'a> {
             // their collected function identity; anonymous or nested block
             // definitions construct a function/closure on evaluation so they
             // work in any expression context and capture enclosing locals.
-            Node::FunctionDef {
-                name,
-                parameters,
-                body,
-                declarations,
-                line,
-                is_macro,
-                ..
-            } if self.dialect.a_function_definition_is_an_expression() => {
+            Node::FunctionDef(fd) if self.dialect.a_function_definition_is_an_expression() => {
+                let crate::ast::FunctionDefNode {
+                    name,
+                    parameters,
+                    body,
+                    declarations,
+                    line,
+                    is_macro,
+                    ..
+                } = fd.as_ref();
                 if self.scopes.is_empty() {
                     if let Some(function) = self.functions.get(&name.to_lowercase()).cloned() {
                         return Ok(func_value(name, &function));
@@ -33007,22 +33324,22 @@ impl<'a> Runtime<'a> {
                 let closure_name = self.make_a_closure(function.clone());
                 Ok(closure_value(&closure_name, &function, captures))
             }
-            Node::FunctionDef { line, .. } => Err(RuntimeFailure::Error(RuntimeError {
+            Node::FunctionDef(fd) => Err(RuntimeFailure::Error(RuntimeError {
                 message: "this is a statement, not an expression".into(),
-                line: *line,
+                line: fd.line,
             })),
             Node::Expression { .. }
             | Node::LegacyExpression { .. }
             | Node::Block { .. }
             | Node::LegacyCall { .. }
-            | Node::LegacyIf { .. }
+            | Node::LegacyIf(..)
             | Node::LegacyAssign { .. }
             | Node::If { .. }
             | Node::Switch { .. }
-            | Node::While { .. }
-            | Node::Try { .. }
+            | Node::While(..)
+            | Node::Try(..)
             | Node::Throw { .. }
-            | Node::Loop { .. }
+            | Node::Loop(..)
             | Node::Break { .. }
             | Node::Continue { .. }
             | Node::Spread { .. }
@@ -33034,7 +33351,7 @@ impl<'a> Runtime<'a> {
             | Node::Return { .. }
             | Node::ExitApp { .. }
             | Node::Directive { .. }
-            | Node::ClassDef { .. } => Err(RuntimeFailure::Error(RuntimeError {
+            | Node::ClassDef(..) => Err(RuntimeFailure::Error(RuntimeError {
                 message: "this is a statement, not an expression".into(),
                 line: node.line(),
             })),
@@ -37272,9 +37589,9 @@ fn the_labels_of_the_script(body: &[Node]) -> Vec<String> {
     let mut labels = the_labels_of(body);
     for statement in body {
         match statement {
-            Node::FunctionDef { body, .. } => labels.extend(the_labels_of(body)),
-            Node::ClassDef { methods, .. } => {
-                for method in methods {
+            Node::FunctionDef(fd) => labels.extend(the_labels_of(&fd.body)),
+            Node::ClassDef(cd) => {
+                for method in &cd.methods {
                     labels.extend(the_labels_of(&method.body));
                 }
             }
@@ -37345,11 +37662,9 @@ fn the_super_globals_of_a_level(statements: &[Node], names: &mut BTreeSet<String
                 }
             }
             Node::Block { body, .. } => the_super_globals_of_a_level(body, names),
-            Node::LegacyIf {
-                body, otherwise, ..
-            } => {
-                the_super_globals_of_a_level(body, names);
-                the_super_globals_of_a_level(otherwise, names);
+            Node::LegacyIf(li) => {
+                the_super_globals_of_a_level(&li.body, names);
+                the_super_globals_of_a_level(&li.otherwise, names);
             }
             Node::If {
                 branches,
@@ -37366,27 +37681,31 @@ fn the_super_globals_of_a_level(statements: &[Node], names: &mut BTreeSet<String
                     the_super_globals_of_a_level(&case.body, names);
                 }
             }
-            Node::While { body, otherwise, .. }
-            | Node::Loop { body, otherwise, .. }
-            | Node::For { body, otherwise, .. } => {
-                the_super_globals_of_a_level(body, names);
-                if let Some(otherwise) = otherwise {
+            Node::While(w) => {
+                the_super_globals_of_a_level(&w.body, names);
+                if let Some(otherwise) = &w.otherwise {
                     the_super_globals_of_a_level(otherwise, names);
                 }
             }
-            Node::Try {
-                body,
-                catches,
-                otherwise,
-                finally,
-                ..
-            } => {
-                the_super_globals_of_a_level(body, names);
-                for catch in catches {
+            Node::Loop(l) => {
+                the_super_globals_of_a_level(&l.body, names);
+                if let Some(otherwise) = &l.otherwise {
+                    the_super_globals_of_a_level(otherwise, names);
+                }
+            }
+            Node::For(f) => {
+                the_super_globals_of_a_level(&f.body, names);
+                if let Some(otherwise) = &f.otherwise {
+                    the_super_globals_of_a_level(otherwise, names);
+                }
+            }
+            Node::Try(t) => {
+                the_super_globals_of_a_level(&t.body, names);
+                for catch in &t.catches {
                     the_super_globals_of_a_level(&catch.body, names);
                 }
-                the_super_globals_of_a_level(otherwise, names);
-                the_super_globals_of_a_level(finally, names);
+                the_super_globals_of_a_level(&t.otherwise, names);
+                the_super_globals_of_a_level(&t.finally, names);
             }
             _ => {}
         }
@@ -37416,31 +37735,21 @@ fn collect_the_labels(body: &[Node], labels: &mut Vec<String>) {
                     collect_the_labels(&case.body, labels);
                 }
             }
-            Node::Block { body, .. }
-            | Node::While { body, .. }
-            | Node::Loop { body, .. }
-            | Node::For { body, .. } => {
-                collect_the_labels(body, labels);
+            Node::Block { body, .. } => collect_the_labels(body, labels),
+            Node::While(w) => collect_the_labels(&w.body, labels),
+            Node::Loop(l) => collect_the_labels(&l.body, labels),
+            Node::For(f) => collect_the_labels(&f.body, labels),
+            Node::LegacyIf(li) => {
+                collect_the_labels(&li.body, labels);
+                collect_the_labels(&li.otherwise, labels);
             }
-            Node::LegacyIf {
-                body, otherwise, ..
-            } => {
-                collect_the_labels(body, labels);
-                collect_the_labels(otherwise, labels);
-            }
-            Node::Try {
-                body,
-                catches,
-                otherwise,
-                finally,
-                ..
-            } => {
-                collect_the_labels(body, labels);
-                for catch in catches {
+            Node::Try(t) => {
+                collect_the_labels(&t.body, labels);
+                for catch in &t.catches {
                     collect_the_labels(&catch.body, labels);
                 }
-                collect_the_labels(otherwise, labels);
-                collect_the_labels(finally, labels);
+                collect_the_labels(&t.otherwise, labels);
+                collect_the_labels(&t.finally, labels);
             }
             _ => {}
         }
@@ -37570,9 +37879,9 @@ fn body_has_an_explicit_return(statements: &[Node]) -> bool {
     statements.iter().any(|statement| match statement {
         Node::Return { value: Some(_), .. } => true,
         Node::Block { body, .. } => body_has_an_explicit_return(body),
-        Node::LegacyIf {
-            body, otherwise, ..
-        } => body_has_an_explicit_return(body) || body_has_an_explicit_return(otherwise),
+        Node::LegacyIf(li) => {
+            body_has_an_explicit_return(&li.body) || body_has_an_explicit_return(&li.otherwise)
+        }
         Node::If { branches, otherwise, .. } => {
             branches
                 .iter()
@@ -37582,36 +37891,29 @@ fn body_has_an_explicit_return(statements: &[Node]) -> bool {
         Node::Switch { cases, .. } => cases
             .iter()
             .any(|case| body_has_an_explicit_return(&case.body)),
-        Node::While { body, .. } | Node::Loop { body, .. } => {
-            body_has_an_explicit_return(body)
-        }
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            body_has_an_explicit_return(body)
-                || catches
+        Node::While(w) => body_has_an_explicit_return(&w.body),
+        Node::Loop(l) => body_has_an_explicit_return(&l.body),
+        Node::Try(t) => {
+            body_has_an_explicit_return(&t.body)
+                || t.catches
                     .iter()
                     .any(|catch| body_has_an_explicit_return(&catch.body))
-                || body_has_an_explicit_return(otherwise)
-                || body_has_an_explicit_return(finally)
+                || body_has_an_explicit_return(&t.otherwise)
+                || body_has_an_explicit_return(&t.finally)
         }
         // A nested function has its own return, and its own mode.
-        Node::FunctionDef { .. } => false,
+        Node::FunctionDef(..) => false,
         _ => false,
     })
 }
 
 fn body_has_nested_functions(statements: &[Node]) -> bool {
     statements.iter().any(|statement| match statement {
-        Node::FunctionDef { .. } => true,
+        Node::FunctionDef(..) => true,
         Node::Block { body, .. } => body_has_nested_functions(body),
-        Node::LegacyIf {
-            body, otherwise, ..
-        } => body_has_nested_functions(body) || body_has_nested_functions(otherwise),
+        Node::LegacyIf(li) => {
+            body_has_nested_functions(&li.body) || body_has_nested_functions(&li.otherwise)
+        }
         Node::If {
             branches,
             otherwise,
@@ -37623,20 +37925,15 @@ fn body_has_nested_functions(statements: &[Node]) -> bool {
                 || body_has_nested_functions(otherwise)
         }
         Node::Switch { cases, .. } => cases.iter().any(|case| body_has_nested_functions(&case.body)),
-        Node::While { body, .. } | Node::Loop { body, .. } => body_has_nested_functions(body),
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            body_has_nested_functions(body)
-                || catches
+        Node::While(w) => body_has_nested_functions(&w.body),
+        Node::Loop(l) => body_has_nested_functions(&l.body),
+        Node::Try(t) => {
+            body_has_nested_functions(&t.body)
+                || t.catches
                     .iter()
                     .any(|catch| body_has_nested_functions(&catch.body))
-                || body_has_nested_functions(otherwise)
-                || body_has_nested_functions(finally)
+                || body_has_nested_functions(&t.otherwise)
+                || body_has_nested_functions(&t.finally)
         }
         _ => false,
     })
@@ -37962,9 +38259,8 @@ fn op_name_cow(
 ) -> alloc::borrow::Cow<'static, str> {
     use alloc::borrow::Cow;
     match statement {
-        Node::LegacyCall { name, .. }
-        | Node::LegacyIf { name, .. }
-        | Node::Directive { name, .. } => Cow::Owned(name.clone()),
+        Node::LegacyCall { name, .. } | Node::Directive { name, .. } => Cow::Owned(name.clone()),
+        Node::LegacyIf(li) => Cow::Owned(li.name.clone()),
         Node::Call { name, .. } => match the_builtin_in(dialect, name) {
             Some(builtin) => Cow::Borrowed(builtin.name),
             None => Cow::Borrowed("Call"),
@@ -37984,16 +38280,16 @@ fn op_name_cow(
         Node::Block { .. } => Cow::Borrowed("Block"),
         Node::If { .. } => Cow::Borrowed("If"),
         Node::Switch { .. } => Cow::Borrowed("Switch"),
-        Node::While { .. } => Cow::Borrowed("While"),
-        Node::Try { .. } => Cow::Borrowed("Try"),
+        Node::While(..) => Cow::Borrowed("While"),
+        Node::Try(..) => Cow::Borrowed("Try"),
         Node::Throw { .. } => Cow::Borrowed("Throw"),
         Node::Declare { .. } => Cow::Borrowed("Declare"),
         Node::Super { .. } => Cow::Borrowed("Super"),
-        Node::Loop { .. } => Cow::Borrowed("Loop"),
+        Node::Loop(..) => Cow::Borrowed("Loop"),
         Node::ArrayLiteral { .. } => Cow::Borrowed("ArrayLiteral"),
         Node::ObjectLiteral { .. } => Cow::Borrowed("ObjectLiteral"),
         Node::Lambda { .. } => Cow::Borrowed("Lambda"),
-        Node::For { .. } => Cow::Borrowed("For"),
+        Node::For(..) => Cow::Borrowed("For"),
         Node::Break { .. } => Cow::Borrowed("Break"),
         Node::Continue { .. } => Cow::Borrowed("Continue"),
         Node::Spread { .. } => Cow::Borrowed("Spread"),
@@ -38004,8 +38300,8 @@ fn op_name_cow(
         Node::HotkeyDefinition { .. } => Cow::Borrowed("HotkeyDefinition"),
         Node::Return { .. } => Cow::Borrowed("Return"),
         Node::ExitApp { .. } => Cow::Borrowed("ExitApp"),
-        Node::FunctionDef { .. } => Cow::Borrowed("FunctionDef"),
-        Node::ClassDef { .. } => Cow::Borrowed("ClassDef"),
+        Node::FunctionDef(..) => Cow::Borrowed("FunctionDef"),
+        Node::ClassDef(..) => Cow::Borrowed("ClassDef"),
         Node::MethodCall { .. } => Cow::Borrowed("MethodCall"),
         Node::CallValue { .. } => Cow::Borrowed("CallValue"),
         Node::MethodCallByKey { .. } => Cow::Borrowed("MethodCallByKey"),
@@ -38088,17 +38384,19 @@ fn the_action_of_the_line(
             AssignOp::Divide => "/=",
             _ => "",
         },
-        Node::While { .. } => "While",
+        Node::While(..) => "While",
         Node::Return { .. } => "Return",
         // A command of the v1 and a command of the v1 that has a body carry
         // the name of the row of the command, whatever the case it was
         // written with.
-        Node::LegacyCall { name, .. } | Node::LegacyIf { name, .. } => {
-            match the_builtin_in(dialect, name) {
-                Some(builtin) => builtin.name,
-                None => "",
-            }
-        }
+        Node::LegacyCall { name, .. } => match the_builtin_in(dialect, name) {
+            Some(builtin) => builtin.name,
+            None => "",
+        },
+        Node::LegacyIf(li) => match the_builtin_in(dialect, &li.name) {
+            Some(builtin) => builtin.name,
+            None => "",
+        },
         _ => "",
     }
 }
@@ -38125,7 +38423,7 @@ pub fn op_name_in<'a>(
         Node::New { .. } => "New",
         // The command of the v1 that has a body is reported under its own
         // name as well.
-        Node::LegacyIf { name, .. } => name,
+        Node::LegacyIf(li) => &li.name,
         Node::Expression { value, .. } => match the_call_of(value) {
             // The statement reads the member of the answer of a call, and
             // it is still the call that the report names.
@@ -38138,16 +38436,16 @@ pub fn op_name_in<'a>(
         Node::Block { .. } => "Block",
         Node::If { .. } => "If",
         Node::Switch { .. } => "Switch",
-        Node::While { .. } => "While",
-        Node::Try { .. } => "Try",
+        Node::While(..) => "While",
+        Node::Try(..) => "Try",
         Node::Throw { .. } => "Throw",
         Node::Declare { .. } => "Declare",
         Node::Super { .. } => "Super",
-        Node::Loop { .. } => "Loop",
+        Node::Loop(..) => "Loop",
         Node::ArrayLiteral { .. } => "ArrayLiteral",
         Node::ObjectLiteral { .. } => "ObjectLiteral",
         Node::Lambda { .. } => "Lambda",
-        Node::For { .. } => "For",
+        Node::For(..) => "For",
         Node::Directive { name, .. } => name,
         Node::Break { .. } => "Break",
         Node::Continue { .. } => "Continue",
@@ -38161,8 +38459,8 @@ pub fn op_name_in<'a>(
         Node::HotkeyDefinition { .. } => "HotkeyDefinition",
         Node::Return { .. } => "Return",
         Node::ExitApp { .. } => "ExitApp",
-        Node::FunctionDef { .. } => "FunctionDef",
-        Node::ClassDef { .. } => "ClassDef",
+        Node::FunctionDef(..) => "FunctionDef",
+        Node::ClassDef(..) => "ClassDef",
         Node::MethodCall { .. } => "MethodCall",
         Node::CallValue { .. } => "CallValue",
         Node::MethodCallByKey { .. } => "MethodCallByKey",
@@ -38367,7 +38665,7 @@ fn is_traceable_statement(statement: &Node) -> bool {
     !matches!(
         statement,
         Node::Empty { .. }
-            | Node::FunctionDef { .. }
+            | Node::FunctionDef(..)
             | Node::HotkeyDefinition { .. }
             | Node::Directive { .. }
             | Node::Label { .. }

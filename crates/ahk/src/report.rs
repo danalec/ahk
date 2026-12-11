@@ -6,15 +6,14 @@
 //! and an object as the class it is and the properties it holds.
 
 use alloc::collections::BTreeMap;
-use alloc::format;
 use alloc::string::String;
-use alloc::string::ToString;
 use alloc::vec::Vec;
+use core::fmt::Write as _;
 
 use crate::runtime::{Property, Report, Step, TheBox, Value};
 use crate::warnings::Warning;
 
-use crate::json::Object;
+use crate::json::{Object, ObjectWriter};
 
 /// One thread the script made, as the decision D4 asks the report to carry
 /// it: the number that names it, the title it was given, whether it still
@@ -183,13 +182,13 @@ fn the_steps(out: &mut String, steps: &[Step]) {
         if index > 0 {
             out.push(',');
         }
-        let mut object = Object::new(128);
+        let mut object = ObjectWriter::new(out);
         object.number("line", i64::from(step.line));
         object.text("op", &step.op);
         object.text("detail", &step.detail);
         object.boolean("ok", step.ok);
         object.number("elapsed_ms", step.elapsed_ms as i64);
-        out.push_str(&object.finish());
+        object.finish();
     }
     out.push(']');
 }
@@ -202,7 +201,7 @@ fn the_dialogs(out: &mut String, dialogs: &[TheBox]) {
         if index > 0 {
             out.push(',');
         }
-        let mut object = Object::new(256);
+        let mut object = ObjectWriter::new(out);
         object.number("line", i64::from(dialog.line));
         object.number("options", dialog.options);
         object.field("buttons", |out| {
@@ -220,14 +219,18 @@ fn the_dialogs(out: &mut String, dialogs: &[TheBox]) {
         match dialog.timeout {
             // A time that is not a number has no spelling in the format.
             Some(seconds) if seconds.is_finite() => {
-                object.field("timeout", |out| out.push_str(&seconds.to_string()))
+                object.field("timeout", |out| {
+                    let _ = write!(out, "{seconds}");
+                });
             }
-            _ => object.nothing("timeout"),
-        };
+            _ => {
+                object.nothing("timeout");
+            }
+        }
         object.text("answer", &dialog.answer);
         object.text("title", &dialog.title);
         object.text("text", &dialog.text);
-        out.push_str(&object.finish());
+        object.finish();
     }
     out.push(']');
 }
@@ -240,16 +243,20 @@ fn the_threads(out: &mut String, threads: &[TheThreadOfTheReport]) {
         if index > 0 {
             out.push(',');
         }
-        let mut object = Object::new(256);
+        let mut object = ObjectWriter::new(out);
         object.number("id", thread.id);
         object.text("title", &thread.title);
         object.boolean("alive", thread.alive);
         object.texts("output", &thread.output);
         match &thread.error {
-            Some(error) => object.text("error", error),
-            None => object.nothing("error"),
-        };
-        out.push_str(&object.finish());
+            Some(error) => {
+                object.text("error", error);
+            }
+            None => {
+                object.nothing("error");
+            }
+        }
+        object.finish();
     }
     out.push(']');
 }
@@ -261,10 +268,10 @@ fn the_warnings(out: &mut String, warnings: &[Warning]) {
         if index > 0 {
             out.push(',');
         }
-        let mut object = Object::new(128);
+        let mut object = ObjectWriter::new(out);
         object.number("line", i64::from(warning.line));
         object.text("message", &warning.message);
-        out.push_str(&object.finish());
+        object.finish();
     }
     out.push(']');
 }
@@ -291,10 +298,12 @@ fn the_value(out: &mut String, value: &Value) {
 
 fn the_value_with(out: &mut String, value: &Value, seen: &mut Vec<usize>) {
     match value {
-        Value::Int(number) => out.push_str(&number.to_string()),
+        Value::Int(number) => {
+            let _ = write!(out, "{number}");
+        }
         Value::Float(number) => {
             if number.is_finite() {
-                out.push_str(&number.to_string());
+                let _ = write!(out, "{number}");
             } else {
                 // The format has no spelling for an infinity or a NaN.
                 out.push_str("null");
@@ -320,43 +329,51 @@ fn the_value_with(out: &mut String, value: &Value, seen: &mut Vec<usize>) {
             let guard = object.borrow();
             let addr = &*guard as *const crate::runtime::Object as usize;
             if seen.contains(&addr) || seen.len() >= 32 {
-                let mut written = Object::new(64);
+                let mut written = ObjectWriter::new(out);
                 written.text("class", &guard.class);
                 written.boolean("cycle", true);
-                out.push_str(&written.finish());
+                written.finish();
                 return;
             }
             seen.push(addr);
-            let mut written = Object::new(256);
+            let mut written = ObjectWriter::new(out);
             written.text("class", &guard.class);
             written.field("properties", |out| {
                 the_properties_with(out, &guard.properties, seen)
             });
             seen.pop();
-            out.push_str(&written.finish());
+            written.finish();
         }
         Value::Bytes(bytes) => {
             // The bytes of a buffer are the inside of it: the report names
             // them by their count, and not one by one.
             let bytes = bytes.borrow();
-            let mut written = Object::new(64);
+            let mut written = ObjectWriter::new(out);
             written.text("class", "Buffer");
-            written.field("size", |out| out.push_str(&bytes.len().to_string()));
-            out.push_str(&written.finish());
+            written.field("size", |out| {
+                let _ = write!(out, "{}", bytes.len());
+            });
+            written.finish();
         }
         Value::MapData(data) => {
             let data = data.borrow();
-            let mut written = Object::new(64);
+            let mut written = ObjectWriter::new(out);
             written.text("class", "Map");
-            written.field("count", |out| out.push_str(&data.len().to_string()));
-            out.push_str(&written.finish());
+            written.field("count", |out| {
+                let _ = write!(out, "{}", data.len());
+            });
+            written.finish();
         }
         Value::Reference(reference) => {
-            let mut written = Object::new(128);
+            let mut written = ObjectWriter::new(out);
             written.text("name", &reference.name);
-            written.text("scope", &format!("{:?}", reference.scope));
+            written.field("scope", |out| {
+                out.push('"');
+                let _ = write!(out, "{:?}", reference.scope);
+                out.push('"');
+            });
             written.boolean("alias", reference.alias);
-            out.push_str(&written.finish());
+            written.finish();
         }
     }
 }
@@ -374,31 +391,31 @@ fn the_properties_with(
         }
         crate::json::write_text(out, name);
         out.push(':');
-        let mut written = Object::new(128);
+        let mut written = ObjectWriter::new(out);
         written.text("name", &property.name);
         written.field("value", |out| the_value_with(out, &property.value, seen));
-        out.push_str(&written.finish());
+        written.finish();
     }
     out.push('}');
 }
 
 fn push_finite_f64(out: &mut String, v: f64) {
     if v.is_finite() {
-        out.push_str(&format!("{v:.3}"));
+        let _ = write!(out, "{v:.3}");
     } else {
         out.push('0');
     }
 }
 
 fn the_structured_trace(out: &mut String, tr: &crate::trace::StructuredTrace) {
-    let mut obj = Object::new(1024);
+    let mut obj = ObjectWriter::new(out);
     obj.field("events", |s| {
         s.push('[');
         for (idx, ev) in tr.events.iter().enumerate() {
             if idx > 0 {
                 s.push(',');
             }
-            let mut e = Object::new(256);
+            let mut e = ObjectWriter::new(s);
             e.number("seq", ev.seq as i64);
             e.text("kind", ev.kind);
             e.number("line", i64::from(ev.line));
@@ -423,17 +440,17 @@ fn the_structured_trace(out: &mut String, tr: &crate::trace::StructuredTrace) {
             if let Some(txt) = &ev.text {
                 e.text("text", txt);
             }
-            s.push_str(&e.finish());
+            e.finish();
         }
         s.push(']');
     });
     obj.number("dropped", tr.dropped as i64);
     obj.number("totalEvents", tr.total_events as i64);
-    out.push_str(&obj.finish());
+    obj.finish();
 }
 
 fn the_structured_profile(out: &mut String, pr: &crate::trace::StructuredProfile) {
-    let mut obj = Object::new(512);
+    let mut obj = ObjectWriter::new(out);
     obj.number("totalLineExecutions", pr.total_line_executions as i64);
     obj.field("totalMeasuredUs", |o| push_finite_f64(o, pr.total_measured_us));
     obj.number("uniqueLinesExecuted", pr.unique_lines_executed as i64);
@@ -443,12 +460,12 @@ fn the_structured_profile(out: &mut String, pr: &crate::trace::StructuredProfile
             if idx > 0 {
                 s.push(',');
             }
-            let mut h = Object::new(96);
+            let mut h = ObjectWriter::new(s);
             h.number("fileIndex", i64::from(hs.file_index));
             h.number("line", i64::from(hs.line));
             h.number("hits", hs.hits as i64);
             h.field("exclusiveUs", |o| push_finite_f64(o, hs.exclusive_us));
-            s.push_str(&h.finish());
+            h.finish();
         }
         s.push(']');
     });
@@ -458,23 +475,24 @@ fn the_structured_profile(out: &mut String, pr: &crate::trace::StructuredProfile
             if idx > 0 {
                 s.push(',');
             }
-            let mut c = Object::new(128);
+            let mut c = ObjectWriter::new(s);
             c.number("fileIndex", i64::from(ch.file_index));
             c.number("entryLine", i64::from(ch.entry_line));
             c.text("name", &ch.name);
             c.number("calls", ch.calls as i64);
             c.field("inclusiveUs", |o| push_finite_f64(o, ch.inclusive_us));
             c.number("maxDepth", i64::from(ch.max_depth));
-            s.push_str(&c.finish());
+            c.finish();
         }
         s.push(']');
     });
-    out.push_str(&obj.finish());
+    obj.finish();
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use alloc::vec;
 
     #[test]

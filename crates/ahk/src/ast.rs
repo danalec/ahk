@@ -673,13 +673,7 @@ pub enum Node {
     /// Measured on the binary of v1.1.37.02: `IfInString, x, b`
     /// runs the line that comes after it when the text is in the variable,
     /// and it does not run it when it is not.
-    LegacyIf {
-        name: String,
-        parameters: Vec<String>,
-        body: Vec<Node>,
-        otherwise: Vec<Node>,
-        line: u32,
-    },
+    LegacyIf(Box<LegacyIfNode>),
     /// A value that is computed and thrown away: `(2)`.
     ///
     /// Measured on the binary of v2.0.19: a line that begins
@@ -727,46 +721,13 @@ pub enum Node {
         line: u32,
     },
     /// `While cond { }`.
-    While {
-        condition: Box<Node>,
-        body: Vec<Node>,
-        /// The `Until` of the loop: the condition that is read after every
-        /// turn, and the loop ends when it is true.
-        ///
-        /// Measured on the test suite of KeySharp (the corpus script
-        /// `flow-until.ahk`) and on the notes of v2.1-alpha: the `Until`
-        /// clause of a `while` is a mechanism of v2.1, and the binary of
-        /// v2.0.19 refuses it with "Unexpected \"Until\"". It is carried
-        /// behind the dialect that carries the mechanisms of the v2.1, and
-        /// the v2.0.19 keeps refusing it.
-        until: Option<Box<Node>>,
-        /// The `Else` of the loop: the statements that run when the loop
-        /// took no turn at all.
-        ///
-        /// Measured on the binary of v2.0.19: `while` may
-        /// carry an `else`, and it runs exactly when the body ran no turn.
-        otherwise: Option<Vec<Node>>,
-        line: u32,
-    },
+    While(Box<WhileNode>),
     /// `Loop 3 { }`, `Loop Files "*.txt" { }`, `Loop Parse "a,b" { }`.
     ///
     /// The `until` is the condition of the v1: it is the statement that
     /// comes right after the body of the loop, and the loop ends when it
     /// is true. The v2 has no such statement, and the field is empty.
-    Loop {
-        mode: LoopKind,
-        arguments: Vec<Node>,
-        body: Vec<Node>,
-        until: Option<Box<Node>>,
-        /// The `Else` of the loop, run when the loop took no turn:
-        /// `Loop 0` and `Loop Files` of a pattern that names no file are the
-        /// two cases of the corpus.
-        ///
-        /// Measured on the binary of v2.0.19: every kind of
-        /// `Loop` may carry an `else`.
-        otherwise: Option<Vec<Node>>,
-        line: u32,
-    },
+    Loop(Box<LoopNode>),
     /// `#Requires AutoHotkey v2.0.19`: a directive.
     ///
     /// The name is the name of the directive and the argument is the
@@ -800,22 +761,7 @@ pub enum Node {
     /// `ExitApp` or `ExitApp 1`.
     ExitApp { code: Option<Box<Node>>, line: u32 },
     /// `Name(a, b) { }`: the definition of a function.
-    FunctionDef {
-        name: String,
-        parameters: Vec<Parameter>,
-        body: Vec<Node>,
-        declarations: Declarations,
-        line: u32,
-        /// The line of the brace that opens the body.
-        ///
-        /// Measured on the binary of AutoHotkey v1.1.37.02: the
-        /// v1 names this line when it warns about a local that has the name
-        /// of a global one.
-        body_line: u32,
-        /// Whether the definition is a macro of the AHK_H: the `macro `
-        /// prefix, whose body runs in the scope of the caller.
-        is_macro: bool,
-    },
+    FunctionDef(Box<FunctionDefNode>),
     /// `super`: the base of the class where the method was defined.
     ///
     /// It is not a value: it is followed by a member.
@@ -830,23 +776,7 @@ pub enum Node {
         line: u32,
     },
     /// `class Name extends Base { }`: the definition of a class.
-    ClassDef {
-        name: String,
-        extends: Option<String>,
-        methods: Vec<MethodDef>,
-        properties: Vec<PropertyDef>,
-        /// The properties that have a getter or a setter.
-        accessors: Vec<AccessDef>,
-        /// The classes that the class holds.
-        nested: Vec<Node>,
-        /// Whether the definition is a `struct` of the v2.1.
-        is_struct: bool,
-        /// The typed fields of a struct of the v2.1.
-        fields: Vec<FieldDef>,
-        /// The packing of the struct, from its `#StructPack` directive.
-        pack: u8,
-        line: u32,
-    },
+    ClassDef(Box<ClassDefNode>),
     /// `obj.Method(args)`: a method called on a value.
     MethodCall {
         target: Box<Node>,
@@ -1022,18 +952,7 @@ pub enum Node {
     /// and the values that `throw` throws. The catches take the values
     /// whose class they name, the `else` runs when nothing was thrown, and
     /// the `finally` always runs.
-    Try {
-        /// The statements that are guarded.
-        body: Vec<Node>,
-        /// The catches, in the order they are written.
-        catches: Vec<Catch>,
-        /// What runs when nothing was thrown.
-        otherwise: Vec<Node>,
-        /// What runs always.
-        finally: Vec<Node>,
-        /// The line of the `try`.
-        line: u32,
-    },
+    Try(Box<TryNode>),
     /// `throw value`, or `throw` alone to throw again what was caught.
     Throw { value: Option<Box<Node>>, line: u32 },
     /// `for x, y in z { }`: the loop over what an object enumerates.
@@ -1041,21 +960,7 @@ pub enum Node {
     /// The variables are the ones the enumerator gives, and a name that
     /// is left out is the one the enumerator does not give: `for , value
     /// in map` asks for the value alone.
-    For {
-        variables: Vec<String>,
-        source: Box<Node>,
-        body: Vec<Node>,
-        /// The condition of the `Until` that follows the body, when there is
-        /// one: `for x in items { } until x > 2`.
-        until: Option<Box<Node>>,
-        /// The `Else` of the `for`, run when the source held no value to
-        /// walk.
-        ///
-        /// Measured on the binary of v2.0.19: `For x in []`
-        /// with an `else` runs the `else`.
-        otherwise: Option<Vec<Node>>,
-        line: u32,
-    },
+    For(Box<ForNode>),
     /// A label: `name:`.
     ///
     /// A label names a line of the script, and a `Goto` jumps to it. The
@@ -1164,21 +1069,16 @@ impl Node {
             | Node::Call { line, .. }
             | Node::New { line, .. }
             | Node::LegacyCall { line, .. }
-            | Node::LegacyIf { line, .. }
             | Node::Expression { line, .. }
             | Node::LegacyExpression { line, .. }
             | Node::Block { line, .. }
             | Node::If { line, .. }
             | Node::Switch { line, .. }
-            | Node::While { line, .. }
-            | Node::Loop { line, .. }
             | Node::Directive { line, .. }
             | Node::Break { line, .. }
             | Node::Continue { line, .. }
             | Node::Return { line, .. }
             | Node::ExitApp { line, .. }
-            | Node::FunctionDef { line, .. }
-            | Node::ClassDef { line, .. }
             | Node::MethodCall { line, .. }
             | Node::CallDynamic { line, .. }
             | Node::CallValue { line, .. }
@@ -1195,19 +1095,106 @@ impl Node {
             | Node::Legacy { line, .. }
             | Node::ObjectLiteral { line, .. }
             | Node::Lambda { line, .. }
-            | Node::Try { line, .. }
             | Node::Throw { line, .. }
             | Node::Declare { line, .. }
             | Node::Super { line, .. }
-            | Node::For { line, .. }
             | Node::Label { line, .. }
             | Node::Goto { line, .. }
             | Node::Gosub { line, .. }
             | Node::GotoComputed { line, .. }
             | Node::HotkeyDefinition { line, .. } => *line,
+            Node::LegacyIf(n) => n.line,
+            Node::While(n) => n.line,
+            Node::Loop(n) => n.line,
+            Node::FunctionDef(n) => n.line,
+            Node::ClassDef(n) => n.line,
+            Node::Try(n) => n.line,
+            Node::For(n) => n.line,
         }
     }
 }
+
+/// Boxed payload for [`Node::LegacyIf`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct LegacyIfNode {
+    pub name: String,
+    pub parameters: Vec<String>,
+    pub body: Vec<Node>,
+    pub otherwise: Vec<Node>,
+    pub line: u32,
+}
+
+/// Boxed payload for [`Node::While`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct WhileNode {
+    pub condition: Box<Node>,
+    pub body: Vec<Node>,
+    pub until: Option<Box<Node>>,
+    pub otherwise: Option<Vec<Node>>,
+    pub line: u32,
+}
+
+/// Boxed payload for [`Node::Loop`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct LoopNode {
+    pub mode: LoopKind,
+    pub arguments: Vec<Node>,
+    pub body: Vec<Node>,
+    pub until: Option<Box<Node>>,
+    pub otherwise: Option<Vec<Node>>,
+    pub line: u32,
+}
+
+/// Boxed payload for [`Node::FunctionDef`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct FunctionDefNode {
+    pub name: String,
+    pub parameters: Vec<Parameter>,
+    pub body: Vec<Node>,
+    pub declarations: Declarations,
+    pub line: u32,
+    pub body_line: u32,
+    pub is_macro: bool,
+}
+
+/// Boxed payload for [`Node::ClassDef`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClassDefNode {
+    pub name: String,
+    pub extends: Option<String>,
+    pub methods: Vec<MethodDef>,
+    pub properties: Vec<PropertyDef>,
+    pub accessors: Vec<AccessDef>,
+    pub nested: Vec<Node>,
+    pub is_struct: bool,
+    pub fields: Vec<FieldDef>,
+    pub pack: u8,
+    pub line: u32,
+}
+
+/// Boxed payload for [`Node::Try`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct TryNode {
+    pub body: Vec<Node>,
+    pub catches: Vec<Catch>,
+    pub otherwise: Vec<Node>,
+    pub finally: Vec<Node>,
+    pub line: u32,
+}
+
+/// Boxed payload for [`Node::For`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct ForNode {
+    pub variables: Vec<String>,
+    pub source: Box<Node>,
+    pub body: Vec<Node>,
+    pub until: Option<Box<Node>>,
+    pub otherwise: Option<Vec<Node>>,
+    pub line: u32,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<Node>() <= 72);
 
 /// The form of the legacy `if` of the v1 that is not a comparison.
 ///

@@ -371,7 +371,7 @@ fn the_warnings_of_the_level(statements: &[Node], warnings: &mut Vec<Warning>) {
             // produces no unreachable warning.
             if !matches!(
                 statement,
-                Node::Label { .. } | Node::FunctionDef { .. } | Node::ClassDef { .. }
+                Node::Label { .. } | Node::FunctionDef(..) | Node::ClassDef(..)
             ) {
                 after = None;
                 warnings.push(Warning {
@@ -382,7 +382,7 @@ fn the_warnings_of_the_level(statements: &[Node], warnings: &mut Vec<Warning>) {
         }
         if !matches!(
             statement,
-            Node::Label { .. } | Node::FunctionDef { .. } | Node::ClassDef { .. }
+            Node::Label { .. } | Node::FunctionDef(..) | Node::ClassDef(..)
         ) {
             after = the_word_that_leaves_the_level(statement);
         }
@@ -434,42 +434,28 @@ fn the_bodies_of(statement: &Node) -> Vec<&[Node]> {
             bodies
         }
         Node::Switch { cases, .. } => cases.iter().map(|case| case.body.as_slice()).collect(),
-        Node::While {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::Loop {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::For {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::FunctionDef { body, .. } => vec![body],
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            let mut bodies: Vec<&[Node]> = vec![body, otherwise, finally];
-            bodies.extend(catches.iter().map(|catch| catch.body.as_slice()));
+        Node::While(while_node) => the_bodies_of_a_loop(&while_node.body, &while_node.otherwise),
+        Node::Loop(loop_node) => the_bodies_of_a_loop(&loop_node.body, &loop_node.otherwise),
+        Node::For(for_node) => the_bodies_of_a_loop(&for_node.body, &for_node.otherwise),
+        Node::FunctionDef(func_def) => vec![&func_def.body],
+        Node::Try(try_node) => {
+            let mut bodies: Vec<&[Node]> =
+                vec![&try_node.body, &try_node.otherwise, &try_node.finally];
+            bodies.extend(try_node.catches.iter().map(|catch| catch.body.as_slice()));
             bodies
         }
-        Node::ClassDef {
-            methods, nested, ..
-        } => {
-            let mut bodies: Vec<&[Node]> = methods
+        Node::ClassDef(class_def) => {
+            let mut bodies: Vec<&[Node]> = class_def
+                .methods
                 .iter()
                 .map(|method| method.body.as_slice())
                 .collect();
-            for class in nested {
+            for class in &class_def.nested {
                 bodies.extend(the_bodies_of(class));
             }
             bodies
         }
-        Node::LegacyIf {
-            body, otherwise, ..
-        } => vec![body, otherwise],
+        Node::LegacyIf(legacy_if) => vec![&legacy_if.body, &legacy_if.otherwise],
         Node::HotkeyDefinition { body, .. } => vec![body],
         _ => Vec::new(),
     }
@@ -505,32 +491,25 @@ fn the_warnings_of_the_locals_of_the_level(
 ) {
     for statement in statements {
         match statement {
-            Node::FunctionDef {
-                name,
-                parameters,
-                body,
-                declarations,
-                body_line,
-                ..
-            } => {
+            Node::FunctionDef(func_def) => {
                 let scope = TheScope {
-                    name,
-                    parameters,
-                    body,
-                    declarations,
-                    body_line: *body_line,
+                    name: &func_def.name,
+                    parameters: &func_def.parameters,
+                    body: &func_def.body,
+                    declarations: &func_def.declarations,
+                    body_line: func_def.body_line,
                 };
                 the_warnings_of_the_locals_of_a_scope(scope, globals, dialect, warnings);
             }
-            Node::ClassDef {
-                name,
-                methods,
-                accessors,
-                nested,
-                ..
-            } => {
+            Node::ClassDef(class_def) => {
                 the_warnings_of_the_locals_of_a_class(
-                    name, methods, accessors, nested, globals, dialect, warnings,
+                    &class_def.name,
+                    &class_def.methods,
+                    &class_def.accessors,
+                    &class_def.nested,
+                    globals,
+                    dialect,
+                    warnings,
                 );
             }
             _ => {}
@@ -674,17 +653,16 @@ fn the_warnings_of_the_locals_of_a_class(
         }
     }
     for class in nested {
-        if let Node::ClassDef {
-            name,
-            methods,
-            accessors,
-            nested,
-            ..
-        } = class
-        {
-            let path = format!("{path}.{name}");
+        if let Node::ClassDef(class_def) = class {
+            let path = format!("{path}.{}", class_def.name);
             the_warnings_of_the_locals_of_a_class(
-                &path, methods, accessors, nested, globals, dialect, warnings,
+                &path,
+                &class_def.methods,
+                &class_def.accessors,
+                &class_def.nested,
+                globals,
+                dialect,
+                warnings,
             );
         }
     }
@@ -898,11 +876,9 @@ fn the_reads_of_a_node(node: &Node, reads: &mut TheReads) {
                 }
             }
         }
-        Node::LegacyIf {
-            parameters, line, ..
-        } => {
-            for text in parameters {
-                the_names_of_a_text(text, *line, reads);
+        Node::LegacyIf(legacy_if) => {
+            for text in &legacy_if.parameters {
+                the_names_of_a_text(text, legacy_if.line, reads);
             }
         }
         Node::Expression { value, .. } => the_reads_of_a_node(value, reads),
@@ -926,14 +902,12 @@ fn the_reads_of_a_node(node: &Node, reads: &mut TheReads) {
                 }
             }
         }
-        Node::While { condition, .. } => the_reads_of_a_node(condition, reads),
-        Node::Loop {
-            arguments, until, ..
-        } => {
-            for argument in arguments {
+        Node::While(while_node) => the_reads_of_a_node(&while_node.condition, reads),
+        Node::Loop(loop_node) => {
+            for argument in &loop_node.arguments {
                 the_reads_of_a_node(argument, reads);
             }
-            if let Some(until) = until {
+            if let Some(until) = &loop_node.until {
                 the_reads_of_a_node(until, reads);
             }
         }
@@ -950,8 +924,8 @@ fn the_reads_of_a_node(node: &Node, reads: &mut TheReads) {
                 the_reads_of_a_node(code, reads);
             }
         }
-        Node::FunctionDef { .. } => {}
-        Node::ClassDef { .. } => {}
+        Node::FunctionDef(..) => {}
+        Node::ClassDef(..) => {}
         Node::MethodCall {
             target, arguments, ..
         } => {
@@ -1050,7 +1024,7 @@ fn the_reads_of_a_node(node: &Node, reads: &mut TheReads) {
                 }
             }
         }
-        Node::Try { .. } => {}
+        Node::Try(..) => {}
         Node::Throw { value, .. } => {
             if let Some(value) = value {
                 the_reads_of_a_node(value, reads);
@@ -1064,9 +1038,9 @@ fn the_reads_of_a_node(node: &Node, reads: &mut TheReads) {
             }
         }
         Node::Super { .. } => {}
-        Node::For { source, until, .. } => {
-            the_reads_of_a_node(source, reads);
-            if let Some(until) = until {
+        Node::For(for_node) => {
+            the_reads_of_a_node(&for_node.source, reads);
+            if let Some(until) = &for_node.until {
                 the_reads_of_a_node(until, reads);
             }
         }
@@ -1187,44 +1161,44 @@ fn the_warnings_of_the_reads_of_the_script(
     let empty = BTreeSet::new();
     for statement in statements {
         match statement {
-            Node::FunctionDef {
-                body,
-                declarations,
-                parameters,
-                ..
-            } => {
+            Node::FunctionDef(func_def) => {
                 let mut own = TheNames::new();
                 // The parameters are declared, and they are not names that have
                 // no value.
-                for parameter in parameters {
+                for parameter in &func_def.parameters {
                     own.insert(parameter.name.to_lowercase());
                 }
                 // The names that the function writes are the locals of it.
                 let mut writes = Vec::new();
-                the_writes_of_a_level(body, &mut writes, false);
+                the_writes_of_a_level(&func_def.body, &mut writes, false);
                 for (name, _) in writes {
                     own.insert(name.to_lowercase());
                 }
-                the_nested_writes_into_declared_locals(body, &declarations.locals, &mut own);
+                the_nested_writes_into_declared_locals(
+                    &func_def.body,
+                    &func_def.declarations.locals,
+                    &mut own,
+                );
                 let mut reads = TheReads::default();
-                the_reads_of_a_level(body, &mut reads);
+                the_reads_of_a_level(&func_def.body, &mut reads);
                 the_warnings_of_the_reads_of_a_scope(
                     &reads,
                     &mut own,
                     Some(&mut *globals),
-                    &declarations.globals,
+                    &func_def.declarations.globals,
                     false,
                     warnings,
                     dialect,
                 );
             }
-            Node::ClassDef {
-                properties,
-                methods,
-                accessors,
-                nested,
-                ..
-            } => {
+            Node::ClassDef(class_def) => {
+                let crate::ast::ClassDefNode {
+                    properties,
+                    methods,
+                    accessors,
+                    nested,
+                    ..
+                } = class_def.as_ref();
                 // The body of the class: the values of the properties are read
                 // there, and the properties themselves are not variables of the
                 // scope.
@@ -1335,7 +1309,7 @@ fn the_warnings_of_the_reads_of_the_script(
                     }
                 }
                 for class in nested {
-                    if let Node::ClassDef { .. } = class {
+                    if let Node::ClassDef(..) = class {
                         the_warnings_of_the_reads_of_the_script(
                             core::slice::from_ref(class),
                             globals,
@@ -1514,8 +1488,8 @@ fn the_globals_of_the_script(statements: &[Node]) -> BTreeSet<String> {
 /// The names of the classes of the script.
 fn the_classes_of_the_script(statements: &[Node], classes: &mut BTreeSet<String>) {
     for statement in statements {
-        if let Node::ClassDef { name, .. } = statement {
-            classes.insert(name.to_lowercase());
+        if let Node::ClassDef(class_def) = statement {
+            classes.insert(class_def.name.to_lowercase());
         }
         for body in the_bodies_of_the_level(statement) {
             the_classes_of_the_script(body, classes);
@@ -1536,21 +1510,17 @@ fn the_nested_writes_into_declared_locals(
     }
     for statement in statements {
         match statement {
-            Node::FunctionDef {
-                parameters,
-                body,
-                declarations,
-                ..
-            } => {
+            Node::FunctionDef(func_def) => {
                 let mut inner_writes = Vec::new();
-                the_writes_of_a_level(body, &mut inner_writes, true);
+                the_writes_of_a_level(&func_def.body, &mut inner_writes, true);
                 for (name, _) in inner_writes {
                     let key = name.to_lowercase();
                     if declared_locals.contains(&key)
-                        && !declarations.locals.contains(&key)
-                        && !declarations.statics.contains(&key)
-                        && !declarations.globals.contains(&key)
-                        && !parameters
+                        && !func_def.declarations.locals.contains(&key)
+                        && !func_def.declarations.statics.contains(&key)
+                        && !func_def.declarations.globals.contains(&key)
+                        && !func_def
+                            .parameters
                             .iter()
                             .any(|p| p.name.eq_ignore_ascii_case(&key))
                     {
@@ -1598,18 +1568,12 @@ fn the_writes_of_a_level(statements: &[Node], writes: &mut Vec<(String, u32)>, d
                     }
                 }
             }
-            Node::For {
-                variables,
-                source,
-                until,
-                line,
-                ..
-            } => {
-                for name in variables {
-                    writes.push((name.clone(), *line));
+            Node::For(for_node) => {
+                for name in &for_node.variables {
+                    writes.push((name.clone(), for_node.line));
                 }
-                the_writes_of_an_expression(source, writes);
-                if let Some(until) = until {
+                the_writes_of_an_expression(&for_node.source, writes);
+                if let Some(until) = &for_node.until {
                     the_writes_of_an_expression(until, writes);
                 }
             }
@@ -1631,10 +1595,10 @@ fn the_writes_of_a_level(statements: &[Node], writes: &mut Vec<(String, u32)>, d
             // Measured on the binary of v2.0.19: a script that
             // reads the value a `catch as error` holds is not warned about.
             // The tree warned about it.
-            Node::Try { catches, line, .. } => {
-                for catch in catches {
+            Node::Try(try_node) => {
+                for catch in &try_node.catches {
                     if let Some(variable) = &catch.variable {
-                        writes.push((variable.clone(), *line));
+                        writes.push((variable.clone(), try_node.line));
                     }
                 }
             }
@@ -1658,14 +1622,14 @@ fn the_writes_of_a_level(statements: &[Node], writes: &mut Vec<(String, u32)>, d
                     }
                 }
             }
-            Node::While { condition, .. } => the_writes_of_an_expression(condition, writes),
-            Node::Loop {
-                arguments, until, ..
-            } => {
-                for argument in arguments {
+            Node::While(while_node) => {
+                the_writes_of_an_expression(&while_node.condition, writes)
+            }
+            Node::Loop(loop_node) => {
+                for argument in &loop_node.arguments {
                     the_writes_of_an_expression(argument, writes);
                 }
-                if let Some(until) = until {
+                if let Some(until) = &loop_node.until {
                     the_writes_of_an_expression(until, writes);
                 }
             }
@@ -1908,29 +1872,16 @@ fn the_bodies_of_the_level(statement: &Node) -> Vec<&[Node]> {
             bodies
         }
         Node::Switch { cases, .. } => cases.iter().map(|case| case.body.as_slice()).collect(),
-        Node::While {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::Loop {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::For {
-            body, otherwise, ..
-        } => the_bodies_of_a_loop(body, otherwise),
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            let mut bodies: Vec<&[Node]> = vec![body, otherwise, finally];
-            bodies.extend(catches.iter().map(|catch| catch.body.as_slice()));
+        Node::While(while_node) => the_bodies_of_a_loop(&while_node.body, &while_node.otherwise),
+        Node::Loop(loop_node) => the_bodies_of_a_loop(&loop_node.body, &loop_node.otherwise),
+        Node::For(for_node) => the_bodies_of_a_loop(&for_node.body, &for_node.otherwise),
+        Node::Try(try_node) => {
+            let mut bodies: Vec<&[Node]> =
+                vec![&try_node.body, &try_node.otherwise, &try_node.finally];
+            bodies.extend(try_node.catches.iter().map(|catch| catch.body.as_slice()));
             bodies
         }
-        Node::LegacyIf {
-            body, otherwise, ..
-        } => vec![body, otherwise],
+        Node::LegacyIf(legacy_if) => vec![&legacy_if.body, &legacy_if.otherwise],
         Node::HotkeyDefinition { body, .. } => vec![body],
         _ => Vec::new(),
     }
@@ -1949,8 +1900,11 @@ fn the_bodies_of_the_level(statement: &Node) -> Vec<&[Node]> {
 fn the_function_and_class_names(statements: &[Node], names: &mut TheNames) {
     for statement in statements {
         match statement {
-            Node::FunctionDef { name, .. } | Node::ClassDef { name, .. } => {
-                names.insert(name.to_lowercase());
+            Node::FunctionDef(func_def) => {
+                names.insert(func_def.name.to_lowercase());
+            }
+            Node::ClassDef(class_def) => {
+                names.insert(class_def.name.to_lowercase());
             }
             Node::Directive { name, argument, .. } if name.eq_ignore_ascii_case("import") => {
                 the_names_of_an_import(argument, names);
@@ -1992,21 +1946,22 @@ fn the_global_writes_of_nested_scopes(statements: &[Node], globals: &mut TheName
     };
     for statement in statements {
         match statement {
-            Node::FunctionDef {
-                parameters,
-                body,
-                declarations,
-                ..
-            } => {
-                record_scope(parameters, body, declarations, globals);
-                the_global_writes_of_nested_scopes(body, globals);
+            Node::FunctionDef(func_def) => {
+                record_scope(
+                    &func_def.parameters,
+                    &func_def.body,
+                    &func_def.declarations,
+                    globals,
+                );
+                the_global_writes_of_nested_scopes(&func_def.body, globals);
             }
-            Node::ClassDef {
-                methods,
-                accessors,
-                nested,
-                ..
-            } => {
+            Node::ClassDef(class_def) => {
+                let crate::ast::ClassDefNode {
+                    methods,
+                    accessors,
+                    nested,
+                    ..
+                } = class_def.as_ref();
                 for method in methods {
                     record_scope(&method.parameters, &method.body, &method.declarations, globals);
                     the_global_writes_of_nested_scopes(&method.body, globals);

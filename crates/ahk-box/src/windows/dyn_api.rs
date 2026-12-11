@@ -26,6 +26,14 @@ fn load_symbol(dll_w: &[u16], proc_name: &[u8]) -> Option<*const c_void> {
     }
 }
 
+macro_rules! cached_symbol {
+    ($dll:expr, $proc:expr) => {{
+        static SLOT: std::sync::OnceLock<Option<usize>> = std::sync::OnceLock::new();
+        (*SLOT.get_or_init(|| load_symbol($dll, $proc).map(|p| p as usize)))
+            .map(|addr| addr as *const c_void)
+    }};
+}
+
 const KERNEL32_W: &[u16] = &[
     b'k' as u16, b'e' as u16, b'r' as u16, b'n' as u16, b'e' as u16, b'l' as u16, b'3' as u16,
     b'2' as u16, b'.' as u16, b'd' as u16, b'l' as u16, b'l' as u16, 0,
@@ -51,7 +59,7 @@ pub(crate) unsafe fn crypt_acquire_context_w(
     flags: u32,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(*mut usize, PCWSTR, PCWSTR, u32, u32) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptAcquireContextW\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptAcquireContextW\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -66,7 +74,7 @@ pub(crate) unsafe fn crypt_create_hash(
     ph_hash: *mut usize,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(usize, u32, usize, u32, *mut usize) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptCreateHash\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptCreateHash\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -75,7 +83,7 @@ pub(crate) unsafe fn crypt_create_hash(
 
 pub(crate) unsafe fn crypt_hash_data(hash: usize, data: *const u8, data_len: u32, flags: u32) -> i32 {
     type Fn = unsafe extern "system" fn(usize, *const u8, u32, u32) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptHashData\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptHashData\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -90,7 +98,7 @@ pub(crate) unsafe fn crypt_derive_key(
     ph_key: *mut usize,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(usize, u32, usize, u32, *mut usize) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptDeriveKey\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptDeriveKey\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -107,7 +115,7 @@ pub(crate) unsafe fn crypt_encrypt(
     buf_len: u32,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(usize, usize, i32, u32, *mut u8, *mut u32, u32) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptEncrypt\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptEncrypt\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -123,7 +131,7 @@ pub(crate) unsafe fn crypt_decrypt(
     data_len: *mut u32,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(usize, usize, i32, u32, *mut u8, *mut u32) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptDecrypt\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptDecrypt\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -132,7 +140,7 @@ pub(crate) unsafe fn crypt_decrypt(
 
 pub(crate) unsafe fn crypt_destroy_key(key: usize) -> i32 {
     type Fn = unsafe extern "system" fn(usize) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptDestroyKey\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptDestroyKey\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -141,7 +149,7 @@ pub(crate) unsafe fn crypt_destroy_key(key: usize) -> i32 {
 
 pub(crate) unsafe fn crypt_destroy_hash(hash: usize) -> i32 {
     type Fn = unsafe extern "system" fn(usize) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptDestroyHash\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptDestroyHash\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -150,7 +158,7 @@ pub(crate) unsafe fn crypt_destroy_hash(hash: usize) -> i32 {
 
 pub(crate) unsafe fn crypt_release_context(prov: usize, flags: u32) -> i32 {
     type Fn = unsafe extern "system" fn(usize, u32) -> i32;
-    let Some(p) = load_symbol(ADVAPI32_W, b"CryptReleaseContext\0") else {
+    let Some(p) = cached_symbol!(ADVAPI32_W, b"CryptReleaseContext\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -161,7 +169,7 @@ pub(crate) unsafe fn crypt_release_context(prov: usize, flags: u32) -> i32 {
 
 pub(crate) unsafe fn begin_update_resource_w(file_name: PCWSTR, delete_existing: i32) -> HANDLE {
     type Fn = unsafe extern "system" fn(PCWSTR, i32) -> HANDLE;
-    let Some(p) = load_symbol(KERNEL32_W, b"BeginUpdateResourceW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"BeginUpdateResourceW\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -177,7 +185,7 @@ pub(crate) unsafe fn update_resource_w(
     cb: u32,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(HANDLE, PCWSTR, PCWSTR, u16, *const c_void, u32) -> i32;
-    let Some(p) = load_symbol(KERNEL32_W, b"UpdateResourceW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"UpdateResourceW\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -186,7 +194,7 @@ pub(crate) unsafe fn update_resource_w(
 
 pub(crate) unsafe fn end_update_resource_w(update: HANDLE, discard: i32) -> i32 {
     type Fn = unsafe extern "system" fn(HANDLE, i32) -> i32;
-    let Some(p) = load_symbol(KERNEL32_W, b"EndUpdateResourceW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"EndUpdateResourceW\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -195,7 +203,7 @@ pub(crate) unsafe fn end_update_resource_w(update: HANDLE, discard: i32) -> i32 
 
 pub(crate) unsafe fn find_resource_w(module: HMODULE, name: PCWSTR, res_type: PCWSTR) -> HRSRC {
     type Fn = unsafe extern "system" fn(HMODULE, PCWSTR, PCWSTR) -> HRSRC;
-    let Some(p) = load_symbol(KERNEL32_W, b"FindResourceW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"FindResourceW\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -209,7 +217,7 @@ pub(crate) unsafe fn find_resource_ex_w(
     language: u16,
 ) -> HRSRC {
     type Fn = unsafe extern "system" fn(HMODULE, PCWSTR, PCWSTR, u16) -> HRSRC;
-    let Some(p) = load_symbol(KERNEL32_W, b"FindResourceExW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"FindResourceExW\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -218,7 +226,7 @@ pub(crate) unsafe fn find_resource_ex_w(
 
 pub(crate) unsafe fn sizeof_resource(module: HMODULE, res_info: HRSRC) -> u32 {
     type Fn = unsafe extern "system" fn(HMODULE, HRSRC) -> u32;
-    let Some(p) = load_symbol(KERNEL32_W, b"SizeofResource\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"SizeofResource\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -227,7 +235,7 @@ pub(crate) unsafe fn sizeof_resource(module: HMODULE, res_info: HRSRC) -> u32 {
 
 pub(crate) unsafe fn load_resource(module: HMODULE, res_info: HRSRC) -> HGLOBAL {
     type Fn = unsafe extern "system" fn(HMODULE, HRSRC) -> HGLOBAL;
-    let Some(p) = load_symbol(KERNEL32_W, b"LoadResource\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"LoadResource\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -236,7 +244,7 @@ pub(crate) unsafe fn load_resource(module: HMODULE, res_info: HRSRC) -> HGLOBAL 
 
 pub(crate) unsafe fn lock_resource(res_data: HGLOBAL) -> *mut c_void {
     type Fn = unsafe extern "system" fn(HGLOBAL) -> *mut c_void;
-    let Some(p) = load_symbol(KERNEL32_W, b"LockResource\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"LockResource\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -249,7 +257,7 @@ pub(crate) unsafe fn get_short_path_name_w(
     cch_buffer: u32,
 ) -> u32 {
     type Fn = unsafe extern "system" fn(PCWSTR, *mut u16, u32) -> u32;
-    let Some(p) = load_symbol(KERNEL32_W, b"GetShortPathNameW\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"GetShortPathNameW\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -262,7 +270,7 @@ pub(crate) unsafe fn flush_instruction_cache(
     size: usize,
 ) -> i32 {
     type Fn = unsafe extern "system" fn(HANDLE, *const c_void, usize) -> i32;
-    let Some(p) = load_symbol(KERNEL32_W, b"FlushInstructionCache\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"FlushInstructionCache\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -276,7 +284,7 @@ pub(crate) unsafe fn virtual_alloc(
     protect: u32,
 ) -> *mut c_void {
     type Fn = unsafe extern "system" fn(*const c_void, usize, u32, u32) -> *mut c_void;
-    let Some(p) = load_symbol(KERNEL32_W, b"VirtualAlloc\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"VirtualAlloc\0") else {
         return std::ptr::null_mut();
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -285,7 +293,7 @@ pub(crate) unsafe fn virtual_alloc(
 
 pub(crate) unsafe fn virtual_free(address: *mut c_void, size: usize, free_type: u32) -> i32 {
     type Fn = unsafe extern "system" fn(*mut c_void, usize, u32) -> i32;
-    let Some(p) = load_symbol(KERNEL32_W, b"VirtualFree\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"VirtualFree\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -294,7 +302,7 @@ pub(crate) unsafe fn virtual_free(address: *mut c_void, size: usize, free_type: 
 
 pub(crate) unsafe fn get_thread_locale() -> u32 {
     type Fn = unsafe extern "system" fn() -> u32;
-    let Some(p) = load_symbol(KERNEL32_W, b"GetThreadLocale\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"GetThreadLocale\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -315,7 +323,7 @@ pub(crate) unsafe fn get_process_times(
         *mut FILETIME,
         *mut FILETIME,
     ) -> i32;
-    let Some(p) = load_symbol(KERNEL32_W, b"GetProcessTimes\0") else {
+    let Some(p) = cached_symbol!(KERNEL32_W, b"GetProcessTimes\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };
@@ -326,7 +334,7 @@ pub(crate) unsafe fn get_process_times(
 
 pub(crate) unsafe fn end_dialog(dlg: HWND, result: isize) -> i32 {
     type Fn = unsafe extern "system" fn(HWND, isize) -> i32;
-    let Some(p) = load_symbol(USER32_W, b"EndDialog\0") else {
+    let Some(p) = cached_symbol!(USER32_W, b"EndDialog\0") else {
         return 0;
     };
     let f: Fn = unsafe { std::mem::transmute(p) };

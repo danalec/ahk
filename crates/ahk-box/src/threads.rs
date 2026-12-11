@@ -23,6 +23,7 @@ pub fn start(
     dialect: &'static str,
 ) -> Result<(), String> {
     let number = thread.number;
+    ahk::runtime::enable_shared_cell_multithreading();
     std::thread::Builder::new()
         .name(format!("ahk-h-thread-{number}"))
         .spawn(move || {

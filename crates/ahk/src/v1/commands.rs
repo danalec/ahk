@@ -26,6 +26,7 @@
 //! `SysGet` of the v1 is a command with a sub-command where the `SysGet`
 //! of the v2 is a command with a number.
 
+use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -249,16 +250,14 @@ pub(crate) fn sys_get(
 /// The name of the variable of the caller is a name of the script, and the
 /// scope of it is the one of the script that is running.
 fn write_the_variable(rt: &mut Runtime<'_>, name: &str, value: Value) {
-    rt.write_reference(
-        &Value::Reference(crate::runtime::Reference {
-            name: name.to_string(),
-            scope: crate::runtime::Scope::Global,
-            alias: true,
-            owner: None,
-            scope_cell: None,
-        }),
-        value,
-    );
+    let target = Value::Reference(Box::new(crate::runtime::Reference {
+        name: name.to_string(),
+        scope: crate::runtime::Scope::Global,
+        alias: true,
+        owner: None,
+        scope_cell: None,
+    }));
+    rt.write_reference(&target, value);
 }
 
 /// The name of the variable of the caller that holds one of the four places

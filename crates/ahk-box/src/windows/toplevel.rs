@@ -136,8 +136,11 @@ fn the_cloaking_call() -> Option<unsafe extern "system" fn(HWND, u32, *mut u32, 
     // gives, and the call is asked of it by its name.
     static LIBRARY: std::sync::OnceLock<Option<isize>> = std::sync::OnceLock::new();
     let handle = *LIBRARY.get_or_init(|| {
-        let wide: Vec<u16> = "dwmapi.dll".encode_utf16().chain(Some(0)).collect();
-        let handle = unsafe { LoadLibraryW(wide.as_ptr()) };
+        const DWMAPI_W: &[u16] = &[
+            b'd' as u16, b'w' as u16, b'm' as u16, b'a' as u16, b'p' as u16, b'i' as u16,
+            b'.' as u16, b'd' as u16, b'l' as u16, b'l' as u16, 0,
+        ];
+        let handle = unsafe { LoadLibraryW(DWMAPI_W.as_ptr()) };
         if handle.is_null() {
             // The library of the compositor is not there: the machine is
             // of the floor of the tree, and it has no virtual desktop.
@@ -148,9 +151,12 @@ fn the_cloaking_call() -> Option<unsafe extern "system" fn(HWND, u32, *mut u32, 
     });
     let handle = handle?;
     // The name of the call is the name of the machine.
-    let mut name = Vec::new();
-    name.extend_from_slice(b"DwmGetWindowAttribute\0");
-    let address = unsafe { GetProcAddress(handle as *mut std::ffi::c_void, name.as_ptr()) };
+    let address = unsafe {
+        GetProcAddress(
+            handle as *mut std::ffi::c_void,
+            c"DwmGetWindowAttribute".as_ptr().cast::<u8>(),
+        )
+    };
     // The call is a pointer to a function that the machine does not
     // describe: what it returns is what the `DwmGetWindowAttribute`
     // gives back.
@@ -190,6 +196,14 @@ unsafe fn the_window_of(handle: HWND) -> Option<AWindow> {
     let length = unsafe { GetWindowTextLengthW(handle) };
     let title = if length <= 0 {
         String::new()
+    } else if (length as usize) < 256 {
+        let mut buffer = [0u16; 256];
+        let read = unsafe { GetWindowTextW(handle, buffer.as_mut_ptr(), buffer.len() as i32) };
+        if read <= 0 {
+            String::new()
+        } else {
+            String::from_utf16_lossy(&buffer[..read as usize])
+        }
     } else {
         let mut buffer = vec![0u16; (length as usize) + 1];
         let read = unsafe { GetWindowTextW(handle, buffer.as_mut_ptr(), buffer.len() as i32) };
@@ -199,12 +213,12 @@ unsafe fn the_window_of(handle: HWND) -> Option<AWindow> {
             String::from_utf16_lossy(&buffer[..read as usize])
         }
     };
-    let mut class = vec![0u16; 256];
-    let read = unsafe { GetClassNameW(handle, class.as_mut_ptr(), class.len() as i32) };
+    let mut class_buf = [0u16; 256];
+    let read = unsafe { GetClassNameW(handle, class_buf.as_mut_ptr(), class_buf.len() as i32) };
     let class = if read <= 0 {
         String::new()
     } else {
-        String::from_utf16_lossy(&class[..read as usize])
+        String::from_utf16_lossy(&class_buf[..read as usize])
     };
     let mut pid: u32 = 0;
     unsafe { GetWindowThreadProcessId(handle, &mut pid) };

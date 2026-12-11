@@ -1636,10 +1636,37 @@ pub fn the_member_of_the_object(
     if object.pointer.is_null() {
         return Err("the COM object pointer is null.".to_string());
     }
+    const NULL_IID: GUID = GUID {
+        data1: 0,
+        data2: 0,
+        data3: 0,
+        data4: [0; 8],
+    };
     let mut number: i32 = 0; // DISPID_VALUE
     if !name.is_empty() {
-        let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
-        let mut name_pointer: *mut u16 = wide.as_ptr() as *mut u16;
+        let mut stack_name = [0u16; 128];
+        let mut heap_name: Vec<u16> = Vec::new();
+        let name_ptr = {
+            let mut n = 0usize;
+            let mut fit = true;
+            for u in name.encode_utf16() {
+                if n + 1 >= stack_name.len() {
+                    fit = false;
+                    break;
+                }
+                stack_name[n] = u;
+                n += 1;
+            }
+            if fit {
+                stack_name[n] = 0;
+                stack_name.as_ptr()
+            } else {
+                heap_name.extend(name.encode_utf16());
+                heap_name.push(0);
+                heap_name.as_ptr()
+            }
+        };
+        let mut name_pointer: *mut u16 = name_ptr as *mut u16;
         unsafe {
             // `IDispatch::GetIDsOfNames` is the sixth method of the table.
             type GetIDsOfNames = unsafe extern "system" fn(
@@ -1651,15 +1678,9 @@ pub fn the_member_of_the_object(
                 *mut i32,
             ) -> HRESULT;
             let get: GetIDsOfNames = std::mem::transmute(the_method(object.pointer, 5));
-            let null_iid = GUID {
-                data1: 0,
-                data2: 0,
-                data3: 0,
-                data4: [0; 8],
-            };
             let answer = get(
                 object.pointer,
-                &null_iid,
+                &NULL_IID,
                 &mut name_pointer,
                 1,
                 0x0400, // LOCALE_USER_DEFAULT
@@ -1672,11 +1693,27 @@ pub fn the_member_of_the_object(
     }
     // COM `IDispatch::Invoke` expects `rgvarg` in reverse order (last argument
     // first) for all invocations (`Get`, `Call`, and `Set`).
-    let mut variants: Vec<super::events::TheVariant> = arguments
-        .iter()
-        .rev()
-        .map(super::events::the_variant_of)
-        .collect();
+    let mut stack_variants: [super::events::TheVariant; 8] = unsafe { std::mem::zeroed() };
+    let mut heap_variants: Vec<super::events::TheVariant> = Vec::new();
+    let var_count = arguments.len();
+    let variants_ptr: *mut super::events::TheVariant = if var_count == 0 {
+        std::ptr::null_mut()
+    } else if var_count <= stack_variants.len() {
+        for (dst, arg) in stack_variants[..var_count]
+            .iter_mut()
+            .zip(arguments.iter().rev())
+        {
+            *dst = super::events::the_variant_of(arg);
+        }
+        stack_variants.as_mut_ptr()
+    } else {
+        heap_variants = arguments
+            .iter()
+            .rev()
+            .map(super::events::the_variant_of)
+            .collect();
+        heap_variants.as_mut_ptr()
+    };
     // Some COM servers (notably `scrrun.dll`'s `Scripting.Dictionary` for
     // `Keys` and `Items`) reject `DISPATCH_METHOD | DISPATCH_PROPERTYGET` (3)
     // or `DISPATCH_PROPERTYGET` (2) with `DISP_E_MEMBERNOTFOUND` (0x80020003)
@@ -1699,13 +1736,9 @@ pub fn the_member_of_the_object(
     let mut answer_of_the_call: HRESULT = DISP_E_MEMBERNOTFOUND;
     unsafe {
         let mut parameters = super::events::TheParameters {
-            arguments: if variants.is_empty() {
-                std::ptr::null_mut()
-            } else {
-                variants.as_mut_ptr()
-            },
+            arguments: variants_ptr,
             named: std::ptr::null_mut(),
-            count: variants.len() as u32,
+            count: var_count as u32,
             named_count: 0,
         };
         // A write names its value with `DISPID_PROPERTYPUT`.
@@ -1728,12 +1761,6 @@ pub fn the_member_of_the_object(
             *mut u32,
         ) -> HRESULT;
         let invoke: Invoke = std::mem::transmute(the_method(object.pointer, 6));
-        let null_iid = GUID {
-            data1: 0,
-            data2: 0,
-            data3: 0,
-            data4: [0; 8],
-        };
         // The machine wants a real `DISPPARAMS` even when there is no
         // argument: the null pointer makes the `MSXML2.DOMDocument` fall
         // (measured on the machine of the tree).
@@ -1748,7 +1775,7 @@ pub fn the_member_of_the_object(
             answer_of_the_call = invoke(
                 object.pointer,
                 number,
-                &null_iid,
+                &NULL_IID,
                 0x0400,
                 flags,
                 &mut parameters,
@@ -1772,7 +1799,14 @@ pub fn the_member_of_the_object(
         }
     }
     // Free any BSTRs we allocated for the argument variants.
-    for variant in &variants {
+    let variants_slice = if var_count == 0 {
+        &[][..]
+    } else if var_count <= stack_variants.len() {
+        &stack_variants[..var_count]
+    } else {
+        heap_variants.as_slice()
+    };
+    for variant in variants_slice {
         if variant.kind == 8 && variant.data != 0 {
             unsafe {
                 windows_sys::Win32::Foundation::SysFreeString(variant.data as *const u16);

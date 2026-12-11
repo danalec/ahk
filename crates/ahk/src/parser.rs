@@ -36,9 +36,10 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::ast::{
-    AccessBody, AccessDef, AssignOp, BinaryOp, Branch, Case, Catch, Declarations, DeclareKind,
-    Declared, DynamicPiece, FieldDef, LegacyForm, LiteralValue, LoopKind, MemberName, MethodDef, Node,
-    ObjectItem, Parameter, PropertyDef, UnaryOp,
+    AccessBody, AccessDef, AssignOp, BinaryOp, Branch, Case, Catch, ClassDefNode, Declarations,
+    DeclareKind, Declared, DynamicPiece, FieldDef, ForNode, FunctionDefNode, LegacyForm,
+    LegacyIfNode, LiteralValue, LoopKind, LoopNode, MemberName, MethodDef, Node, ObjectItem,
+    Parameter, PropertyDef, TryNode, UnaryOp, WhileNode,
 };
 use crate::lexer::{SyntaxError, TheRefusal, Token, TokenKind};
 
@@ -1724,33 +1725,31 @@ fn collect_the_labels_of_a_scope(body: &[Node], labels: &mut Vec<(String, u32)>)
                     collect_the_labels_of_a_scope(&case.body, labels);
                 }
             }
-            Node::While {
-                body, otherwise, ..
-            }
-            | Node::Loop {
-                body, otherwise, ..
-            }
-            | Node::For {
-                body, otherwise, ..
-            } => {
-                collect_the_labels_of_a_scope(body, labels);
-                if let Some(otherwise) = otherwise {
+            Node::While(w) => {
+                collect_the_labels_of_a_scope(&w.body, labels);
+                if let Some(otherwise) = &w.otherwise {
                     collect_the_labels_of_a_scope(otherwise, labels);
                 }
             }
-            Node::Try {
-                body,
-                catches,
-                otherwise,
-                finally,
-                ..
-            } => {
-                collect_the_labels_of_a_scope(body, labels);
-                for catch in catches {
+            Node::Loop(l) => {
+                collect_the_labels_of_a_scope(&l.body, labels);
+                if let Some(otherwise) = &l.otherwise {
+                    collect_the_labels_of_a_scope(otherwise, labels);
+                }
+            }
+            Node::For(f) => {
+                collect_the_labels_of_a_scope(&f.body, labels);
+                if let Some(otherwise) = &f.otherwise {
+                    collect_the_labels_of_a_scope(otherwise, labels);
+                }
+            }
+            Node::Try(t) => {
+                collect_the_labels_of_a_scope(&t.body, labels);
+                for catch in &t.catches {
                     collect_the_labels_of_a_scope(&catch.body, labels);
                 }
-                collect_the_labels_of_a_scope(otherwise, labels);
-                collect_the_labels_of_a_scope(finally, labels);
+                collect_the_labels_of_a_scope(&t.otherwise, labels);
+                collect_the_labels_of_a_scope(&t.finally, labels);
             }
             // The body of a hotkey of the v1 is of the scope that carries it.
             Node::HotkeyDefinition { body, .. } => collect_the_labels_of_a_scope(body, labels),
@@ -1830,33 +1829,31 @@ impl TheNamesOfTheScript {
                     }
                     chain.pop();
                 }
-                Node::While {
-                    body, otherwise, ..
-                }
-                | Node::Loop {
-                    body, otherwise, ..
-                }
-                | Node::For {
-                    body, otherwise, ..
-                } => {
-                    self.collect_in_a_block(body, chain, false);
-                    if let Some(otherwise) = otherwise {
+                Node::While(w) => {
+                    self.collect_in_a_block(&w.body, chain, false);
+                    if let Some(otherwise) = &w.otherwise {
                         self.collect_in_a_block(otherwise, chain, false);
                     }
                 }
-                Node::Try {
-                    body,
-                    catches,
-                    otherwise,
-                    finally,
-                    ..
-                } => {
-                    self.collect_in_a_block(body, chain, false);
-                    for catch in catches {
+                Node::Loop(l) => {
+                    self.collect_in_a_block(&l.body, chain, false);
+                    if let Some(otherwise) = &l.otherwise {
+                        self.collect_in_a_block(otherwise, chain, false);
+                    }
+                }
+                Node::For(f) => {
+                    self.collect_in_a_block(&f.body, chain, false);
+                    if let Some(otherwise) = &f.otherwise {
+                        self.collect_in_a_block(otherwise, chain, false);
+                    }
+                }
+                Node::Try(t) => {
+                    self.collect_in_a_block(&t.body, chain, false);
+                    for catch in &t.catches {
                         self.collect_in_a_block(&catch.body, chain, false);
                     }
-                    self.collect_in_a_block(otherwise, chain, false);
-                    self.collect_in_a_block(finally, chain, false);
+                    self.collect_in_a_block(&t.otherwise, chain, false);
+                    self.collect_in_a_block(&t.finally, chain, false);
                 }
                 Node::Block { body, .. } => self.collect_in_a_block(body, chain, false),
                 // The body of a hotkey of the v1 is of the scope that carries
@@ -1870,15 +1867,13 @@ impl TheNamesOfTheScript {
                     self.labels.push((name.clone(), chain.clone()));
                     self.collect(body, chain);
                 }
-                Node::LegacyIf {
-                    body, otherwise, ..
-                } => {
-                    self.collect_in_a_block(body, chain, false);
-                    self.collect_in_a_block(otherwise, chain, false);
+                Node::LegacyIf(li) => {
+                    self.collect_in_a_block(&li.body, chain, false);
+                    self.collect_in_a_block(&li.otherwise, chain, false);
                 }
-                Node::FunctionDef { body, .. } => self.collect_in_a_block(body, chain, true),
-                Node::ClassDef { methods, .. } => {
-                    for method in methods {
+                Node::FunctionDef(fd) => self.collect_in_a_block(&fd.body, chain, true),
+                Node::ClassDef(cd) => {
+                    for method in &cd.methods {
                         self.collect_in_a_block(&method.body, chain, true);
                     }
                 }
@@ -1948,9 +1943,8 @@ fn the_names_of_the_script(body: &[Node]) -> TheNamesOfTheScript {
 /// The body is not a block: a jump of it may leave it, and the labels of it
 /// are the labels of the scope that carries it.
 fn the_bodies_of_the_hotkeys(statements: Vec<Node>) -> Vec<Node> {
-    let mut result: Vec<Node> = Vec::new();
-    let mut rest = statements.into_iter();
-    while let Some(statement) = rest.next() {
+    let mut acc: Vec<Node> = Vec::with_capacity(statements.len());
+    for statement in statements.into_iter().rev() {
         match statement {
             Node::HotkeyDefinition {
                 name,
@@ -1962,29 +1956,30 @@ fn the_bodies_of_the_hotkeys(statements: Vec<Node>) -> Vec<Node> {
                     // The action of the hotkey is the command of the line,
                     // and the code that comes after it does not belong to
                     // it.
-                    result.push(Node::HotkeyDefinition {
+                    acc.push(Node::HotkeyDefinition {
                         name,
                         body,
                         on_the_line,
                         line,
                     });
-                    continue;
+                } else {
+                    // The body of the hotkey is the code that comes after it,
+                    // and the code of the next hotkey is part of it.
+                    acc.reverse();
+                    let body = core::mem::take(&mut acc);
+                    acc.push(Node::HotkeyDefinition {
+                        name,
+                        body,
+                        on_the_line,
+                        line,
+                    });
                 }
-                // The body of the hotkey is the code that comes after it,
-                // and the code of the next hotkey is part of it.
-                let after: Vec<Node> = rest.by_ref().collect();
-                result.push(Node::HotkeyDefinition {
-                    name,
-                    body: the_bodies_of_the_hotkeys(after),
-                    on_the_line,
-                    line,
-                });
-                break;
             }
-            other => result.push(other),
+            other => acc.push(other),
         }
     }
-    result
+    acc.reverse();
+    acc
 }
 
 /// The first word of the action of a command, and the text that comes after
@@ -2032,43 +2027,39 @@ fn collect_the_gotos_of_a_scope(body: &[Node], gotos: &mut Vec<(String, u32)>) {
                     collect_the_gotos_of_a_scope(&case.body, gotos);
                 }
             }
-            Node::While {
-                body, otherwise, ..
-            }
-            | Node::Loop {
-                body, otherwise, ..
-            }
-            | Node::For {
-                body, otherwise, ..
-            } => {
-                collect_the_gotos_of_a_scope(body, gotos);
-                if let Some(otherwise) = otherwise {
+            Node::While(w) => {
+                collect_the_gotos_of_a_scope(&w.body, gotos);
+                if let Some(otherwise) = &w.otherwise {
                     collect_the_gotos_of_a_scope(otherwise, gotos);
                 }
             }
-            Node::Try {
-                body,
-                catches,
-                otherwise,
-                finally,
-                ..
-            } => {
-                collect_the_gotos_of_a_scope(body, gotos);
-                for catch in catches {
+            Node::Loop(l) => {
+                collect_the_gotos_of_a_scope(&l.body, gotos);
+                if let Some(otherwise) = &l.otherwise {
+                    collect_the_gotos_of_a_scope(otherwise, gotos);
+                }
+            }
+            Node::For(f) => {
+                collect_the_gotos_of_a_scope(&f.body, gotos);
+                if let Some(otherwise) = &f.otherwise {
+                    collect_the_gotos_of_a_scope(otherwise, gotos);
+                }
+            }
+            Node::Try(t) => {
+                collect_the_gotos_of_a_scope(&t.body, gotos);
+                for catch in &t.catches {
                     collect_the_gotos_of_a_scope(&catch.body, gotos);
                 }
-                collect_the_gotos_of_a_scope(otherwise, gotos);
-                collect_the_gotos_of_a_scope(finally, gotos);
+                collect_the_gotos_of_a_scope(&t.otherwise, gotos);
+                collect_the_gotos_of_a_scope(&t.finally, gotos);
             }
             // The body of a hotkey of the v1 is of the scope that carries it.
             Node::HotkeyDefinition { body, .. } => collect_the_gotos_of_a_scope(body, gotos),
             // The action of a command of the v1 that has a body is the body
             // of the command, and the jump of it is a jump of the script.
-            Node::LegacyIf {
-                body, otherwise, ..
-            } => {
-                collect_the_gotos_of_a_scope(body, gotos);
-                collect_the_gotos_of_a_scope(otherwise, gotos);
+            Node::LegacyIf(li) => {
+                collect_the_gotos_of_a_scope(&li.body, gotos);
+                collect_the_gotos_of_a_scope(&li.otherwise, gotos);
             }
             _ => {}
         }
@@ -2327,33 +2318,31 @@ fn the_declarations_of_a_statement(
                 the_declarations_of_a_body_of(&case.body, declarations, dialect)?;
             }
         }
-        Node::While {
-            body, otherwise, ..
-        }
-        | Node::Loop {
-            body, otherwise, ..
-        }
-        | Node::For {
-            body, otherwise, ..
-        } => {
-            the_declarations_of_a_body_of(body, declarations, dialect)?;
-            if let Some(otherwise) = otherwise {
+        Node::While(w) => {
+            the_declarations_of_a_body_of(&w.body, declarations, dialect)?;
+            if let Some(otherwise) = &w.otherwise {
                 the_declarations_of_a_body_of(otherwise, declarations, dialect)?;
             }
         }
-        Node::Try {
-            body,
-            catches,
-            otherwise,
-            finally,
-            ..
-        } => {
-            the_declarations_of_a_body_of(body, declarations, dialect)?;
-            for catch in catches {
+        Node::Loop(l) => {
+            the_declarations_of_a_body_of(&l.body, declarations, dialect)?;
+            if let Some(otherwise) = &l.otherwise {
+                the_declarations_of_a_body_of(otherwise, declarations, dialect)?;
+            }
+        }
+        Node::For(f) => {
+            the_declarations_of_a_body_of(&f.body, declarations, dialect)?;
+            if let Some(otherwise) = &f.otherwise {
+                the_declarations_of_a_body_of(otherwise, declarations, dialect)?;
+            }
+        }
+        Node::Try(t) => {
+            the_declarations_of_a_body_of(&t.body, declarations, dialect)?;
+            for catch in &t.catches {
                 the_declarations_of_a_body_of(&catch.body, declarations, dialect)?;
             }
-            the_declarations_of_a_body_of(otherwise, declarations, dialect)?;
-            the_declarations_of_a_body_of(finally, declarations, dialect)?;
+            the_declarations_of_a_body_of(&t.otherwise, declarations, dialect)?;
+            the_declarations_of_a_body_of(&t.finally, declarations, dialect)?;
         }
         _ => {}
     }
@@ -2486,6 +2475,41 @@ pub fn the_undefined_functions_of_the_tokens(
     dialect: &'static dyn crate::dialect::Dialect,
 ) -> (Vec<String>, Vec<Token>) {
     the_undefined_functions_of_the_tokens_with_lines(source, tokens, Vec::new(), dialect)
+}
+
+/// State of a v1 library-discovery parse that can be finished without
+/// re-parsing if no new libraries were included.
+pub struct PreparedV1Parse {
+    parser: Parser,
+    statements: Result<Vec<Node>, SyntaxError>,
+}
+
+impl PreparedV1Parse {
+    /// Complete the remaining script checks on the already-parsed statements.
+    pub fn finish(mut self) -> Result<Vec<Node>, SyntaxError> {
+        self.parser.collect_missing = false;
+        let statements = self.statements?;
+        self.parser.the_calls_of_the_v1_are_checked()?;
+        self.parser.finish_script_checks(statements)
+    }
+}
+
+/// Parse a tokenized v1 script once for undefined library calls and return a
+/// [`PreparedV1Parse`] to complete loading if no more libraries are added.
+pub fn prepare_v1_with_lines(
+    source: &str,
+    tokens: Vec<Token>,
+    merged_lines: crate::lexer::MergedLines,
+    dialect: &'static dyn crate::dialect::Dialect,
+) -> (Vec<String>, PreparedV1Parse) {
+    let mut parser = Parser::with_dialect(source, tokens, dialect).with_merged_lines(merged_lines);
+    parser.collect_missing = true;
+    let statements = parser.parse_script_body();
+    if statements.is_err() {
+        let _ = parser.the_calls_of_the_v1_are_checked();
+    }
+    let missing = core::mem::take(&mut parser.missing_calls);
+    (missing, PreparedV1Parse { parser, statements })
 }
 
 /// Like [`the_undefined_functions_of_the_tokens`], preserving the continuation
@@ -3196,7 +3220,13 @@ struct TheStateOfTheParser {
 /// from the line of the directive onwards: the `#Delimiter -` and the
 /// `Sleep- 1` that comes after it are the `Sleep` of one millisecond, and
 /// the `MsgBox, Test` that comes after it is a line that holds no action.
-fn the_delimiters_of_the_source(source: &str) -> Vec<(u32, String)> {
+fn the_delimiters_of_the_source(
+    source: &str,
+    dialect: &'static dyn crate::dialect::Dialect,
+) -> Vec<(u32, String)> {
+    if !dialect.is_the_v1() || !crate::lexer::the_source_has_the_directive(source, "#delimiter") {
+        return Vec::new();
+    }
     let mut delimiters = Vec::new();
     for (number, line) in source.lines().enumerate() {
         let trimmed = line.trim_start();
@@ -3218,6 +3248,8 @@ fn the_delimiters_of_the_source(source: &str) -> Vec<(u32, String)> {
     }
     delimiters
 }
+
+type NestedArityMap<'a> = BTreeMap<&'a str, Vec<(&'a [String], &'a (usize, usize))>>;
 
 impl Parser {
     /// A parser over the tokens, in the dialect of the tree.
@@ -3303,7 +3335,7 @@ impl Parser {
             the_star_spreads_the_argument: false,
             the_refusal_of_the_mark_of_an_operand: None,
             lines: source.split('\n').map(|line| line.to_string()).collect(),
-            delimiters: the_delimiters_of_the_source(source),
+            delimiters: the_delimiters_of_the_source(source, dialect),
             the_escape_chars: crate::lexer::the_escape_chars_of_the_source(source, dialect),
             the_comment_flags: crate::lexer::the_comment_flags_of_the_source(source, dialect),
             dialect,
@@ -3428,6 +3460,11 @@ impl Parser {
     fn peek(&self) -> &Token {
         let index = self.position.min(self.tokens.len() - 1);
         &self.tokens[index]
+    }
+
+    #[inline(always)]
+    fn bump(&mut self) {
+        self.position += 1;
     }
 
     fn next(&mut self) -> Token {
@@ -4068,6 +4105,11 @@ impl Parser {
 
     /// The statements of a whole script.
     pub fn parse_script(&mut self) -> Result<Vec<Node>, SyntaxError> {
+        let statements = self.parse_script_body()?;
+        self.finish_script_checks(statements)
+    }
+
+    fn parse_script_body(&mut self) -> Result<Vec<Node>, SyntaxError> {
         let mut statements = Vec::new();
         self.defined.clear();
         self.classes.clear();
@@ -4210,6 +4252,10 @@ impl Parser {
         // The calls of the v1 whose parenthesis that closes them is not there
         // are refused with the others.
         self.the_calls_of_the_v1_are_checked()?;
+        Ok(statements)
+    }
+
+    fn finish_script_checks(&mut self, statements: Vec<Node>) -> Result<Vec<Node>, SyntaxError> {
         // Measured on the binary of v1.1.37.02: the `else` that
         // has no `if` before it is refused after the calls of the script are
         // checked -- the `else FileAppend, hello, *` of a script whose next
@@ -4468,6 +4514,18 @@ impl Parser {
         if !self.dialect.the_arity_of_the_call_is_checked_at_the_load() {
             return Ok(());
         }
+        let nested_index: NestedArityMap<'_> =
+            if self.arities_of_the_nested.is_empty() {
+                BTreeMap::new()
+            } else {
+                let mut map: NestedArityMap<'_> = BTreeMap::new();
+                for (declared, scope, arity) in &self.arities_of_the_nested {
+                    map.entry(declared.as_str())
+                        .or_default()
+                        .push((scope.as_slice(), arity));
+                }
+                map
+            };
         for call in &self.calls {
             if !call.the_arity_is_checked {
                 continue;
@@ -4479,7 +4537,10 @@ impl Parser {
             if wanted == "screenshot" {
                 continue;
             }
-            if let Some(arity) = self.the_nested_arity_of_the_script(wanted, &call.scope) {
+            if !nested_index.is_empty()
+                && let Some(arity) =
+                    Self::the_nested_arity_of_the_script(&nested_index, wanted, &call.scope)
+            {
                 if call.count < *arity.0 {
                     return Err(self.the_error_of_the_arity_of_the_v2_call(
                         call,
@@ -4518,7 +4579,7 @@ impl Parser {
             // the tree refused it with "Too many parameters passed to
             // function." because the call went to the builtin.
             if let Some((required, most)) =
-                self.the_arity_of_the_script_in_module(wanted, &call.scope, &call.module)
+                self.the_arity_of_the_script_in_module(wanted, &call.module)
             {
                 if call.count < *required {
                     return Err(self.the_error_of_the_arity_of_the_v2_call(
@@ -4619,15 +4680,16 @@ impl Parser {
     ///
     /// The innermost function of the script that the call may see is the one
     /// that counts.
-    fn the_nested_arity_of_the_script(
-        &self,
+    fn the_nested_arity_of_the_script<'a>(
+        nested_index: &'a NestedArityMap<'a>,
         name: &str,
         scope_of_the_call: &[String],
-    ) -> Option<(&usize, &usize)> {
+    ) -> Option<(&'a usize, &'a usize)> {
+        let candidates = nested_index.get(name)?;
         let mut found: Option<&(usize, usize)> = None;
         let mut depth = 0usize;
-        for (declared, scope, arity) in &self.arities_of_the_nested {
-            if declared != name || !the_scope_may_see(scope, scope_of_the_call) {
+        for (scope, arity) in candidates {
+            if !the_scope_may_see(scope, scope_of_the_call) {
                 continue;
             }
             if found.is_none() || scope.len() > depth {
@@ -4687,7 +4749,6 @@ impl Parser {
     fn the_arity_of_the_script_in_module(
         &self,
         name: &str,
-        scope_of_the_call: &[String],
         module: &str,
     ) -> Option<&(usize, usize)> {
         if module != "__main"
@@ -4696,20 +4757,6 @@ impl Parser {
                 .get(&(module.to_string(), name.to_string()))
         {
             return Some(arity);
-        }
-        let mut found: Option<&(usize, usize)> = None;
-        let mut depth = 0usize;
-        for (declared, scope, arity) in &self.arities_of_the_nested {
-            if declared != name || !the_scope_may_see(scope, scope_of_the_call) {
-                continue;
-            }
-            if found.is_none() || scope.len() > depth {
-                found = Some(arity);
-                depth = scope.len();
-            }
-        }
-        if found.is_some() {
-            return found;
         }
         self.arities.get(name)
     }
@@ -5222,7 +5269,13 @@ impl Parser {
                     column: assignment.column,
                 });
             }
-            let func_name = if !module_shadowing && crate::builtins::find(&key).is_some() {
+            let is_builtin = !module_shadowing
+                && if core::ptr::eq(self.dialect.builtins(), crate::builtins::BUILTINS) {
+                    !self.the_builtins_of_the_name(&key).is_empty()
+                } else {
+                    crate::builtins::find(&key).is_some()
+                };
+            let func_name = if is_builtin {
                 Some(assignment.name.clone())
             } else {
                 self.functions.get(&key).cloned()
@@ -5388,7 +5441,7 @@ impl Parser {
                 Node::HotkeyDefinition {
                     on_the_line: false, ..
                 }
-                | Node::ClassDef { .. }
+                | Node::ClassDef(..)
                 | Node::Directive { .. } => {}
                 Node::LegacyCall {
                     name, parameters, ..
@@ -5409,13 +5462,13 @@ impl Parser {
                             })
                             .unwrap_or(false)
                     }) => {}
-                Node::FunctionDef { line, .. } => {
+                Node::FunctionDef(fd) => {
                     if let Some(label) = last_label {
                         return Err(SyntaxError {
                             message: format!(
                                 "A label must not point to a function.\n     Specifically: {label}"
                             ),
-                            line: *line,
+                            line: fd.line,
                             column: 1,
                         });
                     }
@@ -7278,20 +7331,26 @@ impl Parser {
         // The statement begins here, and a token that cannot be there
         // names it.
         self.statement_start = self.position;
-        let token = self.peek().clone();
+        let (tok_kind, tok_line, tok_column, tok_is_close_brace, tok_is_struct_name) = {
+            let token = self.peek();
+            (
+                token.kind,
+                token.line,
+                token.column,
+                token.kind == TokenKind::Op && token.value == "}",
+                token.kind == TokenKind::Name && token.value.eq_ignore_ascii_case("struct"),
+            )
+        };
         // Measured on the binary of v1.1.37.02: the v1 does not refuse a brace
         // that closes nothing at once. It reads the rest of the line as a
         // statement and the lines that come after it, and it reports the
         // `Unexpected "}"` only when nothing else refuses the load.
-        if token.kind == TokenKind::Op
-            && token.value == "}"
-            && self.dialect.the_stray_brace_waits_for_the_rest_of_the_load()
-        {
+        if tok_is_close_brace && self.dialect.the_stray_brace_waits_for_the_rest_of_the_load() {
             if self.the_stray_brace.is_none() {
                 self.the_stray_brace = Some(SyntaxError {
                     message: "Unexpected \"}\"".to_string(),
-                    line: token.line,
-                    column: token.column,
+                    line: tok_line,
+                    column: tok_column,
                 });
             }
             self.position += 1;
@@ -7302,8 +7361,11 @@ impl Parser {
             }
             // The rest of the line is a statement of its own, and the text
             // that a refusal of it names is the rest of the line.
-            let rest = self.peek().clone();
-            self.the_rest_of_the_line = Some((rest.line, rest.column));
+            let (rest_line, rest_column) = {
+                let rest = self.peek();
+                (rest.line, rest.column)
+            };
+            self.the_rest_of_the_line = Some((rest_line, rest_column));
             return self.parse_statement();
         }
         if let Some(refusal) = self.the_refusal_of_a_line_that_begins_with_a_closing_bracket() {
@@ -7313,14 +7375,13 @@ impl Parser {
         // reserved word -- followed by the name of the struct and its body.
         // The word keeps its use as a name everywhere else: `struct := 5`
         // assigns a variable, measured on the binary of v2.1-alpha.39.
-        if token.kind == TokenKind::Name
-            && token.value.eq_ignore_ascii_case("struct")
+        if tok_is_struct_name
             && self.dialect.the_struct_keyword_is_known()
             && self.a_class_declaration_comes_next()
         {
             return Ok(vec![self.parse_class()?]);
         }
-        if token.kind == TokenKind::Directive {
+        if tok_kind == TokenKind::Directive {
             return Ok(vec![self.parse_directive()?]);
         }
         // Measured on the binary of v1.1.37.02: the hotstring of
@@ -7351,7 +7412,8 @@ impl Parser {
                 return Ok(vec![self.parse_the_hotkey_of_the_v2()?]);
             }
         }
-        if token.kind == TokenKind::Keyword {
+        if tok_kind == TokenKind::Keyword {
+            let token = self.peek().clone();
             let word = token.value.to_lowercase();
             // Measured on the binary of v1.1.37.02: the `else`
             // of the v1 is a command of its own, and the parser of the v2
@@ -7800,6 +7862,7 @@ impl Parser {
         if let Some(label) = self.parse_label()? {
             return Ok(vec![label]);
         }
+        let token = self.peek().clone();
         // Measured on the binary of AutoHotkey v1.1.37.02: the
         // number that comes first may be the name of a variable of the v1.
         if token.kind == TokenKind::Name || self.the_number_is_the_name_of_a_variable(&token) {
@@ -8590,7 +8653,7 @@ impl Parser {
                     ));
                 }
                 self.defined.insert(name_token.value.to_lowercase());
-                Ok(vec![Node::FunctionDef {
+                Ok(vec![Node::FunctionDef(Box::new(FunctionDefNode {
                     name: name_token.value,
                     parameters,
                     body,
@@ -8598,7 +8661,7 @@ impl Parser {
                     line: name_token.line,
                     body_line,
                     is_macro,
-                }])
+                }))])
     }
 
     /// Whether a macro definition follows the `macro` token: the name of
@@ -10631,26 +10694,26 @@ impl Parser {
             // side of the command.
             if self.the_parenthesis_is_glued_to_the_word() || self.the_else_is_the_name_of_a_variable()
             {
-                return Ok(Node::LegacyIf {
+                return Ok(Node::LegacyIf(Box::new(LegacyIfNode {
                     name,
                     parameters: own_parameters,
                     body,
                     otherwise,
                     line,
-                });
+                })));
             }
             self.next();
             // The `else` takes no parameter: what comes after it is the
             // statement of its body, and one comma may come between the two.
             otherwise = self.the_body_of_the_else_of_the_v1(line)?;
         }
-        Ok(Node::LegacyIf {
+        Ok(Node::LegacyIf(Box::new(LegacyIfNode {
             name,
             parameters: own_parameters,
             body,
             otherwise,
             line,
-        })
+        })))
     }
 
     /// The statement of the v1 that is the action of a command that has a
@@ -11892,13 +11955,14 @@ impl Parser {
             return false;
         };
         let text = line.trim_matches([' ', '\t', '\r']);
-        let chars: Vec<char> = text.chars().collect();
-        let Some(&first) = chars.first() else {
+        let mut iter = text.chars();
+        let Some(first) = iter.next() else {
             return false;
         };
+        let last = iter.next_back().unwrap_or(first);
         // A line that ends with a colon is a label, unless it begins with a
         // comma.
-        if chars.last() == Some(&':') && first != ',' {
+        if last == ':' && first != ',' {
             return false;
         }
         let is_a_space = |character: char| matches!(character, ' ' | '\t' | '\u{a0}');
@@ -11937,14 +12001,15 @@ impl Parser {
         ) {
             return false;
         }
+        let second = iter.next();
         // `::`, `++` and `--` are not continuation lines.
-        if matches!(first, ':' | '+' | '-') && chars.get(1) == Some(&first) {
+        if matches!(first, ':' | '+' | '-') && second == Some(first) {
             return false;
         }
         // A `.` and a `?` want a space or a tab after them, or an `=`.
         if matches!(first, '.' | '?') {
-            match chars.get(1) {
-                Some(&character) if is_a_space(character) || character == '=' => {}
+            match second {
+                Some(character) if is_a_space(character) || character == '=' => {}
                 _ => return false,
             }
         }
@@ -15302,13 +15367,13 @@ impl Parser {
             self.end_of_block()?;
             finally = self.parse_block("Finally", keyword.line)?;
         }
-        Ok(Node::Try {
+        Ok(Node::Try(Box::new(TryNode {
             body,
             catches,
             otherwise,
             finally,
             line: token.line,
-        })
+        })))
     }
 
     /// `catch { }`, `catch as e { }`, `catch Error { }`, `catch Error as e { }`.
@@ -15845,26 +15910,23 @@ impl Parser {
     /// begin with a digit: `1abc:` is a label. A line that ends with a
     /// colon and is not one of them is a line that holds no action.
     fn parse_label(&mut self) -> Result<Option<Node>, SyntaxError> {
-        let token = self.peek().clone();
+        let (tok_line, is_valid_start) = {
+            let token = self.peek();
+            let valid = self.dialect.the_name_of_a_label_may_carry_any_character()
+                || token.kind == TokenKind::Name
+                || token.kind == TokenKind::Number
+                || (token.kind == TokenKind::Keyword
+                    && ![
+                        "if", "while", "for", "loop", "switch", "try", "catch", "finally", "else",
+                    ]
+                    .iter()
+                    .any(|kw| token.value.eq_ignore_ascii_case(kw)));
+            (token.line, valid)
+        };
         // The name of a label of the v1 is the text that comes before the
         // colon, and it may begin with any character: the `return:` and the
         // `^a:` are labels that the official loads.
-        if !self.dialect.the_name_of_a_label_may_carry_any_character()
-            && token.kind != TokenKind::Name
-            && token.kind != TokenKind::Number
-            && !(token.kind == TokenKind::Keyword
-                && !matches!(
-                    token.value.to_lowercase().as_str(),
-                    "if" | "while"
-                        | "for"
-                        | "loop"
-                        | "switch"
-                        | "try"
-                        | "catch"
-                        | "finally"
-                        | "else"
-                ))
-        {
+        if !is_valid_start {
             return Ok(None);
         }
         // The tokens of the line, up to the end of it.
@@ -15895,7 +15957,7 @@ impl Parser {
             if !writes_more {
                 return Ok(None);
             }
-            return Err(self.the_line_holds_no_action(token.line));
+            return Err(self.the_line_holds_no_action(tok_line));
         }
         // The name of the label: the tokens before the colon.
         let name = the_name_of_a_label(
@@ -15911,14 +15973,14 @@ impl Parser {
                 // recognized action." and the text of the name, and the
                 // `a"b:` is a label that the official loads.
                 if self.dialect.the_name_of_a_label_may_carry_any_character()
-                    && self.the_name_of_the_label_carries_an_escape(token.line, colon)
+                    && self.the_name_of_the_label_carries_an_escape(tok_line, colon)
                 {
-                    return Err(self.the_label_holds_no_action(token.line, colon));
+                    return Err(self.the_label_holds_no_action(tok_line, colon));
                 }
                 // The space before the colon is not allowed: `done :` is
                 // not a label.
                 if colon.spaced {
-                    return Err(self.the_line_holds_no_action(token.line));
+                    return Err(self.the_line_holds_no_action(tok_line));
                 }
                 self.position = end;
                 // Measured on the binary of v1.1.37.02: the
@@ -15935,7 +15997,7 @@ impl Parser {
                     .push((name.to_lowercase(), self.loops, names_a_loop));
                 Ok(Some(Node::Label {
                     name,
-                    line: token.line,
+                    line: tok_line,
                 }))
             }
             None => {
@@ -15960,7 +16022,7 @@ impl Parser {
                 {
                     return Ok(None);
                 }
-                Err(self.the_line_holds_no_action(token.line))
+                Err(self.the_line_holds_no_action(tok_line))
             }
         }
     }
@@ -16102,17 +16164,16 @@ impl Parser {
     /// label.\n     Specifically: done". The name of a label does not know its
     /// case, and the scope of a label is the scope it is written in.
     fn check_the_labels(&self, body: &[Node]) -> Result<(), SyntaxError> {
-        let mut seen: Vec<String> = Vec::new();
+        let mut seen: BTreeSet<String> = BTreeSet::new();
         for (name, line) in the_labels_of_a_scope(body) {
             let key = name.to_lowercase();
-            if seen.contains(&key) {
+            if !seen.insert(key) {
                 return Err(SyntaxError {
                     message: format!("Duplicate label.\n     Specifically: {name}"),
                     line,
                     column: 1,
                 });
             }
-            seen.push(key);
         }
         // Measured on the binary of v2.0.19: the load refuses
         // the goto whose label is not in the scope, and it names the label.
@@ -16694,13 +16755,13 @@ impl Parser {
         let Some(condition) = condition else {
             return Err(self.the_refusal_of_an_empty_parenthesis(&empty.unwrap()));
         };
-        Ok(Node::While {
+        Ok(Node::While(Box::new(WhileNode {
             condition: Box::new(condition),
             body,
             until,
             otherwise,
             line: token.line,
-        })
+        })))
     }
 
     /// The `Else` of a loop, when the script writes one.
@@ -16934,7 +16995,7 @@ impl Parser {
         if is_struct_decl {
             self.structs.push(name.to_lowercase());
         }
-        Ok(Node::ClassDef {
+        Ok(Node::ClassDef(Box::new(ClassDefNode {
             name,
             extends,
             methods: members.methods,
@@ -16945,7 +17006,7 @@ impl Parser {
             fields: members.fields,
             pack: members.pack,
             line: token.line,
-        })
+        })))
     }
 
     /// The type specifier of a typed field of a struct of the v2.1. It is a
@@ -18859,9 +18920,10 @@ impl Parser {
             line,
             column,
         })?;
-        let Node::FunctionDef { name, parameters, .. } = &node else {
+        let Node::FunctionDef(fd) = &node else {
             unreachable!("the directive makes a function");
         };
+        let FunctionDefNode { name, parameters, .. } = fd.as_ref();
         self.the_name_is_declared_twice(name, false, line, column)?;
         self.functions.insert(name.to_lowercase(), name.clone());
         self.arities
@@ -19080,14 +19142,14 @@ impl Parser {
                 the_source_of_the_head(self, head, body_start)
             )));
         }
-        Ok(Node::Loop {
+        Ok(Node::Loop(Box::new(LoopNode {
             mode: kind.unwrap_or(LoopKind::Count),
             arguments,
             body,
             until,
             otherwise,
             line: token.line,
-        })
+        })))
     }
 
     /// The `until` that is the condition of the loop.
@@ -19658,14 +19720,14 @@ impl Parser {
         // after every turn.
         let until = self.the_until_of_the_loop()?;
         let otherwise = self.the_else_of_a_loop()?;
-        Ok(Node::For {
+        Ok(Node::For(Box::new(ForNode {
             variables,
             source: Box::new(source),
             body,
             until,
             otherwise,
             line: token.line,
-        })
+        })))
     }
 
     /// Whether the token that comes next is this word.
@@ -22019,157 +22081,165 @@ impl Parser {
         if self.peek().kind == TokenKind::Newline && self.the_line_continues() {
             self.skip_newlines();
         }
-        let token = self.peek().clone();
-        if self.dialect.is_the_v1() && token.kind == TokenKind::Op && token.value == "?" {
+        let (tok_line, tok_column, is_v1_qmark, op, is_not_kw) = {
+            let token = self.peek();
+            let is_q = token.kind == TokenKind::Op && token.value == "?";
+            let unary_op = if token.kind == TokenKind::Op {
+                match token.value.as_str() {
+                    "-" => Some(UnaryOp::Negate),
+                    "+" => Some(UnaryOp::Plus),
+                    "!" => Some(UnaryOp::Not),
+                    "~" => Some(UnaryOp::BitwiseNot),
+                    "*" if self.dialect.is_the_v1() => Some(UnaryOp::Deref),
+                    "&" => Some(UnaryOp::Address),
+                    "++" => Some(UnaryOp::PreIncrement),
+                    "--" => Some(UnaryOp::PreDecrement),
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            let is_not =
+                token.kind == TokenKind::Keyword && token.value.eq_ignore_ascii_case("not");
+            (token.line, token.column, is_q, unary_op, is_not)
+        };
+        if self.dialect.is_the_v1() && is_v1_qmark {
             return Ok(Node::Literal {
                 value: LiteralValue::Text("".into()),
-                line: token.line,
+                line: tok_line,
             });
         }
-        if token.kind == TokenKind::Op {
-            let op = match token.value.as_str() {
-                "-" => Some(UnaryOp::Negate),
-                "+" => Some(UnaryOp::Plus),
-                "!" => Some(UnaryOp::Not),
-                "~" => Some(UnaryOp::BitwiseNot),
-                "*" if self.dialect.is_the_v1() => Some(UnaryOp::Deref),
-                "&" => Some(UnaryOp::Address),
-                "++" => Some(UnaryOp::PreIncrement),
-                "--" => Some(UnaryOp::PreDecrement),
-                _ => None,
+        if let Some(op) = op {
+            let at_the_operator = self.position;
+            self.bump();
+            // The power binds tighter than the sign and the bitwise
+            // operators: `-2 ** 2` is `-(2 ** 2)`, the way v2 reads
+            // it. The increment and the decrement bind tighter than
+            // the power, so they take only the value.
+            let at_the_operand = self.position;
+            let operand = match op {
+                UnaryOp::PreIncrement | UnaryOp::PreDecrement => self.parse_unary()?,
+                _ => self.parse_binary(precedence::POWER)?,
             };
-            if let Some(op) = op {
-                let at_the_operator = self.position;
-                self.next();
-                // The power binds tighter than the sign and the bitwise
-                // operators: `-2 ** 2` is `-(2 ** 2)`, the way v2 reads
-                // it. The increment and the decrement bind tighter than
-                // the power, so they take only the value.
-                let at_the_operand = self.position;
-                let operand = match op {
-                    UnaryOp::PreIncrement | UnaryOp::PreDecrement => self.parse_unary()?,
-                    _ => self.parse_binary(precedence::POWER)?,
-                };
-                // Measured on the binary of v2.1-alpha.39: the operand of an
-                // operator may not be the keyword `unset`, and the load
-                // refuses it with the words of the operand on the right.
-                if self.dialect.an_operator_refuses_the_unset_operand()
-                    && op != UnaryOp::Address
-                    && the_node_is_the_unset_keyword(&operand)
-                {
-                    return Err(SyntaxError {
-                        message: "This operator's right operand must not be unset.".to_string(),
-                        line: token.line,
-                        column: token.column,
-                    });
-                }
-                // Measured on the binary of v2.0.33: unary `&` (VarRef)
-                // requires a variable (`&x`, `&%a%`), refusing property
-                // accesses (`&savedPos.x`), index expressions (`&a[1]`), and
-                // literals (`&123`) at load time with `"&" requires a variable.`.
-                // The v2.1 takes the reference of a property or of an item:
-                // `&obj.prop` and `&obj[i]` are virtual references to the
-                // place, while the v2 refuses them at the load.
-                // Measured on the binary of v2.1-alpha.39: the `&` of an item
-                // is refused at the load with "\"&\" requires a variable.",
-                // the way the v2 refuses it; the `&` of a property is still
-                // the virtual reference of the v2.1.
-                let inner_operand = {
-                    let mut cur = &operand;
-                    while let Node::Group { items, .. } = cur
-                        && items.len() == 1
-                    {
-                        cur = &items[0];
-                    }
-                    cur
-                };
-                let virtual_ref = self.dialect.the_struct_keyword_is_known()
-                    && matches!(inner_operand, Node::Property { .. });
-                if !self.dialect.is_the_v1()
-                    && op == UnaryOp::Address
-                    && !virtual_ref
-                    && !matches!(
-                        inner_operand,
-                        Node::Var { .. }
-                            | Node::DynamicName { .. }
-                            | Node::Assign { .. }
-                            | Node::AssignDynamic { .. }
-                    )
-                    // Measured on the binary of v2.0.33: the mark that
-                    // follows the reference is refused before the reference
-                    // is -- `IsSet(&o.p?)` is refused with "Syntax error."
-                    // and the text from the `?`, and `x := [&o.p?, 1]` with
-                    // "Syntax error." and the text from the `?`. The
-                    // reference is refused when no such mark follows it.
-                    && !self.a_mark_without_an_expression_follows()
-                {
-                    return Err(SyntaxError {
-                        message: "\"&\" requires a variable.".to_string(),
-                        line: token.line,
-                        column: token.column,
-                    });
-                }
-                // Measured on the binary of v2.0.19: the
-                // increment of a value that cannot be written is refused at
-                // the load, and the source of the operator is named with it.
-                if matches!(op, UnaryOp::PreIncrement | UnaryOp::PreDecrement)
-                    && the_increment_of_the_value_is_refused(self.dialect, &operand)
-                {
-                    return Err(self.error(format!(
-                        "Invalid assignment.\n     Specifically: {}",
-                        the_source_of_the_tokens(self, at_the_operator, self.position)
-                    )));
-                }
-                // Measured on the binary of AutoHotkey v1.1.37.02: the operand
-                // of the increment that is not a literal and that cannot be
-                // written is the operand that is not there -- the `x := ++f()`
-                // and the `x := ++("a")` are scripts that run, and the value of
-                // the expression is the empty text.
-                if matches!(op, UnaryOp::PreIncrement | UnaryOp::PreDecrement)
-                    && the_increment_of_the_value_is_the_operand_that_is_not_there(
-                        self.dialect, &operand,
-                    )
-                {
-                    return Ok(Node::Unset { line: token.line });
-                }
-                // Measured on the binary of AutoHotkey v1.1.37.02:
-                // the sign of the v1 is part of the number that was written:
-                // the `+0x10` is "0x10", and the `-00123` is "-123", and the
-                // `-1.50` is "-1.50". The sign of a number that is not a
-                // literal is an operation of its own, and so is the sign of
-                // a number that is in a group: the `-(1.50)` is the number
-                // that the group holds, negated.
-                if self.dialect.the_number_keeps_the_text_that_was_written()
-                    && matches!(op, UnaryOp::Negate | UnaryOp::Plus)
-                    && !self.the_operand_is_a_group(at_the_operand)
-                    && let Node::Literal {
-                        value: LiteralValue::Number(text),
-                        line,
-                    } = operand
-                    {
-                        let text = match op {
-                            UnaryOp::Negate => the_text_of_the_negated_number(&text),
-                            _ => text,
-                        };
-                        return Ok(Node::Literal {
-                            value: LiteralValue::Number(text),
-                            line,
-                        });
-                    }
-                // Measured on the binary of AutoHotkey v1.1.37.02 the operand that is not there poisons the
-                // operation that holds it: the `not 1 +` is the empty text.
-                if the_operand_is_not_there(&operand) {
-                    return Ok(Node::Unset { line: token.line });
-                }
-                return Ok(Node::Unary {
-                    op,
-                    operand: Box::new(operand),
-                    line: token.line,
+            // Measured on the binary of v2.1-alpha.39: the operand of an
+            // operator may not be the keyword `unset`, and the load
+            // refuses it with the words of the operand on the right.
+            if self.dialect.an_operator_refuses_the_unset_operand()
+                && op != UnaryOp::Address
+                && the_node_is_the_unset_keyword(&operand)
+            {
+                return Err(SyntaxError {
+                    message: "This operator's right operand must not be unset.".to_string(),
+                    line: tok_line,
+                    column: tok_column,
                 });
             }
+            // Measured on the binary of v2.0.33: unary `&` (VarRef)
+            // requires a variable (`&x`, `&%a%`), refusing property
+            // accesses (`&savedPos.x`), index expressions (`&a[1]`), and
+            // literals (`&123`) at load time with `"&" requires a variable.`.
+            // The v2.1 takes the reference of a property or of an item:
+            // `&obj.prop` and `&obj[i]` are virtual references to the
+            // place, while the v2 refuses them at the load.
+            // Measured on the binary of v2.1-alpha.39: the `&` of an item
+            // is refused at the load with "\"&\" requires a variable.",
+            // the way the v2 refuses it; the `&` of a property is still
+            // the virtual reference of the v2.1.
+            let inner_operand = {
+                let mut cur = &operand;
+                while let Node::Group { items, .. } = cur
+                    && items.len() == 1
+                {
+                    cur = &items[0];
+                }
+                cur
+            };
+            let virtual_ref = self.dialect.the_struct_keyword_is_known()
+                && matches!(inner_operand, Node::Property { .. });
+            if !self.dialect.is_the_v1()
+                && op == UnaryOp::Address
+                && !virtual_ref
+                && !matches!(
+                    inner_operand,
+                    Node::Var { .. }
+                        | Node::DynamicName { .. }
+                        | Node::Assign { .. }
+                        | Node::AssignDynamic { .. }
+                )
+                // Measured on the binary of v2.0.33: the mark that
+                // follows the reference is refused before the reference
+                // is -- `IsSet(&o.p?)` is refused with "Syntax error."
+                // and the text from the `?`, and `x := [&o.p?, 1]` with
+                // "Syntax error." and the text from the `?`. The
+                // reference is refused when no such mark follows it.
+                && !self.a_mark_without_an_expression_follows()
+            {
+                return Err(SyntaxError {
+                    message: "\"&\" requires a variable.".to_string(),
+                    line: tok_line,
+                    column: tok_column,
+                });
+            }
+            // Measured on the binary of v2.0.19: the
+            // increment of a value that cannot be written is refused at
+            // the load, and the source of the operator is named with it.
+            if matches!(op, UnaryOp::PreIncrement | UnaryOp::PreDecrement)
+                && the_increment_of_the_value_is_refused(self.dialect, &operand)
+            {
+                return Err(self.error(format!(
+                    "Invalid assignment.\n     Specifically: {}",
+                    the_source_of_the_tokens(self, at_the_operator, self.position)
+                )));
+            }
+            // Measured on the binary of AutoHotkey v1.1.37.02: the operand
+            // of the increment that is not a literal and that cannot be
+            // written is the operand that is not there -- the `x := ++f()`
+            // and the `x := ++("a")` are scripts that run, and the value of
+            // the expression is the empty text.
+            if matches!(op, UnaryOp::PreIncrement | UnaryOp::PreDecrement)
+                && the_increment_of_the_value_is_the_operand_that_is_not_there(
+                    self.dialect, &operand,
+                )
+            {
+                return Ok(Node::Unset { line: tok_line });
+            }
+            // Measured on the binary of AutoHotkey v1.1.37.02:
+            // the sign of the v1 is part of the number that was written:
+            // the `+0x10` is "0x10", and the `-00123` is "-123", and the
+            // `-1.50` is "-1.50". The sign of a number that is not a
+            // literal is an operation of its own, and so is the sign of
+            // a number that is in a group: the `-(1.50)` is the number
+            // that the group holds, negated.
+            if self.dialect.the_number_keeps_the_text_that_was_written()
+                && matches!(op, UnaryOp::Negate | UnaryOp::Plus)
+                && !self.the_operand_is_a_group(at_the_operand)
+                && let Node::Literal {
+                    value: LiteralValue::Number(text),
+                    line,
+                } = operand
+            {
+                let text = match op {
+                    UnaryOp::Negate => the_text_of_the_negated_number(&text),
+                    _ => text,
+                };
+                return Ok(Node::Literal {
+                    value: LiteralValue::Number(text),
+                    line,
+                });
+            }
+            // Measured on the binary of AutoHotkey v1.1.37.02 the operand that is not there poisons the
+            // operation that holds it: the `not 1 +` is the empty text.
+            if the_operand_is_not_there(&operand) {
+                return Ok(Node::Unset { line: tok_line });
+            }
+            return Ok(Node::Unary {
+                op,
+                operand: Box::new(operand),
+                line: tok_line,
+            });
         }
-        if token.kind == TokenKind::Keyword && token.value.eq_ignore_ascii_case("not") {
-            self.next();
+        if is_not_kw {
+            self.bump();
             let operand = self.parse_binary(precedence::NOT)?;
             // Measured on the binary of v2.1-alpha.39: the operand of an
             // operator may not be the keyword `unset`, and the load refuses
@@ -22179,17 +22249,17 @@ impl Parser {
             {
                 return Err(SyntaxError {
                     message: "This operator's right operand must not be unset.".to_string(),
-                    line: token.line,
-                    column: token.column,
+                    line: tok_line,
+                    column: tok_column,
                 });
             }
             if the_operand_is_not_there(&operand) {
-                return Ok(Node::Unset { line: token.line });
+                return Ok(Node::Unset { line: tok_line });
             }
             return Ok(Node::Unary {
                 op: UnaryOp::NotWord,
                 operand: Box::new(operand),
-                line: token.line,
+                line: tok_line,
             });
         }
         self.parse_primary()
@@ -22841,7 +22911,7 @@ impl Parser {
                 {
                     let definition = self.parse_name_statement()?;
                     if definition.len() == 1
-                        && matches!(definition[0], Node::FunctionDef { .. })
+                        && matches!(definition[0], Node::FunctionDef(..))
                     {
                         self.expect_op(")").map_err(|error| {
                             self.the_error_with_the_line_of_the_open_bracket(error, token.line)
@@ -26775,9 +26845,10 @@ mod tests {
         // Measured on the binary of v2.0.19: `f(*)` is a
         // function of v2, and the arguments that it takes go nowhere.
         let statements = parse("f(*) {\n    return 1\n}").expect("parses");
-        let Node::FunctionDef { parameters, .. } = &statements[0] else {
+        let Node::FunctionDef(fd) = &statements[0] else {
             panic!("a function")
         };
+        let parameters = &fd.parameters;
         assert_eq!(parameters.len(), 1);
         assert!(parameters[0].variadic);
         assert!(parameters[0].name.is_empty());
@@ -26924,12 +26995,12 @@ mod tests {
     #[test]
     fn a_function_definition_is_not_a_call() {
         let statements = parse("Add(a, b) {\n  return a + b\n}").expect("parses");
-        let Node::FunctionDef {
-            name, parameters, ..
-        } = &statements[0]
-        else {
+        let Node::FunctionDef(fd) = &statements[0] else {
             panic!("a definition")
         };
+        let FunctionDefNode {
+            name, parameters, ..
+        } = fd.as_ref();
         assert_eq!(name, "Add");
         let names: Vec<&str> = parameters
             .iter()
@@ -26947,9 +27018,10 @@ mod tests {
     #[test]
     fn a_parameter_may_carry_a_default() {
         let statements = parse("Add(a, b := 1) {\n  return a + b\n}").expect("parses");
-        let Node::FunctionDef { parameters, .. } = &statements[0] else {
+        let Node::FunctionDef(fd) = &statements[0] else {
             panic!("a definition")
         };
+        let parameters = &fd.parameters;
         assert!(parameters[0].default.is_none());
         assert!(parameters[1].default.is_some());
     }
@@ -26957,9 +27029,10 @@ mod tests {
     #[test]
     fn a_parameter_may_take_the_rest_of_the_arguments() {
         let statements = parse("Add(a, rest*) {\n  return a\n}").expect("parses");
-        let Node::FunctionDef { parameters, .. } = &statements[0] else {
+        let Node::FunctionDef(fd) = &statements[0] else {
             panic!("a definition")
         };
+        let parameters = &fd.parameters;
         assert!(!parameters[0].variadic);
         assert!(parameters[1].variadic);
     }
@@ -26969,9 +27042,10 @@ mod tests {
         // The ByRef marker of v2: the caller must pass a reference, and
         // the parameter is an alias of the variable of the caller.
         let statements = parse("Add(&a) {\n  return a\n}").expect("parses");
-        let Node::FunctionDef { parameters, .. } = &statements[0] else {
+        let Node::FunctionDef(fd) = &statements[0] else {
             panic!("a definition")
         };
+        let parameters = &fd.parameters;
         assert!(parameters[0].by_ref);
         assert_eq!(parameters[0].name, "a");
     }
@@ -26982,9 +27056,9 @@ mod tests {
         // word `class` makes a declaration, and anything else makes a call
         // of the class type.
         let statements = parse("class Foo {\n}").expect("parses");
-        assert!(matches!(&statements[0], Node::ClassDef { .. }));
+        assert!(matches!(&statements[0], Node::ClassDef(..)));
         let statements = parse("Class Foo {\n}").expect("parses");
-        assert!(matches!(&statements[0], Node::ClassDef { .. }));
+        assert!(matches!(&statements[0], Node::ClassDef(..)));
         let statements = parse("Class(1)").expect("parses");
         assert!(
             matches!(&statements[0], Node::Call { name, arguments, .. } if name == "Class" && arguments.len() == 1)
@@ -27340,15 +27414,15 @@ mod tests {
     #[test]
     fn a_for_loop_walks_what_the_object_enumerates() {
         let statements = parse("for x in items {\n  total += x\n}").expect("parses");
-        let Node::For {
+        let Node::For(f) = &statements[0] else {
+            panic!("a for")
+        };
+        let ForNode {
             variables,
             source,
             body,
             ..
-        } = &statements[0]
-        else {
-            panic!("a for")
-        };
+        } = f.as_ref();
         assert_eq!(variables.len(), 1);
         assert_eq!(variables[0], "x");
         assert!(matches!(source.as_ref(), Node::Var { name, .. } if name == "items"));
@@ -27358,9 +27432,10 @@ mod tests {
     #[test]
     fn a_for_loop_may_take_two_names() {
         let statements = parse("for key, value in items {\n}").expect("parses");
-        let Node::For { variables, .. } = &statements[0] else {
+        let Node::For(f) = &statements[0] else {
             panic!("a for")
         };
+        let variables = &f.variables;
         assert_eq!(variables.len(), 2);
         assert_eq!(variables[0], "key");
         assert_eq!(variables[1], "value");
@@ -27370,9 +27445,10 @@ mod tests {
     fn a_for_loop_may_leave_the_first_name_out() {
         // The name that is left out is the empty string.
         let statements = parse("for , value in map {\n}").expect("parses");
-        let Node::For { variables, .. } = &statements[0] else {
+        let Node::For(f) = &statements[0] else {
             panic!("a for")
         };
+        let variables = &f.variables;
         assert_eq!(variables.len(), 2);
         assert_eq!(variables[0], "");
         assert_eq!(variables[1], "value");
@@ -27381,12 +27457,12 @@ mod tests {
     #[test]
     fn a_for_loop_may_take_no_name_at_all() {
         let statements = parse("for in map {\n}").expect("parses");
-        let Node::For {
-            variables, source, ..
-        } = &statements[0]
-        else {
+        let Node::For(f) = &statements[0] else {
             panic!("a for")
         };
+        let ForNode {
+            variables, source, ..
+        } = f.as_ref();
         assert!(variables.is_empty());
         assert!(matches!(source.as_ref(), Node::Var { name, .. } if name == "map"));
     }
@@ -27394,15 +27470,15 @@ mod tests {
     #[test]
     fn the_names_of_a_for_loop_may_be_written_between_parentheses() {
         let statements = parse("for (x in items) {\n}").expect("parses");
-        let Node::For {
+        let Node::For(f) = &statements[0] else {
+            panic!("a for")
+        };
+        let ForNode {
             variables,
             source,
             body,
             ..
-        } = &statements[0]
-        else {
-            panic!("a for")
-        };
+        } = f.as_ref();
         assert_eq!(variables.len(), 1);
         assert_eq!(variables[0], "x");
         assert!(matches!(source.as_ref(), Node::Var { name, .. } if name == "items"));
@@ -27414,12 +27490,12 @@ mod tests {
         // The `::` that may introduce a block is accepted the way it is
         // accepted by the other loops.
         let statements = parse("for x in items :: {\n}").expect("parses");
-        let Node::For {
-            variables, body, ..
-        } = &statements[0]
-        else {
+        let Node::For(f) = &statements[0] else {
             panic!("a for")
         };
+        let ForNode {
+            variables, body, ..
+        } = f.as_ref();
         assert_eq!(variables[0], "x");
         assert_eq!(body.len(), 0);
     }
@@ -27437,9 +27513,10 @@ mod tests {
     #[test]
     fn v2_for_accepts_multiple_variables_with_dialect_isolation() {
         let statements = parse("for a, b, c, d in obj {\n}").expect("v2 accepts 4 loop vars");
-        let Node::For { variables, .. } = &statements[0] else {
+        let Node::For(f) = &statements[0] else {
             panic!("expected For");
         };
+        let variables = &f.variables;
         assert_eq!(variables, &["a", "b", "c", "d"]);
 
         assert!(parse_with("for a, b, c in obj {\n}", crate::dialect::v1()).is_err());
@@ -27641,9 +27718,10 @@ fn a_declaration_names_a_variable_and_may_give_it_a_value() {
 #[test]
 fn a_bare_global_is_the_mode_of_the_function() {
     let statements = parse("f() {\n  global\n  g := 1\n}").expect("parses");
-    let Node::FunctionDef { declarations, .. } = &statements[0] else {
+    let Node::FunctionDef(fd) = &statements[0] else {
         panic!("a definition")
     };
+    let declarations = &fd.declarations;
     assert!(declarations.assume_global);
     assert!(declarations.globals.is_empty());
 }
@@ -27929,9 +28007,10 @@ fn a_declaration_of_a_parameter_is_an_error() {
 fn the_names_of_a_declaration_are_read_when_the_script_is_read() {
     // A declaration inside a block takes effect for the whole function.
     let statements = parse("f() {\n  if 1 {\n    global g\n  }\n}").expect("parses");
-    let Node::FunctionDef { declarations, .. } = &statements[0] else {
+    let Node::FunctionDef(fd) = &statements[0] else {
         panic!("a definition")
     };
+    let declarations = &fd.declarations;
     assert!(declarations.globals.contains("g"));
 }
 
@@ -28056,15 +28135,15 @@ fn a_class_may_be_declared_inside_a_class() {
     // class inside a class is the name of the class that holds it and
     // the name of it.
     let statements = parse("class Outer {\n    class Inner {\n    }\n}\n").expect("parses");
-    let Node::ClassDef { name, nested, .. } = &statements[0] else {
+    let Node::ClassDef(cd) = &statements[0] else {
         panic!("a class")
     };
-    assert_eq!(name, "Outer");
-    assert_eq!(nested.len(), 1);
-    let Node::ClassDef { name, .. } = &nested[0] else {
+    assert_eq!(cd.name, "Outer");
+    assert_eq!(cd.nested.len(), 1);
+    let Node::ClassDef(inner) = &cd.nested[0] else {
         panic!("a class")
     };
-    assert_eq!(name, "Outer.Inner");
+    assert_eq!(inner.name, "Outer.Inner");
 }
 
 #[test]
@@ -28073,9 +28152,10 @@ fn a_property_of_a_class_may_have_a_getter_and_a_setter() {
     // getter and of the setter is an expression after the arrow of v2,
     // and a block of statements between braces.
     let statements = parse("class C {\n    value {\n        get => 1\n    }\n}\n").expect("parses");
-    let Node::ClassDef { accessors, .. } = &statements[0] else {
+    let Node::ClassDef(cd) = &statements[0] else {
         panic!("a class")
     };
+    let accessors = &cd.accessors;
     assert_eq!(accessors.len(), 1);
     assert_eq!(accessors[0].name, "value");
     assert!(accessors[0].getter.is_some());

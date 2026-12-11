@@ -82,6 +82,7 @@ pub fn create(
     let source = source.to_string();
     let dialect = dialect.to_string();
     let function = function.to_string();
+    ahk::runtime::enable_shared_cell_multithreading();
     std::thread::Builder::new()
         .name(format!("ahk-worker-{id}"))
         .spawn(move || {

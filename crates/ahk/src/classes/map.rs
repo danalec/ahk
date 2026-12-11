@@ -79,11 +79,13 @@ pub(crate) enum CaseSense {
 /// kept beside them: `order` holds the places of the entries, in the order
 /// of the v2. The indexes answer the place of a key in O(1), and the order
 /// answers the place of a key in the order of the v2.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct MapData {
     entries: Vec<Option<(Value, Value)>>,
     /// The places of the entries, in the order of the v2.
     order: Vec<usize>,
+    /// Whether `order` has pending unsorted inserts or tombstones.
+    order_dirty: bool,
     live_count: usize,
     int_index: KeyMap<i64>,
     text_index: KeyMap<crate::runtime::Text>,
@@ -95,11 +97,34 @@ pub struct MapData {
     unsorted: bool,
 }
 
+impl PartialEq for MapData {
+    fn eq(&self, other: &Self) -> bool {
+        if self.live_count != other.live_count
+            || self.sense != other.sense
+            || self.capacity != other.capacity
+            || self.unsorted != other.unsorted
+        {
+            return false;
+        }
+        let mut left = self.clone();
+        left.ensure_sorted();
+        let mut right = other.clone();
+        right.ensure_sorted();
+        left.order.len() == right.order.len()
+            && left
+                .order
+                .iter()
+                .zip(right.order.iter())
+                .all(|(a, b)| left.entries[*a] == right.entries[*b])
+    }
+}
+
 impl MapData {
     fn new(sense: CaseSense, capacity: i64) -> Self {
         Self {
             entries: Vec::new(),
             order: Vec::new(),
+            order_dirty: false,
             live_count: 0,
             int_index: KeyMap::default(),
             text_index: KeyMap::default(),
@@ -155,11 +180,9 @@ impl MapData {
                     let slot = self.entries.len();
                     vac.insert(slot);
                     self.entries.push(Some((Value::Int(key), value)));
-                    if self.unsorted {
-                        self.order.push(slot);
-                    } else {
-                        let at = self.the_place_of_the_key(&Value::Int(key));
-                        self.order.insert(at, slot);
+                    self.order.push(slot);
+                    if !self.unsorted {
+                        self.order_dirty = true;
                     }
                     self.live_count += 1;
                     let count = self.live_count as i64;
@@ -181,47 +204,47 @@ impl MapData {
     fn lookup_slot(&self, key: &Value) -> Option<usize> {
         // The v2 does not keep the exact type of the key: a key that is
         // not an object and not an integer is a text.
-        let key = &the_key_of_the_script(key);
         match key {
             Value::Int(n) => self.int_index.get(n).copied(),
             Value::Object(obj) => self.obj_index.get(&obj.identity()).copied(),
             Value::Text(s) => match self.sense {
                 CaseSense::On => self.text_index.get(s.as_str()).copied(),
-                CaseSense::Off => self.text_index.get(s.to_ascii_lowercase().as_str()).copied(),
+                CaseSense::Off => {
+                    let norm = crate::runtime::the_borrowed_key(s.as_str());
+                    self.text_index.get(&*norm).copied()
+                }
                 CaseSense::Locale => self.text_index.get(s.to_lowercase().as_str()).copied(),
             },
-            _ => None,
+            other => {
+                let s = other.to_text();
+                match self.sense {
+                    CaseSense::On => self.text_index.get(s.as_str()).copied(),
+                    CaseSense::Off => {
+                        let norm = crate::runtime::the_borrowed_key(s.as_str());
+                        self.text_index.get(&*norm).copied()
+                    }
+                    CaseSense::Locale => self.text_index.get(s.to_lowercase().as_str()).copied(),
+                }
+            }
         }
     }
 
-    /// The place of a key in the order of the entries.
-    ///
-    /// The order is the one of the v2: the integer keys first, then the
-    /// keys that are objects, then the texts, and each group in its own
-    /// order. The place is where the key goes: the entry of a key that is
-    /// there is at the place of the search.
-    ///
-    /// The search is the binary one of the v2 (`Map::FindItem` of the
-    /// reference tree): the entries of the v2 are a sorted array, and the
-    /// place of a key is found by halving the way.
-    fn the_place_of_the_key(&self, key: &Value) -> usize {
-        let mut left = 0;
-        let mut right = self.order.len();
-        while left < right {
-            let mid = left + ((right - left) >> 1);
-            let Some(Some((other, _))) = self.entries.get(self.order[mid]) else {
-                // The place of an entry that is not there: the order holds
-                // only the places of the entries that are there.
-                left = mid + 1;
-                continue;
-            };
-            match the_order_of(other, key, self.sense) {
-                Ordering::Less => left = mid + 1,
-                Ordering::Greater => right = mid,
-                Ordering::Equal => return mid,
-            }
+    fn ensure_sorted(&mut self) {
+        if !self.order_dirty {
+            return;
         }
-        left
+        let entries = &self.entries;
+        self.order
+            .retain(|slot| matches!(entries.get(*slot), Some(Some(_))));
+        if !self.unsorted {
+            let sense = self.sense;
+            self.order
+                .sort_unstable_by(|a, b| match (entries[*a].as_ref(), entries[*b].as_ref()) {
+                    (Some((left, _)), Some((right, _))) => the_order_of(left, right, sense),
+                    _ => Ordering::Equal,
+                });
+        }
+        self.order_dirty = false;
     }
 
     fn get(&self, key: &Value) -> Option<Value> {
@@ -236,12 +259,18 @@ impl MapData {
         //
         // Measured on the binary of v2.0.33: the key of `m[1.5] := "x"` is
         // the text "1.5" when the map is enumerated, and not the float.
-        let key = the_key_of_the_script(key);
-        if let Some(slot) = self.lookup_slot(&key)
-            && let Some(entry) = self.entries[slot].as_mut() {
-                entry.1 = value;
-                return;
-            }
+        if let Some(slot) = self.lookup_slot(key)
+            && let Some(entry) = self.entries[slot].as_mut()
+        {
+            entry.1 = value;
+            return;
+        }
+        let key = match key {
+            Value::Int(n) => Value::Int(*n),
+            Value::Object(obj) => Value::Object(obj.clone()),
+            Value::Text(s) => Value::Text(s.clone()),
+            other => Value::Text(other.to_text().into()),
+        };
         let slot = self.entries.len();
         match &key {
             Value::Int(n) => {
@@ -253,21 +282,26 @@ impl MapData {
             Value::Text(s) => {
                 let norm = match self.sense {
                     CaseSense::On => s.clone(),
-                    CaseSense::Off => s.to_ascii_lowercase().into(),
+                    CaseSense::Off => {
+                        let lowered = crate::runtime::the_borrowed_key(s.as_str());
+                        if &*lowered == s.as_str() {
+                            s.clone()
+                        } else {
+                            crate::runtime::Text::from(&*lowered)
+                        }
+                    }
                     CaseSense::Locale => s.to_lowercase().into(),
                 };
                 self.text_index.insert(norm, slot);
             }
             _ => {}
         }
-        self.entries.push(Some((key.clone(), value)));
+        self.entries.push(Some((key, value)));
         // The place of the entry in the order of the v2, or at the end of
         // the entries when the map keeps the order they were put in.
-        if self.unsorted {
-            self.order.push(slot);
-        } else {
-            let at = self.the_place_of_the_key(&key);
-            self.order.insert(at, slot);
+        self.order.push(slot);
+        if !self.unsorted {
+            self.order_dirty = true;
         }
         self.live_count += 1;
         let count = self.live_count as i64;
@@ -277,28 +311,42 @@ impl MapData {
     }
 
     fn delete(&mut self, key: &Value) -> Option<Value> {
-        let key = the_key_of_the_script(key);
-        let slot = match &key {
+        let slot = match key {
             Value::Int(n) => self.int_index.remove(n),
             Value::Object(obj) => self.obj_index.remove(&obj.identity()),
             Value::Text(s) => match self.sense {
                 CaseSense::On => self.text_index.remove(s.as_str()),
-                CaseSense::Off => self.text_index.remove(s.to_ascii_lowercase().as_str()),
+                CaseSense::Off => {
+                    let norm = crate::runtime::the_borrowed_key(s.as_str());
+                    self.text_index.remove(&*norm)
+                }
                 CaseSense::Locale => self.text_index.remove(s.to_lowercase().as_str()),
             },
-            _ => None,
+            other => {
+                let s = other.to_text();
+                match self.sense {
+                    CaseSense::On => self.text_index.remove(s.as_str()),
+                    CaseSense::Off => {
+                        let norm = crate::runtime::the_borrowed_key(s.as_str());
+                        self.text_index.remove(&*norm)
+                    }
+                    CaseSense::Locale => self.text_index.remove(s.to_lowercase().as_str()),
+                }
+            }
         }?;
         let (_, value) = self.entries[slot].take()?;
-        // The place of the entry goes out of the order of the v2, and the
-        // entries that come after it move one place to the left -- the same
-        // as the v2, whose array is sorted and whose walk is by place.
-        if let Some(at) = self.order.iter().position(|place| *place == slot) {
-            self.order.remove(at);
+        if self.unsorted {
+            if let Some(at) = self.order.iter().position(|place| *place == slot) {
+                self.order.remove(at);
+            }
+        } else {
+            self.order_dirty = true;
         }
         self.live_count -= 1;
         if self.live_count == 0 {
             self.entries.clear();
             self.order.clear();
+            self.order_dirty = false;
         } else if self.entries.len() > 64 && self.live_count * 4 < self.entries.len() {
             self.compact();
         }
@@ -308,6 +356,7 @@ impl MapData {
     fn clear(&mut self) {
         self.entries.clear();
         self.order.clear();
+        self.order_dirty = false;
         self.live_count = 0;
         self.int_index.clear();
         self.text_index.clear();
@@ -348,11 +397,12 @@ impl MapData {
         // order they were put in.
         if self.unsorted {
             self.order = (0..self.entries.len()).collect();
+            self.order_dirty = false;
             return;
         }
         let sense = self.sense;
         let mut order: Vec<usize> = (0..self.entries.len()).collect();
-        order.sort_by(|a, b| {
+        order.sort_unstable_by(|a, b| {
             let left = self.entries[*a].as_ref().map(|(key, _)| key);
             let right = self.entries[*b].as_ref().map(|(key, _)| key);
             match (left, right) {
@@ -361,9 +411,11 @@ impl MapData {
             }
         });
         self.order = order;
+        self.order_dirty = false;
     }
 
-    fn pairs(&self) -> Vec<(Value, Value)> {
+    fn pairs(&mut self) -> Vec<(Value, Value)> {
+        self.ensure_sorted();
         let mut out = Vec::with_capacity(self.live_count);
         for place in &self.order {
             if let Some(entry) = self.entries[*place].as_ref() {
@@ -371,21 +423,6 @@ impl MapData {
             }
         }
         out
-    }
-}
-
-/// The key as the v2 keeps it.
-///
-/// The v2 does not keep the exact type of the key: a key that is not an
-/// object and not an integer becomes a text, the way the token of it is
-/// read.
-///
-/// Measured on the binary of v2.0.33: the key of `m[1.5] := "x"` is the
-/// text "1.5" when the map is enumerated, and not the float.
-fn the_key_of_the_script(key: &Value) -> Value {
-    match key {
-        Value::Int(_) | Value::Object(_) => key.clone(),
-        other => Value::Text(other.to_text().into()),
     }
 }
 
@@ -430,7 +467,17 @@ fn the_order_of_the_texts(
 ) -> Ordering {
     match sense {
         CaseSense::On => a.as_str().cmp(b.as_str()),
-        CaseSense::Off => a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()),
+        CaseSense::Off => {
+            if a.is_ascii_fast() && b.is_ascii_fast() {
+                a.as_str()
+                    .as_bytes()
+                    .iter()
+                    .map(u8::to_ascii_lowercase)
+                    .cmp(b.as_str().as_bytes().iter().map(u8::to_ascii_lowercase))
+            } else {
+                a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase())
+            }
+        }
         CaseSense::Locale => a.to_lowercase().cmp(&b.to_lowercase()),
     }
 }
@@ -837,6 +884,9 @@ pub(crate) fn the_pair_at(
     cell: &SharedCell<MapData>,
     place: usize,
 ) -> Option<(Value, Value, usize)> {
+    if cell.borrow().order_dirty {
+        cell.borrow_mut().ensure_sorted();
+    }
     let data = cell.borrow();
     let slot = *data.order.get(place)?;
     let entry = data.entries.get(slot)?.as_ref()?;
@@ -845,6 +895,9 @@ pub(crate) fn the_pair_at(
 
 /// The number of the entries of a map that are there from the place.
 pub(crate) fn the_count_of_the_entries(cell: &SharedCell<MapData>, place: usize) -> usize {
+    if cell.borrow().order_dirty {
+        cell.borrow_mut().ensure_sorted();
+    }
     let data = cell.borrow();
     data.order.len().saturating_sub(place)
 }
@@ -938,7 +991,12 @@ fn set_pair(map: &Value, key: &Value, value: Value) {
 /// an object is the same object in the copy.
 fn clone(map: &Value) -> Value {
     let cloned_data = match state(map) {
-        Some(cell) => cell.borrow().clone(),
+        Some(cell) => {
+            if cell.borrow().order_dirty {
+                cell.borrow_mut().ensure_sorted();
+            }
+            cell.borrow().clone()
+        }
         None => MapData::new(CaseSense::On, 0),
     };
     let mut properties = BTreeMap::new();
@@ -1123,7 +1181,7 @@ fn own_property(object: &SharedCell<Object>, key: &str) -> bool {
 /// touches them. The answer is nothing when the value is not a map.
 pub(crate) fn the_pairs(this: &Value) -> Option<Vec<(Value, Value)>> {
     let cell = state(this)?;
-    Some(cell.borrow().pairs())
+    Some(cell.borrow_mut().pairs())
 }
 
 /// The text the `ToString` of a `Map` is written with.
@@ -1139,7 +1197,7 @@ fn the_extension_tostring(
     let Some(cell) = state(this) else {
         return Ok(Value::Text("[]".into()));
     };
-    let entries = cell.borrow().pairs();
+    let entries = cell.borrow_mut().pairs();
     let mut out = String::new();
     out.push('[');
     for (index, (key, value)) in entries.iter().enumerate() {

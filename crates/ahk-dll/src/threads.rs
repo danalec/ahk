@@ -24,7 +24,7 @@
 //! at all, every export of the release faults.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 
 use ahk::h::threads::live::TheScript;
 
@@ -35,7 +35,7 @@ use crate::instance::AnInstance;
 pub const THE_ID_OF_THE_PROCESS: u32 = 0;
 
 /// The instances the host started, in the order it started them.
-static THE_TABLE: Mutex<Vec<Arc<AnInstance>>> = Mutex::new(Vec::new());
+static THE_TABLE: RwLock<Vec<Arc<AnInstance>>> = RwLock::new(Vec::new());
 
 /// The id of the next instance. The ids count from 1: the id 0 is the thread
 /// of the process that loaded the library, and `NewThread` answers 0 when it
@@ -50,7 +50,7 @@ static THE_STARTING: Mutex<()> = Mutex::new(());
 /// The instances of the table.
 fn the_table() -> Vec<Arc<AnInstance>> {
     THE_TABLE
-        .lock()
+        .read()
         .unwrap_or_else(|error| error.into_inner())
         .clone()
 }
@@ -118,16 +118,23 @@ fn start(
     // the desktop of the instance sets it when the run enters the loop that
     // stays alive.
     let stays_alive = Arc::new(AtomicBool::new(false));
-    AnInstance::run_the_script(record.clone(), script, dialect, stays_alive.clone())?;
+    let ready_signal = Arc::new((Mutex::new(false), std::sync::Condvar::new()));
+    AnInstance::run_the_script(
+        record.clone(),
+        script,
+        dialect,
+        stays_alive.clone(),
+        ready_signal.clone(),
+    )?;
     if let Err(reason) = AnInstance::wait_for_the_script_to_start(&record) {
         record.ask_it_to_stop();
         return Err(reason);
     }
-    AnInstance::wait_until_the_top_level_ran(&record, &stays_alive);
+    AnInstance::wait_until_the_top_level_ran(&record, &stays_alive, &ready_signal);
     let id = THE_NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let instance = AnInstance::new(id, record, dialect, title, stays_alive);
     THE_TABLE
-        .lock()
+        .write()
         .unwrap_or_else(|error| error.into_inner())
         .push(instance.clone());
     Ok(instance)
@@ -136,7 +143,7 @@ fn start(
 /// The instance an id names; nothing when the id names no thread of the
 /// table. The id 0 names the first instance the host started.
 pub fn the_instance_of(id: u32) -> Option<Arc<AnInstance>> {
-    let table = the_table();
+    let table = THE_TABLE.read().unwrap_or_else(|error| error.into_inner());
     if id == THE_ID_OF_THE_PROCESS {
         return table.first().cloned();
     }
@@ -154,7 +161,11 @@ pub fn the_primary() -> Option<Arc<AnInstance>> {
 /// `ahkdll` starts another instance and the exports act on the last one
 /// started.
 pub fn the_last_started() -> Option<Arc<AnInstance>> {
-    the_table().last().cloned()
+    THE_TABLE
+        .read()
+        .unwrap_or_else(|error| error.into_inner())
+        .last()
+        .cloned()
 }
 
 /// The ids of the instances of the table, in the order they were started.

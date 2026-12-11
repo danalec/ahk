@@ -687,7 +687,7 @@ pub fn the_events_of_the_gui() -> Vec<String> {
         const VK_TAB: usize = 0x09;
         const VK_ESCAPE: usize = 0x1B;
         while PeekMessageW(&mut message, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
-            if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+            if super::sys::debug_callback_enabled() {
                 eprintln!(
                     "the message 0x{:X} of the window 0x{:X}",
                     message.message,
@@ -966,9 +966,7 @@ unsafe extern "system" fn the_procedure(
     // it away.
     const WM_DESTROY: u32 = 0x0002;
     const WM_CLOSE: u32 = 0x0010;
-    if (message == WM_DESTROY || message == WM_CLOSE)
-        && std::env::var_os("AHK_DEBUG_CALLBACK").is_some()
-    {
+    if (message == WM_DESTROY || message == WM_CLOSE) && super::sys::debug_callback_enabled() {
         eprintln!(
             "the window 0x{:X} got the message 0x{:X} and goes away",
             window as isize,
@@ -988,7 +986,7 @@ unsafe extern "system" fn the_procedure(
     const WM_ENTERMENULOOP: u32 = 529;
     const WM_EXITMENULOOP: u32 = 530;
     if message == WM_ENTERMENULOOP {
-        if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+        if super::sys::debug_callback_enabled() {
             eprintln!("the window 0x{:X} entered the menu loop", window as isize);
         }
         THE_MENU_IS_VISIBLE.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -1209,7 +1207,7 @@ unsafe extern "system" fn the_procedure(
         }
     }
     if message == WM_COMMAND {
-        if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+        if super::sys::debug_callback_enabled() {
             eprintln!("the window 0x{:X} got the command 0x{:X}", window as isize, wparam);
         }
         let id = wparam & 0xFFFF;
@@ -2503,7 +2501,7 @@ pub fn the_menu_bar_is_written(
     // it is open takes the menu of the machine away, and the dropdown of
     // the bar opens nothing.
     let same = window.menu.as_ref().map(|held| held.handle) == Some(bar.handle);
-    if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+    if super::sys::debug_callback_enabled() {
         eprintln!(
             "the bar of the window 0x{:X} is written: the bar is 0x{:X}, the window had 0x{:X}, the same: {}",
             window.handle as isize,
@@ -2516,7 +2514,7 @@ pub fn the_menu_bar_is_written(
         let answer = unsafe {
             windows_sys::Win32::UI::WindowsAndMessaging::SetMenu(window.handle, bar.handle)
         };
-        if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
+        if super::sys::debug_callback_enabled() {
             eprintln!(
                 "the SetMenu of the window 0x{:X} with the bar 0x{:X} answered {}",
                 window.handle as isize,
@@ -2985,6 +2983,8 @@ struct WindowColors {
     text_colorref: Option<u32>,
 }
 
+static HAS_WINDOW_COLORS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 static THE_WINDOW_COLORS: std::sync::Mutex<Vec<(isize, WindowColors)>> =
     std::sync::Mutex::new(Vec::new());
 static THE_TAB_PROCS: std::sync::Mutex<Vec<(isize, isize)>> = std::sync::Mutex::new(Vec::new());
@@ -2994,6 +2994,9 @@ fn rgb_to_colorref(rgb: u32) -> u32 {
 }
 
 fn the_window_colors(window: isize) -> Option<WindowColors> {
+    if !HAS_WINDOW_COLORS.load(std::sync::atomic::Ordering::Acquire) {
+        return None;
+    }
     THE_WINDOW_COLORS
         .lock()
         .ok()
@@ -3121,6 +3124,7 @@ pub fn the_background_is_written(window: &mut TheWindow, colour: u32) {
         entry.bg_colorref = Some(colorref);
         entry.bg_brush = brush;
         table.push((window.handle as isize, entry));
+        HAS_WINDOW_COLORS.store(true, std::sync::atomic::Ordering::Release);
     }
     for control in &window.controls {
         if control.class == "SysTabControl32" {
@@ -3156,6 +3160,7 @@ pub fn the_control_color_is_written(window: &TheWindow, colour: u32) {
         entry.ctrl_bg_colorref = Some(colorref);
         entry.ctrl_bg_brush = brush;
         table.push((window.handle as isize, entry));
+        HAS_WINDOW_COLORS.store(true, std::sync::atomic::Ordering::Release);
     }
 }
 
@@ -3168,6 +3173,7 @@ fn the_text_color_is_written(window: HWND, colour_rgb: Option<u32>) {
         };
         entry.text_colorref = colour_rgb.map(rgb_to_colorref);
         table.push((window as isize, entry));
+        HAS_WINDOW_COLORS.store(true, std::sync::atomic::Ordering::Release);
     }
 }
 
@@ -4393,6 +4399,7 @@ pub fn the_window_is_closed(window: &TheWindow) {
                 i += 1;
             }
         }
+        HAS_WINDOW_COLORS.store(!table.is_empty(), std::sync::atomic::Ordering::Release);
     }
     if let Ok(mut table) = THE_TAB_CONTROLS.lock() {
         let tab_handles: Vec<isize> = window

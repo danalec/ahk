@@ -58,13 +58,20 @@ pub const THE_REASON_OF_THE_SEALED_DESKTOP: &str = "the instance of this crate r
 pub struct TheSealedDesktop {
     /// Whether the run of the instance entered the loop that stays alive.
     stays_alive: Arc<AtomicBool>,
+    startup_signal: Arc<(Mutex<bool>, std::sync::Condvar)>,
 }
 
 impl TheSealedDesktop {
     /// The desktop of an instance, with the flag that says the run stays
     /// alive.
-    pub(crate) fn new(stays_alive: Arc<AtomicBool>) -> Self {
-        Self { stays_alive }
+    pub(crate) fn new(
+        stays_alive: Arc<AtomicBool>,
+        startup_signal: Arc<(Mutex<bool>, std::sync::Condvar)>,
+    ) -> Self {
+        Self {
+            stays_alive,
+            startup_signal,
+        }
     }
 }
 
@@ -86,7 +93,18 @@ impl Hotkeys for TheSealedDesktop {
     /// the runtime waits with its own clock. The question itself says that
     /// the lines of the top level of the script have run.
     fn wait_for_event(&mut self, _timeout: u64) -> Result<bool, String> {
-        self.stays_alive.store(true, Ordering::Relaxed);
+        self.stays_alive.store(true, Ordering::Release);
+        {
+            let mut ready = self
+                .startup_signal
+                .0
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            if !*ready {
+                *ready = true;
+                self.startup_signal.1.notify_all();
+            }
+        }
         Err("the desktop of an instance of this crate has no event to wait for".to_string())
     }
 }
@@ -229,13 +247,21 @@ impl AnInstance {
         script: TheScript,
         dialect: &'static str,
         stays_alive: Arc<AtomicBool>,
+        startup_signal: Arc<(Mutex<bool>, std::sync::Condvar)>,
     ) -> Result<(), String> {
         let number = record.number;
+        ahk::runtime::enable_shared_cell_multithreading();
         std::thread::Builder::new()
             .name(format!("ahk-dll-instance-{number}"))
             .spawn(move || {
-                let mut desktop = TheSealedDesktop::new(stays_alive);
+                let mut desktop = TheSealedDesktop::new(stays_alive, startup_signal.clone());
                 ahk::h::threads::live::run_the_thread(&mut desktop, record, script, dialect);
+                let mut ready = startup_signal
+                    .0
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner());
+                *ready = true;
+                startup_signal.1.notify_all();
             })
             .map(|_| ())
             .map_err(|error| format!("the machine did not start the thread of the instance: {error}"))
@@ -273,14 +299,26 @@ impl AnInstance {
     pub(crate) fn wait_until_the_top_level_ran(
         record: &Arc<TheThread>,
         stays_alive: &Arc<AtomicBool>,
+        startup_signal: &Arc<(Mutex<bool>, std::sync::Condvar)>,
     ) {
-        let mut waited = 0u64;
-        while waited < THE_WAIT_OF_A_START {
-            if stays_alive.load(Ordering::Relaxed) || !record.it_runs() {
-                return;
+        let deadline = std::time::Instant::now() + Duration::from_millis(THE_WAIT_OF_A_START);
+        let mut ready = startup_signal
+            .0
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        while !*ready && !stays_alive.load(Ordering::Acquire) && record.it_runs() {
+            let now = std::time::Instant::now();
+            if now >= deadline {
+                break;
             }
-            std::thread::sleep(Duration::from_millis(5));
-            waited += 5;
+            let (guard, timeout) = startup_signal
+                .1
+                .wait_timeout(ready, deadline - now)
+                .unwrap_or_else(|error| error.into_inner());
+            ready = guard;
+            if timeout.timed_out() {
+                break;
+            }
         }
     }
 

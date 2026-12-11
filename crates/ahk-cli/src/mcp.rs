@@ -218,118 +218,132 @@ pub fn handle_line(line: &str) -> Option<String> {
                         "arguments" => {
                             let _ = value.object_entries(|key, value| {
                                 match key.as_ref() {
-                                    "source" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                "source" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("source".to_string(), owned.clone()));
-                                            source = Some(owned);
                                         }
+                                        source = Some(owned);
                                     }
-                                    // The three parameters that were taken
-                                    // away are recorded whatever they hold,
-                                    // so that a call that sends one is
-                                    // refused and never answered with a run
-                                    // that ignores it.
-                                    "path" => taken_away.push("path"),
-                                    "auto_ok" => taken_away.push("auto_ok"),
-                                    "timeout" => taken_away.push("timeout"),
-                                    "dialect" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                }
+                                // The three parameters that were taken
+                                // away are recorded whatever they hold,
+                                // so that a call that sends one is
+                                // refused and never answered with a run
+                                // that ignores it.
+                                "path" => taken_away.push("path"),
+                                "auto_ok" => taken_away.push("auto_ok"),
+                                "timeout" => taken_away.push("timeout"),
+                                "dialect" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("dialect".to_string(), owned.clone()));
-                                            dialect_name = owned;
                                         }
+                                        dialect_name = owned;
                                     }
-                                    "args" => {
-                                        // The arguments of the script are an array of
-                                        // strings, and nothing else: a call that sends
-                                        // something else is refused below, and it is
-                                        // not read as "the script has no arguments".
-                                        let mut wrong = false;
-                                        let mut texts = Vec::new();
-                                        let read = value.array_items(|_, item| {
-                                            match item.as_str() {
-                                                Ok(Some(text)) => texts.push(text.into_owned()),
-                                                _ => wrong = true,
-                                            }
-                                            Ok(true)
-                                        });
-                                        if read.is_err() || wrong {
-                                            the_args_are_strings = false;
-                                        } else {
-                                            script_args = Some(texts);
+                                }
+                                "args" => {
+                                    // The arguments of the script are an array of
+                                    // strings, and nothing else: a call that sends
+                                    // something else is refused below, and it is
+                                    // not read as "the script has no arguments".
+                                    let mut wrong = false;
+                                    let mut texts = Vec::new();
+                                    let read = value.array_items(|_, item| {
+                                        match item.as_str() {
+                                            Ok(Some(text)) => texts.push(text.into_owned()),
+                                            _ => wrong = true,
                                         }
+                                        Ok(true)
+                                    });
+                                    if read.is_err() || wrong {
+                                        the_args_are_strings = false;
+                                    } else {
+                                        script_args = Some(texts);
                                     }
-                                    "name" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                }
+                                "name" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("name".to_string(), owned.clone()));
-                                            surface_name = owned;
                                         }
+                                        surface_name = owned;
                                     }
-                                    "trace" => {
-                                        if let Ok(Some(b)) = value.as_bool() {
-                                            trace = b;
-                                        }
+                                }
+                                "trace" => {
+                                    if let Ok(Some(b)) = value.as_bool() {
+                                        trace = b;
                                     }
-                                    "trace_capacity" => {
-                                        if let Ok(Some(n)) = value.as_u64()
-                                            && n > 0
-                                        {
-                                            trace_capacity = Some(n as usize);
-                                        }
+                                }
+                                "trace_capacity" => {
+                                    if let Ok(Some(n)) = value.as_u64()
+                                        && n > 0
+                                    {
+                                        trace_capacity = Some(n as usize);
                                     }
-                                    "inline" => {
-                                        if let Ok(Some(b)) = value.as_bool() {
-                                            inline = b;
-                                        }
+                                }
+                                "inline" => {
+                                    if let Ok(Some(b)) = value.as_bool() {
+                                        inline = b;
                                     }
-                                    "id" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                }
+                                "id" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("id".to_string(), owned.clone()));
-                                            artifact_id = Some(owned);
                                         }
+                                        artifact_id = Some(owned);
                                     }
-                                    "mode" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                }
+                                "mode" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("mode".to_string(), owned.clone()));
-                                            artifact_mode = Some(owned);
                                         }
+                                        artifact_mode = Some(owned);
                                     }
-                                    "query" => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            let owned = s.into_owned();
+                                }
+                                "query" => {
+                                    if let Ok(Some(s)) = value.as_str() {
+                                        let owned = s.into_owned();
+                                        if method.is_empty() || method == "prompts/get" {
                                             prompt_args.push(("query".to_string(), owned.clone()));
-                                            artifact_query = Some(owned);
                                         }
+                                        artifact_query = Some(owned);
                                     }
-                                    "regex" => {
-                                        if let Ok(Some(b)) = value.as_bool() {
-                                            artifact_regex = b;
-                                        }
+                                }
+                                "regex" => {
+                                    if let Ok(Some(b)) = value.as_bool() {
+                                        artifact_regex = b;
                                     }
-                                    "case_insensitive" => {
-                                        if let Ok(Some(b)) = value.as_bool() {
-                                            artifact_case_insensitive = b;
-                                        }
+                                }
+                                "case_insensitive" => {
+                                    if let Ok(Some(b)) = value.as_bool() {
+                                        artifact_case_insensitive = b;
                                     }
-                                    "offset" => {
-                                        if let Ok(Some(n)) = value.as_u64() {
-                                            artifact_offset = Some(n as usize);
-                                        }
+                                }
+                                "offset" => {
+                                    if let Ok(Some(n)) = value.as_u64() {
+                                        artifact_offset = Some(n as usize);
                                     }
-                                    "limit" => {
-                                        if let Ok(Some(n)) = value.as_u64() {
-                                            artifact_limit = Some(n as usize);
-                                        }
+                                }
+                                "limit" => {
+                                    if let Ok(Some(n)) = value.as_u64() {
+                                        artifact_limit = Some(n as usize);
                                     }
-                                    other => {
-                                        if let Ok(Some(s)) = value.as_str() {
-                                            prompt_args.push((other.to_string(), s.into_owned()));
-                                        }
+                                }
+                                other => {
+                                    if (method.is_empty() || method == "prompts/get")
+                                        && let Ok(Some(s)) = value.as_str()
+                                    {
+                                        prompt_args.push((other.to_string(), s.into_owned()));
                                     }
+                                }
                                 }
                                 Ok(true)
                             });
@@ -995,6 +1009,7 @@ struct ArtifactEntry {
     tool: String,
     content: String,
     line_count: usize,
+    line_offsets: Vec<usize>,
 }
 
 struct ArtifactStore {
@@ -1017,7 +1032,18 @@ impl ArtifactStore {
     fn insert(&mut self, tool: &str, content: String) -> (String, usize) {
         let id = format!("art-{:04}", self.next_id);
         self.next_id += 1;
-        let line_count = content.lines().count();
+        let line_offsets = if content.is_empty() {
+            Vec::new()
+        } else {
+            let mut offsets = vec![0usize];
+            for (i, b) in content.bytes().enumerate() {
+                if b == b'\n' && i + 1 < content.len() {
+                    offsets.push(i + 1);
+                }
+            }
+            offsets
+        };
+        let line_count = line_offsets.len();
         let bytes = content.len();
         self.total_bytes += bytes;
         self.entries.push_back(ArtifactEntry {
@@ -1025,6 +1051,7 @@ impl ArtifactStore {
             tool: tool.to_string(),
             content,
             line_count,
+            line_offsets,
         });
         while self.total_bytes > self.max_total_bytes && self.entries.len() > 1 {
             if let Some(old) = self.entries.pop_front() {
@@ -1050,14 +1077,32 @@ fn artifact_store() -> &'static Mutex<ArtifactStore> {
     ARTIFACT_STORE.get_or_init(|| Mutex::new(ArtifactStore::new(max_artifact_bytes_of_env())))
 }
 
-fn truncate_chars(s: &str, max_chars: usize) -> String {
-    let mut chars = s.chars();
-    let taken: String = chars.by_ref().take(max_chars).collect();
-    if chars.next().is_some() {
-        format!("{taken}...")
-    } else {
-        taken
+fn truncate_chars(s: &str, max_chars: usize) -> std::borrow::Cow<'_, str> {
+    if s.len() <= max_chars {
+        return std::borrow::Cow::Borrowed(s);
     }
+    match s.char_indices().nth(max_chars) {
+        Some((idx, _)) => std::borrow::Cow::Owned(format!("{}...", &s[..idx])),
+        None => std::borrow::Cow::Borrowed(s),
+    }
+}
+
+fn contains_ascii_ci(haystack: &str, needle: &str) -> bool {
+    let hb = haystack.as_bytes();
+    let nb = needle.as_bytes();
+    if nb.is_empty() {
+        return true;
+    }
+    if hb.len() < nb.len() {
+        return false;
+    }
+    let first = nb[0].to_ascii_lowercase();
+    for i in 0..=(hb.len() - nb.len()) {
+        if hb[i].to_ascii_lowercase() == first && hb[i..i + nb.len()].eq_ignore_ascii_case(nb) {
+            return true;
+        }
+    }
+    false
 }
 
 /// Format compact single-line JSON with 2-space indentation while preserving string literals verbatim.
@@ -1167,7 +1212,10 @@ fn maybe_spill(tool: &str, answer: String, inline: bool) -> String {
         return answer;
     }
     let raw_bytes = answer.len();
-    let stored = if answer.starts_with('{') || answer.starts_with('[') {
+    const MAX_PRETTY_BYTES: usize = 2 * 1024 * 1024;
+    let stored = if answer.len() <= MAX_PRETTY_BYTES
+        && (answer.starts_with('{') || answer.starts_with('['))
+    {
         pretty_format_json(&answer)
     } else {
         answer
@@ -1194,7 +1242,7 @@ fn maybe_spill(tool: &str, answer: String, inline: bool) -> String {
             "Output exceeded {max_inline} bytes (raw: {raw_bytes} bytes). Call artifact_query(id='{id}', mode='search'|'slice'|'stats') to inspect."
         )
     };
-    let mut o = Object::new(10);
+    let mut o = Object::new(512);
     o.boolean("spilled", true);
     o.text("artifactId", &id);
     o.text("tool", tool);
@@ -1236,6 +1284,7 @@ fn tool_call(name: &str, request: &TheRequest) -> Result<(String, bool), TheRefu
             return Ok((o.finish(), true));
         }
     };
+    drop(_turn);
     Ok((maybe_spill(name, answer, request.inline), is_error))
 }
 
@@ -1249,7 +1298,7 @@ fn the_artifact_query(request: &TheRequest) -> Result<(String, bool), TheRefusal
         .lock()
         .unwrap_or_else(|poison| poison.into_inner());
     if mode == "list" {
-        let mut o = Object::new(8);
+        let mut o = Object::new(256);
         o.boolean("ok", true);
         o.text("mode", "list");
         o.number("count", store.entries.len() as i64);
@@ -1295,15 +1344,23 @@ fn the_artifact_query(request: &TheRequest) -> Result<(String, bool), TheRefusal
         "slice" => {
             let offset = request.artifact_offset.unwrap_or(0);
             let limit = request.artifact_limit.unwrap_or(50).clamp(1, 200);
-            let lines: Vec<String> = entry
-                .content
-                .lines()
-                .enumerate()
-                .skip(offset)
-                .take(limit)
-                .map(|(i, l)| format!("{}: {}", i + 1, truncate_chars(l, DEFAULT_MAX_LINE_CHARS)))
-                .collect();
-            let mut o = Object::new(8);
+            let lines: Vec<String> = if let Some(&start) = entry.line_offsets.get(offset) {
+                entry.content[start..]
+                    .lines()
+                    .enumerate()
+                    .take(limit)
+                    .map(|(i, l)| {
+                        format!(
+                            "{}: {}",
+                            offset + i + 1,
+                            truncate_chars(l, DEFAULT_MAX_LINE_CHARS)
+                        )
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let mut o = Object::new(512);
             o.boolean("ok", true);
             o.text("mode", "slice");
             o.text("artifactId", &entry.id);
@@ -1343,17 +1400,18 @@ fn the_artifact_query(request: &TheRequest) -> Result<(String, bool), TheRefusal
             } else {
                 None
             };
-            let query_lower = (regex.is_none() && request.artifact_case_insensitive)
-                .then(|| query.to_ascii_lowercase());
-            let mut hits: Vec<(usize, String)> = Vec::new();
+            let mut hits: Vec<(usize, std::borrow::Cow<'_, str>)> = Vec::new();
             let mut truncated = false;
             for (idx, line) in entry.content.lines().enumerate() {
                 let matched = match &regex {
                     Some(re) => re.find(line).map(|m| m.is_some()).unwrap_or(false),
-                    None => match &query_lower {
-                        Some(ql) => line.to_ascii_lowercase().contains(ql),
-                        None => line.contains(query),
-                    },
+                    None => {
+                        if request.artifact_case_insensitive {
+                            contains_ascii_ci(line, query)
+                        } else {
+                            line.contains(query)
+                        }
+                    }
                 };
                 if matched {
                     if hits.len() >= 100 {
@@ -1363,7 +1421,7 @@ fn the_artifact_query(request: &TheRequest) -> Result<(String, bool), TheRefusal
                     hits.push((idx + 1, truncate_chars(line, DEFAULT_MAX_LINE_CHARS)));
                 }
             }
-            let mut o = Object::new(10);
+            let mut o = Object::new(512);
             o.boolean("ok", true);
             o.text("mode", "search");
             o.text("artifactId", &entry.id);

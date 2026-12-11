@@ -120,7 +120,7 @@ impl WindowsDesktop {
 
     /// The menu of the machine is made again, with the items it had.
     fn the_menu_is_made_again(&mut self, place: usize) {
-        if std::env::var_os("AHK_DEBUG_CALLBACK").is_some()
+        if super::sys::debug_callback_enabled()
             && self
                 .state
                 .menus
@@ -4058,8 +4058,7 @@ impl Screen for WindowsDesktop {
         if width <= 0 || height <= 0 {
             return Ok(None);
         }
-        let picture = super::screen::the_picture_of(left, top, width, height)?;
-        Ok(super::pictures::search_the_colour(&picture, target, 0)
+        Ok(super::screen::pixel_search(left, top, width, height, target, 0)?
             .map(|(x, y)| (x + left, y + top)))
     }
 

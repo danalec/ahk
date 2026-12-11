@@ -27,7 +27,17 @@ impl Hasher for FastHasher {
     }
 
     #[inline]
-    fn write(&mut self, bytes: &[u8]) {
+    fn write(&mut self, mut bytes: &[u8]) {
+        while bytes.len() >= 8 {
+            let chunk = u64::from_ne_bytes(bytes[..8].try_into().unwrap());
+            self.hash = (self.hash.rotate_left(5) ^ chunk).wrapping_mul(SEED);
+            bytes = &bytes[8..];
+        }
+        if bytes.len() >= 4 {
+            let chunk = u32::from_ne_bytes(bytes[..4].try_into().unwrap()) as u64;
+            self.hash = (self.hash.rotate_left(5) ^ chunk).wrapping_mul(SEED);
+            bytes = &bytes[4..];
+        }
         for byte in bytes {
             self.hash = (self.hash.rotate_left(5) ^ (*byte as u64)).wrapping_mul(SEED);
         }

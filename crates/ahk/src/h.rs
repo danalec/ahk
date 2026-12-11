@@ -2837,7 +2837,7 @@ fn the_variable_of_the_call(
     line: u32,
 ) -> Result<Reference, RuntimeError> {
     match values.get(index) {
-        Some(Value::Reference(reference)) => Ok(reference.clone()),
+        Some(Value::Reference(reference)) => Ok((**reference).clone()),
         Some(Value::Text(text)) => Ok(rt.the_reference_of_a_variable(text.as_str())),
         Some(other) => Err(RuntimeError {
             message: alloc::format!(
@@ -2875,7 +2875,7 @@ fn get_var(
     // (`source/lowlevelbif.cpp:50-51`, the `default:` branch), and the tree
     // follows it.
     let reference = match values.first() {
-        Some(Value::Reference(reference)) => reference.clone(),
+        Some(Value::Reference(reference)) => (**reference).clone(),
         Some(Value::Text(text)) => rt.the_reference_of_a_variable(text.as_str()),
         Some(_) => return Ok(Value::Int(0)),
         None => {
@@ -3032,9 +3032,9 @@ fn alias(
         Some(Value::Reference(reference)) => match rt.read_reference(reference) {
             Some(value) => match handles::the_named_of(&value) {
                 Some(handles::TheNamed::Variable(of)) => of,
-                _ => reference.clone(),
+                _ => (**reference).clone(),
             },
-            _ => reference.clone(),
+            _ => (**reference).clone(),
         },
         Some(value) => match handles::the_named_of(value) {
             Some(handles::TheNamed::Variable(reference)) => reference,

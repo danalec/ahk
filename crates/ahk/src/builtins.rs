@@ -18,6 +18,7 @@
 //! the runtime can answer "Too few parameters passed to function."
 //! without every handler checking for itself. A handler that cannot
 //! honour a parameter answers with the reason.
+use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -173,12 +174,53 @@ pub fn is_both(name: &str) -> bool {
 /// of the table, so that the one that answers first is the one that the
 /// walk of the table would have found.
 pub struct TheIndexOfTheBuiltins {
+    #[cfg(feature = "std")]
+    by_name: std::sync::Arc<BTreeMap<String, Vec<&'static Builtin>>>,
+    #[cfg(not(feature = "std"))]
     by_name: BTreeMap<String, Vec<&'static Builtin>>,
 }
 
 impl TheIndexOfTheBuiltins {
     /// The index of a table of built-ins.
     pub fn new(builtins: &'static [Builtin]) -> Self {
+        #[cfg(feature = "std")]
+        {
+            type CacheEntry = (
+                usize,
+                usize,
+                std::sync::Arc<BTreeMap<String, Vec<&'static Builtin>>>,
+            );
+            static CACHE: std::sync::OnceLock<std::sync::Mutex<Vec<CacheEntry>>> =
+                std::sync::OnceLock::new();
+            let cache = CACHE.get_or_init(|| std::sync::Mutex::new(Vec::new()));
+            let key = (builtins.as_ptr() as usize, builtins.len());
+            if let Ok(guard) = cache.lock()
+                && let Some((_, _, map)) = guard.iter().find(|(p, l, _)| (*p, *l) == key)
+            {
+                return Self {
+                    by_name: std::sync::Arc::clone(map),
+                };
+            }
+            let built = std::sync::Arc::new(Self::build(builtins));
+            if let Ok(mut guard) = cache.lock() {
+                if let Some((_, _, map)) = guard.iter().find(|(p, l, _)| (*p, *l) == key) {
+                    return Self {
+                        by_name: std::sync::Arc::clone(map),
+                    };
+                }
+                guard.push((key.0, key.1, std::sync::Arc::clone(&built)));
+            }
+            Self { by_name: built }
+        }
+        #[cfg(not(feature = "std"))]
+        {
+            Self {
+                by_name: Self::build(builtins),
+            }
+        }
+    }
+
+    fn build(builtins: &'static [Builtin]) -> BTreeMap<String, Vec<&'static Builtin>> {
         let mut by_name: BTreeMap<String, Vec<&'static Builtin>> = BTreeMap::new();
         for builtin in builtins {
             by_name
@@ -186,7 +228,7 @@ impl TheIndexOfTheBuiltins {
                 .or_default()
                 .push(builtin);
         }
-        Self { by_name }
+        by_name
     }
 
     /// The built-ins of the table that the name names, in the order of the
@@ -4405,7 +4447,7 @@ fn marshal_struct_arg(
                                 line,
                             }
                         })?;
-                        rt.write_reference(&Value::Reference(target), inst.clone());
+                        rt.write_reference(&Value::Reference(Box::new(target)), inst.clone());
                         inst
                     }
                 }
@@ -4651,7 +4693,7 @@ fn marshal(
         Value::Reference(reference) => {
             let target = rt.the_variable_of_the_reference(reference);
             match rt.read_reference(&target) {
-                Some(current) => (current, Some(Value::Reference(target))),
+                Some(current) => (current, Some(Value::Reference(Box::new(target)))),
                 // The built-in variables are not variables of the script:
                 // they are read from the table of them, and the value of
                 // them is what goes to the machine.
@@ -4667,7 +4709,7 @@ fn marshal(
                     // variable that was never assigned is blank, and the native
                     // call that takes it as a number takes the zero of the blank.
                     None if rt.dialect().unset_is_blank() => {
-                        (Value::Text("".into()), Some(Value::Reference(target)))
+                        (Value::Text("".into()), Some(Value::Reference(Box::new(target))))
                     }
                     None if address => {
                         let blank = if kind.is_text() {
@@ -4675,7 +4717,7 @@ fn marshal(
                         } else {
                             Value::Int(0)
                         };
-                        (blank, Some(Value::Reference(target)))
+                        (blank, Some(Value::Reference(Box::new(target))))
                     }
                     None => {
                         return Err(RuntimeError {
@@ -5321,11 +5363,7 @@ pub(crate) fn str_split(
     };
     let pieces = the_pieces(&text, &delimiters, &omit, max);
     let values: Vec<Value> = pieces.into_iter().map(Value::text).collect();
-    // The answer of v2 is an array.
-    match crate::classes::construct("array", &values, rt, line) {
-        Some(result) => result.map_err(|failure| crate::runtime::as_error(failure, line)),
-        None => Ok(Value::List(values)),
-    }
+    Ok(crate::classes::array::of_items(values))
 }
 
 /// The delimiters of a `StrSplit`: the literals the text is cut at.
@@ -8134,47 +8172,6 @@ fn same_letter(left: char, right: char, sense: CaseSense) -> bool {
     }
 }
 
-/// Where the needle is in the haystack, without regard to the case.
-///
-/// The place is the one of a byte, and the text that is not there is
-/// answered with nothing.
-fn find_ignoring_case(haystack: &str, needle: &str) -> Option<(usize, usize)> {
-    let pin: Vec<char> = needle.chars().collect();
-    if pin.is_empty() {
-        return None;
-    }
-    let hay: Vec<(usize, char)> = haystack.char_indices().collect();
-    if pin.len() > hay.len() {
-        return None;
-    }
-    for at in 0..=(hay.len() - pin.len()) {
-        let same = hay[at..at + pin.len()]
-            .iter()
-            .zip(pin.iter())
-            .all(|((_, left), right)| same_letter(*left, *right, CaseSense::Insensitive));
-        if same {
-            let start = hay[at].0;
-            let end = hay
-                .get(at + pin.len())
-                .map(|(byte, _)| *byte)
-                .unwrap_or(haystack.len());
-            return Some((start, end));
-        }
-    }
-    None
-}
-
-/// Where the needle is in the text (`(start_byte, end_byte)`), in this sense of the case.
-fn find_in_sense(text: &str, needle: &str, sense: CaseSense) -> Option<(usize, usize)> {
-    match sense {
-        CaseSense::Sensitive => text.find(needle).map(|at| (at, at + needle.len())),
-        // The locale is read as the case-insensitive compare of the tree.
-        CaseSense::Insensitive | CaseSense::Locale | CaseSense::Logical => {
-            find_ignoring_case(text, needle)
-        }
-    }
-}
-
 /// An error the desktop reported, with the line of the statement.
 pub(crate) fn desktop_failure(message: String, line: u32) -> RuntimeError {
     RuntimeError { message, line }
@@ -8945,22 +8942,92 @@ pub(crate) fn in_str(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let hay_owned;
-    let hay_str: &str = match values.first() {
-        Some(Value::Text(s)) => s.as_str(),
+    let (hay_str, hay_ascii): (&str, bool) = match values.first() {
+        Some(Value::Text(s)) => (s.as_str(), s.is_ascii_fast()),
         _ => {
-            hay_owned = text_of(values, 0);
-            hay_owned.as_str()
+            let owned = text_of(values, 0);
+            let ascii = owned.is_ascii();
+            return in_str_owned_hay(owned, ascii, _rt, values, line);
         }
     };
     let needle_owned;
-    let needle_str: &str = match values.get(1) {
-        Some(Value::Text(s)) => s.as_str(),
+    let (needle_str, needle_ascii): (&str, bool) = match values.get(1) {
+        Some(Value::Text(s)) => (s.as_str(), s.is_ascii_fast()),
         _ => {
             needle_owned = text_of(values, 1);
-            needle_owned.as_str()
+            let ascii = needle_owned.is_ascii();
+            (needle_owned.as_str(), ascii)
         }
     };
+    in_str_parts(hay_str, hay_ascii, needle_str, needle_ascii, values, line)
+}
+
+#[cold]
+fn in_str_owned_hay(
+    hay_owned: String,
+    hay_ascii: bool,
+    _rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+) -> Result<Value, RuntimeError> {
+    let needle_owned;
+    let (needle_str, needle_ascii): (&str, bool) = match values.get(1) {
+        Some(Value::Text(s)) => (s.as_str(), s.is_ascii_fast()),
+        _ => {
+            needle_owned = text_of(values, 1);
+            let ascii = needle_owned.is_ascii();
+            (needle_owned.as_str(), ascii)
+        }
+    };
+    in_str_parts(
+        hay_owned.as_str(),
+        hay_ascii,
+        needle_str,
+        needle_ascii,
+        values,
+        line,
+    )
+}
+
+#[inline(always)]
+fn has_zero_byte(x: u64) -> u64 {
+    x.wrapping_sub(0x0101_0101_0101_0101) & !x & 0x8080_8080_8080_8080
+}
+
+#[inline]
+fn find_ascii_byte2(hay: &[u8], lo: u8, hi: u8) -> Option<usize> {
+    let mut i = 0;
+    let lo_mask = u64::from_ne_bytes([lo; 8]);
+    let hi_mask = u64::from_ne_bytes([hi; 8]);
+    while i + 8 <= hay.len() {
+        let word = u64::from_ne_bytes(hay[i..i + 8].try_into().unwrap());
+        let hits = has_zero_byte(word ^ lo_mask) | has_zero_byte(word ^ hi_mask);
+        if hits != 0 {
+            #[cfg(target_endian = "little")]
+            return Some(i + (hits.trailing_zeros() as usize >> 3));
+            #[cfg(target_endian = "big")]
+            return Some(i + (hits.leading_zeros() as usize >> 3));
+        }
+        i += 8;
+    }
+    while i < hay.len() {
+        let b = hay[i];
+        if b == lo || b == hi {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn in_str_parts(
+    hay_str: &str,
+    hay_ascii: bool,
+    needle_str: &str,
+    needle_ascii: bool,
+    values: &[Value],
+    line: u32,
+) -> Result<Value, RuntimeError> {
     if needle_str.is_empty() {
         return Err(RuntimeError {
             message: crate::runtime::invalid_parameter(2, "InStr"),
@@ -9014,7 +9081,7 @@ pub(crate) fn in_str(
         }
     }
     // Zero-alloc ASCII fast path: bytes map 1:1 to characters.
-    if hay_str.is_ascii() && needle_str.is_ascii() {
+    if hay_ascii && needle_ascii {
         let hay_bytes = hay_str.as_bytes();
         let needle_bytes = needle_str.as_bytes();
         let length = hay_bytes.len() as i64;
@@ -9063,16 +9130,25 @@ pub(crate) fn in_str(
             }
             let first_lo = needle_bytes[0].to_ascii_lowercase();
             let first_hi = needle_bytes[0].to_ascii_uppercase();
-            let limit = hay_bytes.len().saturating_sub(nlen);
+            if nlen == 1 {
+                if at < hay_bytes.len()
+                    && let Some(pos) = find_ascii_byte2(&hay_bytes[at..], first_lo, first_hi)
+                {
+                    return Ok(Value::Int((at + pos) as i64 + 1));
+                }
+                return Ok(Value::Int(0));
+            }
             if nlen <= hay_bytes.len() {
+                let limit = hay_bytes.len() - nlen;
                 while at <= limit {
-                    let b = hay_bytes[at];
-                    if (b == first_lo || b == first_hi)
-                        && hay_bytes[at..at + nlen].eq_ignore_ascii_case(needle_bytes)
-                    {
-                        return Ok(Value::Int(at as i64 + 1));
+                    let Some(pos) = find_ascii_byte2(&hay_bytes[at..=limit], first_lo, first_hi) else {
+                        break;
+                    };
+                    let hit = at + pos;
+                    if hay_bytes[hit..hit + nlen].eq_ignore_ascii_case(needle_bytes) {
+                        return Ok(Value::Int(hit as i64 + 1));
                     }
-                    at += 1;
+                    at = hit + 1;
                 }
             }
             return Ok(Value::Int(0));
@@ -9636,7 +9712,7 @@ pub(crate) fn str_len(
     // Measured on the binary of v2.0.19: the length is counted in
     // the code units of UTF-16, so `StrLen(Chr(0x1F600))` is two.
     if let Some(Value::Text(s)) = values.first() {
-        let len = if s.is_ascii() {
+        let len = if s.is_ascii_fast() {
             s.len()
         } else {
             crate::text16::the_number_of_the_code_units(s)
@@ -9705,24 +9781,81 @@ pub(crate) fn str_replace(
         Some(Value::Unset) | None => -1,
         Some(_) => number_of(values, 5) as i64,
     };
-    let mut out = String::with_capacity(haystack.len());
-    let mut rest = haystack.as_str();
     let mut replaced = 0i64;
-    // Measured on the binary of v2.0.19: a needle that is
-    // empty changes nothing, and the text comes back as it is.
-    while !needle.is_empty() && limit != 0 {
-        let Some((start, end)) = find_in_sense(rest, &needle, sense) else {
-            break;
-        };
-        out.push_str(&rest[..start]);
-        out.push_str(&replacement);
-        rest = &rest[end..];
-        replaced += 1;
-        if limit > 0 && replaced >= limit {
-            break;
+    let out = if matches!(sense, CaseSense::Sensitive) {
+        let mut out = String::with_capacity(haystack.len());
+        let mut rest = haystack.as_str();
+        while !needle.is_empty() && limit != 0 {
+            let Some(start) = rest.find(&needle) else {
+                break;
+            };
+            out.push_str(&rest[..start]);
+            out.push_str(&replacement);
+            rest = &rest[start + needle.len()..];
+            replaced += 1;
+            if limit > 0 && replaced >= limit {
+                break;
+            }
         }
-    }
-    out.push_str(rest);
+        out.push_str(rest);
+        out
+    } else if !needle.is_empty() && limit != 0 && haystack.is_ascii() && needle.is_ascii() {
+        let mut out = String::with_capacity(haystack.len());
+        let hay_bytes = haystack.as_bytes();
+        let needle_bytes = needle.as_bytes();
+        let first_lo = needle_bytes[0].to_ascii_lowercase();
+        let first_hi = needle_bytes[0].to_ascii_uppercase();
+        let nlen = needle_bytes.len();
+        let mut at = 0usize;
+        while at + nlen <= hay_bytes.len() && (limit < 0 || replaced < limit) {
+            let search_end = hay_bytes.len() - nlen;
+            let Some(rel) = find_ascii_byte2(&hay_bytes[at..=search_end], first_lo, first_hi) else {
+                break;
+            };
+            let hit = at + rel;
+            if nlen == 1 || hay_bytes[hit..hit + nlen].eq_ignore_ascii_case(needle_bytes) {
+                out.push_str(&haystack[at..hit]);
+                out.push_str(&replacement);
+                at = hit + nlen;
+                replaced += 1;
+            } else {
+                out.push_str(&haystack[at..hit + 1]);
+                at = hit + 1;
+            }
+        }
+        out.push_str(&haystack[at..]);
+        out
+    } else if !needle.is_empty() && limit != 0 {
+        let pin: Vec<char> = needle.chars().collect();
+        let hay: Vec<(usize, char)> = haystack.char_indices().collect();
+        let mut out = String::with_capacity(haystack.len());
+        let mut last_byte = 0usize;
+        let mut char_at = 0usize;
+        while char_at + pin.len() <= hay.len() && (limit < 0 || replaced < limit) {
+            let same = hay[char_at..char_at + pin.len()]
+                .iter()
+                .zip(pin.iter())
+                .all(|((_, left), right)| same_letter(*left, *right, CaseSense::Insensitive));
+            if same {
+                let start_byte = hay[char_at].0;
+                let end_byte = hay
+                    .get(char_at + pin.len())
+                    .map(|(byte, _)| *byte)
+                    .unwrap_or(haystack.len());
+                out.push_str(&haystack[last_byte..start_byte]);
+                out.push_str(&replacement);
+                last_byte = end_byte;
+                char_at += pin.len();
+                replaced += 1;
+            } else {
+                char_at += 1;
+            }
+        }
+        out.push_str(&haystack[last_byte..]);
+        out
+    } else {
+        haystack.clone()
+    };
     // The number of the swaps goes into the variable of the caller.
     if let Some(value) = values.get(4) {
         if matches!(value, Value::Unset) {
@@ -10509,26 +10642,39 @@ pub(crate) fn trim(
     _line: u32,
     variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let characters: Vec<char> = text_of(values, 0).chars().collect();
-    let set: Vec<char> = values
-        .get(1)
-        .map(|value| value.to_text())
-        .unwrap_or_else(|| " \t".to_string())
-        .chars()
-        .collect();
-    let mut start = 0usize;
-    let mut end = characters.len();
-    if variant != 2 {
-        while start < end && set.contains(&characters[start]) {
-            start += 1;
+    let text_owned;
+    let text: &str = match values.first() {
+        Some(Value::Text(s)) => s.as_str(),
+        _ => {
+            text_owned = text_of(values, 0);
+            text_owned.as_str()
         }
-    }
-    if variant != 1 {
-        while end > start && set.contains(&characters[end - 1]) {
-            end -= 1;
+    };
+    let trimmed: &str = match values.get(1) {
+        None => match variant {
+            1 => text.trim_start_matches([' ', '\t']),
+            2 => text.trim_end_matches([' ', '\t']),
+            _ => text.trim_start_matches([' ', '\t']).trim_end_matches([' ', '\t']),
+        },
+        Some(arg) => {
+            let omit_owned;
+            let omit: &str = match arg {
+                Value::Text(s) => s.as_str(),
+                _ => {
+                    omit_owned = arg.to_text();
+                    omit_owned.as_str()
+                }
+            };
+            match variant {
+                1 => text.trim_start_matches(|c| omit.contains(c)),
+                2 => text.trim_end_matches(|c| omit.contains(c)),
+                _ => text
+                    .trim_start_matches(|c| omit.contains(c))
+                    .trim_end_matches(|c| omit.contains(c)),
+            }
         }
-    }
-    Ok(Value::Text(characters[start..end].iter().collect::<String>().into()))
+    };
+    Ok(Value::Text(trimmed.into()))
 }
 
 // -- the predicates -------------------------------------------------------------
@@ -11026,7 +11172,7 @@ pub(crate) fn regex_match(
         line,
     })?;
     let found = regex
-        .find_at(&text, starting)
+        .find_at_chars(&chars, starting)
         .map_err(|reason| RuntimeError {
             message: reason,
             line,
@@ -11286,27 +11432,34 @@ fn regex_replace_with(
         message: reason,
         line,
     })?;
+    let plain_replacement = callback.is_none() && !replacement.contains(['$', '\\']);
     let mut out = String::with_capacity(text.len());
     let mut at = starting.min(characters.len());
     out.extend(characters[..at].iter());
     let mut replaced = 0i64;
+    let mut scratch = crate::regex::MatchScratch::new();
     while at <= characters.len() && limit != 0 {
-        let found = regex.find_at(&text, at).map_err(|reason| RuntimeError {
-            message: reason,
-            line,
-        })?;
+        let found = regex
+            .find_at_chars_scratch(&characters, at, &mut scratch)
+            .map_err(|reason| RuntimeError {
+                message: reason,
+                line,
+            })?;
         let Some(found) = found else {
             break;
         };
         let (start, end) = found.span();
         out.extend(characters[at..start].iter());
-        let expansion = match callback {
-            Some(callback) => {
-                the_replacement_of_the_callback(rt, callback, &text, &regex, &found, line)?
-            }
-            None => expand_replacement(&replacement, &regex, &found, &characters),
-        };
-        out.push_str(&expansion);
+        if plain_replacement {
+            out.push_str(&replacement);
+        } else if let Some(callback) = callback {
+            let expansion =
+                the_replacement_of_the_callback(rt, callback, &text, &regex, &found, line)?;
+            out.push_str(&expansion);
+        } else {
+            let expansion = expand_replacement(&replacement, &regex, &found, &characters);
+            out.push_str(&expansion);
+        }
         replaced += 1;
         if end == start {
             // A match of no characters: the search has to move on, or it
@@ -14144,7 +14297,7 @@ fn the_code_and_the_text_of_the_reason(reason: &str) -> Option<(i64, String)> {
 fn the_pid_variable_goes_without_a_value(rt: &mut Runtime<'_>, values: &[Value]) {
     if let Some(Value::Reference(reference)) = values.get(3) {
         let target = rt.the_variable_of_the_reference(reference);
-        rt.unset_reference(&Value::Reference(target));
+        rt.unset_reference(&Value::Reference(Box::new(target)));
     }
 }
 
@@ -15896,13 +16049,13 @@ pub(crate) fn v21_search_without_outputs(values: &[Value]) -> Vec<Value> {
     if values.len() >= 7 {
         return values.to_vec();
     }
-    let empty = Value::Reference(Reference {
+    let empty = Value::Reference(Box::new(Reference {
         name: String::new(),
         scope: Scope::Global,
         alias: true,
         owner: None,
         scope_cell: None,
-    });
+    }));
     let mut padded = Vec::with_capacity(values.len() + 2);
     padded.push(empty.clone());
     padded.push(empty);

@@ -696,16 +696,30 @@ pub fn image_search(
     let picture = the_picture_of(pictures, image)
         .map_err(|_| "the picture could not be loaded.".to_string())?;
     let (left, top) = (x1.min(x2), y1.min(y2));
-    let (right, bottom) = (x1.max(x2), y1.max(x2).max(y2));
+    let (right, bottom) = (x1.max(x2), y1.max(y2));
     let width = right - left + 1;
     let height = bottom - top + 1;
     if width <= 0 || height <= 0 {
         return Ok(ImageSearch::NotFound);
     }
     let screen = super::screen::the_picture_of(left, top, width, height)?;
-    match crate::pictures::search_in(&picture, &screen, options) {
+    match crate::pictures::search_in(picture.as_picture(), &screen, options) {
         Some((x, y)) => Ok(ImageSearch::Found(x + left, y + top)),
         None => Ok(ImageSearch::NotFound),
+    }
+}
+
+enum LoadedPicture<'a> {
+    Borrowed(&'a Picture),
+    Owned(Picture),
+}
+
+impl LoadedPicture<'_> {
+    fn as_picture(&self) -> &Picture {
+        match self {
+            LoadedPicture::Borrowed(p) => p,
+            LoadedPicture::Owned(p) => p,
+        }
     }
 }
 
@@ -713,22 +727,23 @@ pub fn image_search(
 ///
 /// The picture of a file is read with the codec of the tree, and the
 /// picture that was loaded before is the one of the table.
-fn the_picture_of(pictures: &[Picture], image: &Image) -> Result<Picture, ImageSearch> {
+fn the_picture_of<'a>(
+    pictures: &'a [Picture],
+    image: &Image,
+) -> Result<LoadedPicture<'a>, ImageSearch> {
     match image {
         Image::File(name) => {
             if !std::path::Path::new(name).exists() {
                 return Err(ImageSearch::NotLoadable);
             }
-            crate::pictures::read(name).map_err(|_| ImageSearch::NotLoadable)
+            crate::pictures::read(name)
+                .map(LoadedPicture::Owned)
+                .map_err(|_| ImageSearch::NotLoadable)
         }
         Image::Loaded(handle) => {
             let handle = *handle as usize;
             match pictures.get(handle.wrapping_sub(1)) {
-                Some(picture) => Ok(Picture {
-                    pixels: picture.pixels.clone(),
-                    width: picture.width,
-                    height: picture.height,
-                }),
+                Some(picture) => Ok(LoadedPicture::Borrowed(picture)),
                 None => Err(ImageSearch::NotLoadable),
             }
         }

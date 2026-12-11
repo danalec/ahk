@@ -2318,9 +2318,9 @@ pub(crate) fn call(
         }
 
         None => {
-            let lower = method.to_lowercase();
+            let lower = crate::runtime::the_borrowed_key(method);
 
-            if lower == method {
+            if &*lower == method {
                 return None;
             }
 
@@ -2389,7 +2389,8 @@ fn call_once(
 
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
-    match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    match &*class_lower {
         "array" => array::call(method, this, arguments, rt, line),
 
         "buffer" => buffer::call(method, this, arguments, rt, line),
@@ -2520,7 +2521,8 @@ pub(crate) fn call_the_value(
 
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
-    match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    match &*class_lower {
         "func" | "closure" | "boundfunc" => func::call_the_value(this, arguments, rt, line),
 
         // The enumerator is a function of its own kind, and the call of
@@ -2550,7 +2552,8 @@ pub(crate) fn property(
 
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
-    match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    match &*class_lower {
         "array" => array::property(name, this, rt, line),
 
         "buffer" => buffer::property(name, this, rt, line),
@@ -2634,7 +2637,8 @@ pub(crate) fn property_with_params(
 
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
-    match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    match &*class_lower {
         "comvalue" => comvalue::property_with_params(name, params, this, rt, line),
 
         "regexmatchinfo" => regexmatchinfo::property_with_params(name, params, this, rt, line),
@@ -2666,7 +2670,8 @@ pub(crate) fn set_property(
 
     line: u32,
 ) -> Option<Result<(), RuntimeFailure>> {
-    let written = match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    let written = match &*class_lower {
         "array" => array::set_property(name, this, value, rt, line),
 
         "buffer" => buffer::set_property(name, this, value, rt, line),
@@ -2709,12 +2714,15 @@ pub(crate) fn set_property(
         _ => None,
     };
 
-    let what = the_name_of(
-        class,
-        &format!("{}.Set", the_spelling_of_the_property(class, name)),
-    );
-
-    written.map(|result| result.map_err(|failure| named(failure, &what)))
+    written.map(|result| {
+        result.map_err(|failure| {
+            let what = the_name_of(
+                class,
+                &format!("{}.Set", the_spelling_of_the_property(class, name)),
+            );
+            named(failure, &what)
+        })
+    })
 }
 
 /// A property of a class type that is written with the keys in the brackets
@@ -2731,7 +2739,8 @@ pub(crate) fn set_property_with_params(
     rt: &mut Runtime,
     line: u32,
 ) -> Option<Result<(), RuntimeFailure>> {
-    let written = match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    let written = match &*class_lower {
         "comvalue" => comvalue::set_property_with_params(name, params, this, value, rt, line),
 
         "struct" if rt.dialect().carries_the_struct_instance() => {
@@ -2741,12 +2750,15 @@ pub(crate) fn set_property_with_params(
         _ => None,
     };
 
-    let what = the_name_of(
-        class,
-        &format!("{}.Set", the_spelling_of_the_property(class, name)),
-    );
-
-    written.map(|result| result.map_err(|failure| named(failure, &what)))
+    written.map(|result| {
+        result.map_err(|failure| {
+            let what = the_name_of(
+                class,
+                &format!("{}.Set", the_spelling_of_the_property(class, name)),
+            );
+            named(failure, &what)
+        })
+    })
 }
 
 /// The item of an object: the `__Item` of the class.
@@ -2763,7 +2775,8 @@ pub(crate) fn item(
 
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
-    let read = match class.to_lowercase().as_str() {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    let read = match &*class_lower {
         "array" => array::item(key, this, rt, line),
 
         "comobjarray" => comvalue::array_item(core::slice::from_ref(key), this, rt, line),
@@ -2787,9 +2800,12 @@ pub(crate) fn item(
         _ => None,
     };
 
-    let what = the_name_of(class, "__Item.Get");
-
-    read.map(|result| result.map_err(|failure| named(failure, &what)))
+    read.map(|result| {
+        result.map_err(|failure| {
+            let what = the_name_of(class, "__Item.Get");
+            named(failure, &what)
+        })
+    })
 }
 
 /// Write an item of an object of a class type.
@@ -2808,7 +2824,8 @@ pub(crate) fn set_item(
 
     line: u32,
 ) -> Option<Result<(), RuntimeFailure>> {
-    let written = match class {
+    let class_lower = crate::runtime::the_borrowed_key(class);
+    let written = match &*class_lower {
         "array" => array::set_item(key, this, value, rt, line),
 
         "comobjarray" => comvalue::set_array_item(core::slice::from_ref(key), this, value, rt, line),
@@ -2826,9 +2843,12 @@ pub(crate) fn set_item(
         _ => None,
     };
 
-    let what = the_name_of(class, "__Item.Set");
-
-    written.map(|result| result.map_err(|failure| named(failure, &what)))
+    written.map(|result| {
+        result.map_err(|failure| {
+            let what = the_name_of(class, "__Item.Set");
+            named(failure, &what)
+        })
+    })
 }
 
 /// The names of v2 that a class type answers.

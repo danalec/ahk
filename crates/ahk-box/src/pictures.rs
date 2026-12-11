@@ -137,7 +137,7 @@ pub fn search(
 /// on the box and `XGetImage` on an X11 session -- need the same
 /// region, and the two must agree about what a region is.
 pub fn the_region(x1: i64, y1: i64, x2: i64, y2: i64) -> (i64, i64, usize, usize) {
-    let (left, top) = (x1.min(x2), y1.min(x2));
+    let (left, top) = (x1.min(x2), y1.min(y2));
     let (right, bottom) = (x2.max(x1), y2.max(y1));
     let width = right - left + 1;
     let height = bottom - top + 1;
@@ -162,8 +162,80 @@ pub fn search_in(
     if picture.width > screen.width || picture.height > screen.height {
         return None;
     }
-    for y in 0..=(screen.height - picture.height) {
-        for x in 0..=(screen.width - picture.width) {
+    if picture.width == 0 || picture.height == 0 {
+        return Some((0, 0));
+    }
+    let pic_needed = picture.width * picture.height * 3;
+    let scr_needed = screen.width * screen.height * 3;
+    if picture.pixels.len() < pic_needed || screen.pixels.len() < scr_needed {
+        return None;
+    }
+    let max_x = screen.width - picture.width;
+    let max_y = screen.height - picture.height;
+    let pic_stride = picture.width * 3;
+    let scr_stride = screen.width * 3;
+
+    if variation == 0 && transparent.is_none() {
+        let p0 = [picture.pixels[0], picture.pixels[1], picture.pixels[2]];
+        for y in 0..=max_y {
+            let mut row_off = y * scr_stride;
+            for x in 0..=max_x {
+                if screen.pixels[row_off] == p0[0]
+                    && screen.pixels[row_off + 1] == p0[1]
+                    && screen.pixels[row_off + 2] == p0[2]
+                {
+                    let mut matched = true;
+                    for row in 0..picture.height {
+                        let p_start = row * pic_stride;
+                        let s_start = (y + row) * scr_stride + x * 3;
+                        if screen.pixels[s_start..s_start + pic_stride]
+                            != picture.pixels[p_start..p_start + pic_stride]
+                        {
+                            matched = false;
+                            break;
+                        }
+                    }
+                    if matched {
+                        return Some((x as i64, y as i64));
+                    }
+                }
+                row_off += 3;
+            }
+        }
+        return None;
+    }
+
+    // Find the first non-transparent anchor pixel to prune mismatches in O(1).
+    let anchor = (0..picture.height).find_map(|row| {
+        (0..picture.width).find_map(|col| {
+            let at = row * pic_stride + col * 3;
+            let rgb = [
+                picture.pixels[at],
+                picture.pixels[at + 1],
+                picture.pixels[at + 2],
+            ];
+            if transparent == Some(rgb) {
+                None
+            } else {
+                Some((col, row, rgb))
+            }
+        })
+    });
+    let Some((ax, ay, ar)) = anchor else {
+        // Every pixel of the picture is transparent.
+        return Some((0, 0));
+    };
+
+    for y in 0..=max_y {
+        let anchor_row_off = (y + ay) * scr_stride + ax * 3;
+        for x in 0..=max_x {
+            let a_at = anchor_row_off + x * 3;
+            if (ar[0] as i32 - screen.pixels[a_at] as i32).abs() > variation
+                || (ar[1] as i32 - screen.pixels[a_at + 1] as i32).abs() > variation
+                || (ar[2] as i32 - screen.pixels[a_at + 2] as i32).abs() > variation
+            {
+                continue;
+            }
             if the_picture_is_there(screen, picture, x, y, variation, transparent) {
                 return Some((x as i64, y as i64));
             }
@@ -329,4 +401,59 @@ fn millis() -> u128 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|moment| moment.as_millis())
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_region_uses_y_coordinates_for_top() {
+        assert_eq!(the_region(100, 200, 50, 300), (50, 200, 51, 101));
+        assert_eq!(the_region(10, 50, 30, 20), (10, 20, 21, 31));
+    }
+
+    #[test]
+    fn search_in_finds_exact_variation_and_transparent() {
+        let mut screen_pixels = vec![0u8; 4 * 4 * 3];
+        // Place a 2x2 patch at (2, 1): [(10,20,30), (40,50,60); (70,80,90), (100,110,120)]
+        let set_px = |buf: &mut [u8], w: usize, x: usize, y: usize, rgb: [u8; 3]| {
+            let at = (y * w + x) * 3;
+            buf[at..at + 3].copy_from_slice(&rgb);
+        };
+        set_px(&mut screen_pixels, 4, 2, 1, [10, 20, 30]);
+        set_px(&mut screen_pixels, 4, 3, 1, [40, 50, 60]);
+        set_px(&mut screen_pixels, 4, 2, 2, [70, 80, 90]);
+        set_px(&mut screen_pixels, 4, 3, 2, [100, 110, 120]);
+        let screen = Picture {
+            pixels: screen_pixels,
+            width: 4,
+            height: 4,
+        };
+        let pic = Picture {
+            pixels: vec![10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120],
+            width: 2,
+            height: 2,
+        };
+        assert_eq!(
+            search_in(&pic, &screen, &ImageOptions::default()),
+            Some((2, 1))
+        );
+
+        let pic_trans = Picture {
+            pixels: vec![255, 0, 255, 42, 50, 60, 70, 80, 90, 100, 110, 120],
+            width: 2,
+            height: 2,
+        };
+        let opts = ImageOptions {
+            transparent: Some("#ff00ff".to_string()),
+            variation: 2,
+            ..ImageOptions::default()
+        };
+        assert_eq!(search_in(&pic_trans, &screen, &opts), Some((2, 1)));
+        assert_eq!(
+            search_in(&pic_trans, &screen, &ImageOptions::default()),
+            None
+        );
+    }
 }

@@ -596,7 +596,10 @@ fn whole_span(this: &Value, member: &str, line: u32) -> Result<(i64, i64), Runti
     };
     let state = state.borrow();
     let _ = member;
-    match spans(&state).first() {
+    let Some(Value::List(spans)) = state.value_ref("spans") else {
+        return Ok((1, 0));
+    };
+    match spans.first() {
         Some(Value::List(items)) if items.len() == 2 => Ok((
             items[0].to_number().unwrap_or(0.0) as i64 + 1,
             items[1].to_number().unwrap_or(0.0) as i64,
@@ -659,21 +662,17 @@ fn state(this: &Value) -> Option<SharedCell<Object>> {
     }
 }
 
-/// The spans of the groups of a match.
-fn spans(state: &Object) -> Vec<Value> {
-    match state.value_of("spans") {
-        Some(Value::List(spans)) => spans.clone(),
-        _ => Vec::new(),
-    }
-}
-
 /// The number of the groups of a match, the whole match not counted.
 fn count_of(this: &Value, line: u32) -> Result<i64, RuntimeFailure> {
     let Some(state) = state(this) else {
         return Err(not_a_match(line));
     };
     let state = state.borrow();
-    Ok(spans(&state).len().saturating_sub(1) as i64)
+    let count = match state.value_ref("spans") {
+        Some(Value::List(spans)) => spans.len().saturating_sub(1),
+        _ => 0,
+    };
+    Ok(count as i64)
 }
 
 /// The span of one group: the place and the length of it, or nothing when
@@ -681,7 +680,9 @@ fn count_of(this: &Value, line: u32) -> Result<i64, RuntimeFailure> {
 fn span_of(this: &Value, group: usize) -> Option<(i64, i64)> {
     let state = state(this)?;
     let state = state.borrow();
-    let spans = spans(&state);
+    let Some(Value::List(spans)) = state.value_ref("spans") else {
+        return None;
+    };
     match spans.get(group) {
         Some(Value::List(items)) if items.len() == 2 => Some((
             items[0].to_number().unwrap_or(0.0) as i64,
@@ -691,25 +692,43 @@ fn span_of(this: &Value, group: usize) -> Option<(i64, i64)> {
     }
 }
 
-/// The text of the match the state carries.
-fn haystack(this: &Value) -> Option<String> {
-    let state = state(this)?;
-    let state = state.borrow();
-    state.value_of("text").map(|value| value.to_text())
-}
-
 /// The text of a group.
 fn text_of(this: &Value, group: usize) -> String {
-    let Some(haystack) = haystack(this) else {
+    let Some(state) = state(this) else {
         return String::new();
     };
-    let Some((start, length)) = span_of(this, group) else {
+    let state = state.borrow();
+    let Some(Value::List(spans)) = state.value_ref("spans") else {
         return String::new();
     };
-    let chars: Vec<char> = haystack.chars().collect();
-    let start = (start.max(0) as usize).min(chars.len());
-    let end = (start + length.max(0) as usize).min(chars.len());
-    chars[start..end].iter().collect()
+    let (start, length) = match spans.get(group) {
+        Some(Value::List(items)) if items.len() == 2 => (
+            items[0].to_number().unwrap_or(0.0) as i64,
+            items[1].to_number().unwrap_or(0.0) as i64,
+        ),
+        _ => return String::new(),
+    };
+    let Some(text_val) = state.value_ref("text") else {
+        return String::new();
+    };
+    let start = start.max(0) as usize;
+    let length = length.max(0) as usize;
+    if let Value::Text(text) = text_val {
+        let s = text.as_str();
+        if text.is_ascii_fast() {
+            let from = start.min(s.len());
+            let to = from.saturating_add(length).min(s.len());
+            return s[from..to].to_string();
+        }
+        return s.chars().skip(start).take(length).collect();
+    }
+    let owned = text_val.to_text();
+    if owned.is_ascii() {
+        let from = start.min(owned.len());
+        let to = from.saturating_add(length).min(owned.len());
+        return owned[from..to].to_string();
+    }
+    owned.chars().skip(start).take(length).collect()
 }
 
 /// The name of a group, or the empty text.

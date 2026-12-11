@@ -529,7 +529,7 @@ pub(crate) fn write(
     target: &Value,
     name: &str,
     params: &[Value],
-    value: Value,
+    value: &Value,
     rt: &mut Runtime<'_>,
     line: u32,
 ) -> Option<Result<(), crate::runtime::RuntimeFailure>> {
@@ -537,6 +537,7 @@ pub(crate) fn write(
     let Some(record) = the_record_of(rt, token) else {
         return Some(Err(the_failure_of_a_record_that_is_not_there(line)));
     };
+    let value = value.clone();
     Some(in_the_section(rt, record.section, line, |rt| {
         rt.write_property_with(&record.object, name, params, value, line)
     }))

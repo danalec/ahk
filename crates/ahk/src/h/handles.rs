@@ -18,6 +18,7 @@
 //! `FindFunc` and `FindLabel` answer 0 when they find nothing, and the tree
 //! answers 0 too.
 
+use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::vec;
 
@@ -65,7 +66,7 @@ pub(crate) enum TheNamed {
 
 /// The handle of a variable of the script.
 pub(crate) fn of_a_variable(reference: Reference) -> Value {
-    of(A_VARIABLE, Value::Reference(reference))
+    of(A_VARIABLE, Value::Reference(Box::new(reference)))
 }
 
 /// The handle of a function of the script.
@@ -127,7 +128,7 @@ pub(crate) fn the_named_of(value: &Value) -> Option<TheNamed> {
             let Value::Reference(reference) = named else {
                 return None;
             };
-            TheNamed::Variable(reference.clone())
+            TheNamed::Variable(*reference)
         }
         A_FUNCTION => TheNamed::Function(named.to_text().to_string()),
         A_LABEL => TheNamed::Label(named.to_text().to_string()),

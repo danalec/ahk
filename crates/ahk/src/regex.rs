@@ -410,6 +410,20 @@ enum TheThen {
     Passed(Option<usize>),
 }
 
+/// Scratch buffers reused across start positions inside regex execution.
+#[derive(Default)]
+pub struct MatchScratch {
+    current: Vec<Thread>,
+    next: Vec<Thread>,
+}
+
+impl MatchScratch {
+    /// Allocate empty scratch buffers; backing storage grows only if needed.
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
 /// What a match tells the pattern that asked for it.
 #[derive(Debug, Clone, Copy, Default)]
 struct TheNews {
@@ -744,20 +758,28 @@ impl Regex {
     /// The match that starts at a place.
     pub fn find_at(&self, text: &str, start: usize) -> Result<Option<Match>, String> {
         let chars: Vec<char> = text.chars().collect();
+        self.find_at_chars(&chars, start)
+    }
+
+    /// The match that starts at a character index in an already-collected slice.
+    pub fn find_at_chars(&self, chars: &[char], start: usize) -> Result<Option<Match>, String> {
+        let mut scratch = MatchScratch::new();
+        self.find_at_chars_scratch(chars, start, &mut scratch)
+    }
+
+    /// The match that starts at `start` in `chars`, reusing `scratch` buffers.
+    pub fn find_at_chars_scratch(
+        &self,
+        chars: &[char],
+        start: usize,
+        scratch: &mut MatchScratch,
+    ) -> Result<Option<Match>, String> {
         let start = start.min(chars.len());
         let end = if self.options.anchored {
             start
         } else {
             chars.len()
         };
-        // Measured on the binary of v1.1.37.02: the dot takes the line feed
-        // of a pair inside a match -- the `\r.` of `a\r\nb` is a match of
-        // the pair -- and a pattern that starts with the dot does not start
-        // a match at the line feed of a pair: the `(*CRLF).` of `\r\n`
-        // finds nothing, and the `(*CRLF).` of `\r\nb` finds the `b`. The
-        // compiler of PCRE skips that place in its scan of the starts, and
-        // the engine does the same here. A literal does start there: the
-        // `(*CRLF)\n` of `\r\n` is a match of the line feed.
         let the_start_is_the_dot = !self.options.dotall
             && self.options.newline == Newline::CrLf
             && matches!(self.program.get(1), Some(Inst::Any));
@@ -770,11 +792,25 @@ impl Regex {
             {
                 continue;
             }
+            if !self.the_place_is_tried(chars, at) {
+                continue;
+            }
             let mut news = TheNews::default();
-            if let Some(found) = self.exec(&chars, at, &mut news)? {
+            if let Some(found) = self.exec_with_end_scratch(
+                chars,
+                at,
+                None,
+                None,
+                self.options,
+                &self.bodies,
+                &[],
+                0,
+                &mut news,
+                scratch,
+            )? {
                 return Ok(Some(found));
             }
-            if news.committed && self.the_place_is_tried(&chars, at) {
+            if news.committed {
                 // The `(*COMMIT)` of the official binary ends the search:
                 // no other place of the text is tried.
                 return Ok(None);
@@ -843,6 +879,36 @@ impl Regex {
         depth: usize,
         news: &mut TheNews,
     ) -> Result<Option<Match>, String> {
+        let mut scratch = MatchScratch::new();
+        self.exec_with_end_scratch(
+            chars,
+            start,
+            required_end,
+            initial_caps,
+            options,
+            bodies,
+            calls,
+            depth,
+            news,
+            &mut scratch,
+        )
+    }
+
+    /// Run the program reusing `scratch` buffers across match start positions.
+    #[allow(clippy::too_many_arguments)]
+    fn exec_with_end_scratch(
+        &self,
+        chars: &[char],
+        start: usize,
+        required_end: Option<usize>,
+        initial_caps: Option<&[Option<usize>]>,
+        options: Options,
+        bodies: &[(usize, Vec<Inst>)],
+        calls: &[usize],
+        depth: usize,
+        news: &mut TheNews,
+        scratch: &mut MatchScratch,
+    ) -> Result<Option<Match>, String> {
         if depth > THE_DEPTH_OF_THE_CALLS {
             // The official binary answers that there is no match when a
             // call goes deeper than the stack of its matcher.
@@ -853,7 +919,9 @@ impl Regex {
             let n = caps.len().min(prev.len());
             caps[..n].copy_from_slice(&prev[..n]);
         }
-        let mut current: Vec<Thread> = vec![Thread {
+        scratch.current.clear();
+        scratch.next.clear();
+        scratch.current.push(Thread {
             pc: 0,
             sp: start,
             caps,
@@ -868,8 +936,9 @@ impl Regex {
             pruned: false,
             committed: false,
             seq: 0,
-        }];
-        let mut next: Vec<Thread> = Vec::new();
+        });
+        let mut current = &mut scratch.current;
+        let mut next = &mut scratch.next;
         let mut steps = 0usize;
         // The number the next thread that is made gets.
         let mut seq = 1usize;
@@ -880,9 +949,8 @@ impl Regex {
                     if steps > MAX_STEPS {
                         return Err("the pattern took too long to match.".into());
                     }
-                    let instruction = self.program[thread.pc].clone();
-                    match instruction {
-                        Inst::Char(expected) => match chars.get(thread.sp) {
+                    match &self.program[thread.pc] {
+                        &Inst::Char(expected) => match chars.get(thread.sp) {
                             Some(actual)
                                 if *actual == expected
                                     || (thread.options.ignore_case
@@ -906,11 +974,11 @@ impl Regex {
                         Inst::Class { negated, items } => match chars.get(thread.sp) {
                             Some(actual) => {
                                 let holds = if thread.options.ignore_case {
-                                    class_holds_folded(&items, *actual, thread.options.ucp)
+                                    class_holds_folded(items, *actual, thread.options.ucp)
                                 } else {
-                                    class_holds(&items, *actual, thread.options.ucp)
+                                    class_holds(items, *actual, thread.options.ucp)
                                 };
-                                if holds != negated {
+                                if holds != *negated {
                                     thread.sp += 1;
                                     thread.pc += 1;
                                 } else {
@@ -919,7 +987,7 @@ impl Regex {
                             }
                             None => break,
                         },
-                        Inst::Split(first, second) => {
+                        &Inst::Split(first, second) => {
                             let mut other = thread.clone();
                             other.pc = second;
                             other.seq = seq;
@@ -933,8 +1001,8 @@ impl Regex {
                             current.push(other);
                             thread.pc = first;
                         }
-                        Inst::Jmp(target) => thread.pc = target,
-                        Inst::Save(slot) => {
+                        &Inst::Jmp(target) => thread.pc = target,
+                        &Inst::Save(slot) => {
                             if slot >= thread.caps.len() {
                                 thread.caps.resize((slot | 1) + 1, None);
                             }
@@ -967,7 +1035,7 @@ impl Regex {
                                 break;
                             }
                         }
-                        Inst::AssertBoundary(wanted) => {
+                        &Inst::AssertBoundary(wanted) => {
                             let before = thread.sp > 0
                                 && is_word(chars[thread.sp - 1], thread.options.ucp);
                             let after = thread.sp < chars.len()
@@ -978,7 +1046,7 @@ impl Regex {
                                 break;
                             }
                         }
-                        Inst::SetOptions(options) => {
+                        &Inst::SetOptions(options) => {
                             thread.options = options;
                             thread.pc += 1;
                         }
@@ -987,6 +1055,8 @@ impl Regex {
                             behind,
                             sub,
                         } => {
+                            let positive = *positive;
+                            let behind = *behind;
                             // The verbs of the body of an assertion do not
                             // leave it: a `(*THEN)` that reaches the end of
                             // the body answers that the assertion does not
@@ -1066,6 +1136,7 @@ impl Regex {
                             }
                         }
                         Inst::Atomic { sub, group } => {
+                            let group = *group;
                             let mut inner = TheNews::default();
                             if let Some(m) = sub.exec_with_end(
                                 chars,
@@ -1103,7 +1174,7 @@ impl Regex {
                                 break;
                             }
                         }
-                        Inst::Backref(group) => {
+                        &Inst::Backref(group) => {
                             let c_start = thread.caps.get(group * 2).copied().flatten();
                             let c_end = thread.caps.get(group * 2 + 1).copied().flatten();
                             let (Some(c_start), Some(c_end)) = (c_start, c_end) else {
@@ -1135,7 +1206,7 @@ impl Regex {
                         }
                         Inst::BackrefNamed(_) => break,
                         Inst::Mark(name) => {
-                            thread.mark = Some(name);
+                            thread.mark = Some(name.clone());
                             thread.pc += 1;
                         }
                         Inst::Fail => break,
@@ -1143,7 +1214,7 @@ impl Regex {
                             thread.loops.push(thread.sp);
                             thread.pc += 1;
                         }
-                        Inst::LoopCheck(exit) => {
+                        &Inst::LoopCheck(exit) => {
                             // An iteration that took nothing ends the
                             // repetition: the official binary does not
                             // iterate again over an iteration that took
@@ -1193,7 +1264,7 @@ impl Regex {
                             thread.committed = true;
                             thread.pc += 1;
                         }
-                        Inst::Alt {
+                        &Inst::Alt {
                             group,
                             alt,
                             first,
@@ -1217,7 +1288,7 @@ impl Regex {
                             thread.alts.push((group, alt, mark, second.is_none()));
                             thread.pc = first;
                         }
-                        Inst::Then { group } => {
+                        &Inst::Then { group } => {
                             thread.then = TheThen::Passed(group);
                             thread.then_seq = seq;
                             thread.then_depth = thread.alts.len();
@@ -1257,7 +1328,7 @@ impl Regex {
                                 break;
                             }
                         }
-                        Inst::Call(group) => {
+                        &Inst::Call(group) => {
                             let Some((_, body)) =
                                 bodies.iter().find(|(number, _)| *number == group)
                             else {
@@ -1317,10 +1388,10 @@ impl Regex {
                                 }
                                 Condition::Recursion(None) => !thread.calls.is_empty(),
                                 Condition::Recursion(Some(group)) => {
-                                    thread.calls.contains(&group)
+                                    thread.calls.contains(group)
                                 }
                             };
-                            thread.pc = if holds { yes } else { no };
+                            thread.pc = if holds { *yes } else { *no };
                         }
                         Inst::BranchOnNamed { .. } => break,
                         Inst::BranchOnLook {
@@ -1330,6 +1401,10 @@ impl Regex {
                             yes,
                             no,
                         } => {
+                            let positive = *positive;
+                            let behind = *behind;
+                            let yes = *yes;
+                            let no = *no;
                             // The verbs of the assertion of a condition do
                             // not leave it: a `(*THEN)` that reaches the
                             // end of it answers that the condition does not
@@ -2727,11 +2802,17 @@ impl Compiler {
         if matches!(condition, TheCondition::Define) {
             // The groups of a `(?(DEFINE)...)` are there to be called, and
             // the group itself takes no part in the match.
+            self.the_item = Some(TheItem::Silent);
             return Ok(Vec::new());
         }
         if branches.len() > 2 {
             return Err("a conditional group holds more than two branches.".into());
         }
+        let group_first = if branches.len() < 2 {
+            First::None
+        } else {
+            first
+        };
         let then_branch = branches.first().cloned().unwrap_or_default();
         let else_branch = match branches.get(1) {
             Some(branch) => branch.clone(),
@@ -2798,7 +2879,7 @@ impl Compiler {
                 return Err("the condition of a conditional group is not one.".into());
             }
         };
-        self.the_item = Some(TheItem::Group(first));
+        self.the_item = Some(TheItem::Group(group_first));
         Ok(program)
     }
 
