@@ -1651,7 +1651,11 @@ fn tapkey_wave3_v21_hooks_send_hotif_keywait_boundfunc_and_static_hotkey() {
         "kw := KeyWait(\"CapsLock\", \"T0.5\")\n",
         "prior := A_PriorKey\n",
         "Send(\"!{WheelUp}+{Insert}{RButton}{Click 2}\")\n",
-        "Sleep(50)\n",
+        "loop 50 {\n",
+        "    if InStr(out, \"hk:9:b;\")\n",
+        "        break\n",
+        "    Sleep(10)\n",
+        "}\n",
         "ExitApp()\n",
     );
 
