@@ -1,138 +1,138 @@
 symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
-A_Args	variable		objects			unreviewed			6493af80d9ec	
-A_ClipboardTimeout	variable		input			unreviewed			7cd236227ef4	
-A_DefaultHotstringCaseSensitive	variable		input			unreviewed			06ebaf23ed92	
-A_DefaultHotstringConformToCase	variable		input			unreviewed			031f6e672c2a	
-A_DefaultHotstringDetectWhenInsideWord	variable		input			unreviewed			9098595c1d61	
-A_DefaultHotstringDoBackspace	variable		input			unreviewed			fb9eedb418e5	
-A_DefaultHotstringDoReset	variable		input			unreviewed			78d939cae558	
-A_DefaultHotstringEndCharRequired	variable		input			unreviewed			9b175b5732bb	
-A_DefaultHotstringEndChars	variable		input			unreviewed			fe204739d06f	
-A_DefaultHotstringKeyDelay	variable		input			unreviewed			8a99c7376b44	
-A_DefaultHotstringNoMouse	variable		input			unreviewed			6c04038abbf4	
-A_DefaultHotstringOmitEndChar	variable		input			unreviewed			a378352e101e	
-A_DefaultHotstringPriority	variable		input			unreviewed			8de7bb2c1967	
-A_DefaultHotstringSendMode	variable		input			unreviewed			4a46ddb3609f	
-A_DefaultHotstringSendRaw	variable		input			unreviewed			a78d5c13a199	
-A_DirSeparator	variable		files			unreviewed			409069fda236	
-A_GuiTheme	variable		gui			unreviewed			c1294097c6dd	
-A_HotIf	variable		input			unreviewed			d08258655900	
-A_HotIfTimeout	variable		input			unreviewed			e503c5067903	
-A_KeybdHookInstalled	variable		script			unreviewed			4c8aec28f8c5	
-A_KsCorePath	variable		script			unreviewed			9f7aea2dfbce	
-A_KsVersion	variable		script			unreviewed			7bc5eeab8171	
-A_LoopRegValue	variable		core			unreviewed			7996a6edd651	
-A_MaxThreads	variable		script			unreviewed			ef420feb0b81	
-A_MaxThreadsBuffer	variable		script			unreviewed			643c2d98a68c	
-A_MaxThreadsPerHotkey	variable		script			unreviewed			83f10f9a59d6	
-A_MouseHookInstalled	variable		script			unreviewed			64c266afe910	
-A_NewLine	variable		core			unreviewed			d2957ac54b1d	
-A_NoTrayIcon	variable		machine			unreviewed			4bb785458fd9	
-A_NowMs	variable		machine			unreviewed			60e54c05649b	
-A_NowUTCMs	variable		machine			unreviewed			c03b9cc38b83	
-A_OSArch	variable		core			unreviewed			79df9599643b	
-A_OSType	variable		core			unreviewed			d3d5f09a78dc	
-A_PeekFrequency	variable		input			unreviewed			b7ee9a2c6ea2	
-A_Persistent	variable		script			unreviewed			3261b4efa70e	
-A_ProcessArch	variable		core			unreviewed			9372364661b5	
-A_RealThread	variable		script			unreviewed			e08f22510d07	
-A_Thread	variable		machine			unreviewed			22047b2d75ac	
-A_Timers	variable		script			unreviewed			8a8790aa0b53	
-A_WinActivateForce	variable		machine			unreviewed			18deeeb1eb10	
-ArgumentError	class		core			unreviewed			87462db56a36	
-ATan2	function		core			unreviewed			6d9c67303fc3	
-ClipCursor	function		input			unreviewed			14e93d15d9af	
-Collect	function		script			unreviewed			431cd5e1ca49	
-CompileScript	function		script			unreviewed			43d15fcbdd8e	
-Cosh	function		core			unreviewed			cc61998fb158	
-EnvUpdate	function		machine			unreviewed			fb65d7e9c186	
-False	variable		core			unreviewed			5c2a61a11b58	
-FileCreateTemp	function		files			unreviewed			a95285811364	
-FileFullPath	function		files			unreviewed			af57cd24d940	
-Float32	class		core			unreviewed			87462db56a36	
-Float64	class		core			unreviewed			87462db56a36	
-GetKeyboardLayout	function		input			unreviewed			2aec6a10ee06	
-GetKeyInfo	function		input			unreviewed			c5d50200da6f	
-Int16	class		core			unreviewed			87462db56a36	
-Int32	class		core			unreviewed			87462db56a36	
-Int64	class		core			unreviewed			87462db56a36	
-Int8	class		core			unreviewed			87462db56a36	
-IntPtr	class		core			unreviewed			87462db56a36	
-IsComponentAvailable	function		script			unreviewed			01dab634e4e6	
-IsSet	function		core			unreviewed			40f6420eb074	
-Mail	function		network			unreviewed			ff3aea74bd64	
-ObjCreateWithDataPtr	function		native			unreviewed			8bfe08c3762b	
-ObjGetDataPtr	function		native			unreviewed			68b5ff5e9e19	
-ObjGetDataSize	function		native			unreviewed			6ccd8110f4ae	
-ObjSetDataPtr	function		native			unreviewed			5eaaeb0ff56c	
-OutputDebugLine	function		script			unreviewed			828d9dc1f031	
-PropRef	class		objects			unreviewed			260f14b70d56	
-Props	function		objects			unreviewed			b43f31c83368	
-RandomSeed	function		core			unreviewed			f1f64047b952	
-ReplaceLineEndings	function		core			unreviewed			01a7ad3776bf	
-RequestCapabilities	function		script			unreviewed			e27dd5db612c	
-RunScript	function		script			unreviewed			33afa9fbc643	
-ScriptProcess	class		machine			unreviewed			75036916747a	
-ShowDebug	function		script			unreviewed			a95ac0237b45	
-Sinh	function		core			unreviewed			d2887170ee82	
-Struct	class		objects			unreviewed			41967ddcf9a0	
-Tanh	function		core			unreviewed			ff57ee310df7	
-Throw	function		core			unreviewed			694b85dc6f67	
-True	variable		core			unreviewed			c17084f462ac	
-UInt16	class		core			unreviewed			87462db56a36	
-UInt32	class		core			unreviewed			87462db56a36	
-UInt8	class		core			unreviewed			87462db56a36	
-UnsupportedError	class		core			unreviewed			87462db56a36	
-ValidateScript	function		script			unreviewed			7dd9167afa50	
-VarRef	class		objects			unreviewed			46912266e03c	
-WinFromPoint	function		gui			unreviewed			094d3be3a4c8	
-WinGetAlwaysOnTop	function		gui			unreviewed			529670db9a8a	
-WinGetEnabled	function		gui			unreviewed			d0054858b04e	
-Array.Contains	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.Filter	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.FindIndex	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.IndexOf	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.Join	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.Map	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.Remove	method	Array	objects			unreviewed			a190b8ac72ac	
-Array.Sort	method	Array	core			unreviewed			a190b8ac72ac	
-Array.ToString	method	Array	objects			unreviewed			a190b8ac72ac	
-File.Flush	method	File	files			unreviewed			5d683426aebb	
-Func.IsClosure	method	Func	objects			unreviewed			0dc7f5dcbe70	
-Func.IsMethod	method	Func	objects			unreviewed			0dc7f5dcbe70	
-Func.Params	method	Func	objects			unreviewed			0dc7f5dcbe70	
-InputHook.BeforeHotkeys	method	InputHook	objects			unreviewed			ffcdb1841fb6	
-InputHook.BufferLengthMax	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.EndCharMode	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.OnMouseDown	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.OnMouseMove	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.OnMouseUp	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.TranscribeModifiedKeys	method	InputHook	input			unreviewed			ffcdb1841fb6	
-InputHook.VisibleMouseMove	method	InputHook	input			unreviewed			ffcdb1841fb6	
-Map.ToString	method	Map	objects			unreviewed			c8ba6d5bcbd1	
-PropRef.Args	method	PropRef	machine			unreviewed			260f14b70d56	
-PropRef.Target	method	PropRef	machine			unreviewed			260f14b70d56	
-ScriptProcess.ExitCode	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.ExitTime	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.HasExited	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.Kill	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.StdErr	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.StdIn	method	ScriptProcess	machine			unreviewed			75036916747a	
-ScriptProcess.StdOut	method	ScriptProcess	machine			unreviewed			75036916747a	
-String.EndsWith	method	String	core			unreviewed			87462db56a36	
-String.StartsWith	method	String	core			unreviewed			87462db56a36	
-Struct.At	method	Struct	machine			unreviewed			41967ddcf9a0	
-Thread.AllowTimers	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Critical	method	Thread	script			unreviewed			7adb2eb90654	
-Thread.Elapsed	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Exit	method	Thread	script			unreviewed			7adb2eb90654	
-Thread.ExitCode	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Id	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Index	method	Thread	script			unreviewed			7adb2eb90654	
-Thread.IsActive	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.IsInterruptible	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Kind	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Paused	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Priority	method	Thread	machine			unreviewed			7adb2eb90654	
-Thread.Underlying	method	Thread	machine			unreviewed			7adb2eb90654	
-VarRef.Empty	method	VarRef	machine			unreviewed			46912266e03c	
+A_Args	variable		objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	50d77f9c9fa1	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_ClipboardTimeout	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7cd236227ef4	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringCaseSensitive	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	06ebaf23ed92	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringConformToCase	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	031f6e672c2a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringDetectWhenInsideWord	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	9098595c1d61	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringDoBackspace	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	fb9eedb418e5	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringDoReset	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	78d939cae558	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringEndCharRequired	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	9b175b5732bb	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringEndChars	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	fe204739d06f	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringKeyDelay	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	8a99c7376b44	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringNoMouse	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6c04038abbf4	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringOmitEndChar	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a378352e101e	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringPriority	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	8de7bb2c1967	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringSendMode	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	4a46ddb3609f	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DefaultHotstringSendRaw	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a78d5c13a199	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_DirSeparator	variable		files			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	409069fda236	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_GuiTheme	variable		gui			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	c1294097c6dd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_HotIf	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	d08258655900	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_HotIfTimeout	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	e503c5067903	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_KeybdHookInstalled	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	4c8aec28f8c5	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_KsCorePath	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	9f7aea2dfbce	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_KsVersion	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7bc5eeab8171	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_LoopRegValue	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7996a6edd651	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_MaxThreads	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	ef420feb0b81	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_MaxThreadsBuffer	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	643c2d98a68c	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_MaxThreadsPerHotkey	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	83f10f9a59d6	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_MouseHookInstalled	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	64c266afe910	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_NewLine	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	d2957ac54b1d	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_NoTrayIcon	variable		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	4bb785458fd9	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_NowMs	variable		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	60e54c05649b	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_NowUTCMs	variable		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	c03b9cc38b83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_OSArch	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	79df9599643b	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_OSType	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	d3d5f09a78dc	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_PeekFrequency	variable		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	b7ee9a2c6ea2	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_Persistent	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3261b4efa70e	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_ProcessArch	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	9372364661b5	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_RealThread	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	e08f22510d07	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_Thread	variable		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	22047b2d75ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_Timers	variable		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	8a8790aa0b53	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+A_WinActivateForce	variable		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	18deeeb1eb10	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ArgumentError	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ATan2	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6d9c67303fc3	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ClipCursor	function		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	14e93d15d9af	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Collect	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	431cd5e1ca49	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+CompileScript	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	43d15fcbdd8e	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Cosh	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	cc61998fb158	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+EnvUpdate	function		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	afee3057c562	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+False	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	5c2a61a11b58	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+FileCreateTemp	function		files			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a95285811364	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+FileFullPath	function		files			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	af57cd24d940	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Float32	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Float64	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+GetKeyboardLayout	function		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	2aec6a10ee06	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+GetKeyInfo	function		input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	c5d50200da6f	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Int16	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Int32	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Int64	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Int8	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+IntPtr	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+IsComponentAvailable	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	01dab634e4e6	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+IsSet	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	40f6420eb074	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Mail	function		network			host-only	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::the_mail_is_validated_before_the_machine_is_asked	ff3aea74bd64	Keysharp SMTP delivery requires external mail server; validation covered in class_extensions
+ObjCreateWithDataPtr	function		native			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	8bfe08c3762b	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ObjGetDataPtr	function		native			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	68b5ff5e9e19	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ObjGetDataSize	function		native			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6ccd8110f4ae	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ObjSetDataPtr	function		native			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	5eaaeb0ff56c	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+OutputDebugLine	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	828d9dc1f031	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+PropRef	class		objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	260f14b70d56	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Props	function		objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	b43f31c83368	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+RandomSeed	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	f1f64047b952	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ReplaceLineEndings	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	01a7ad3776bf	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+RequestCapabilities	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	e27dd5db612c	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+RunScript	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	33afa9fbc643	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess	class		machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ShowDebug	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a95ac0237b45	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Sinh	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	d2887170ee82	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Struct	class		objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	41967ddcf9a0	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Tanh	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	ff57ee310df7	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Throw	function		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	694b85dc6f67	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+True	variable		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	c17084f462ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+UInt16	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+UInt32	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+UInt8	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+UnsupportedError	class		core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ValidateScript	function		script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7dd9167afa50	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+VarRef	class		objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	46912266e03c	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+WinFromPoint	function		gui			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	094d3be3a4c8	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+WinGetAlwaysOnTop	function		gui			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	529670db9a8a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+WinGetEnabled	function		gui			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	d0054858b04e	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Contains	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Filter	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.FindIndex	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.IndexOf	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Join	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Map	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Remove	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.Sort	method	Array	core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Array.ToString	method	Array	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	a190b8ac72ac	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+File.Flush	method	File	files			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6d9b00c7485d	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Func.IsClosure	method	Func	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7fa4f17234b8	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Func.IsMethod	method	Func	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7fa4f17234b8	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Func.Params	method	Func	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7fa4f17234b8	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.BeforeHotkeys	method	InputHook	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.BufferLengthMax	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.EndCharMode	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.OnMouseDown	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.OnMouseMove	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.OnMouseUp	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.TranscribeModifiedKeys	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+InputHook.VisibleMouseMove	method	InputHook	input			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	3f01e12524cd	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Map.ToString	method	Map	objects			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	c8ba6d5bcbd1	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+PropRef.Args	method	PropRef	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	260f14b70d56	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+PropRef.Target	method	PropRef	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	260f14b70d56	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.ExitCode	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.ExitTime	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.HasExited	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.Kill	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.StdErr	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.StdIn	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+ScriptProcess.StdOut	method	ScriptProcess	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	75036916747a	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+String.EndsWith	method	String	core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+String.StartsWith	method	String	core			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	6563e5538c83	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Struct.At	method	Struct	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	41967ddcf9a0	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.AllowTimers	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Critical	method	Thread	script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Elapsed	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Exit	method	Thread	script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.ExitCode	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Id	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Index	method	Thread	script			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.IsActive	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.IsInterruptible	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Kind	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Paused	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Priority	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+Thread.Underlying	method	Thread	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	7adb2eb90654	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs
+VarRef.Empty	method	VarRef	machine			verified	Keysharp.exe (net10.0-windows)	crates/ahk/tests/class_extensions.rs::ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection	46912266e03c	Verified against Keysharp.exe and crates/ahk/tests/class_extensions.rs

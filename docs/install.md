@@ -35,10 +35,10 @@ scoop install alts/ahk
 
 Download the archive for your architecture from [Releases](https://github.com/danalec/ahk/releases/latest):
 
-- `ahk-v0.9.3-x86_64-windows.zip` — Windows 10 / 11 (64-bit, static CRT — no VC++ Redistributable required).
-- `ahk-v0.9.3-aarch64-windows.zip` — Windows 11 on ARM (native ARM64, static CRT; `DllCall` currently refused until an ARM64 trampoline lands).
-- `ahk-v0.9.3-i686-windows-xp.zip` — 32-bit Windows (XP SP3 through Windows 10 32-bit).
-- `ahk-v0.9.3-x86_64-windows-xp.zip` — Windows XP x64 SP2 floor.
+- `ahk-v0.9.4-x86_64-windows.zip` — Windows 10 / 11 (64-bit, static CRT — no VC++ Redistributable required).
+- `ahk-v0.9.4-aarch64-windows.zip` — Windows 11 on ARM (native ARM64, static CRT; `DllCall` currently refused until an ARM64 trampoline lands).
+- `ahk-v0.9.4-i686-windows-xp.zip` — 32-bit Windows (XP SP3 through Windows 10 32-bit).
+- `ahk-v0.9.4-x86_64-windows-xp.zip` — Windows XP x64 SP2 floor.
 
 Optional `.ahk` file association on Windows:
 
@@ -65,9 +65,9 @@ brew install danalec/ahk/ahk
 
 Download the archive for your Mac from [Releases](https://github.com/danalec/ahk/releases/latest):
 
-- `ahk-v0.9.3-universal2-macos.tar.gz` — single binary for both Apple Silicon and Intel Macs.
-- `ahk-v0.9.3-aarch64-macos.tar.gz` — Apple Silicon (`arm64`, macOS 11.0+).
-- `ahk-v0.9.3-x86_64-macos.tar.gz` — Intel (`x86_64`, macOS 10.13+).
+- `ahk-v0.9.4-universal2-macos.tar.gz` — single binary for both Apple Silicon and Intel Macs.
+- `ahk-v0.9.4-aarch64-macos.tar.gz` — Apple Silicon (`arm64`, macOS 11.0+).
+- `ahk-v0.9.4-x86_64-macos.tar.gz` — Intel (`x86_64`, macOS 10.13+).
 
 Release binaries are not Apple Developer signed, so clear Gatekeeper quarantine
 before running a manually downloaded binary:
@@ -97,13 +97,13 @@ sudo apt update && sudo apt install ahk
 
 ```sh
 # Debian, Ubuntu, Linux Mint
-sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
 
 # Fedora, RHEL, Rocky Linux, AlmaLinux, CentOS Stream
-sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
 
 # openSUSE Leap / Tumbleweed
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm
 ```
 
 (Replace `x86_64` with `aarch64` on ARM64 machines.)
@@ -131,7 +131,7 @@ nix build github:danalec/ahk#ahk-simd     # SIMD build (x86-64-v3 / neoverse-n1)
 
 ### Portable `.tar.gz` & GNOME Wayland extras
 
-- When extracting `ahk-v0.9.3-<arch>-linux-gnu.tar.gz` manually, keep the bundled `helper/` folder (`ahk-gui.py`, `ahk-tray.py`) next to the `ahk` executable so `Gui` and tray icons work out of the box.
+- When extracting `ahk-v0.9.4-<arch>-linux-gnu.tar.gz` manually, keep the bundled `helper/` folder (`ahk-gui.py`, `ahk-tray.py`) next to the `ahk` executable so `Gui` and tray icons work out of the box.
 - On GNOME Shell Wayland, run `ahk --install-gnome-bridge` to install the optional window-management D-Bus bridge.
 
 See [installs/linux-install.md](installs/linux-install.md) for architecture detection,

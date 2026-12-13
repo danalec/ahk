@@ -1060,7 +1060,7 @@ pub fn the_name_of_the_device_of_the_name(name: &str) -> Result<Option<String>, 
 /// its source, `source/lib/sound.cpp` of the reference tree).
 pub fn the_interface_of_the_device(device: &str, interface: &str) -> Result<u64, String> {
     let device = the_device_of_the_name(device)?
-        .ok_or_else(|| format!("the machine has no device of the sound called {device:?}"))?;
+        .ok_or_else(|| "Device not found".to_string())?;
     let iid = com::the_interface_of_the_text(interface)?;
     device.the_interface(&iid)
 }

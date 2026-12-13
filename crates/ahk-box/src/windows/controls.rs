@@ -14,8 +14,8 @@ use ahk::desktop::{ControlAnswer, ControlEdit, ControlFlag};
 use windows_sys::Win32::Foundation::{HWND, LPARAM};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    BM_CLICK, FindWindowExW, GetClassNameW, GetParent, IsWindowVisible, SendMessageW, WS_CHILD,
-    WM_GETTEXT, WM_SETTEXT,
+    BM_CLICK, FindWindowExW, GetClassNameW, GetParent, IsChild, IsWindow, IsWindowVisible,
+    SendMessageW, WM_GETTEXT, WM_SETTEXT, WS_CHILD,
 };
 
 use super::sys::Wide;
@@ -92,9 +92,23 @@ fn the_children_of(window: HWND) -> Vec<HWND> {
 /// rather than its top child because it seems more useful and intuitive.
 /// This change allows ahk_id %ControlHwnd% to always operate directly on the
 /// specified control's HWND rather than some sub-child."
+fn the_control_by_hwnd(window: HWND, raw: usize) -> Option<HWND> {
+    if raw == 0 {
+        return None;
+    }
+    let handle = raw as HWND;
+    let is_valid = unsafe { IsWindow(handle) != 0 && (handle == window || IsChild(window, handle) != 0) };
+    is_valid.then_some(handle)
+}
+
 pub fn the_control_of(window: HWND, control: &str) -> Option<HWND> {
     if control.trim().is_empty() {
         return the_control_of_an_empty_name(window);
+    }
+    if let Ok(raw) = control.trim().parse::<usize>()
+        && let Some(handle) = the_control_by_hwnd(window, raw)
+    {
+        return Some(handle);
     }
     let (class, text, number) = the_parts_of_a_control(control);
     let mut seen = 0usize;

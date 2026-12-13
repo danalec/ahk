@@ -328,3 +328,42 @@ fn v1_unsupported_method_call_syntax_refused_in_if_while_and_forced_expr() {
         }
     }
 }
+
+#[test]
+fn h2_audit_parity_uobject_alias_unbind_and_hextobin_buffer() {
+    let source = concat!(
+        "u := UObject(\"z\", 10, \"a\", 20)\n",
+        "keys := \"\"\n",
+        "for k, v in u.OwnProps()\n",
+        "    keys .= k \":\" v \"|\"\n",
+        "x := 1\n",
+        "y := 2\n",
+        "Alias(x, y)\n",
+        "Alias(x)\n",
+        "x := 9\n",
+        "b := HexToBin(\"4142\")\n",
+        "FileAppend(keys x \":\" y \"|\" Type(b) \":\" b.Size \":\" NumGet(b, 0, \"UChar\") \":\" NumGet(b, 1, \"UChar\"), \"*\")\n",
+    );
+    let (rep, _) = run(source, h2());
+    assert!(rep.ok, "h2 parity script failed: {:?}", rep.error);
+    assert_eq!(rep.output, ["z:10|a:20|9:2|Buffer:2:65:66"]);
+}
+
+#[test]
+fn h1_audit_parity_findfunc_findlabel_arity_and_warn_continuable_comma() {
+    let script_h1 = concat!(
+        "#WarnContinuableException, Off\n",
+        "ff := Func(\"FindFunc\")\n",
+        "fl := Func(\"FindLabel\")\n",
+        "fa := Func(\"Alias\")\n",
+        "FileAppend, % ff.MinParams \":\" ff.MaxParams \"|\" fl.MinParams \":\" fl.MaxParams \"|\" fa.MinParams \":\" fa.MaxParams, *\n",
+    );
+    let (rep_h1, _) = run(script_h1, h1());
+    assert!(rep_h1.ok, "h1 parity script failed: {:?}", rep_h1.error);
+    assert_eq!(rep_h1.output, ["1:1|1:1|1:2"]);
+
+    let script_h2 = "FileAppend(FindFunc.MaxParams \":\" FindLabel.MaxParams, \"*\")\n";
+    let (rep_h2, _) = run(script_h2, h2());
+    assert!(rep_h2.ok, "h2 arity script failed: {:?}", rep_h2.error);
+    assert_eq!(rep_h2.output, ["2:2"]);
+}

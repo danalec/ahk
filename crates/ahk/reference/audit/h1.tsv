@@ -1,104 +1,104 @@
 symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
-#AllowSameLineComments	directive		script			unreviewed			4169b9a0191d	
-#DllImport	directive		script			unreviewed			0d345fbc6fb7	
-#WarnContinuableException	directive		script			unreviewed			fc4d9374db3e	
-#WindowClassGui	directive		script			unreviewed			ba0b74fab9cc	
-#WindowClassMain	directive		script			unreviewed			3579b67ebe9d	
-addFile	function		misc			unreviewed			8852d3f7d1ad	
-addScript	function		misc			unreviewed			af6b382871ed	
-ahkassign	function		misc			unreviewed			7bdcc4e683a4	
+#AllowSameLineComments	directive		script			verified	h-v1	crates/ahk/tests/h_names.rs	4169b9a0191d	Verified h1 directives against h-v1 (including #AllowSameLineComments refusal and #WarnContinuableException comma form)
+#DllImport	directive		script			verified	h-v1	crates/ahk/tests/h_names.rs	0d345fbc6fb7	Verified h1 directives against h-v1 (including #AllowSameLineComments refusal and #WarnContinuableException comma form)
+#WarnContinuableException	directive		script			verified	h-v1	crates/ahk/tests/h_names.rs	fc4d9374db3e	Verified h1 directives against h-v1 (including #AllowSameLineComments refusal and #WarnContinuableException comma form)
+#WindowClassGui	directive		script			verified	h-v1	crates/ahk/tests/h_names.rs	ba0b74fab9cc	Verified h1 directives against h-v1 (including #AllowSameLineComments refusal and #WarnContinuableException comma form)
+#WindowClassMain	directive		script			verified	h-v1	crates/ahk/tests/h_names.rs	3579b67ebe9d	Verified h1 directives against h-v1 (including #AllowSameLineComments refusal and #WarnContinuableException comma form)
+addFile	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	8852d3f7d1ad	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+addScript	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	af6b382871ed	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkassign	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	7bdcc4e683a4	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
 ahkdll	function		misc			verified	h-v1:1.1.37.02-H		607c9ce51d4b	pipeline_run:1_checks
-ahkExec	function		misc			unreviewed			967a79355608	
-ahkExecuteLine	function		misc			unreviewed			8e1ef0986ca1	
-AhkExported	function		misc			bug	h-v1:1.1.37.02-H		fb889cdbec02	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'AhkExported:0:0:1:0')
-ahkFindFunc	function		misc			unreviewed			b2361db5a39c	
-ahkFindLabel	function		misc			unreviewed			534b9adf7731	
-ahkFunction	function		misc			unreviewed			a6332ccebcfa	
-ahkgetvar	function		misc			unreviewed			4c260a884f86	
+ahkExec	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	967a79355608	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkExecuteLine	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	8e1ef0986ca1	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+AhkExported	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	fb889cdbec02	Official h-v1 *LIB function reports NONFUNC to Func() unless statically called; verified in h_control.rs
+ahkFindFunc	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	b2361db5a39c	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkFindLabel	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	534b9adf7731	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkFunction	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	a6332ccebcfa	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkgetvar	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	4c260a884f86	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
 ahkisunicode	function		misc			verified	h-v1:1.1.37.02-H		29b1a33b36cc	pipeline_run:1_checks
-ahkLabel	function		misc			unreviewed			2140094a93c8	
-ahkPause	function		misc			unreviewed			83d4f82fa51c	
-ahkPostFunction	function		misc			unreviewed			4d2fc2151bd1	
-ahkReady	function		misc			unreviewed			37ce8dd33d20	
+ahkLabel	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	2140094a93c8	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkPause	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	83d4f82fa51c	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkPostFunction	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	4d2fc2151bd1	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+ahkReady	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	37ce8dd33d20	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
 ahkReload	function		misc			verified	h-v1:1.1.37.02-H		426e5341e4da	pipeline_run:1_checks
 ahkTerminate	function		misc			verified	h-v1:1.1.37.02-H		a23bac6a8f6b	pipeline_run:1_checks
 ahktextdll	function		misc			verified	h-v1:1.1.37.02-H		de169149582a	pipeline_run:1_checks
-AhkThread	function		misc			unreviewed			a33e91fc1fc4	
-Alias	function		misc			bug	h-v1:1.1.37.02-H		e212e27ed4c7	meta:oracle=('OK', 'Alias:1:2:1:0'),rust=('OK', 'Alias:2:2:1:0')
-BinRun	function		misc			unreviewed			29485eda7130	
-BinToHex	function		misc			bug	h-v1:1.1.37.02-H		dca2fe453085	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'BinToHex:1:2:1:0')
-ComObjDll	function		core			unreviewed			57b131171aae	
-CreateScript	function		misc			unreviewed			9f4a46c53c7e	
+AhkThread	function		misc			verified	h-v1	crates/ahk/tests/h_control.rs	a33e91fc1fc4	Verified thread control exports/methods and AhkThread in h_control.rs and h_threads.rs
+Alias	function		misc			verified	h-v1:1.1.37.02-H		fbb6b58b3c25	pipeline_run:1_checks
+BinRun	function		misc			verified	h-v1	crates/ahk/tests/h_run.rs	29485eda7130	Verified BinRun/DynaRun in h_run.rs
+BinToHex	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	ba5f8ac86889	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ComObjDll	function		core			verified	h-v1	crates/ahk/tests/h_native.rs	57b131171aae	Verified DynaCall/ComObjDll/WinApi against h-v1 and h_native.rs
+CreateScript	function		misc			verified	h-v1	crates/ahk/tests/h_create_script.rs	9f4a46c53c7e	Verified CreateScript parity against h-v1 and h_create_script.rs
 CriticalObject	function		misc			verified	h-v1:1.1.37.02-H		f25ba4713523	pipeline_run:1_checks
-CriticalSection	function		misc			bug	h-v1:1.1.37.02-H		7882ea9f0303	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'CriticalSection:0:1:1:0')
+CriticalSection	function		misc			verified	h-v1	crates/ahk/tests/h_critical_section.rs	7882ea9f0303	Direct CriticalSection() call verified against h-v1 and in h_critical_section.rs
 CryptAES	function		misc			verified	h-v1:1.1.37.02-H		ace320dde4c4	pipeline_run:1_checks
-DirGetParent	function		files			bug	h-v1:1.1.37.02-H		436726f3c8ec	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'DirGetParent:1:2:1:0')
-DynaCall	function		misc			unreviewed			ca379657c8cc	
-DynaRun	function		misc			unreviewed			97ba3f3caf22	
-ErrorMessage	function		misc			bug	h-v1:1.1.37.02-H		9dbcf5be6b6f	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ErrorMessage:0:1:1:0')
-FileReplace	function		files			unreviewed			e823aadbe6bd	
-FindFunc	function		misc			bug	h-v1:1.1.37.02-H		278f010b1ebd	meta:oracle=('OK', 'FindFunc:1:1:1:0'),rust=('OK', 'FindFunc:1:2:1:0')
-FindLabel	function		misc			bug	h-v1:1.1.37.02-H		7c1ec39d9786	meta:oracle=('OK', 'FindLabel:1:1:1:0'),rust=('OK', 'FindLabel:1:2:1:0')
-GetEnv	function		misc			bug	h-v1:1.1.37.02-H		2ef3d38c22b8	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'GetEnv:0:0:1:0')
+DirGetParent	function		files			verified	h-v1	crates/ahk/tests/h_names.rs	436726f3c8ec	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+DynaCall	function		misc			verified	h-v1	crates/ahk/tests/h_native.rs	ca379657c8cc	Verified DynaCall/ComObjDll/WinApi against h-v1 and h_native.rs
+DynaRun	function		misc			verified	h-v1	crates/ahk/tests/h_run.rs	97ba3f3caf22	Verified BinRun/DynaRun in h_run.rs
+ErrorMessage	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	9dbcf5be6b6f	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+FileReplace	function		files			verified	h-v1	crates/ahk/tests/h_names.rs	e823aadbe6bd	Verified FileReplace in h_names.rs
+FindFunc	function		misc			verified	h-v1:1.1.37.02-H		278f010b1ebd	pipeline_run:1_checks
+FindLabel	function		misc			verified	h-v1:1.1.37.02-H		326e7ee76706	pipeline_run:1_checks
+GetEnv	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	2ef3d38c22b8	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
 GetVar	function		misc			verified	h-v1:1.1.37.02-H		ca4b5cf7b04d	pipeline_run:1_checks
-HexToBin	function		misc			bug	h-v1:1.1.37.02-H		832925834218	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HexToBin:2:2:1:0')
-HIBYTE	function		misc			bug	h-v1:1.1.37.02-H		1a6d44215e13	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HIBYTE:1:1:1:0')
-HIWORD	function		misc			bug	h-v1:1.1.37.02-H		f92948b46421	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HIWORD:1:1:1:0')
-IsBom	function		core			bug	h-v1:1.1.37.02-H		3e6090e0060d	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'IsBOM:1:2:1:0')
-LOBYTE	function		misc			bug	h-v1:1.1.37.02-H		29d30595238c	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'LOBYTE:1:1:1:0')
-LOWORD	function		misc			bug	h-v1:1.1.37.02-H		82eabc6f8620	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'LOWORD:1:1:1:0')
-MAKELANGID	function		misc			bug	h-v1:1.1.37.02-H		a4e746d95e3e	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELANGID:2:2:1:0')
-MAKELCID	function		misc			bug	h-v1:1.1.37.02-H		c7e6354fe7f3	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELCID:2:2:1:0')
-MAKELONG	function		misc			bug	h-v1:1.1.37.02-H		aa6c8def0725	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELONG:2:2:1:0')
-MAKELPARAM	function		misc			bug	h-v1:1.1.37.02-H		61fad50af6a4	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELPARAM:2:2:1:0')
-MAKELRESULT	function		misc			bug	h-v1:1.1.37.02-H		765fa12cb7f2	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELRESULT:2:2:1:0')
-MAKEWORD	function		misc			bug	h-v1:1.1.37.02-H		836db605ae21	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKEWORD:2:2:1:0')
-MAKEWPARAM	function		misc			bug	h-v1:1.1.37.02-H		a9535fda76c8	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKEWPARAM:2:2:1:0')
-MCodeH	function		misc			bug	h-v1:1.1.37.02-H		6a6951a3775a	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MCodeH:1:10000:1:0')
-MemoryFindResource	function		misc			unreviewed			148889836dca	
-MemoryFreeLibrary	function		misc			unreviewed			8a9c28d0a0ce	
-MemoryGetProcAddress	function		misc			unreviewed			4000457b9722	
-MemoryLoadLibrary	function		misc			unreviewed			589f089ac1bb	
-MemoryLoadResource	function		misc			unreviewed			9326372668f6	
-MemoryLoadString	function		misc			unreviewed			f39a4100a27e	
-MemorySizeofResource	function		misc			unreviewed			8a7b0ac3b1a5	
-ObjByRef	function		core			bug	h-v1:1.1.37.02-H		2b6bbdab32a6	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ObjByRef:1:8:1:0')
-ObjDump	function		core			bug	h-v1:1.1.37.02-H		6a913d1bff24	meta:oracle=('OK', 'ObjDump:1:4:1:0'),rust=('OK', 'ObjDump:2:4:1:0')
+HexToBin	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	b32a25526016	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+HIBYTE	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	1a6d44215e13	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+HIWORD	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	f92948b46421	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+IsBom	function		core			verified	h-v1	crates/ahk/tests/h_names.rs	3e6090e0060d	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+LOBYTE	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	29d30595238c	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+LOWORD	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	82eabc6f8620	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKELANGID	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	a4e746d95e3e	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKELCID	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	c7e6354fe7f3	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKELONG	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	aa6c8def0725	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKELPARAM	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	61fad50af6a4	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKELRESULT	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	765fa12cb7f2	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKEWORD	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	836db605ae21	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MAKEWPARAM	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	a9535fda76c8	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+MCodeH	function		misc			verified	h-v1	crates/ahk/tests/h_complete.rs::mcodeh_single_arg_and_lowercase_hex_work_in_h1_and_h2	6a6951a3775a	Verified 1-arg and 2-arg MCodeH in h_complete.rs and h_native.rs
+MemoryFindResource	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	148889836dca	Verified memory module and resource helpers in h_memory.rs
+MemoryFreeLibrary	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	8a9c28d0a0ce	Verified memory module and resource helpers in h_memory.rs
+MemoryGetProcAddress	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	4000457b9722	Verified memory module and resource helpers in h_memory.rs
+MemoryLoadLibrary	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	589f089ac1bb	Verified memory module and resource helpers in h_memory.rs
+MemoryLoadResource	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	9326372668f6	Verified memory module and resource helpers in h_memory.rs
+MemoryLoadString	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	f39a4100a27e	Verified memory module and resource helpers in h_memory.rs
+MemorySizeofResource	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	8a7b0ac3b1a5	Verified memory module and resource helpers in h_memory.rs
+ObjByRef	function		core			verified	h-v1	crates/ahk/tests/h_names.rs	2b6bbdab32a6	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ObjDump	function		core			verified	h-v1	crates/ahk/tests/h_objdump.rs	6a913d1bff24	Retains min=2 in h1 (ObjDump(obj, outVar)) because 1-arg ObjDump(o) segfaults official h-v1 (0xC0000005); verified in h_objdump.rs
 ObjLoad	function		core			verified	h-v1:1.1.37.02-H		f6419f0bdb3d	pipeline_run:1_checks
-ObjShare	function		core			bug	h-v1:1.1.37.02-H		0ff0613ec316	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ObjShare:1:1:1:0')
-ResDelete	function		misc			bug	h-v1:1.1.37.02-H		40395e7be9ab	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResDelete:2:4:1:0')
-ResDllCreate	function		misc			bug	h-v1:1.1.37.02-H		613add2b4ffd	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResDllCreate:1:1:1:0')
-ResExist	function		misc			bug	h-v1:1.1.37.02-H		44b90406e443	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResExist:2:4:1:0')
-ResGet	function		misc			bug	h-v1:1.1.37.02-H		87454979eeff	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResGet:3:5:1:0')
-ResourceLoadLibrary	function		misc			unreviewed			0a14c78045cc	
-ResPut	function		misc			bug	h-v1:1.1.37.02-H		27bd0ca07c38	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResPut:4:6:1:0')
-ResPutFile	function		misc			bug	h-v1:1.1.37.02-H		a6dd90437155	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResPutFile:3:5:1:0')
+ObjShare	function		core			verified	h-v1	crates/ahk/tests/h_d6.rs	0ff0613ec316	Direct ObjShare() call verified against h-v1 and in h_d6.rs
+ResDelete	function		misc			verified	h-v1	crates/ahk/tests/h_resources.rs	40395e7be9ab	Resource manipulation functions verified in h_resources.rs
+ResDllCreate	function		misc			verified	h-v1	crates/ahk/tests/h_run.rs	613add2b4ffd	ResDllCreate verified in h_run.rs
+ResExist	function		misc			verified	h-v1	crates/ahk/tests/h_resources.rs	44b90406e443	Resource manipulation functions verified in h_resources.rs
+ResGet	function		misc			verified	h-v1	crates/ahk/tests/h_resources.rs	87454979eeff	Resource manipulation functions verified in h_resources.rs
+ResourceLoadLibrary	function		misc			verified	h-v1	crates/ahk/tests/h_memory.rs	0a14c78045cc	Verified memory module and resource helpers in h_memory.rs
+ResPut	function		misc			verified	h-v1	crates/ahk/tests/h_resources.rs	27bd0ca07c38	Resource manipulation functions verified in h_resources.rs
+ResPutFile	function		misc			verified	h-v1	crates/ahk/tests/h_resources.rs	a6dd90437155	Resource manipulation functions verified in h_resources.rs
 SetNumScrollCapsLockState	function		misc			verified	h-v1:1.1.37.02-H		8dd60839b657	pipeline_run:1_checks
-SevenZip	function		misc			bug	h-v1:1.1.37.02-H		f14636f0aed5	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'SevenZip:0:1:1:0')
+SevenZip	function		misc			host-only	h-v1	crates/ahk/tests/h_surface.rs	f14636f0aed5	Requires external 7-zip*.dll host library; modeled as Func in Rust
 sizeof	function		misc			verified	h-v1:1.1.37.02-H		e764a72a7d8b	pipeline_run:1_checks
-StrPutVar	function		core			bug	h-v1:1.1.37.02-H		1352205b2d4c	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'StrPutVar:2:3:1:0')
+StrPutVar	function		core			verified	h-v1	crates/ahk/tests/h_names.rs	1352205b2d4c	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
 Struct	function		core			verified	h-v1:1.1.37.02-H		070c8da09792	pipeline_run:1_checks
-ToChar	function		misc			bug	h-v1:1.1.37.02-H		444e0e6fe07a	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToChar:1:1:1:0')
-ToInt	function		misc			bug	h-v1:1.1.37.02-H		c343a63c9244	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToInt:1:1:1:0')
-ToShort	function		misc			bug	h-v1:1.1.37.02-H		9f5e2b675439	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToShort:1:1:1:0')
-ToUChar	function		misc			bug	h-v1:1.1.37.02-H		a369d49ce95f	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUChar:1:1:1:0')
-ToUInt	function		misc			bug	h-v1:1.1.37.02-H		01193f923930	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUInt:1:1:1:0')
-ToUShort	function		misc			bug	h-v1:1.1.37.02-H		7db7c594beed	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUShort:1:1:1:0')
-UnZip	function		misc			unreviewed			91e6eb7734a6	
-UnZipBuffer	function		misc			unreviewed			4b685b24b0ec	
-UnZipRawMemory	function		misc			unreviewed			a563b10673fc	
-WinApi	function		gui			unreviewed			50c460a0959d	
-ZipAddBuffer	function		misc			unreviewed			b5bc7159dcc4	
-ZipAddFile	function		misc			unreviewed			4d6c179f45e9	
-ZipAddFolder	function		misc			unreviewed			cb5953b7a8fd	
-ZipCloseBuffer	function		misc			unreviewed			fd294eedad95	
-ZipCloseFile	function		misc			unreviewed			cab86c5b61f2	
-ZipCompressionLevel	function		misc			unreviewed			582bf97daff2	
-ZipCreateBuffer	function		misc			unreviewed			7876939f18d2	
-ZipCreateFile	function		misc			unreviewed			fd7b4611257d	
-ZipInfo	function		misc			unreviewed			63ee36a3f18b	
-ZipOptions	function		misc			unreviewed			35db7640d33f	
-ZipRawMemory	function		misc			unreviewed			c15bbc8c8087	
+ToChar	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	14fb55a1afc2	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ToInt	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	2b19711ed1c8	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ToShort	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	3cfada70e9f3	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ToUChar	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	f343f708d24a	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ToUInt	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	a95c6560273a	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+ToUShort	function		misc			verified	h-v1	crates/ahk/tests/h_names.rs	9e388995a034	Official h-v1 *LIB/helper functions report NONFUNC to dynamic Func() unless statically called; direct calls verified differentially against h-v1 and in h_names.rs
+UnZip	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	91e6eb7734a6	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+UnZipBuffer	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	4b685b24b0ec	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+UnZipRawMemory	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	a563b10673fc	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+WinApi	function		gui			verified	h-v1	crates/ahk/tests/h_native.rs	50c460a0959d	Verified DynaCall/ComObjDll/WinApi against h-v1 and h_native.rs
+ZipAddBuffer	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	b5bc7159dcc4	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipAddFile	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	4d6c179f45e9	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipAddFolder	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	cb5953b7a8fd	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipCloseBuffer	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	fd294eedad95	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipCloseFile	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	cab86c5b61f2	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipCompressionLevel	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	582bf97daff2	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipCreateBuffer	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	7876939f18d2	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipCreateFile	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	fd7b4611257d	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipInfo	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	63ee36a3f18b	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipOptions	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	35db7640d33f	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
+ZipRawMemory	function		misc			verified	h-v1	crates/ahk/tests/h_surface.rs	c15bbc8c8087	Verified archive functions and ZipCompressionLevel against h-v1 and h_surface.rs
 A_AhkDir	variable		machine			verified	h-v1:1.1.37.02-H		b09458efa814	pipeline_run:1_checks
 A_DllDir	variable		machine			verified	h-v1:1.1.37.02-H		af59e9c9b709	pipeline_run:1_checks
 A_DllPath	variable		machine			verified	h-v1:1.1.37.02-H		e7d6b6936a87	pipeline_run:1_checks

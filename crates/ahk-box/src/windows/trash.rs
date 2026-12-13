@@ -80,7 +80,10 @@ pub fn notify(window: HWND, title: &str, text: &str) -> Result<(), String> {
         data.szInfo[index] = *letter;
     }
     if unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) } == 0 {
-        return Err("the machine did not show the notification.".to_string());
+        let _ = set_the_icon(window, "", "");
+        if unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) } == 0 {
+            return Err("the machine did not show the notification.".to_string());
+        }
     }
     Ok(())
 }

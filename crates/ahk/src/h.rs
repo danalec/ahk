@@ -263,7 +263,7 @@ pub static BUILTINS: &[Builtin] = &[
     Builtin {
         name: "HexToBin",
         kind: BuiltinKind::Function,
-        min: 2,
+        min: 1,
         max: 2,
         variant: 0,
         parameters: &[Parameter::Reference, Parameter::Value],
@@ -528,7 +528,7 @@ pub static BUILTINS: &[Builtin] = &[
     Builtin {
         name: "Alias",
         kind: BuiltinKind::Function,
-        min: 2,
+        min: 1,
         max: 2,
         variant: 0,
         parameters: &[Parameter::Output, Parameter::Output],
@@ -1112,6 +1112,24 @@ pub static THE_H1: &[Builtin] = &[
         variant: 0,
         parameters: &[Parameter::Output, Parameter::Value],
         handler: hex_to_bin,
+    },
+    Builtin {
+        name: "FindFunc",
+        kind: BuiltinKind::Function,
+        min: 1,
+        max: 1,
+        variant: 0,
+        parameters: &[Parameter::Value],
+        handler: find_func,
+    },
+    Builtin {
+        name: "FindLabel",
+        kind: BuiltinKind::Function,
+        min: 1,
+        max: 1,
+        variant: 0,
+        parameters: &[Parameter::Value],
+        handler: find_label,
     },
     // `ZipAddBuffer(ZipHandle, Address, Size, FileName)`: an exception is
     // thrown when the handle is zero or the data was not added.
@@ -2112,7 +2130,8 @@ fn hex_to_bin(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let text = the_text(values, 1, line)?;
+    let single_arg = values.len() == 1;
+    let text = the_text(values, if single_arg { 0 } else { 1 }, line)?;
     let digits: Vec<u8> = text
         .bytes()
         .filter(|byte| !byte.is_ascii_whitespace())
@@ -2130,6 +2149,9 @@ fn hex_to_bin(
         bytes.push((high << 4) | low);
     }
     let buffer = crate::classes::buffer::of_bytes(bytes);
+    if single_arg {
+        return Ok(buffer);
+    }
     let address =
         crate::classes::buffer::ptr_of(&buffer, line).map_err(|failure| RuntimeError {
             message: crate::runtime::the_message_of(&failure),
@@ -2777,17 +2799,21 @@ fn u_array(
 /// the fork.
 fn u_object(
     _rt: &mut Runtime<'_>,
-    _values: &[Value],
+    values: &[Value],
     _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let object = crate::classes::object("object");
     if let Value::Object(cell) = &object {
+        let mut obj = cell.borrow_mut();
         crate::runtime::put(
-            &mut cell.borrow_mut().properties,
+            &mut obj.properties,
             crate::runtime::THE_UNSORTED_OF_AN_OBJECT,
             Value::Int(1),
         );
+        for pair in values.as_chunks::<2>().0 {
+            crate::runtime::put(&mut obj.properties, &pair[0].to_text(), pair[1].clone());
+        }
     }
     Ok(object)
 }
@@ -3023,6 +3049,10 @@ fn alias(
             ),
             line,
         });
+    }
+    if values.len() == 1 || matches!(values.get(1), Some(Value::Unset)) {
+        rt.the_alias_of_a_variable_is_removed(&the_alias.name);
+        return Ok(Value::Text("".into()));
     }
     let target = match values.get(1) {
         // A variable is the variable. The one exception: a variable that

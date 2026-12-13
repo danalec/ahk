@@ -11,7 +11,7 @@ Language: Русский
 дистрибутивов. Здесь ничего не требует большего, чем терминал.
 
 Каждая команда этой страницы была выполнена на чистой системе каждого
-дистрибутива, который она называет, против пакетов релиза 0.9.3. Список — в конце:
+дистрибутива, который она называет, против пакетов релиза 0.9.4. Список — в конце:
 [где это измерялось](#где-это-измерялось).
 
 - [Что вы получаете](#что-вы-получаете)
@@ -74,15 +74,15 @@ https://github.com/danalec/ahk/releases/latest
 
 | Ваш дистрибутив | `x86_64` | `aarch64` (ARM64) |
 |---|---|---|
-| Debian, Ubuntu, Linux Mint | `ahk-v0.9.3-x86_64-linux-gnu.deb` | `ahk-v0.9.3-aarch64-linux-gnu.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.3-x86_64-linux-gnu.rpm` | `ahk-v0.9.3-aarch64-linux-gnu.rpm` |
+| Debian, Ubuntu, Linux Mint | `ahk-v0.9.4-x86_64-linux-gnu.deb` | `ahk-v0.9.4-aarch64-linux-gnu.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.4-x86_64-linux-gnu.rpm` | `ahk-v0.9.4-aarch64-linux-gnu.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | нет: см. [раздел Arch](#arch-linux-manjaro-и-endeavouros-aur) | нет: см. [раздел Arch](#arch-linux-manjaro-и-endeavouros-aur) |
-| любой другой дистрибутив | `ahk-v0.9.3-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.3-aarch64-linux-gnu.tar.gz` |
+| любой другой дистрибутив | `ahk-v0.9.4-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.4-aarch64-linux-gnu.tar.gz` |
 
 Рядом с каждым файлом есть второй, чьё имя заканчивается на `.sha256`:
 контрольная сумма первого, и именно так проверяют, что загрузка целая.
 
-`0.9.3` — это версия релиза, для которой писалась эта страница. В более новом
+`0.9.4` — это версия релиза, для которой писалась эта страница. В более новом
 релизе имена несут более новый номер, и команды ниже с ним те же.
 
 ## Debian и Ubuntu: .deb
@@ -94,8 +94,8 @@ Linux Mint есть собственный раздел сразу после э
    терминала:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found` значит, что на машине нет `wget`:
@@ -105,16 +105,16 @@ Linux Mint есть собственный раздел сразу после э
 2. **Проверьте загрузку.** В папке с двумя файлами:
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
-   Ответ должен быть `ahk-v0.9.3-x86_64-linux-gnu.deb: OK`. Всё остальное значит,
+   Ответ должен быть `ahk-v0.9.4-x86_64-linux-gnu.deb: OK`. Всё остальное значит,
    что файл не тот, который был опубликован: загрузите его снова.
 
 3. **Установите его:**
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    `sudo` спрашивает ваш пароль. `./` перед именем — это то, что говорит apt, что
@@ -143,8 +143,8 @@ Linux Mint публикуется для процессора `x86_64`, поэт
    Разверните **Assets** и щёлкните по этим двум именам, одно за другим:
 
    ```
-   ahk-v0.9.3-x86_64-linux-gnu.deb
-   ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.4-x86_64-linux-gnu.deb
+   ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    Каждый щелчок сохраняет файл. Оба попадают в вашу папку загрузок, которая —
@@ -166,17 +166,17 @@ Linux Mint публикуется для процессора `x86_64`, поэт
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    Первая строка перечисляет два файла. Вторая должна ответить
-   `ahk-v0.9.3-x86_64-linux-gnu.deb: OK`; всё остальное значит, что загрузка не
+   `ahk-v0.9.4-x86_64-linux-gnu.deb: OK`; всё остальное значит, что загрузка не
    завершилась, и повторный щелчок по файлу на странице это исправит.
 
 5. **Установите пакет**:
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    Пароль, который просит `sudo`, — тот, с которым вы входите в систему, и на
@@ -227,22 +227,22 @@ AlmaLinux и для CentOS Stream.
 1. **Загрузите пакет и его контрольную сумму**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **Проверьте загрузку**:
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   Ответ должен быть `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`.
+   Ответ должен быть `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`.
 
 3. **Установите его**:
 
    ```sh
-   sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` спрашивает ваш пароль, а `dnf` спрашивает, продолжать ли: нажмите `y`,
@@ -265,22 +265,22 @@ openSUSE устанавливает тот же `.rpm` через `zypper`. Дв
 1. **Загрузите пакет и его контрольную сумму**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **Проверьте загрузку**:
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   Ответ должен быть `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`.
+   Ответ должен быть `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`.
 
 3. **Установите его**:
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` спрашивает ваш пароль, а `zypper` показывает сводку — пакет и, среди
@@ -334,21 +334,21 @@ https://aur.archlinux.org/packages/ahk
 1. **Загрузите архив и его контрольную сумму**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **Проверьте загрузку**:
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **Распакуйте его и свяжите команду**:
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.3-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.4-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -416,7 +416,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 
 ## Когда что-то идёт не так
 
-**`E: Unable to locate package ./ahk-v0.9.3-...`**, или apt не может найти пакет.
+**`E: Unable to locate package ./ahk-v0.9.4-...`**, или apt не может найти пакет.
 Отсутствует `./` перед именем файла, или терминал не в папке загрузки
 (`cd ~/Downloads`, если файл пришёл из браузера).
 
@@ -443,7 +443,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 На openSUSE команда — это снова установка: с `--recommends` она приносит пакеты
@@ -487,7 +487,7 @@ Debian 13, Fedora 43, Rocky Linux 10 и openSUSE). На каждой из них
 
 Способ Arch измерялся на чистом контейнере Arch против пакета, опубликованного в
 AUR: `git clone` страницы пакета, `makepkg -si`, и установка ответила
-`ahk 0.9.3-1`, два помощника нашлись рядом с двоичным файлом в `/usr/lib/ahk`, и
+`ahk 0.9.4-1`, два помощника нашлись рядом с двоичным файлом в `/usr/lib/ahk`, и
 двоичный файл запустился. Команды — это команды
 [вики AUR](https://wiki.archlinux.org/title/Arch_User_Repository). Помощник AUR
 (`yay -S ahk`) здесь не запускался, а необязательные пакеты, которые называет

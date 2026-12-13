@@ -232,11 +232,18 @@ fn call_the_function(
 /// built in are in the table of the object, so the runtime reads them
 /// there.
 pub(crate) fn property(
-    _name: &str,
-    _this: &Value,
-    _rt: &mut Runtime,
-    _line: u32,
+    name: &str,
+    this: &Value,
+    rt: &mut Runtime,
+    line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
+    let lower = name.to_lowercase();
+    if rt
+        .dialect()
+        .carries_the_member_of_the_extension("func", &lower)
+    {
+        return the_extension_answer(&lower, this, rt, line);
+    }
     None
 }
 

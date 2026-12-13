@@ -31,12 +31,12 @@ $env:PROCESSOR_ARCHITECTURE
 
 | お使いの Windows | リリースアーカイブ | 備考 |
 |---|---|---|
-| Windows 10 / 11（64 ビット x86_64） | `ahk-v0.9.3-x86_64-windows.zip` | C ランタイムを静的リンクする。VC++ 再頒布可能パッケージのないクリーンな Windows 10/11 で動作する |
-| ARM 上の Windows 11（Snapdragon / ARM64） | `ahk-v0.9.3-aarch64-windows.zip` | 静的 CRT を持つネイティブ ARM64 バイナリ。ARM64 トランポリンが追加されるまで `DllCall` は拒否される |
-| 32 ビット Windows（XP SP3 から Windows 10 32 ビットまで） | `ahk-v0.9.3-i686-windows-xp.zip` | XP SP3 のインポート下限向けにビルド。32 ビットでも 64 ビットでも任意の Windows で動作する |
-| Windows XP x64 SP2 | `ahk-v0.9.3-x86_64-windows-xp.zip` | XP x64 SP2 のインポート下限向けにビルド（[windows-legacy.md](../../windows-legacy.md) を参照） |
+| Windows 10 / 11（64 ビット x86_64） | `ahk-v0.9.4-x86_64-windows.zip` | C ランタイムを静的リンクする。VC++ 再頒布可能パッケージのないクリーンな Windows 10/11 で動作する |
+| ARM 上の Windows 11（Snapdragon / ARM64） | `ahk-v0.9.4-aarch64-windows.zip` | 静的 CRT を持つネイティブ ARM64 バイナリ。ARM64 トランポリンが追加されるまで `DllCall` は拒否される |
+| 32 ビット Windows（XP SP3 から Windows 10 32 ビットまで） | `ahk-v0.9.4-i686-windows-xp.zip` | XP SP3 のインポート下限向けにビルド。32 ビットでも 64 ビットでも任意の Windows で動作する |
+| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | XP x64 SP2 のインポート下限向けにビルド（[windows-legacy.md](../../windows-legacy.md) を参照） |
 
-`0.9.3` はこのページが対象としたリリースのバージョンです。以降のリリースではより新しいバージョン番号に置き換えてください。
+`0.9.4` はこのページが対象としたリリースのバージョンです。以降のリリースではより新しいバージョン番号に置き換えてください。
 
 ---
 
@@ -70,7 +70,7 @@ scoop install alts/ahk
 1. **[最新リリース](https://github.com/danalec/ahk/releases/latest) から ZIP と `.sha256` ファイルをダウンロードします**。PowerShell 経由でもかまいません（x64 の例）:
 
    ```powershell
-   $ver = "0.9.3"
+   $ver = "0.9.4"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -91,7 +91,7 @@ scoop install alts/ahk
    Expand-Archive -Path $file -DestinationPath $dest -Force
    ```
 
-   実行ファイルは展開されたサブフォルダの中にあります（例: `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.3-x86_64-windows\ahk.exe`）。`ahk.exe`、`README.md`、`LICENSE` を `$dest` に直接移動してもかまいません。
+   実行ファイルは展開されたサブフォルダの中にあります（例: `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`）。`ahk.exe`、`README.md`、`LICENSE` を `$dest` に直接移動してもかまいません。
 
 4. **`$dest` をユーザーの `PATH` に追加します**（その後、新しいターミナルを開いてください）:
 

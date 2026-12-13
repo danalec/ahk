@@ -95,6 +95,7 @@ pub(crate) fn the_default_of(member: &str) -> Value {
     match member {
         "bufferlengthmax" => Value::Int(1023),
         "visiblemousemove" => Value::Int(1),
+        "onmousedown" | "onmousemove" | "onmouseup" => Value::Text("".into()),
         _ => Value::Int(0),
     }
 }
@@ -313,12 +314,7 @@ pub(crate) fn construct(
         );
         obj.put("inprogress", Value::Int(0));
         obj.put("input", Value::Text("".into()));
-        let initial_reason = if rt.dialect().is_the_v1() {
-            "Stopped"
-        } else {
-            ""
-        };
-        obj.put("endreason", Value::Text(initial_reason.into()));
+        obj.put("endreason", Value::Text("Stopped".into()));
         obj.put("endkey", Value::Text("".into()));
         obj.put("endmods", Value::Text("".into()));
         obj.put("match", Value::Text("".into()));

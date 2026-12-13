@@ -4735,6 +4735,17 @@ pub fn the_option_is_applied(window: &TheWindow, name: &str, on: bool) -> Result
             }
             Ok(())
         }
+        "redraw" => {
+            unsafe {
+                RedrawWindow(
+                    handle,
+                    std::ptr::null(),
+                    std::ptr::null_mut(),
+                    RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW,
+                );
+            }
+            Ok(())
+        }
         // The theme of the machine is the one of the system, and the tree
         // has no other one to offer.
         "theme" => Ok(()),
@@ -5168,6 +5179,15 @@ pub fn the_number_of_lines(control: &TheControl) -> i64 {
 pub fn the_text_is_pasted(control: &TheControl) {
     unsafe {
         SendMessageW(control.handle, WM_PASTE, 0, 0);
+    }
+}
+
+/// Insert literal text into an edit control at the current caret/selection (`EditPaste`).
+pub fn the_text_is_inserted(control: &TheControl, text: &str) {
+    const EM_REPLACESEL: u32 = 0x00C2;
+    let wide = Wide::of(text);
+    unsafe {
+        SendMessageW(control.handle, EM_REPLACESEL, 1, wide.as_ptr() as LPARAM);
     }
 }
 

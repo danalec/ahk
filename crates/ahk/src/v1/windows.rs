@@ -1574,7 +1574,7 @@ fn the_change_of_the_sub_command(
 /// `WinSet, Region, 0-0 R6-6 w100 h50` of a window gives the window a
 /// rectangle with rounded corners, and the `WinSet, Region, , ahk_id X`
 /// takes the region away.
-fn the_region_of_the_v1(text: &str) -> Option<crate::desktop::WindowRegion> {
+pub(crate) fn the_region_of_the_v1(text: &str) -> Option<crate::desktop::WindowRegion> {
     let text = text.trim();
     if text.is_empty() {
         return Some(crate::desktop::WindowRegion::default());

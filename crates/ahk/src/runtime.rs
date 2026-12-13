@@ -1552,14 +1552,6 @@ impl<T> SharedCell<T> {
         return alloc::rc::Rc::as_ptr(&self.0) as usize;
     }
 
-    /// The address of the cell, for the `Ptr` of a buffer.
-    pub(crate) fn as_ptr(cell: &Self) -> *const core::ffi::c_void {
-        #[cfg(feature = "std")]
-        return std::sync::Arc::as_ptr(&cell.0) as *const core::ffi::c_void;
-        #[cfg(not(feature = "std"))]
-        return alloc::rc::Rc::as_ptr(&cell.0) as *const core::ffi::c_void;
-    }
-
     /// Exclusive mutable access to the inner value when this handle is the
     /// sole reference to the cell (used to clear and recycle call scopes).
     #[inline]
@@ -3933,6 +3925,8 @@ pub struct Runtime<'a> {
     /// the object is put here when it is asked for something, and the drain walks
     /// it looking for a handler for the event that arrived.
     guis: Vec<Value>,
+    /// Menus created by `Menu()`, `MenuBar()`, or `A_TrayMenu` for `MenuFromHandle`.
+    menus: Vec<Value>,
     /// The objects that a script has asked the number of, with that number.
     ///
     /// `ObjPtr` answers the identity of an object and `ObjFromPtr` gives the object
@@ -4582,6 +4576,8 @@ pub struct Runtime<'a> {
     /// The seed a call of RandomSeed left, mixed into the entropy of a
     /// call of Random.
     random_seed: u64,
+    /// Stateful PRNG state so `RandomSeed(Seed)` produces reproducible sequences.
+    random_state: u32,
     /// Whether the desktop said it cannot watch the keyboard: the hotkeys of
     /// the v2 are then a note of the run, and the script goes on.
     hotkeys_are_not_watched: bool,
@@ -4783,6 +4779,7 @@ impl<'a> Runtime<'a> {
             owned_memory: RefCell::new(BTreeMap::new()),
             builtin_values: RefCell::new(BTreeMap::new()),
             random_seed: 0,
+            random_state: 0,
             hotkeys_are_not_watched: false,
             the_fault: None,
             the_button_of_the_last_msg_box: None,
@@ -4853,6 +4850,7 @@ impl<'a> Runtime<'a> {
             h_thread: None,
             the_threads_of_the_report: Vec::new(),
             guis: Vec::new(),
+            menus: Vec::new(),
             pointers: Vec::new(),
             buffer_addresses: Vec::new(),
             h_structs: RefCell::new(Default::default()),
@@ -4979,6 +4977,7 @@ impl<'a> Runtime<'a> {
         let initial_working_dir = desktop.initial_working_directory().ok();
         Self {
             guis: Vec::new(),
+            menus: Vec::new(),
             pointers: Vec::new(),
             buffer_addresses: Vec::new(),
             h_structs: RefCell::new(Default::default()),
@@ -5023,6 +5022,7 @@ impl<'a> Runtime<'a> {
             _desktop: core::marker::PhantomData,
             clock: ClockSource::Borrowed(clock),
             random_seed: 0,
+            random_state: 0,
             dialect: crate::dialect::v2(),
             modules: Vec::new(),
             module_variables: BTreeMap::new(),
@@ -5723,24 +5723,37 @@ impl<'a> Runtime<'a> {
         crate::builtins::the_builtin_in_the_dialect(self.dialect, &wanted)
     }
 
+    /// Reinitialize the random number generator with the seed the script
+    /// named, the way RandomSeed does.
+    pub(crate) fn seed_the_random(&mut self, seed: i64) {
+        self.random_seed = seed as u64;
+        self.random_state = ((seed as u32) ^ 0x9E37_79B9) | 1;
+    }
+
+    /// Next pseudorandom 32-bit unsigned integer for `Random()` and `Sort(..., "Random")`.
+    pub(crate) fn next_random_u32(&mut self) -> u32 {
+        let mut state = self.random_state;
+        if state == 0 {
+            state = ((self.now_ms() ^ self.random_seed) as u32) ^ 0x9E37_79B9 | 1;
+        }
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        self.random_state = state;
+        state
+    }
+
+    /// Next pseudorandom `f64` in `[0.0, 1.0)`.
+    pub(crate) fn next_random_unit(&mut self) -> f64 {
+        self.next_random_u32() as f64 / (u32::MAX as f64 + 1.0)
+    }
+
     /// The built-in of this name and of this kind, in the dialect that runs.
     ///
     /// Measured on the binary of v1.1.37.02: the `GetKeyState`
     /// of the v1 is a command and a function, and the call of an expression
     /// is the function: it takes one parameter and it answers the state of
     /// the key. The name that the dialect carries once is the row of it,
-    /// The seed a call of RandomSeed left, mixed into the entropy of the
-    /// machine.
-    pub(crate) fn the_seed_of_the_random(&self) -> u64 {
-        self.random_seed
-    }
-
-    /// Reinitialize the random number generator with the seed the script
-    /// named, the way RandomSeed does.
-    pub(crate) fn seed_the_random(&mut self, seed: i64) {
-        self.random_seed = seed as u64;
-    }
-
     /// whatever the kind is.
     pub(crate) fn the_builtin_of_the_kind(
         &self,
@@ -13623,6 +13636,41 @@ impl<'a> Runtime<'a> {
         }
     }
 
+    pub(crate) fn the_alias_of_a_variable_is_removed(&mut self, name: &str) {
+        let key = the_key_of(name);
+        if let Some(scope) = self.scopes.last() {
+            let mut map = scope.borrow_mut();
+            if matches!(map.get(key.as_str()), Some(Value::Reference(r)) if r.alias) {
+                map.insert(key.as_str(), Value::Text("".into()));
+                return;
+            }
+        }
+        if self.is_declared_static(&key) {
+            let statics = self.the_statics_of_the_frame();
+            if matches!(statics.get(key.as_str()), Some(Value::Reference(r)) if r.alias) {
+                statics.insert(key.to_string(), Value::Text("".into()));
+                return;
+            }
+        }
+        let enclosing = self.the_enclosing_scope_count();
+        if self.the_scopes_around_are_shared()
+            && enclosing > 0
+            && !self.is_declared_local(&key)
+            && !self.the_frame_takes_the_name(&key)
+        {
+            for scope in self.scopes.iter().rev().skip(1).take(enclosing) {
+                let mut map = scope.borrow_mut();
+                if matches!(map.get(key.as_str()), Some(Value::Reference(r)) if r.alias) {
+                    map.insert(key.as_str(), Value::Text("".into()));
+                    return;
+                }
+            }
+        }
+        if matches!(self.variables.get(&*key), Some(Value::Reference(r)) if r.alias) {
+            self.variables.insert(key.to_string(), Value::Text("".into()));
+        }
+    }
+
     /// Take the value of the variable a reference points at away.
     ///
     /// The variable is left without a value: the enumeration of a place that
@@ -19812,6 +19860,9 @@ impl<'a> Runtime<'a> {
                                 || name.eq_ignore_ascii_case("size")))
                         || (class == "comvalue" && name.eq_ignore_ascii_case("ptr"))
                         || (v2_1 && class == "gui" && name.eq_ignore_ascii_case("fonthandle"))
+                        || self
+                            .dialect
+                            .carries_the_member_of_the_extension(&class, &name)
                 } else if self.class_name_of(target).is_some() {
                     // A class value has the prototype, the base and the
                     // static methods, and every value carries its class.
@@ -19879,6 +19930,10 @@ impl<'a> Runtime<'a> {
                         // instances are not its own.
                         self.the_static_methods_of_a_class_value(target)
                             .contains(&name.to_lowercase())
+                            || (self
+                                .dialect
+                                .carries_the_member_of_the_extension(&cls, &name)
+                                && crate::extensions::the_method_of(&cls, &name).is_some())
                     }
                 } else if let Some(class) = self.the_class_of_the_prototype(target) {
                     // The prototype of a class has the methods of the class
@@ -19902,6 +19957,10 @@ impl<'a> Runtime<'a> {
                                 .is_some())
                         || (!crate::classes::the_prototype_is_not_one(&class)
                             && crate::classes::the_base_object_has_the_method(&name))
+                        || (self
+                            .dialect
+                            .carries_the_member_of_the_extension(&class, &name)
+                            && crate::extensions::the_method_of(&class, &name).is_some())
                 } else {
                     // A static method is not a member of an instance.
                     //
@@ -19909,9 +19968,16 @@ impl<'a> Runtime<'a> {
                     // `obj.HasMethod("Say")` answers 0 when `Say` is a
                     // static method of the class of the object.
                     self.find_method_on(target, &name).is_some()
-                        || crate::classes::the_method_of(&class, &name)
-                            .or_else(|| self.the_extension_method(&class, &name))
-                            .is_some()
+                        || crate::classes::the_method_of_in_dialect(
+                            &class,
+                            &name,
+                            self.dialect.the_struct_keyword_is_known(),
+                        )
+                        .or_else(|| {
+                            self.the_extension_method(&class, &name)
+                                .map(|(s, mn, mx)| (s, mn, mx, false))
+                        })
+                        .is_some()
                         || crate::classes::the_base_object_has_the_method(&name)
                 };
                 // Every class has an initialiser, and it is a method of the
@@ -23373,13 +23439,17 @@ impl<'a> Runtime<'a> {
             // message at all, so the directive is accepted and changes
             // nothing; the word is read the way the other switches of the
             // directives are read, and a word that is not one is refused.
-            "warncontinuableexception" => match the_boolean_of_a_directive(argument) {
-                Some(_) => Ok("this runtime shows no warning of an access violation".into()),
-                None => Err(RuntimeFailure::Error(RuntimeError {
-                    message: "Parameter #1 invalid.".to_string(),
-                    line,
-                })),
-            },
+            "warncontinuableexception" => {
+                let trimmed = argument.trim();
+                let arg = trimmed.strip_prefix(',').unwrap_or(trimmed).trim();
+                match the_boolean_of_a_directive(arg) {
+                    Some(_) => Ok("this runtime shows no warning of an access violation".into()),
+                    None => Err(RuntimeFailure::Error(RuntimeError {
+                        message: "Parameter #1 invalid.".to_string(),
+                        line,
+                    })),
+                }
+            }
             "requires" => self.the_requires(argument, line),
             // The directives that the v2 accepts and that change
             // something that the tree does not have: the level of the
@@ -24676,6 +24746,23 @@ impl<'a> Runtime<'a> {
                 extra: name.to_string(),
             },
         )
+    }
+
+    /// Whether omitting argument `index` (zero-based) on `builtin` violates arity.
+    fn builtin_omitted_arg_is_missing(
+        &self,
+        builtin: &crate::builtins::Builtin,
+        index: usize,
+    ) -> bool {
+        if index >= builtin.min as usize {
+            return false;
+        }
+        let allow_optional_leading = self.dialect.a_required_parameter_may_follow_an_optional_one()
+            && matches!(
+                builtin.name.to_ascii_lowercase().as_str(),
+                "imagesearch" | "pixelsearch" | "menuselect"
+            );
+        !(allow_optional_leading && index < 2)
     }
 
     /// The value of a variable that has to be there.
@@ -26224,7 +26311,7 @@ impl<'a> Runtime<'a> {
             if !matches!(argument, Node::Empty { .. }) {
                 continue;
             }
-            if index < builtin.min as usize {
+            if self.builtin_omitted_arg_is_missing(builtin, index) {
                 return Err(self.the_missing_parameter("", line));
             }
         }
@@ -31323,7 +31410,7 @@ impl<'a> Runtime<'a> {
                 if !matches!(value, Value::Unset) {
                     continue;
                 }
-                if index < builtin.min as usize {
+                if self.builtin_omitted_arg_is_missing(builtin, index) {
                     return Err(self.the_missing_parameter("", line));
                 }
             }
@@ -37398,6 +37485,7 @@ impl<'a> Runtime<'a> {
             let _ = self.desktop().menu_set_default(id, "&Open");
             let _ = self.desktop().the_menu_of_the_tray_of_the_script(id);
         }
+        self.remember_a_menu(&menu);
         self.tray_menu = Some(menu.clone());
         menu
     }
@@ -37412,6 +37500,22 @@ impl<'a> Runtime<'a> {
         });
         if !already {
             self.guis.push(object.clone());
+        }
+    }
+
+    /// Tracked menu objects created by the script (`Menu()`, `MenuBar()`, `A_TrayMenu`).
+    pub fn the_menus(&self) -> &[Value] {
+        &self.menus
+    }
+
+    /// Remember a menu of the script so `MenuFromHandle` can recover it.
+    pub fn remember_a_menu(&mut self, object: &Value) {
+        let already = self.menus.iter().any(|held| match (held, object) {
+            (Value::Object(first), Value::Object(second)) => SharedCell::ptr_eq(first, second),
+            _ => false,
+        });
+        if !already {
+            self.menus.push(object.clone());
         }
     }
 }

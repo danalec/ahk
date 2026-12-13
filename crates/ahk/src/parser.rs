@@ -4664,7 +4664,7 @@ impl Parser {
                 let allow_optional_leading = self
                     .dialect
                     .a_required_parameter_may_follow_an_optional_one()
-                    && matches!(wanted.as_str(), "imagesearch" | "pixelsearch");
+                    && matches!(wanted.as_str(), "imagesearch" | "pixelsearch" | "menuselect");
                 if call.blanks.iter().any(|(start, _)| {
                     *start < function.min as usize && !(allow_optional_leading && *start < 2)
                 }) {

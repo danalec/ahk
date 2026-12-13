@@ -21,11 +21,12 @@ use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::classes::buffer;
 use crate::classes::object_with;
 use crate::runtime::{Detail, Runtime, RuntimeError, RuntimeFailure, SharedCell, TypeName, Value};
 
-/// The key the bytes of the clipboard live under in the object.
-const STATE: &str = "clipboard state";
+/// The key the bytes of the clipboard live under in the object (shared with `Buffer`).
+const STATE: &str = buffer::STATE;
 
 /// The name of the constructor of the class, the way v2 spells it.
 const CONSTRUCTOR: &str = "ClipboardAll.Prototype.__New";
@@ -130,7 +131,10 @@ pub(crate) fn construct(
                 })?;
             return Ok(object_with("clipboardall", vec![(STATE, stored(&bytes))]));
         }
-        Value::Object(object) if object.borrow().class.eq_ignore_ascii_case("buffer") => {
+        Value::Object(object)
+            if object.borrow().class.eq_ignore_ascii_case("buffer")
+                || object.borrow().class.eq_ignore_ascii_case("clipboardall") =>
+        {
             // A buffer carries the bytes: the ClipboardAll copies them,
             // the way the v2 does. Measured on the binary of v2.0.33 `ClipboardAll(buf)` answers a ClipboardAll whose
             // Size is the size of the buffer, and `ClipboardAll(buf, n)`
@@ -197,37 +201,14 @@ pub(crate) fn property(
         // The `Ptr` is the address of the data of the capture, the way the
         // `Ptr` of a buffer is the address of its storage. Measured on the
         // binary of v2.0.19: `ClipboardAll().Ptr` answers an Integer.
-        "ptr" => Some(match the_ptr_of(this) {
-            Some(address) => Ok(Value::Int(address)),
-            None => Err(RuntimeFailure::Error(RuntimeError {
-                message: "the clipboard data is not there.".to_string(),
-                line,
-            })),
-        }),
+        "ptr" => Some(buffer::ptr_of(this, line).map(Value::Int)),
         _ => None,
     }
 }
 
-/// The address of the data of a `ClipboardAll`.
-///
-/// The bytes live in the state the runtime keeps, so the address is the
-/// one of that storage, a real number, the way the buffer answers its own.
-fn the_ptr_of(this: &Value) -> Option<i64> {
-    let Value::Object(object) = this else {
-        return None;
-    };
-    let object = object.borrow();
-    let state = object.properties.get(STATE)?;
-    let Value::Object(state_obj) = &state.value else {
-        return None;
-    };
-    Some(SharedCell::as_ptr(state_obj) as usize as i64)
-}
-
-/// The bytes of the capture, stored as a list of the bytes.
+/// The bytes of the capture, stored as a byte cell shared with `Buffer`.
 fn stored(bytes: &[u8]) -> Value {
-    let list = Value::List(bytes.iter().map(|byte| Value::Int(*byte as i64)).collect());
-    object_with("clipboard-state", vec![("bytes", list)])
+    Value::Bytes(SharedCell::new(bytes.to_vec()))
 }
 
 /// The bytes of a `ClipboardAll`, for the restore of the clipboard.
@@ -239,17 +220,8 @@ pub(crate) fn the_bytes(this: &Value) -> Option<Vec<u8>> {
     };
     let object = object.borrow();
     let state = object.properties.get(STATE)?;
-    let Value::Object(state_obj) = &state.value else {
+    let Value::Bytes(cell) = &state.value else {
         return None;
     };
-    let state_obj = state_obj.borrow();
-    let bytes = state_obj.properties.get("bytes")?;
-    let Value::List(list) = &bytes.value else {
-        return None;
-    };
-    Some(
-        list.iter()
-            .map(|value| value.to_number().unwrap_or(0.0) as u8)
-            .collect(),
-    )
+    Some(cell.borrow().clone())
 }

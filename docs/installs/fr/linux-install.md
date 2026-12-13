@@ -11,7 +11,7 @@ Guide d'installation pas à pas de la commande `ahk` sous Linux, organisé par
 famille de distributions. Rien ici ne demande plus qu'un terminal.
 
 Chaque commande de cette page a été exécutée sur un système propre de chaque
-distribution qu'elle nomme, contre les paquets de la version 0.9.3. La liste
+distribution qu'elle nomme, contre les paquets de la version 0.9.4. La liste
 est à la fin : [où cela a été mesuré](#où-cela-a-été-mesuré).
 
 - [Ce que vous obtenez](#ce-que-vous-obtenez)
@@ -76,16 +76,16 @@ et dépliez **Assets**. Voici le fichier que votre distribution veut :
 
 | Votre distribution | `x86_64` | `aarch64` (ARM64) |
 |---|---|---|
-| Debian, Ubuntu, Linux Mint | `ahk-v0.9.3-x86_64-linux-gnu.deb` | `ahk-v0.9.3-aarch64-linux-gnu.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.3-x86_64-linux-gnu.rpm` | `ahk-v0.9.3-aarch64-linux-gnu.rpm` |
+| Debian, Ubuntu, Linux Mint | `ahk-v0.9.4-x86_64-linux-gnu.deb` | `ahk-v0.9.4-aarch64-linux-gnu.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.4-x86_64-linux-gnu.rpm` | `ahk-v0.9.4-aarch64-linux-gnu.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | aucun : voir [la section Arch](#arch-linux-manjaro-et-endeavouros--le-dépôt-aur) | aucun : voir [la section Arch](#arch-linux-manjaro-et-endeavouros--le-dépôt-aur) |
-| toute autre distribution | `ahk-v0.9.3-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.3-aarch64-linux-gnu.tar.gz` |
+| toute autre distribution | `ahk-v0.9.4-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.4-aarch64-linux-gnu.tar.gz` |
 
 À côté de chaque fichier il y en a un second dont le nom finit en `.sha256` :
 la somme de contrôle du premier, qui est la façon de vérifier qu'un
 téléchargement est complet.
 
-`0.9.3` est la version de la publication sur laquelle cette page a été écrite.
+`0.9.4` est la version de la publication sur laquelle cette page a été écrite.
 Sur une publication plus récente, les noms portent le numéro plus récent, et
 les commandes ci-dessous sont les mêmes avec lui.
 
@@ -98,8 +98,8 @@ Linux Mint a une section à lui juste après celle-ci.
    version, ou depuis le terminal :
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found` signifie que la machine n'a pas de `wget` :
@@ -109,17 +109,17 @@ Linux Mint a une section à lui juste après celle-ci.
 2. **Vérifiez le téléchargement.** Dans le dossier des deux fichiers :
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
-   La réponse doit être `ahk-v0.9.3-x86_64-linux-gnu.deb: OK`. Toute autre
+   La réponse doit être `ahk-v0.9.4-x86_64-linux-gnu.deb: OK`. Toute autre
    réponse signifie que le fichier n'est pas celui qui a été publié :
    téléchargez-le à nouveau.
 
 3. **Installez-le :**
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    `sudo` demande votre mot de passe. Le `./` devant le nom est ce qui dit à
@@ -149,8 +149,8 @@ est celui qui a `x86_64` dans son nom.
    Dépliez **Assets**, et cliquez sur ces deux noms, l'un après l'autre :
 
    ```
-   ahk-v0.9.3-x86_64-linux-gnu.deb
-   ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.4-x86_64-linux-gnu.deb
+   ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    Chaque clic enregistre un fichier. Les deux vont dans votre dossier de
@@ -174,18 +174,18 @@ est celui qui a `x86_64` dans son nom.
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    La première ligne liste les deux fichiers. La seconde doit répondre
-   `ahk-v0.9.3-x86_64-linux-gnu.deb: OK` ; toute autre réponse signifie que
+   `ahk-v0.9.4-x86_64-linux-gnu.deb: OK` ; toute autre réponse signifie que
    le téléchargement n'a pas abouti, et cliquer à nouveau sur le fichier dans
    la page le corrige.
 
 5. **Installez le paquet** :
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    Le mot de passe que `sudo` demande est celui avec lequel vous vous
@@ -239,22 +239,22 @@ et AlmaLinux, et de CentOS Stream.
 1. **Téléchargez le paquet et sa somme de contrôle** :
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **Vérifiez le téléchargement** :
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   La réponse doit être `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`.
+   La réponse doit être `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`.
 
 3. **Installez-le** :
 
    ```sh
-   sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` demande votre mot de passe, et `dnf` demande s'il faut continuer :
@@ -277,22 +277,22 @@ ce que celui-ci recommande est ce qui dessine les fenêtres d'un script.
 1. **Téléchargez le paquet et sa somme de contrôle** :
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **Vérifiez le téléchargement** :
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   La réponse doit être `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`.
+   La réponse doit être `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`.
 
 3. **Installez-le** :
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` demande votre mot de passe, et `zypper` montre un résumé -- le
@@ -349,21 +349,21 @@ façon : le README la dit.
 1. **Téléchargez l'archive et sa somme de contrôle** :
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **Vérifiez le téléchargement** :
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **Décompressez-la, et liez la commande** :
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.3-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.4-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -432,7 +432,7 @@ Avec l'archive portable, désinstaller c'est supprimer le dossier
 
 ## Quand quelque chose ne va pas
 
-**`E: Unable to locate package ./ahk-v0.9.3-...`**, ou apt ne trouve pas le
+**`E: Unable to locate package ./ahk-v0.9.4-...`**, ou apt ne trouve pas le
 paquet. Le `./` manque devant le nom du fichier, ou le terminal n'est pas dans
 le dossier du téléchargement (`cd ~/Downloads`, si le fichier vient du
 navigateur).
@@ -464,7 +464,7 @@ paquets de Python et GTK :
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 Sur openSUSE la commande est l'installation à nouveau : avec `--recommends`
@@ -512,7 +512,7 @@ section du Mint sont ceux de son bureau, qu'un conteneur n'a pas.
 
 Le chemin de l'Arch a été mesuré sur un conteneur propre d'Arch, contre le
 paquet publié dans l'AUR : `git clone` de la page du paquet, `makepkg -si`, et
-l'installation a répondu `ahk 0.9.3-1`, les deux assistants ont été trouvés à
+l'installation a répondu `ahk 0.9.4-1`, les deux assistants ont été trouvés à
 côté du binaire sous `/usr/lib/ahk`, et le binaire a tourné. Les commandes sont
 celles du [wiki de l'AUR](https://wiki.archlinux.org/title/Arch_User_Repository).
 L'assistant de l'AUR (`yay -S ahk`) n'a pas été exécuté ici, et les paquets

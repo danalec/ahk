@@ -10,9 +10,11 @@ use ahk::desktop::{Clipboard, Com, ComObject, ComValue, ControlAnswer, ControlEd
 
 use super::machine;
 use super::state::TheState;
-use windows_sys::Win32::Foundation::LPARAM;
+use windows_sys::Win32::Foundation::{LPARAM, POINT, RECT};
+use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    IsWindow, SW_HIDE, SW_SHOWNA, SendMessageW, ShowWindow,
+    FlashWindow, GetClientRect, GetWindowRect, IsWindow, SW_HIDE, SW_SHOWNA, SendMessageW,
+    ShowWindow,
 };
 
 /// The desktop of a Windows machine.
@@ -728,6 +730,42 @@ impl WindowsRead for WindowsDesktop {
     ) -> Result<Option<WindowGeometry>, String> {
         super::toplevel::window_geometry(&self.state, title, mode)
     }
+    fn gui_window_geometry(
+        &mut self,
+        handle: u64,
+        client: bool,
+    ) -> Result<Option<WindowGeometry>, String> {
+        let hwnd = handle as windows_sys::Win32::Foundation::HWND;
+        if hwnd.is_null() || unsafe { IsWindow(hwnd) } == 0 {
+            return Ok(None);
+        }
+        unsafe {
+            if client {
+                let mut rc: RECT = std::mem::zeroed();
+                let mut pt = POINT { x: 0, y: 0 };
+                if GetClientRect(hwnd, &mut rc) == 0 || ClientToScreen(hwnd, &mut pt) == 0 {
+                    return Ok(None);
+                }
+                Ok(Some(WindowGeometry {
+                    x: pt.x as i64,
+                    y: pt.y as i64,
+                    width: (rc.right - rc.left) as i64,
+                    height: (rc.bottom - rc.top) as i64,
+                }))
+            } else {
+                let mut rc: RECT = std::mem::zeroed();
+                if GetWindowRect(hwnd, &mut rc) == 0 {
+                    return Ok(None);
+                }
+                Ok(Some(WindowGeometry {
+                    x: rc.left as i64,
+                    y: rc.top as i64,
+                    width: (rc.right - rc.left) as i64,
+                    height: (rc.bottom - rc.top) as i64,
+                }))
+            }
+        }
+    }
     fn window_min_max(&mut self, title: &str, mode: TitleMatch) -> Result<Option<i64>, String> {
         super::toplevel::window_min_max(&self.state, title, mode)
     }
@@ -857,6 +895,15 @@ impl WindowsRead for WindowsDesktop {
         let Some(window) = self.the_v2_window() else {
             return Err("there is no window of the script".to_string());
         };
+        if let Ok(hwnd) = classnn.trim().parse::<i64>()
+            && hwnd != 0
+        {
+            for (index, control) in window.controls.iter().enumerate() {
+                if super::gui::the_handle_of(control) == hwnd {
+                    return Ok(index as i64 + 1);
+                }
+            }
+        }
         for (index, _control) in window.controls.iter().enumerate() {
             let number = super::gui::the_classnn_of(window, index as u64 + 1);
             if number.eq_ignore_ascii_case(classnn) {
@@ -1884,6 +1931,15 @@ impl WindowsChange for WindowsDesktop {
             height.map(|height| height - frame_height),
         )
     }
+    fn gui_flash(&mut self, handle: u64, blink: bool) -> Result<(), String> {
+        let hwnd = handle as windows_sys::Win32::Foundation::HWND;
+        if !hwnd.is_null() && unsafe { IsWindow(hwnd) } != 0 {
+            unsafe {
+                FlashWindow(hwnd, if blink { 1 } else { 0 });
+            }
+        }
+        Ok(())
+    }
     // The nine are the ones of the trait: the place, the size, the hiding,
     // the mode and the centering of one `Show` of a window.
     #[allow(clippy::too_many_arguments)]
@@ -2056,6 +2112,14 @@ impl WindowsChange for WindowsDesktop {
         super::gui::the_list_of_a_combo_is_shown(control, show)
     }
     fn gui_list_add(&mut self, number: u64, cells: &[String]) -> Result<i64, String> {
+        self.gui_list_add_with_options(number, "", cells)
+    }
+    fn gui_list_add_with_options(
+        &mut self,
+        number: u64,
+        options: &str,
+        cells: &[String],
+    ) -> Result<i64, String> {
         let Some(window) = self.the_v2_window() else {
             return Err("there is no window of the script".to_string());
         };
@@ -2063,11 +2127,20 @@ impl WindowsChange for WindowsDesktop {
             return Err(format!("there is no control with the number {number}"));
         };
         if control.class.eq_ignore_ascii_case("SysListView32") {
-            return super::listview::add(control, "", cells);
+            return super::listview::add(control, options, cells);
         }
         super::gui::the_item_of_a_list_is_added(control, cells)
     }
     fn gui_list_modify(&mut self, number: u64, row: i64, cells: &[String]) -> Result<i64, String> {
+        self.gui_list_modify_with_options(number, row, "", cells)
+    }
+    fn gui_list_modify_with_options(
+        &mut self,
+        number: u64,
+        row: i64,
+        options: &str,
+        cells: &[String],
+    ) -> Result<i64, String> {
         let Some(window) = self.the_v2_window() else {
             return Err("there is no window of the script".to_string());
         };
@@ -2075,7 +2148,7 @@ impl WindowsChange for WindowsDesktop {
             return Err(format!("there is no control with the number {number}"));
         };
         if control.class.eq_ignore_ascii_case("SysListView32") {
-            let ok = super::listview::modify(control, row, "", cells);
+            let ok = super::listview::modify(control, row, options, cells);
             return Ok(if ok { row.max(1) } else { 0 });
         }
         super::gui::the_item_of_a_list_is_written(control, row, cells)
@@ -4333,14 +4406,14 @@ impl Screen for WindowsDesktop {
         }
     }
 
-    fn gui_paste(&mut self, number: u64, _text: &str) -> Result<(), String> {
+    fn gui_paste(&mut self, number: u64, text: &str) -> Result<(), String> {
         let Some(window) = self.the_v2_window() else {
             return Err("there is no window of the script".to_string());
         };
         let Some(control) = super::gui::the_control(window, number) else {
             return Err(format!("there is no control with the number {number}"));
         };
-        super::gui::the_text_is_pasted(control);
+        super::gui::the_text_is_inserted(control, text);
         Ok(())
     }
 
@@ -4352,7 +4425,7 @@ impl Screen for WindowsDesktop {
         for index in 0..window.controls.len() {
             names.push(super::gui::the_classnn_of(window, index as u64 + 1));
         }
-        Ok(names.join(","))
+        Ok(names.join("\n"))
     }
 
     fn gui_all_text(&mut self) -> Result<String, String> {

@@ -33,12 +33,12 @@ Eşleşen ZIP dosyasını (ve `.sha256` sağlama toplamını)
 
 | Windows'unuz | Sürüm arşivi | Notlar |
 |---|---|---|
-| Windows 10 / 11 (64 bit x86_64) | `ahk-v0.9.3-x86_64-windows.zip` | C çalışma zamanını statik olarak bağlar; VC++ Yeniden Dağıtılabilir paketi olmadan temiz bir Windows 10/11'de çalışır |
-| ARM üzerinde Windows 11 (Snapdragon / ARM64) | `ahk-v0.9.3-aarch64-windows.zip` | Statik CRT'li yerel ARM64 ikili dosya; bir ARM64 trambolini eklenene kadar `DllCall` reddedilir |
-| 32 bit Windows (XP SP3'ten 32 bit Windows 10'a kadar) | `ahk-v0.9.3-i686-windows-xp.zip` | XP SP3 içe aktarma tabanı için derlendi; her 32 bit veya 64 bit Windows'ta çalışır |
-| Windows XP x64 SP2 | `ahk-v0.9.3-x86_64-windows-xp.zip` | XP x64 SP2 içe aktarma tabanı için derlendi (bkz. [windows-legacy.md](../../windows-legacy.md)) |
+| Windows 10 / 11 (64 bit x86_64) | `ahk-v0.9.4-x86_64-windows.zip` | C çalışma zamanını statik olarak bağlar; VC++ Yeniden Dağıtılabilir paketi olmadan temiz bir Windows 10/11'de çalışır |
+| ARM üzerinde Windows 11 (Snapdragon / ARM64) | `ahk-v0.9.4-aarch64-windows.zip` | Statik CRT'li yerel ARM64 ikili dosya; bir ARM64 trambolini eklenene kadar `DllCall` reddedilir |
+| 32 bit Windows (XP SP3'ten 32 bit Windows 10'a kadar) | `ahk-v0.9.4-i686-windows-xp.zip` | XP SP3 içe aktarma tabanı için derlendi; her 32 bit veya 64 bit Windows'ta çalışır |
+| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | XP x64 SP2 içe aktarma tabanı için derlendi (bkz. [windows-legacy.md](../../windows-legacy.md)) |
 
-`0.9.3`, bu sayfanın yazıldığı sürümün numarasıdır; sonraki sürümlerde bunu
+`0.9.4`, bu sayfanın yazıldığı sürümün numarasıdır; sonraki sürümlerde bunu
 daha yeni sürüm numarasıyla değiştirin.
 
 ---
@@ -77,7 +77,7 @@ Kaldırmak için: `scoop uninstall ahk`.
    PowerShell ile (x64 örneği):
 
    ```powershell
-   $ver = "0.9.3"
+   $ver = "0.9.4"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -99,7 +99,7 @@ Kaldırmak için: `scoop uninstall ahk`.
    ```
 
    Çalıştırılabilir dosya, açılan alt klasörün içindedir (örneğin
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.3-x86_64-windows\ahk.exe`). `ahk.exe`,
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`). `ahk.exe`,
    `README.md` ve `LICENSE` dosyalarını doğrudan `$dest` içine taşıyabilirsiniz.
 
 4. **`$dest` dizinini kullanıcı `PATH` değerinize ekleyin** (ardından yeni bir

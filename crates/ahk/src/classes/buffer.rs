@@ -260,7 +260,7 @@ pub(crate) fn try_ptr_or_size(this: &Value, name: &str) -> Option<i64> {
     };
     let cell = {
         let borrowed = object.borrow();
-        if borrowed.class != "buffer" {
+        if borrowed.class != "buffer" && borrowed.class != "clipboardall" {
             return None;
         }
         match borrowed.value_of(STATE) {

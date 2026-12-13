@@ -672,6 +672,7 @@ pub(crate) fn construct(
             })?;
             super::object_set_slot(&menu, "menu id", Value::Int(id as i64));
         }
+        rt.remember_a_menu(&menu);
         return Ok(menu);
     }
     // A Gui keeps the script alive after its statements end, the way the
@@ -1035,7 +1036,11 @@ pub(crate) fn call(
             // `Add(Options, Col1, Col2, ...)`: the options come first.
             "add" => rt
                 .desktop()
-                .gui_list_add(number, words.get(1..).unwrap_or(&[]))
+                .gui_list_add_with_options(
+                    number,
+                    words.first().map(String::as_str).unwrap_or(""),
+                    words.get(1..).unwrap_or(&[]),
+                )
                 .map(Value::Int),
             "getcount" => {
                 let mode = words.first().map(|w| w.to_lowercase()).unwrap_or_default();
@@ -1142,7 +1147,12 @@ pub(crate) fn call(
             "modify" => {
                 let row = words.first().and_then(|w| w.parse().ok()).unwrap_or(0);
                 rt.desktop()
-                    .gui_list_modify(number, row, words.get(2..).unwrap_or(&[]))
+                    .gui_list_modify_with_options(
+                        number,
+                        row,
+                        words.get(1).map(String::as_str).unwrap_or(""),
+                        words.get(2..).unwrap_or(&[]),
+                    )
                     .map(Value::Int)
             }
             "getnext" => {
@@ -1181,11 +1191,12 @@ pub(crate) fn call(
                     {
                         return Some(outcome);
                     }
-                return Some(Err(refused(
+                return Some(Err(refused_in_dialect(
                     class,
                     method,
                     line,
                     rt.desktop().carries_the_gui(),
+                    rt.dialect().the_struct_keyword_is_known(),
                 )?));
             }
         };
@@ -1264,11 +1275,12 @@ pub(crate) fn call(
                     {
                         return Some(outcome);
                     }
-                return Some(Err(refused(
+                return Some(Err(refused_in_dialect(
                     class,
                     method,
                     line,
                     rt.desktop().carries_the_gui(),
+                    rt.dialect().the_struct_keyword_is_known(),
                 )?));
             }
         };
@@ -1334,7 +1346,13 @@ pub(crate) fn call(
         && let Some(outcome) = the_control_method(class, method, this, arguments, rt, line) {
             return Some(outcome);
         }
-    Some(Err(refused(class, method, line, rt.desktop().carries_the_gui())?))
+    Some(Err(refused_in_dialect(
+        class,
+        method,
+        line,
+        rt.desktop().carries_the_gui(),
+        rt.dialect().the_struct_keyword_is_known(),
+    )?))
 }
 
 /// The number that names the menu of a `Menu` object.
@@ -1789,7 +1807,7 @@ fn the_window_of_a_control_is_used(
 /// the `Gui.Control` of the v2.
 fn the_type_of_a_kind(kind: &str) -> String {
     match kind.to_lowercase().as_str() {
-        "dropdownlist" => "DDL".to_string(),
+        "ddl" | "dropdownlist" => "DDL".to_string(),
         "pic" | "picture" => "Pic".to_string(),
         "tab" | "tab2" | "tab3" => "Tab".to_string(),
         "checkbox" => "CheckBox".to_string(),
@@ -2160,7 +2178,7 @@ fn the_control_method(
                 rt.desktop()
                     .gui_control_on_message(&control, message, &callback, on)
                     .map_err(fail)?;
-                Ok(Value::Int(0))
+                Ok(Value::Text("".into()))
             })();
             Some(outcome)
         }
@@ -2319,6 +2337,31 @@ fn gui_of_control(rt: &Runtime, control: &Value) -> Option<Value> {
         .map(|(_, g, _)| g.clone())
 }
 
+/// Format the third parameter of `Gui.Add` / second of `Gui.Add*` (converting
+/// Array item lists for list/tab controls into `|`-delimited strings).
+fn the_text_of_add_control(kind: &str, value: Option<&Value>) -> String {
+    let Some(val) = value else {
+        return String::new();
+    };
+    if matches!(val, Value::Object(o) if o.borrow().class == "array") {
+        let lower = kind.to_ascii_lowercase();
+        if matches!(
+            lower.as_str(),
+            "listbox" | "ddl" | "dropdownlist" | "combobox" | "tab" | "tab2" | "tab3"
+        ) {
+            return crate::classes::array::the_items(val)
+                .iter()
+                .map(|v| v.to_text())
+                .collect::<Vec<_>>()
+                .join("|");
+        }
+        if lower == "listview" {
+            return String::new();
+        }
+    }
+    val.to_text()
+}
+
 /// The methods of the `Gui` that a desktop which makes windows carries.
 ///
 /// `None` means the method is not one of them: the caller keeps the
@@ -2360,13 +2403,13 @@ fn the_gui_method(
             // `Add(ControlType, Options, Text)`.
             let kind = arguments.first().map(|v| v.to_text()).unwrap_or_default();
             let options = arguments.get(1).map(|v| v.to_text()).unwrap_or_default();
-            let text = arguments.get(2).map(|v| v.to_text()).unwrap_or_default();
+            let text = the_text_of_add_control(&kind, arguments.get(2));
             (kind, options, text)
         } else {
             // `AddText(Options, Text)`.
             let (kind, _) = the_kind_of_an_add(&lower).unwrap();
             let options = arguments.first().map(|v| v.to_text()).unwrap_or_default();
-            let text = arguments.get(1).map(|v| v.to_text()).unwrap_or_default();
+            let text = the_text_of_add_control(kind, arguments.get(1));
             (kind.to_string(), options, text)
         };
         let outcome = (|| -> Result<Value, RuntimeFailure> {
@@ -2567,10 +2610,9 @@ fn the_gui_method(
                     }
                 }
                 let handle = the_window_is_used(this, rt, line)?;
-                let title = format!("ahk_id {handle}");
                 let geom = rt
                     .desktop()
-                    .window_geometry(&title, crate::desktop::TitleMatch::Starts)
+                    .gui_window_geometry(handle, lower == "getclientpos")
                     .map_err(fail)?
                     .ok_or_else(|| fail("Target window not found.".to_string()))?;
                 for (index, val) in [geom.x, geom.y, geom.width, geom.height].iter().enumerate() {
@@ -2581,6 +2623,32 @@ fn the_gui_method(
                 Ok(Value::Text("".into()))
             })();
             Some(outcome)
+        }
+        "flash" => {
+            let outcome = (|| -> Result<Value, RuntimeFailure> {
+                let handle = the_window_is_used(this, rt, line)?;
+                let blink = arguments
+                    .first()
+                    .filter(|v| !matches!(v, Value::Unset))
+                    .map(|v| rt.the_value_is_true(v))
+                    .unwrap_or(true);
+                rt.desktop().gui_flash(handle, blink).map_err(fail)?;
+                Ok(Value::Text("".into()))
+            })();
+            Some(outcome)
+        }
+        "__enum" => {
+            let pairs = controls_of_gui(rt, this)
+                .into_iter()
+                .map(|ctrl| {
+                    let hwnd = super::object_get_slot(&ctrl, "hwnd").unwrap_or(Value::Int(0));
+                    (hwnd, ctrl)
+                })
+                .collect();
+            Some(Ok(crate::classes::enumerator::make(
+                pairs,
+                crate::classes::enumerator::Alone::TheValue,
+            )))
         }
         "destroy" => {
             let outcome = (|| -> Result<Value, RuntimeFailure> {
@@ -2678,7 +2746,7 @@ fn the_gui_method(
                 rt.desktop()
                     .gui_on_message(handle, message, &callback, on)
                     .map_err(fail)?;
-                Ok(Value::Int(0))
+                Ok(Value::Text("".into()))
             })();
             Some(outcome)
         }
@@ -2711,7 +2779,13 @@ pub(crate) fn item(
     line: u32,
 ) -> Option<Result<Value, RuntimeFailure>> {
     if !rt.desktop().carries_the_gui() {
-        return Some(Err(refused("gui", "__item", line, false)?));
+        return Some(Err(refused_in_dialect(
+            "gui",
+            "__item",
+            line,
+            false,
+            rt.dialect().the_struct_keyword_is_known(),
+        )?));
     }
     let strip_ampersand = |s: &str| -> String {
         let mut out = String::with_capacity(s.len());
@@ -2905,7 +2979,13 @@ pub(crate) fn property(
                 _ => {}
             }
         }
-    Some(Err(refused(class, name, line, rt.desktop().carries_the_gui())?))
+    Some(Err(refused_in_dialect(
+        class,
+        name,
+        line,
+        rt.desktop().carries_the_gui(),
+        rt.dialect().the_struct_keyword_is_known(),
+    )?))
 }
 
 /// A property of a control that a desktop which makes windows carries.
@@ -3093,7 +3173,13 @@ pub(crate) fn set_property(
     if let Some(outcome) = the_control_set_property(class, name, this, &value, rt, line) {
         return Some(outcome);
     }
-    Some(Err(refused(class, name, line, rt.desktop().carries_the_gui())?))
+    Some(Err(refused_in_dialect(
+        class,
+        name,
+        line,
+        rt.desktop().carries_the_gui(),
+        rt.dialect().the_struct_keyword_is_known(),
+    )?))
 }
 
 /// A property of a control that is written, on a desktop that makes
@@ -3195,14 +3281,18 @@ fn the_control_set_property(
 /// The reason is the one of the host: a desktop that does not make
 /// windows says that it does not make one, and a desktop that makes them
 /// says that the tree does not carry that part of the window yet.
-fn refused(
+fn refused_in_dialect(
     class: &str,
     name: &str,
     line: u32,
     carries_the_gui: bool,
+    v2_1: bool,
 ) -> Option<RuntimeFailure> {
     let class = class.to_lowercase();
     let lower = name.to_lowercase();
+    if !v2_1 && matches!(lower.as_str(), "onmessage" | "setcue" | "fonthandle") {
+        return None;
+    }
     let what = if let Some(entry) = CLASSES.iter().find(|entry| entry.class == class) {
         entry
             .surface
@@ -3234,6 +3324,16 @@ fn refused(
         message: format!("{} cannot {what}: {reason}.", spelled),
         line,
     }))
+}
+
+#[cfg(test)]
+fn refused(
+    class: &str,
+    name: &str,
+    line: u32,
+    carries_the_gui: bool,
+) -> Option<RuntimeFailure> {
+    refused_in_dialect(class, name, line, carries_the_gui, true)
 }
 
 #[cfg(test)]

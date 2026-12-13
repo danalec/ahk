@@ -34,11 +34,11 @@ Scaricare l'archivio corrispondente (e il suo checksum `.sha256`) dalla
 
 | Il tuo Mac | Archivio della release | macOS minimo |
 |---|---|---|
-| Qualsiasi Mac (Apple Silicon o Intel) | `ahk-v0.9.3-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
-| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.3-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
-| Intel (`x86_64`) | `ahk-v0.9.3-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
+| Qualsiasi Mac (Apple Silicon o Intel) | `ahk-v0.9.4-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
+| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.4-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
+| Intel (`x86_64`) | `ahk-v0.9.4-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
 
-`0.9.3` è la versione della release contro cui questa pagina è stata scritta;
+`0.9.4` è la versione della release contro cui questa pagina è stata scritta;
 sostituirla con il numero di versione più recente nelle release successive.
 
 ---
@@ -60,7 +60,7 @@ Per disinstallare: `brew uninstall ahk`.
    nativamente sia sui Mac Apple Silicon sia su quelli Intel):
 
    ```sh
-   VER=0.9.3
+   VER=0.9.4
    FILE="ahk-v${VER}-universal2-macos.tar.gz"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}.sha256"

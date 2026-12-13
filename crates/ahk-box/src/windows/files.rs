@@ -380,6 +380,24 @@ impl Files for TheFiles {
         super::trash::empty_the_trash()
     }
 
+    fn recycle(&mut self, pattern: &str) -> Result<(), String> {
+        if pattern.contains('*') || pattern.contains('?') {
+            let matches = self.list_files("", pattern, "FD")?;
+            for entry in matches {
+                super::trash::recycle(&entry)?;
+            }
+            return Ok(());
+        }
+        if !Path::new(pattern).exists() {
+            return Err("Failed".to_string());
+        }
+        super::trash::recycle(pattern)
+    }
+
+    fn empty_trash(&mut self, _drive: Option<&str>) -> Result<(), String> {
+        super::trash::empty_the_trash()
+    }
+
     fn set_file_attributes(&mut self, path: &str, attributes: &[String]) -> Result<String, String> {
         use windows_sys::Win32::Storage::FileSystem::{
             FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_NORMAL,
@@ -1757,5 +1775,15 @@ mod tests {
         let raw = fs::read(&path).expect("read appended file");
         assert_eq!(raw, b"\xEF\xBB\xBFline1\nline2\n");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn recycle_missing_plain_path_returns_failed_and_empty_wildcard_succeeds() {
+        let mut files = TheFiles::new();
+        let miss = files.recycle(r"C:\Windows\Temp\definitely_missing_ahk_recycle_xyz_99.txt");
+        assert_eq!(miss.err().as_deref(), Some("Failed"));
+        assert!(files
+            .recycle(r"C:\Windows\Temp\definitely_missing_ahk_recycle_xyz_*.txt")
+            .is_ok());
     }
 }

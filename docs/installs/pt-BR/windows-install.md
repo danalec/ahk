@@ -33,12 +33,12 @@ Baixe o ZIP correspondente (e o checksum `.sha256` dele) do
 
 | Seu Windows | Arquivo da versão | Observações |
 |---|---|---|
-| Windows 10 / 11 (x86_64 de 64 bits) | `ahk-v0.9.3-x86_64-windows.zip` | Liga estaticamente o runtime do C; roda em um Windows 10/11 limpo sem o VC++ Redistributable |
-| Windows 11 em ARM (Snapdragon / ARM64) | `ahk-v0.9.3-aarch64-windows.zip` | Binário ARM64 nativo com CRT estático; `DllCall` é recusado até que um trampoline ARM64 seja adicionado |
-| Windows de 32 bits (do XP SP3 ao Windows 10 de 32 bits) | `ahk-v0.9.3-i686-windows-xp.zip` | Compilado para o piso de importações do XP SP3; roda em qualquer Windows de 32 ou 64 bits |
-| Windows XP x64 SP2 | `ahk-v0.9.3-x86_64-windows-xp.zip` | Compilado para o piso de importações do XP x64 SP2 (veja [windows-legacy.md](../../windows-legacy.md)) |
+| Windows 10 / 11 (x86_64 de 64 bits) | `ahk-v0.9.4-x86_64-windows.zip` | Liga estaticamente o runtime do C; roda em um Windows 10/11 limpo sem o VC++ Redistributable |
+| Windows 11 em ARM (Snapdragon / ARM64) | `ahk-v0.9.4-aarch64-windows.zip` | Binário ARM64 nativo com CRT estático; `DllCall` é recusado até que um trampoline ARM64 seja adicionado |
+| Windows de 32 bits (do XP SP3 ao Windows 10 de 32 bits) | `ahk-v0.9.4-i686-windows-xp.zip` | Compilado para o piso de importações do XP SP3; roda em qualquer Windows de 32 ou 64 bits |
+| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | Compilado para o piso de importações do XP x64 SP2 (veja [windows-legacy.md](../../windows-legacy.md)) |
 
-`0.9.3` é a versão em relação à qual esta página foi escrita; substitua-a
+`0.9.4` é a versão em relação à qual esta página foi escrita; substitua-a
 pelo número da versão mais nova nas versões posteriores.
 
 ---
@@ -77,7 +77,7 @@ Para desinstalar: `scoop uninstall ahk`.
    PowerShell (exemplo para x64):
 
    ```powershell
-   $ver = "0.9.3"
+   $ver = "0.9.4"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -100,7 +100,7 @@ Para desinstalar: `scoop uninstall ahk`.
    ```
 
    O executável está dentro da subpasta extraída (por exemplo,
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.3-x86_64-windows\ahk.exe`). Você pode
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`). Você pode
    mover `ahk.exe`, `README.md` e `LICENSE` diretamente para `$dest`.
 
 4. **Adicione `$dest` ao seu `PATH` de usuário** (abra um novo terminal

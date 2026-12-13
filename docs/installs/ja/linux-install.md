@@ -9,7 +9,7 @@ Language: 日本語
 
 ディストリビューションの系統ごとに整理した、`ahk` コマンドの Linux への手順ごとのインストールガイドです。ここにあることに必要なのはターミナルだけです。
 
-このページのすべてのコマンドは、挙げている各ディストリビューションのクリーンなシステム上で、リリース 0.9.3 のパッケージに対して実行しました。一覧は最後にあります: [測定環境](#測定環境)。
+このページのすべてのコマンドは、挙げている各ディストリビューションのクリーンなシステム上で、リリース 0.9.4 のパッケージに対して実行しました。一覧は最後にあります: [測定環境](#測定環境)。
 
 - [入手できるもの](#入手できるもの)
 - [ステップ 0: 実行環境の確認](#ステップ-0-実行環境の確認)
@@ -60,14 +60,14 @@ https://github.com/danalec/ahk/releases/latest
 
 | お使いのディストリビューション | `x86_64` | `aarch64` (ARM64) |
 |---|---|---|
-| Debian, Ubuntu, Linux Mint | `ahk-v0.9.3-x86_64-linux-gnu.deb` | `ahk-v0.9.3-aarch64-linux-gnu.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.3-x86_64-linux-gnu.rpm` | `ahk-v0.9.3-aarch64-linux-gnu.rpm` |
+| Debian, Ubuntu, Linux Mint | `ahk-v0.9.4-x86_64-linux-gnu.deb` | `ahk-v0.9.4-aarch64-linux-gnu.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.4-x86_64-linux-gnu.rpm` | `ahk-v0.9.4-aarch64-linux-gnu.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | なし: [Arch の節](#arch-linux-manjaro-endeavouros-aur) を参照 | なし: [Arch の節](#arch-linux-manjaro-endeavouros-aur) を参照 |
-| その他のディストリビューション | `ahk-v0.9.3-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.3-aarch64-linux-gnu.tar.gz` |
+| その他のディストリビューション | `ahk-v0.9.4-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.4-aarch64-linux-gnu.tar.gz` |
 
 各ファイルの隣には、名前が `.sha256` で終わる 2 つ目のファイルがあります。1 つ目のチェックサムで、ダウンロードが完全かどうかを確認する方法です。
 
-`0.9.3` はこのページが対象としたリリースのバージョンです。より新しいリリースでは名前がより新しい番号を持ち、下のコマンドもその番号で同じです。
+`0.9.4` はこのページが対象としたリリースのバージョンです。より新しいリリースでは名前がより新しい番号を持ち、下のコマンドもその番号で同じです。
 
 ## Debian と Ubuntu: deb パッケージ
 
@@ -76,8 +76,8 @@ https://github.com/danalec/ahk/releases/latest
 1. **パッケージとそのチェックサムをダウンロードします**。リリースのページから、またはターミナルから:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found` はマシンに `wget` がないことを意味します。`sudo apt install wget` で入ります。`curl -LO` に同じアドレスを続ければ、`curl` があるマシンで同じことができます。
@@ -85,15 +85,15 @@ https://github.com/danalec/ahk/releases/latest
 2. **ダウンロードを確認します。** 2 つのファイルがあるフォルダで:
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
-   答えは `ahk-v0.9.3-x86_64-linux-gnu.deb: OK` でなければなりません。それ以外は、公開されたものとは別のファイルであることを意味します。もう一度ダウンロードしてください。
+   答えは `ahk-v0.9.4-x86_64-linux-gnu.deb: OK` でなければなりません。それ以外は、公開されたものとは別のファイルであることを意味します。もう一度ダウンロードしてください。
 
 3. **インストールします:**
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    `sudo` がパスワードを尋ねます。名前の前の `./` が、ファイルがリポジトリではなくディスク上にあることを apt に伝えます。これがないと、apt はパッケージが見つからないと言います。次に apt は、インストールしようとしているもの — パッケージと、推奨するライブラリ — を示し、続行するか尋ねます。Enter を押してください。
@@ -113,8 +113,8 @@ Linux Mint は `x86_64` プロセッサ向けに公開されているので、Mi
    **Assets** を展開し、次の 2 つの名前を順にクリックします:
 
    ```
-   ahk-v0.9.3-x86_64-linux-gnu.deb
-   ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.4-x86_64-linux-gnu.deb
+   ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
    各クリックがファイルを保存します。どちらもダウンロードのフォルダに入ります。ブラウザで変更していなければ `/home/<your name>/Downloads` です。
@@ -133,15 +133,15 @@ Linux Mint は `x86_64` プロセッサ向けに公開されているので、Mi
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
    ```
 
-   1 行目が 2 つのファイルを一覧します。2 行目は `ahk-v0.9.3-x86_64-linux-gnu.deb: OK` と答えるはずです。それ以外はダウンロードが完了していないことを意味し、ページでもう一度ファイルをクリックすれば直ります。
+   1 行目が 2 つのファイルを一覧します。2 行目は `ahk-v0.9.4-x86_64-linux-gnu.deb: OK` と答えるはずです。それ以外はダウンロードが完了していないことを意味し、ページでもう一度ファイルをクリックすれば直ります。
 
 5. **パッケージをインストールします:**
 
    ```sh
-   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
    ```
 
    `sudo` が尋ねるパスワードはログインに使うもので、入力中は画面に何も表示されません。これは正常です。入力して Enter を押してください。次に apt は、インストールしようとしているもの — パッケージと、推奨するライブラリ — を一覧し、`Do you want to continue? [Y/n]` で終わります。Enter を押してください。
@@ -180,22 +180,22 @@ Linux Mint は `x86_64` プロセッサ向けに公開されているので、Mi
 1. **パッケージとそのチェックサムをダウンロードします:**
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **ダウンロードを確認します:**
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   答えは `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK` でなければなりません。
+   答えは `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK` でなければなりません。
 
 3. **インストールします:**
 
    ```sh
-   sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` がパスワードを尋ね、`dnf` が続行するか尋ねます。`y` を押してから Enter を押してください。
@@ -211,22 +211,22 @@ openSUSE は同じ `.rpm` を `zypper` でインストールします。3 番目
 1. **パッケージとそのチェックサムをダウンロードします:**
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **ダウンロードを確認します:**
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
    ```
 
-   答えは `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK` でなければなりません。
+   答えは `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK` でなければなりません。
 
 3. **インストールします:**
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm
    ```
 
    `sudo` がパスワードを尋ね、`zypper` が要約 — パッケージと、その中でもスクリプトのウィンドウを描く Python と GTK — を示して続行するか尋ねます。`y` を押してから Enter を押してください。
@@ -264,21 +264,21 @@ https://aur.archlinux.org/packages/ahk
 1. **アーカイブとそのチェックサムをダウンロードします:**
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **ダウンロードを確認します:**
 
    ```sh
-   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **展開し、コマンドをリンクします:**
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.3-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.4-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -334,7 +334,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 
 ## 問題が起きたとき
 
-**`E: Unable to locate package ./ahk-v0.9.3-...`**、または apt がパッケージを見つけられない。ファイル名の前に `./` がないか、ターミナルがダウンロードのフォルダにいません（ファイルがブラウザから来たなら `cd ~/Downloads`）。
+**`E: Unable to locate package ./ahk-v0.9.4-...`**、または apt がパッケージを見つけられない。ファイル名の前に `./` がないか、ターミナルがダウンロードのフォルダにいません（ファイルがブラウザから来たなら `cd ~/Downloads`）。
 
 **`package architecture (amd64) does not match system (arm64)`**、またはその逆。ファイルが別の種類のプロセッサ向けです。`uname -m` が何と答えるかを見て、その語を名前に持つファイルを取ってください。
 
@@ -347,7 +347,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 openSUSE ではコマンドは再度のインストールです。`--recommends` を付けると、リリースの Python のバージョンで名前が変わる Python と GTK のパッケージ（これを測定したときは Leap 16.1 と Tumbleweed で `python313-gobject`）と、Python が探す GTK のファイル（`typelib-1_0-Gtk-3_0`）を持ってきます。
@@ -370,4 +370,4 @@ openSUSE ではコマンドは再度のインストールです。`--recommends`
 
 Debian 13、Fedora 43、Linux Mint 22.3 では、このページのすべてのコマンドをここにあるとおりに入力しました。ダウンロード、チェックサムの確認、インストール、`dpkg -l ahk` または `rpm -q ahk`、コマンドに入力したスクリプトとファイルから実行したスクリプト、そして削除です。手順はデスクトップのないターミナルから行ったので、`ahk --surface` は答え、1 行のスクリプトは答え、ウィンドウを描くプログラムは起動しました — そしてグラフィカルセッションがないところでそうなるように、止まりました（[問題が起きたとき](#問題が起きたとき)）。どのシステムでもウィンドウ自体は描かれず、Mint の節のクリックはそのデスクトップのもので、コンテナにはありません。
 
-Arch の方法は、AUR に公開されているパッケージに対して、Arch のクリーンなコンテナで測定しました。パッケージのページの `git clone`、`makepkg -si`、そしてインストールは `ahk 0.9.3-1` と答え、2 つのヘルパーは `/usr/lib/ahk` の下のバイナリの隣にあり、バイナリは動きました。コマンドは [AUR の wiki](https://wiki.archlinux.org/title/Arch_User_Repository) のものです。AUR のヘルパー（`yay -S ahk`）はここでは実行せず、パッケージが挙げる任意のパッケージ（`python-gobject`、`gtk3`）は同じ Arch で証明しました。それらがあれば、ウィンドウを描くプログラムが起動します。
+Arch の方法は、AUR に公開されているパッケージに対して、Arch のクリーンなコンテナで測定しました。パッケージのページの `git clone`、`makepkg -si`、そしてインストールは `ahk 0.9.4-1` と答え、2 つのヘルパーは `/usr/lib/ahk` の下のバイナリの隣にあり、バイナリは動きました。コマンドは [AUR の wiki](https://wiki.archlinux.org/title/Arch_User_Repository) のものです。AUR のヘルパー（`yay -S ahk`）はここでは実行せず、パッケージが挙げる任意のパッケージ（`python-gobject`、`gtk3`）は同じ Arch で証明しました。それらがあれば、ウィンドウを描くプログラムが起動します。

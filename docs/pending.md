@@ -1,6 +1,6 @@
 # The pendencies of the tree, mapped
 
-> **Measured.** The state of the tree is release **0.9.3** on `master`,
+> **Measured.** The state of the tree is release **0.9.4** on `master`,
 > with the runner built by `cargo build --release -p ahk-cli`. The numbers
 > come from the tree itself: `ahk --surface`, `scripts/dump-desktop-gaps.py`,
 > `scripts/differential.py` (119 cases against the official v2.0.33) and

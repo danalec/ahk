@@ -157,16 +157,26 @@ pub(crate) fn construct(
         Some(Value::Text(text)) => text.to_string(),
         _ => return Err(fail("Parameter #1 of Hotkey is invalid.", line)),
     };
-    // The action of a hotkey is a function of the script. A hotkey
-    // without one is a hotkey of nothing, and v2 says so.
-    let Some(action) = arguments.get(1) else {
-        return Err(fail("Nonexistent hotkey.", line));
-    };
-    let (function, takes_name, callback) = hotkeys::action_of_callback(action, rt, line)?;
     let options = match arguments.get(2) {
-        Some(value) => value.to_text(),
-        None => String::new(),
+        Some(value) if !matches!(value, Value::Unset) => value.to_text(),
+        _ => String::new(),
     };
+    let action = match arguments.get(1) {
+        Some(Value::Unset) | None => return hotkeys::update_options(rt, &name, &options, line),
+        Some(Value::Text(text)) if text.is_empty() => {
+            return hotkeys::update_options(rt, &name, &options, line);
+        }
+        Some(value) => value,
+    };
+    if let Value::Text(word) = action
+        && matches!(word.to_ascii_lowercase().as_str(), "on" | "off" | "toggle")
+    {
+        if !options.is_empty() {
+            hotkeys::check_options(&options, line)?;
+        }
+        return hotkeys::toggle(rt, &name, word, line).map_err(|e| fail(&e.message, line));
+    }
+    let (function, takes_name, callback) = hotkeys::action_of_callback(action, rt, line)?;
     let state = State::new(&name, &function, &options);
     let object = object_with("hotkey", vec![(STATE, stored(&state))]);
     let shape = hotkeys::Shape {

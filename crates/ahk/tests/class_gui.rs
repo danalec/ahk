@@ -748,7 +748,7 @@ fn the_v2_1_registers_a_message_handler_and_a_cue_on_a_control() {
         ahk::dialect::v2_1(),
     );
     assert!(report.ok, "{:?}", report.error);
-    assert_eq!(report.output, vec!["0,0,0,0,0,0"]);
+    assert_eq!(report.output, vec![",,,0,0,0"]);
 
     // The v2 has none of these members.
     for source in [

@@ -159,6 +159,7 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 
 | Document | Scope |
 |---|---|
+| [v0.9.4-changes.md](changes/v0.9.4-changes.md) | Release 0.9.4: 100% 6-dialect audit (`2,480/2,480` symbols across `v1`, `v2`, `v2.1-alpha.40`, `h1`, `h2`, `ks`), `v2`/`v2.1` Tracks 1–5, Keysharp, and AHK_H parity fixes |
 | [v0.9.3-changes.md](changes/v0.9.3-changes.md) | Release 0.9.3: `v1.1.37.02` & `v2.1-alpha.40` parity sweeps, Quick Picto Viewer stability & perf fixes, `tapkey.ahk` hooks, and release automation |
 | [v0.9.2-changes.md](changes/v0.9.2-changes.md) | Release 0.9.2: runtime/parser/regex/platform performance waves, 67-bug 4-crate audit hardening, and `tanukijson` 0.3.1 migration in `ahk-cli` |
 | [v2.0.33-changes.md](changes/v2.0.33-changes.md) | Alignment with upstream AutoHotkey v2.0.33 |

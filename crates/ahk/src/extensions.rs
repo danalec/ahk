@@ -107,6 +107,7 @@ const THE_METHODS: &[(&str, &str, &str, i64, i64)] = &[
     ("thread", "exitcode", "ExitCode", 0, 0),
     ("thread", "exit", "Exit", 0, 1),
     ("struct", "at", "At", 1, 1),
+    ("scriptprocess", "kill", "Kill", 0, 0),
 ];
 
 /// Whether the `ks` dialect adds the member to the class.
@@ -1060,5 +1061,14 @@ pub static KS_BUILTINS: &[crate::builtins::Builtin] = &[
         variant: 0,
         parameters: &[crate::builtins::Parameter::Value],
         handler: crate::builtins::ks_request_capabilities,
+    },
+    crate::builtins::Builtin {
+        name: "EnvUpdate",
+        kind: crate::builtins::BuiltinKind::Command,
+        min: 0,
+        max: 0,
+        variant: 0,
+        parameters: &[crate::builtins::Parameter::Value],
+        handler: crate::v1::env_update,
     },
 ];

@@ -1824,7 +1824,12 @@ fn register_the_label_of_the_v1(
 }
 
 /// Turn a hotkey that is already there on or off.
-fn toggle(rt: &mut Runtime<'_>, name: &str, word: &str, line: u32) -> Result<Value, RuntimeError> {
+pub(crate) fn toggle(
+    rt: &mut Runtime<'_>,
+    name: &str,
+    word: &str,
+    line: u32,
+) -> Result<Value, RuntimeError> {
     let lowered = word.to_lowercase();
     let Some(entry) = rt
         .hotkeys()
@@ -1843,6 +1848,35 @@ fn toggle(rt: &mut Runtime<'_>, name: &str, word: &str, line: u32) -> Result<Val
         _ => !entry.enabled,
     };
     set_enabled(rt, &entry, on).map_err(|failure| as_error(failure, line))?;
+    Ok(Value::Text("".into()))
+}
+
+/// Update an already-registered hotkey when the action is omitted/empty.
+pub(crate) fn update_options(
+    rt: &mut Runtime<'_>,
+    name: &str,
+    options: &str,
+    line: u32,
+) -> Result<Value, RuntimeFailure> {
+    if !options.is_empty() {
+        check_options(options, line)?;
+    }
+    let Some(entry) = rt
+        .hotkeys()
+        .iter()
+        .find(|entry| entry.kind == Kind::Hotkey && entry.name == name)
+        .cloned()
+    else {
+        return Err(fail("Nonexistent hotkey.", line));
+    };
+    for option in options.split_whitespace() {
+        match option.to_ascii_lowercase().as_str() {
+            "on" => set_enabled(rt, &entry, true)?,
+            "off" => set_enabled(rt, &entry, false)?,
+            "toggle" => set_enabled(rt, &entry, !entry.enabled)?,
+            _ => {}
+        }
+    }
     Ok(Value::Text("".into()))
 }
 
@@ -1904,6 +1938,29 @@ pub fn hotstring(
             });
         }
     };
+    // Standard hotstring global configuration / reset subcommands in v2 & v2.1.
+    match text.to_ascii_lowercase().as_str() {
+        "endchars" => {
+            let old = rt.hotstring_end_chars.clone();
+            if let Some(new_val) = values.get(1)
+                && !matches!(new_val, Value::Unset)
+            {
+                rt.hotstring_end_chars = new_val.to_text();
+            }
+            return Ok(Value::Text(old.into()));
+        }
+        "mousereset" => {
+            let old = if rt.hotstring_mouse_reset { 1 } else { 0 };
+            if let Some(new_val) = values.get(1)
+                && !matches!(new_val, Value::Unset)
+            {
+                rt.hotstring_mouse_reset = new_val.truthy();
+            }
+            return Ok(Value::Int(old));
+        }
+        "reset" => return Ok(Value::Text("".into())),
+        _ => {}
+    }
     // v2 says which parameter is wrong first, and the name of the
     // hotstring comes before the action: measured on the binary of
     // v2.0.19, `Hotstring "btw", "b"` is "Parameter #1 of
@@ -2113,13 +2170,18 @@ pub fn hotif_window(
         2 => Condition::WindowNotActive(title),
         _ => Condition::WindowNotExist(title),
     };
+    let previous = if rt.dialect().the_struct_keyword_is_known() {
+        the_value_of_the_hotif(rt)
+    } else {
+        Value::Text("".into())
+    };
     let shared = shared_of(rt);
     // A window condition carries no object of a function: the object of the
     // condition that was in force before it does not stay with it.
     let mut shared = shared.borrow_mut();
     shared.condition = Some(condition);
     shared.condition_value = None;
-    Ok(Value::Text("".into()))
+    Ok(previous)
 }
 
 /// The `GetKeyState` command.

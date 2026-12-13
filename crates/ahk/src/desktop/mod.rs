@@ -912,6 +912,14 @@ pub trait WindowsRead {
     ) -> Result<Option<WindowGeometry>, String> {
         Err("this desktop cannot tell where a window is".to_string())
     }
+    /// Read the outer or client rectangle of a script `Gui` window (including when hidden).
+    fn gui_window_geometry(
+        &mut self,
+        handle: u64,
+        _client: bool,
+    ) -> Result<Option<WindowGeometry>, String> {
+        self.window_geometry(&alloc::format!("ahk_id {handle}"), TitleMatch::Starts)
+    }
     /// Whether a window is maximized, minimized, or neither.
     ///
     /// The answer is the number of v2: `1` for maximized, `-1` for minimized
@@ -1772,6 +1780,15 @@ pub trait WindowsChange {
     fn gui_list_add(&mut self, _number: u64, _cells: &[String]) -> Result<i64, String> {
         Err("this desktop cannot add a row to a list view".to_string())
     }
+    /// Append a row of cells with ListView row options (`Select`, `Check`, etc.).
+    fn gui_list_add_with_options(
+        &mut self,
+        number: u64,
+        _options: &str,
+        cells: &[String],
+    ) -> Result<i64, String> {
+        self.gui_list_add(number, cells)
+    }
     /// Change the cells of a row and select it; answers 1.
     fn gui_list_modify(
         &mut self,
@@ -1780,6 +1797,16 @@ pub trait WindowsChange {
         _cells: &[String],
     ) -> Result<i64, String> {
         Err("this desktop cannot change a row of a list view".to_string())
+    }
+    /// Change the cells of a row with ListView row options.
+    fn gui_list_modify_with_options(
+        &mut self,
+        number: u64,
+        row: i64,
+        _options: &str,
+        cells: &[String],
+    ) -> Result<i64, String> {
+        self.gui_list_modify(number, row, cells)
     }
     // -- the tree view ------------------------------------------------------------
     //
@@ -2660,6 +2687,13 @@ pub trait WindowsChange {
         _height: Option<i64>,
     ) -> Result<(), String> {
         Err("this desktop cannot place the window of the script".to_string())
+    }
+    /// Flash a script `Gui` window's title bar / taskbar button.
+    fn gui_flash(&mut self, _handle: u64, _blink: bool) -> Result<(), String> {
+        Err(
+            "Gui cannot flash the window: this tree does not carry that part of the window yet."
+                .to_string(),
+        )
     }
     /// Put a window above the others, or take it from there.
     ///

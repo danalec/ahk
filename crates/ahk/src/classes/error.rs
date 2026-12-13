@@ -92,7 +92,8 @@ pub(crate) fn the_class_of(message: &str) -> &'static str {
     }
     // The message of the machine is the code of the system and what it
     // says: "(2) The system cannot find the file specified."
-    if message.starts_with('(') {
+    // COM HRESULT errors begin with "(0x..." and carry class `Error`.
+    if message.starts_with('(') && !message.starts_with("(0x") {
         return "OSError";
     }
     // Measured on the binary of v2.0.19: a process of the

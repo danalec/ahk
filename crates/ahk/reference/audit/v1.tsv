@@ -187,7 +187,7 @@ PostMessage	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	aff4d5b2e712	Wave 3B-
 Process	command		machine	1	255	verified	v1:1.1.37.02	v1.rs	892a13859087	Wave 2 Track 3 verified against ahk-mcp v1
 ProgramFiles	variable		machine			verified	v1:1.1.37.02		8277a557b104	pipeline_run:1_checks
 Progress	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	5e4d3bff0bbb	Wave 3A Track 5 verified against ahk-mcp v1
-Random	command		core	0	255	verified	v1:1.1.37.02		d30fc8e56a36	pipeline_run:1_checks
+Random	command		core	0	255	verified	v1:1.1.37.02		991140e74d3b	pipeline_run:1_checks
 RegDelete	command		registry	0	255	verified	v1:1.1.37.02	v1.rs	65a7aaf38ec9	Wave 1 Track 2 verified against ahk-mcp v1
 RegExMatch	function		core	2	4	verified	v1:1.1.37.02		3047d996865c	pipeline_run:3_checks
 RegExReplace	function		core	2	6	verified	v1:1.1.37.02		923f7f696dbb	pipeline_run:3_checks
@@ -227,7 +227,7 @@ SetWorkingDir	command		script	1	255	verified	v1:1.1.37.02	v1.rs	9273e40d124a	Aud
 Shutdown	command		machine	1	255	host-only	v1:1.1.37.02	v1.rs	c2097661b705	Audit Track 3 host-only: live OS input/power/audio/process effects
 Sin	function		core	1	1	verified	v1:1.1.37.02		35328b2b074b	pipeline_run:3_checks
 Sleep	command		script	1	255	verified	v1:1.1.37.02	v1.rs	d074c4773dbb	Audit Track 1 verified
-Sort	command		core	1	255	verified	v1:1.1.37.02		3d78f51de008	pipeline_run:1_checks
+Sort	command		core	1	255	verified	v1:1.1.37.02		db5577d02a60	pipeline_run:1_checks
 SoundBeep	command		sound	0	255	host-only	v1:1.1.37.02	v1.rs	2fcc7ba280e6	Audit Track 3 host-only: live OS input/power/audio/process effects
 SoundGet	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	5a19da5e5f5f	Audit Track 3 verified
 SoundGetWaveVolume	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	b1d5fe195258	Audit Track 3 verified

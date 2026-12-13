@@ -207,7 +207,21 @@ pub fn dir_move(
 ) -> Result<Value, RuntimeError> {
     let from = the_name_of_a_file(values, 0, 1, "DirMove", line)?;
     let to = the_name_of_a_file(values, 1, 2, "DirMove", line)?;
-    let overwrite = flag_of(values, 2, "DirMove", line)?;
+    let overwrite = match values.get(2) {
+        None | Some(Value::Unset) => false,
+        Some(Value::Text(text)) if text.trim().eq_ignore_ascii_case("r") => false,
+        Some(value) => match value.to_number_strict() {
+            Ok(number) if crate::runtime::fract(number) == 0.0 && (0.0..=2.0).contains(&number) => {
+                number != 0.0
+            }
+            _ => {
+                return Err(RuntimeError {
+                    message: crate::runtime::invalid_parameter(3, "DirMove"),
+                    line,
+                });
+            }
+        },
+    };
     rt.desktop()
         .move_dir(&from, &to, overwrite)
         .map_err(|reason| RuntimeError {
@@ -1132,6 +1146,12 @@ pub fn download(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let url = the_url_of_the_download(&text_of(values, 0));
+    if url.trim().is_empty() {
+        return Err(RuntimeError {
+            message: "(87) The parameter is incorrect.".to_string(),
+            line,
+        });
+    }
     let file = text_of(values, 1);
     rt.desktop()
         .download(&url, &file)
@@ -2347,5 +2367,37 @@ use crate::desktop::{Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard,
         assert_eq!(millis_of("202001", 0), Some(1_577_836_800_000));
         assert_eq!(millis_of("not a stamp", 0), None);
         assert_eq!(millis_of("20201301000000", 0), None);
+    }
+
+    #[test]
+    fn dir_move_accepts_r_rename_flag_and_download_rejects_blank_url() {
+        let (answer, calls) = run(
+            dir_move,
+            &[
+                Value::Text("src".into()),
+                Value::Text("dst".into()),
+                Value::Text("R".into()),
+            ],
+        );
+        assert_eq!(text_of_value(&answer), "");
+        assert_eq!(calls, vec!["move_dir src dst false"]);
+
+        let (bad, calls_bad) = run(
+            dir_move,
+            &[
+                Value::Text("src".into()),
+                Value::Text("dst".into()),
+                Value::Text("bogus".into()),
+            ],
+        );
+        assert_eq!(reason_of(&bad), "Parameter #3 of DirMove is invalid.");
+        assert!(calls_bad.is_empty());
+
+        let (dl, calls_dl) = run(
+            download,
+            &[Value::Text("".into()), Value::Text("out.txt".into())],
+        );
+        assert_eq!(reason_of(&dl), "(87) The parameter is incorrect.");
+        assert!(calls_dl.is_empty());
     }
 }

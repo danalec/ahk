@@ -1702,3 +1702,735 @@ fn tapkey_wave3_v21_hooks_send_hotif_keywait_boundfunc_and_static_hotkey() {
         ]
     );
 }
+
+#[test]
+fn track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity() {
+    use ahk::desktop::{ComObject, ComValue as DComValue};
+
+    #[derive(Default)]
+    struct Track1Desktop;
+
+    impl Desktop for Track1Desktop {}
+    impl Pictures for Track1Desktop {}
+    impl Network for Track1Desktop {}
+    impl Sound for Track1Desktop {}
+    impl Machine for Track1Desktop {}
+    impl Dialogs for Track1Desktop {}
+    impl Files for Track1Desktop {}
+    impl Clipboard for Track1Desktop {}
+    impl Timers for Track1Desktop {}
+    impl Screen for Track1Desktop {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Windows for Track1Desktop {}
+    impl WindowsRead for Track1Desktop {
+        fn carries_the_gui(&mut self) -> bool {
+            true
+        }
+    }
+    impl WindowsChange for Track1Desktop {
+        fn gui_open(&mut self, _title: &str) -> Result<u64, String> {
+            Ok(1)
+        }
+        fn gui_on_message(
+            &mut self,
+            _handle: u64,
+            _message: i64,
+            _callback: &str,
+            _on: bool,
+        ) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    impl Processes for Track1Desktop {
+        fn run(&mut self, _c: &str, _w: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Native for Track1Desktop {}
+    impl Keyboard for Track1Desktop {
+        fn type_text(&mut self, _t: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _n: &str, _m: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Track1Desktop {
+        fn click(&mut self, _x: i64, _y: i64, _b: &str, _c: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Hotkeys for Track1Desktop {}
+    impl Com for Track1Desktop {
+        fn com_value_is_made(&mut self, kind: i64, value: DComValue) -> Result<ComObject, String> {
+            let pointer = match value {
+                DComValue::Number(n) => n as u64,
+                DComValue::Pointer(p) => p,
+                DComValue::Text(_) => 1,
+            };
+            Ok(ComObject { pointer, kind })
+        }
+        fn com_object_is_connected(
+            &mut self,
+            object: &ComObject,
+            _prefix: &str,
+        ) -> Result<(), String> {
+            assert_ne!(
+                object.pointer, 1,
+                "ComObjConnect must reject non-interface ComValue before backend"
+            );
+            Ok(())
+        }
+    }
+
+    let source = concat!(
+        "buf := Buffer(8, 0)\n",
+        "NumPut(\"UInt\", 0x11223344, \"UInt\", 0x55667788, buf, 0)\n",
+        "ca := ClipboardAll(buf)\n",
+        "ca2 := ClipboardAll(ca)\n",
+        "ng := NumGet(ca, 0, \"UInt\")\n",
+        "ngp := NumGet(ca2.Ptr, 4, \"UInt\")\n",
+        "try ComObjConnect(ComValue(3, 1), \"On\")\n",
+        "catch Any as e1\n",
+        "    connErr := Type(e1) \":\" e1.Message\n",
+        "try ComCall(1, ComValue(3, 100000), \"UInt\")\n",
+        "catch Any as e2\n",
+        "    callErr := Type(e2) \":\" e2.Message\n",
+        "try ComObjActive(\"{00000000-0000-0000-0000-000000000000}\")\n",
+        "catch Any as e3\n",
+        "    hrCls := Type(e3)\n",
+        "g := Gui()\n",
+        "hasOn := g.HasMethod(\"OnMessage\")\n",
+        "try onRes := g.OnMessage(0x5000, \"Handler\")\n",
+        "catch Any as e4\n",
+        "    onRes := Type(e4)\n",
+    );
+
+    // Check v2.0 behavior
+    let mut d2 = Track1Desktop;
+    let s2 = ahk::parse_with(source, ahk::dialect::v2()).expect("v2 parses");
+    let r2 = Runtime::new(&mut d2, Duration::from_secs(5))
+        .with_dialect(ahk::dialect::v2())
+        .run(&s2);
+    assert!(r2.ok, "{:?}", r2.error);
+    assert_eq!(r2.variables.get("ng").map(|v| v.to_text()), Some("287454020".into()));
+    assert_eq!(r2.variables.get("ngp").map(|v| v.to_text()), Some("1432778632".into()));
+    assert_eq!(
+        r2.variables.get("connerr").map(|v| v.to_text()),
+        Some("ValueError:Parameter #1 of ComObjConnect is invalid.".into())
+    );
+    assert_eq!(
+        r2.variables.get("callerr").map(|v| v.to_text()),
+        Some("ValueError:Parameter #2 of ComCall is invalid.".into())
+    );
+    assert_eq!(r2.variables.get("hrcls").map(|v| v.to_text()), Some("Error".into()));
+    assert_eq!(r2.variables.get("hason").map(|v| v.to_text()), Some("0".into()));
+    assert_eq!(r2.variables.get("onres").map(|v| v.to_text()), Some("MethodError".into()));
+
+    // Check v2.1 behavior
+    let mut d21 = Track1Desktop;
+    let s21 = ahk::parse_with(source, V2_1()).expect("v2.1 parses");
+    let r21 = Runtime::new(&mut d21, Duration::from_secs(5))
+        .with_dialect(V2_1())
+        .run(&s21);
+    assert!(r21.ok, "{:?}", r21.error);
+    assert_eq!(r21.variables.get("ng").map(|v| v.to_text()), Some("287454020".into()));
+    assert_eq!(r21.variables.get("ngp").map(|v| v.to_text()), Some("1432778632".into()));
+    assert_eq!(r21.variables.get("hrcls").map(|v| v.to_text()), Some("Error".into()));
+    assert_eq!(r21.variables.get("hason").map(|v| v.to_text()), Some("1".into()));
+    assert_eq!(r21.variables.get("onres").map(|v| v.to_text()), Some(String::new()));
+}
+
+#[test]
+fn track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity() {
+    use ahk::desktop::{
+        Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard, Machine, Native, Network,
+        Pictures, Pointer, Processes, Screen, Sound, Timers, Windows, WindowsChange, WindowsRead,
+    };
+
+    #[derive(Default)]
+    struct Track3Desktop;
+
+    impl Desktop for Track3Desktop {}
+    impl Pictures for Track3Desktop {}
+    impl Network for Track3Desktop {}
+    impl Machine for Track3Desktop {}
+    impl Dialogs for Track3Desktop {}
+    impl Files for Track3Desktop {}
+    impl Clipboard for Track3Desktop {}
+    impl Timers for Track3Desktop {}
+    impl Screen for Track3Desktop {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Windows for Track3Desktop {}
+    impl WindowsRead for Track3Desktop {}
+    impl WindowsChange for Track3Desktop {}
+    impl Processes for Track3Desktop {
+        fn run(&mut self, _c: &str, _w: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Native for Track3Desktop {}
+    impl Keyboard for Track3Desktop {
+        fn supports_input_hook(&mut self) -> bool {
+            true
+        }
+        fn type_text(&mut self, _t: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _n: &str, _m: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Track3Desktop {
+        fn click(&mut self, _x: i64, _y: i64, _b: &str, _c: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Hotkeys for Track3Desktop {
+        fn register_hotkey(&mut self, name: &str) -> Result<String, String> {
+            Ok(name.to_string())
+        }
+        fn register_hotkey_ex(
+            &mut self,
+            name: &str,
+            _conditional: bool,
+        ) -> Result<String, String> {
+            Ok(name.to_string())
+        }
+        fn unregister_hotkey(&mut self, _name: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Com for Track3Desktop {}
+    impl Sound for Track3Desktop {
+        fn sound_device_names(&mut self) -> Result<(String, String), String> {
+            Ok(("Speakers".into(), "Microphone".into()))
+        }
+        fn sound_device_named(&mut self, _device: &str) -> Result<Option<String>, String> {
+            Ok(None)
+        }
+        fn sound_interface_of_the_device(&mut self, device: &str, _iid: &str) -> Result<u64, String> {
+            if !device.is_empty() {
+                return Err("Device not found".into());
+            }
+            Ok(0)
+        }
+    }
+
+    let source = concat!(
+        "Cb(hk) {\n}\n",
+        "Hotkey(\"^F24\", Cb, \"S\")\n",
+        "Hotkey(\"^F24\", \"Off\")\n",
+        "Hotkey(\"^F24\", \"On\")\n",
+        "Hotkey(\"^F24\", \"Toggle\")\n",
+        "Hotkey(\"^F24\", , \"Off\")\n",
+        "try Hotkey(\"^F23\", \"Off\")\n",
+        "catch Any as ehk\n",
+        "    hkErr := ehk.Message\n",
+        "ecOld := Hotstring(\"EndChars\", \"abc\")\n",
+        "ecLen := StrLen(ecOld)\n",
+        "ecNew := Hotstring(\"EndChars\", ecOld)\n",
+        "mrOld := Hotstring(\"MouseReset\", 0)\n",
+        "mrNew := Hotstring(\"MouseReset\", mrOld)\n",
+        "rs := Hotstring(\"Reset\")\n",
+        "CritFn(name) {\n    return 1\n}\n",
+        "HotIf(CritFn)\n",
+        "prevHi := HotIfWinActive(\"ahk_class Never999\")\n",
+        "prevKind := Type(prevHi)\n",
+        "ih := InputHook()\n",
+        "ihEnd := ih.EndReason\n",
+        "try SoundGetName(, \"NoSuchDev999\")\n",
+        "catch Any as es1\n",
+        "    s1 := es1.Message\n",
+        "try SoundGetInterface(\"{00000000-0000-0000-0000-000000000000}\", , \"NoSuchDev999\")\n",
+        "catch Any as es2\n",
+        "    s2 := es2.Message\n",
+        "try SoundSetMute(\"bad\", , \"NoSuchDev999\")\n",
+        "catch Any as es3\n",
+        "    s3 := es3.Message\n",
+    );
+
+    for (dialect, expected_prev) in [(ahk::dialect::v2(), "String"), (V2_1(), "Func")] {
+        let mut desktop = Track3Desktop;
+        let statements = ahk::parse_with(source, dialect).expect("track3 script parses");
+        let report = Runtime::new(&mut desktop, Duration::from_secs(5))
+            .with_dialect(dialect)
+            .run(&statements);
+        assert!(report.ok, "{:?}", report.error);
+        assert_eq!(report.variables.get("hkerr").map(|v| v.to_text()), Some("Nonexistent hotkey.".into()));
+        assert_eq!(report.variables.get("eclen").map(|v| v.to_text()), Some("20".into()));
+        assert_eq!(report.variables.get("ecnew").map(|v| v.to_text()), Some("abc".into()));
+        assert_eq!(report.variables.get("mrold").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(report.variables.get("mrnew").map(|v| v.to_text()), Some("0".into()));
+        assert_eq!(report.variables.get("rs").map(|v| v.to_text()), Some(String::new()));
+        assert_eq!(report.variables.get("prevkind").map(|v| v.to_text()), Some(expected_prev.into()));
+        assert_eq!(report.variables.get("ihend").map(|v| v.to_text()), Some("Stopped".into()));
+        assert_eq!(report.variables.get("s1").map(|v| v.to_text()), Some("Device not found".into()));
+        assert_eq!(report.variables.get("s2").map(|v| v.to_text()), Some("Device not found".into()));
+        assert_eq!(
+            report.variables.get("s3").map(|v| v.to_text()),
+            Some("Parameter #1 of SoundSetMute is invalid.".into())
+        );
+    }
+}
+
+#[test]
+fn track4_v2_and_v21_win_and_control_parity() {
+    use ahk::desktop::{
+        Clipboard, Com, ControlAnswer, ControlEdit, ControlFlag, Desktop, Dialogs, Files, Hotkeys,
+        Keyboard, Machine, Native, Network, Pictures, Pointer, Processes, Screen, Sound, Timers,
+        WindowInfo, Windows, WindowsChange, WindowsRead,
+    };
+
+    #[derive(Default)]
+    struct Track4Desktop {
+        title: String,
+        pasted: String,
+        last_control_arg: String,
+        last_win_title: String,
+        opacity: Option<i64>,
+    }
+
+    impl Desktop for Track4Desktop {}
+    impl Pictures for Track4Desktop {}
+    impl Network for Track4Desktop {}
+    impl Sound for Track4Desktop {}
+    impl Machine for Track4Desktop {}
+    impl Dialogs for Track4Desktop {}
+    impl Files for Track4Desktop {}
+    impl Clipboard for Track4Desktop {}
+    impl Timers for Track4Desktop {}
+    impl Screen for Track4Desktop {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+        fn gui_paste(&mut self, _number: u64, text: &str) -> Result<(), String> {
+            self.pasted = text.to_string();
+            Ok(())
+        }
+        fn gui_opacity(&mut self, setting: Option<i64>) -> Result<Option<i64>, String> {
+            if let Some(a) = setting {
+                self.opacity = Some(a);
+            }
+            Ok(self.opacity)
+        }
+    }
+    impl Processes for Track4Desktop {
+        fn run(&mut self, _c: &str, _w: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+        fn process_name(&mut self, pid: Option<&str>) -> Result<Option<String>, String> {
+            Ok(pid.map(|p| format!("proc_{p}.exe")))
+        }
+    }
+    impl Native for Track4Desktop {}
+    impl Keyboard for Track4Desktop {
+        fn type_text(&mut self, _t: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _n: &str, _m: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Track4Desktop {
+        fn click(&mut self, _x: i64, _y: i64, _b: &str, _c: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Hotkeys for Track4Desktop {}
+    impl Com for Track4Desktop {}
+    impl Windows for Track4Desktop {}
+    impl WindowsRead for Track4Desktop {
+        fn carries_the_gui(&mut self) -> bool {
+            true
+        }
+        fn gui_is_open(&mut self) -> bool {
+            true
+        }
+        fn gui_handle(&mut self, number: u64) -> Result<i64, String> {
+            Ok(if number == 1 { 9001 } else { 0 })
+        }
+        fn gui_number_named(&mut self, name: &str) -> Result<i64, String> {
+            if name == "9001" || name.eq_ignore_ascii_case("Edit1") {
+                Ok(1)
+            } else {
+                Err(format!("there is no control named {name}"))
+            }
+        }
+        fn gui_status_text(&mut self) -> Result<String, String> {
+            Ok("sb_ready".into())
+        }
+        fn windows(&mut self) -> Result<Vec<WindowInfo>, String> {
+            Ok(vec![WindowInfo {
+                id: 7777,
+                title: self.title.clone(),
+                class: "AutoHotkeyGUI".into(),
+                active: false,
+                exe: "ahk.exe".into(),
+                pid: 4242,
+                text: "hello".into(),
+            }])
+        }
+        fn window_pid(&mut self, title: &str) -> Result<Option<i64>, String> {
+            self.last_win_title = title.to_string();
+            Ok((title == "ahk_id 7777").then_some(4242))
+        }
+        fn control_text(&mut self, control: &str, title: &str) -> Result<ControlAnswer, String> {
+            self.last_control_arg = control.to_string();
+            self.last_win_title = title.to_string();
+            Ok(ControlAnswer::Found("edited".into()))
+        }
+        fn control_visible(&mut self, control: &str, title: &str) -> Result<ControlFlag, String> {
+            self.last_control_arg = control.to_string();
+            self.last_win_title = title.to_string();
+            Ok(ControlFlag::Yes)
+        }
+        fn always_on_top(&mut self, _win: &WindowInfo) -> Result<Option<bool>, String> {
+            Ok(Some(false))
+        }
+        fn window_enabled(&mut self, _win: &WindowInfo) -> Result<Option<bool>, String> {
+            Ok(Some(true))
+        }
+    }
+    impl WindowsChange for Track4Desktop {
+        fn gui_open(&mut self, title: &str) -> Result<u64, String> {
+            self.title = title.to_string();
+            Ok(7777)
+        }
+        fn gui_add(&mut self, _handle: u64, _kind: &str, _text: &str) -> Result<(u64, String), String> {
+            Ok((1, "Edit1".into()))
+        }
+        fn gui_title(&mut self, _hwnd: u64, title: Option<&str>) -> Result<String, String> {
+            if let Some(t) = title {
+                self.title = t.to_string();
+            }
+            Ok(self.title.clone())
+        }
+        fn control_set_text(&mut self, control: &str, title: &str, _text: &str) -> Result<ControlEdit, String> {
+            self.last_control_arg = control.to_string();
+            self.last_win_title = title.to_string();
+            Ok(ControlEdit::Done)
+        }
+        fn set_window_region(
+            &mut self,
+            _window: &WindowInfo,
+            _region: &ahk::desktop::WindowRegion,
+        ) -> Result<(), String> {
+            Ok(())
+        }
+        fn gui_option(&mut self, _opt: &str, _on: bool) -> Result<(), String> {
+            Ok(())
+        }
+        fn post_a_message(&mut self, _win: i64, _msg: i64, _w: i64, _l: i64) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    let source = concat!(
+        "g := Gui(, \"ProbeT4\")\n",
+        "ed := g.Add(\"Edit\", \"w100\", \"init\")\n",
+        "spec := \"ahk_id \" g.Hwnd\n",
+        "pid := WinGetPID(spec)\n",
+        "pname := WinGetProcessName(spec)\n",
+        "WinSetTransparent(180, spec)\n",
+        "WinRedraw(spec)\n",
+        "WinSetRegion(\"0-0 w100 h80\", spec)\n",
+        "WinSetRegion(, spec)\n",
+        "sb := StatusBarGetText(1, spec)\n",
+        "WinSetTitle(\"RenamedT4\", spec)\n",
+        "ttl := WinGetTitle(spec)\n",
+        "ch := ControlGetHwnd(ed, spec)\n",
+        "ControlSetText(\"next\", ed, spec)\n",
+        "ct := ControlGetText(ed, spec)\n",
+        "cv := ControlGetVisible(ed, spec)\n",
+        "EditPaste(\"!\", ed)\n",
+        "pm := PostMessage(0, 0, 0, ed, spec)\n",
+        "pmt := Type(pm)\n",
+        "try aot := WinGetAlwaysOnTop(spec)\n",
+        "catch Any as e1\n",
+        "    aot := Type(e1)\n",
+        "try ena := WinGetEnabled(spec)\n",
+        "catch Any as e2\n",
+        "    ena := Type(e2)\n",
+    );
+
+    for (dialect, exp_aot, exp_ena) in [
+        (ahk::dialect::v2(), "UnsetError", "UnsetError"),
+        (V2_1(), "0", "1"),
+    ] {
+        let mut desktop = Track4Desktop::default();
+        let statements = ahk::parse_with(source, dialect).expect("track4 script parses");
+        let report = Runtime::new(&mut desktop, Duration::from_secs(5))
+            .with_dialect(dialect)
+            .run(&statements);
+        assert!(report.ok, "{:?}", report.error);
+        assert_eq!(report.variables.get("pid").map(|v| v.to_text()), Some("4242".into()));
+        assert_eq!(report.variables.get("pname").map(|v| v.to_text()), Some("proc_4242.exe".into()));
+        assert_eq!(desktop.opacity, Some(180));
+        assert_eq!(report.variables.get("sb").map(|v| v.to_text()), Some("sb_ready".into()));
+        assert_eq!(report.variables.get("ttl").map(|v| v.to_text()), Some("RenamedT4".into()));
+        assert_eq!(report.variables.get("ch").map(|v| v.to_text()), Some("9001".into()));
+        assert_eq!(report.variables.get("ct").map(|v| v.to_text()), Some("edited".into()));
+        assert_eq!(report.variables.get("cv").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(desktop.pasted, "!");
+        assert_eq!(desktop.last_control_arg, "9001");
+        assert_eq!(desktop.last_win_title, "ahk_id 7777");
+        assert_eq!(report.variables.get("pmt").map(|v| v.to_text()), Some("String".into()));
+        assert_eq!(report.variables.get("pm").map(|v| v.to_text()), Some(String::new()));
+        assert_eq!(report.variables.get("aot").map(|v| v.to_text()), Some(exp_aot.into()));
+        assert_eq!(report.variables.get("ena").map(|v| v.to_text()), Some(exp_ena.into()));
+    }
+}
+
+#[test]
+fn track5_v2_and_v21_gui_and_menu_parity() {
+    use ahk::desktop::{
+        Clipboard, Com, Dialogs, Files, Hotkeys, Keyboard, Machine, Native, Network, Pictures,
+        Pointer, Processes, Screen, Sound, Timers, TitleMatch, WindowGeometry, Windows,
+        WindowsChange, WindowsRead,
+    };
+    use ahk::Runtime;
+    use std::time::Duration;
+
+    #[derive(Default)]
+    struct Track5Desktop {
+        controls: u64,
+        ddl_text: String,
+        lv_opts: String,
+        flashed: Option<bool>,
+        title: String,
+    }
+
+    impl Desktop for Track5Desktop {}
+    impl Pictures for Track5Desktop {}
+    impl Network for Track5Desktop {}
+    impl Sound for Track5Desktop {}
+    impl Machine for Track5Desktop {}
+    impl Dialogs for Track5Desktop {}
+    impl Files for Track5Desktop {}
+    impl Clipboard for Track5Desktop {}
+    impl Timers for Track5Desktop {}
+    impl Screen for Track5Desktop {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Processes for Track5Desktop {
+        fn run(&mut self, _c: &str, _w: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Native for Track5Desktop {}
+    impl Keyboard for Track5Desktop {
+        fn type_text(&mut self, _t: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _n: &str, _m: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Track5Desktop {
+        fn click(&mut self, _x: i64, _y: i64, _b: &str, _c: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Hotkeys for Track5Desktop {}
+    impl Com for Track5Desktop {}
+    impl Windows for Track5Desktop {}
+    impl WindowsRead for Track5Desktop {
+        fn carries_the_gui(&mut self) -> bool {
+            true
+        }
+        fn windows(&mut self) -> Result<Vec<ahk::desktop::WindowInfo>, String> {
+            Ok(Vec::new())
+        }
+        fn window_geometry(
+            &mut self,
+            _title: &str,
+            _mode: TitleMatch,
+        ) -> Result<Option<WindowGeometry>, String> {
+            Ok(None)
+        }
+        fn menu_handle(&mut self, menu: u64) -> Result<i64, String> {
+            Ok(50_000 + menu as i64)
+        }
+        fn gui_handle(&mut self, number: u64) -> Result<i64, String> {
+            Ok(80_000 + number as i64)
+        }
+        fn gui_window_geometry(
+            &mut self,
+            handle: u64,
+            client: bool,
+        ) -> Result<Option<WindowGeometry>, String> {
+            if handle == 0 {
+                return Ok(None);
+            }
+            if client {
+                Ok(Some(WindowGeometry {
+                    x: 128,
+                    y: 171,
+                    width: 220,
+                    height: 130,
+                }))
+            } else {
+                Ok(Some(WindowGeometry {
+                    x: 120,
+                    y: 140,
+                    width: 236,
+                    height: 169,
+                }))
+            }
+        }
+    }
+    impl WindowsChange for Track5Desktop {
+        fn menu_create(&mut self) -> Result<u64, String> {
+            Ok(11)
+        }
+        fn menu_add(&mut self, _menu: u64, _name: &str, _callback: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn gui_open(&mut self, title: &str) -> Result<u64, String> {
+            self.title = title.to_string();
+            Ok(70_001)
+        }
+        fn gui_add(&mut self, _handle: u64, kind: &str, text: &str) -> Result<(u64, String), String> {
+            self.controls += 1;
+            if kind.eq_ignore_ascii_case("ddl") {
+                self.ddl_text = text.to_string();
+            }
+            Ok((self.controls, format!("{kind}{}", self.controls)))
+        }
+        fn gui_add_with_options(
+            &mut self,
+            handle: u64,
+            kind: &str,
+            _name: &str,
+            text: &str,
+            _style: ahk::desktop::TheStyleOfTheV1,
+            _place: ahk::desktop::ThePlaceOfTheV1,
+        ) -> Result<(u64, String), String> {
+            self.gui_add(handle, kind, text)
+        }
+        fn gui_list_add_with_options(
+            &mut self,
+            _number: u64,
+            options: &str,
+            _cells: &[String],
+        ) -> Result<i64, String> {
+            self.lv_opts = options.to_string();
+            Ok(1)
+        }
+        fn gui_window_is_shown(
+            &mut self,
+            _h: u64,
+            _x: Option<i64>,
+            _y: Option<i64>,
+            _w: Option<i64>,
+            _ht: Option<i64>,
+            _hide: bool,
+            _m: &str,
+            _c: (bool, bool),
+        ) -> Result<(), String> {
+            Ok(())
+        }
+        fn gui_flash(&mut self, _handle: u64, blink: bool) -> Result<(), String> {
+            self.flashed = Some(blink);
+            Ok(())
+        }
+        fn gui_destroy(&mut self, _handle: u64) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    let source = concat!(
+        "g := Gui(, \"T5\")\n",
+        "e := g.Add(\"Edit\", \"w100\", \"hi\")\n",
+        "dd := g.Add(\"DDL\", \"w100\", [\"a\", \"b\", \"c\"])\n",
+        "lv := g.Add(\"ListView\", \"w120 h60\", [\"C1\", \"C2\"])\n",
+        "lv.Add(\"Select\", \"Alpha\", \"1\")\n",
+        "g.Show(\"Hide\")\n",
+        "g.Flash(0)\n",
+        "g.GetPos(&gx, &gy, &gw, &gh)\n",
+        "g.GetClientPos(&cx, &cy, &cw, &ch)\n",
+        "pos := gx \",\" gy \",\" gw \",\" gh \"|\" cx \",\" cy \",\" cw \",\" ch\n",
+        "one := \"\"\n",
+        "for c in g\n",
+        "    one .= c.Type \",\"\n",
+        "two := \"\"\n",
+        "for k, v in g\n",
+        "    two .= (k == v.Hwnd ? 1 : 0) \":\" v.Type \",\"\n",
+        "gfh1 := GuiFromHwnd(g.Hwnd) == g\n",
+        "gfh2 := GuiFromHwnd(e.Hwnd, true) == g\n",
+        "cfh := GuiCtrlFromHwnd(e.Hwnd) == e\n",
+        "m := Menu()\n",
+        "m.Add(\"Item\", (*) => 0)\n",
+        "mfh := MenuFromHandle(m.Handle) == m\n",
+        "try {\n",
+        "    MsgBox(\"hi\", \"t\", \"BadOpt999\")\n",
+        "    mb := \"NOERR\"\n",
+        "} catch ValueError as err {\n",
+        "    mb := err.Message\n",
+        "}\n",
+        "try {\n",
+        "    MenuSelect(\"ahk_class NeverMatch999\", , \"File\")\n",
+        "    ms := \"NOERR\"\n",
+        "} catch TargetError as err {\n",
+        "    ms := Type(err)\n",
+        "}\n",
+        "g.Destroy()\n",
+    );
+
+    for dialect in [ahk::dialect::v2(), V2_1()] {
+        let mut desktop = Track5Desktop::default();
+        let statements = ahk::parse_with(source, dialect).expect("track5 script parses");
+        let report = Runtime::new(&mut desktop, Duration::from_secs(5))
+            .with_dialect(dialect)
+            .run(&statements);
+        assert!(report.ok, "{:?}", report.error);
+        assert_eq!(desktop.ddl_text, "a|b|c");
+        assert_eq!(desktop.lv_opts, "Select");
+        assert_eq!(desktop.flashed, Some(false));
+        assert_eq!(
+            report.variables.get("pos").map(|v| v.to_text()),
+            Some("120,140,236,169|128,171,220,130".into())
+        );
+        assert_eq!(
+            report.variables.get("one").map(|v| v.to_text()),
+            Some("Edit,DDL,ListView,".into())
+        );
+        assert_eq!(
+            report.variables.get("two").map(|v| v.to_text()),
+            Some("1:Edit,1:DDL,1:ListView,".into())
+        );
+        assert_eq!(report.variables.get("gfh1").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(report.variables.get("gfh2").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(report.variables.get("cfh").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(report.variables.get("mfh").map(|v| v.to_text()), Some("1".into()));
+        assert_eq!(
+            report.variables.get("mb").map(|v| v.to_text()),
+            Some("Invalid option.".into())
+        );
+        assert_eq!(
+            report.variables.get("ms").map(|v| v.to_text()),
+            Some("TargetError".into())
+        );
+    }
+}

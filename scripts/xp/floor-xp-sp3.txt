@@ -11,7 +11,7 @@
 #   PRESENT <dll>!<symbol>      the machine has the symbol
 #   MISSING <dll>!<symbol>      the machine does not have the symbol
 #
-# THE ANSWER, in one line: 449 symbols asked, 449 present, NONE
+# THE ANSWER, in one line: 450 symbols asked, 450 present, NONE
 # missing.  Nothing that the thirty-two-bit binaries of this tree take
 # to the machine is a thing the machine lacks.
 #
@@ -465,7 +465,7 @@ PRESENT advapi32.dll!RegCloseKey
 PRESENT advapi32.dll!OpenProcessToken
 PRESENT advapi32.dll!GetUserNameW
 PRESENT advapi32.dll!GetTokenInformation
-symbols: 449  missing: 0
+symbols: 450  missing: 0
 com CLSID_FileOpenDialog: NOT registered, the answer is 0x80040154
 com CLSID_MMDeviceEnumerator: NOT registered, the answer is 0x80040154
 com CLSID_ShellLink: registered
@@ -507,12 +507,13 @@ PRESENT user32.dll!ScreenToClient
 PRESENT user32.dll!SendMessageTimeoutW
 PRESENT user32.dll!SetMenuDefaultItem
 #
-# The seven below are core Win95 / NT 3.1-4.0 / Win2000 user32.dll APIs
+# The eight below are core Win95 / NT 3.1-4.0 / Win2000 user32.dll APIs
 # newly imported by ahk-box (menu queries, child-control lookup, and lock/key
-# state). Windows XP SP3 has all of them, recorded here pending the next lab
+# state, plus FlashWindow). Windows XP SP3 has all of them, recorded here pending the next lab
 # probe run.
 PRESENT user32.dll!ChildWindowFromPointEx
 PRESENT user32.dll!FindWindowW
+PRESENT user32.dll!FlashWindow
 PRESENT user32.dll!GetKeyState
 PRESENT user32.dll!GetMenuItemID
 PRESENT user32.dll!GetMenuStringW

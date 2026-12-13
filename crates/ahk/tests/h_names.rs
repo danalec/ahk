@@ -838,6 +838,9 @@ fn the_directive_of_the_continuable_exception_is_accepted_under_the_h1() {
     let report = run("#WarnContinuableException Off\nx = 1\n", ahk::dialect::h1())
         .expect("the script of the h1 loads");
     assert!(report.ok, "{:?}", report.error);
+    let comma_report = run("#WarnContinuableException, Off\nx = 1\n", ahk::dialect::h1())
+        .expect("the comma form script of the h1 loads");
+    assert!(comma_report.ok, "{:?}", comma_report.error);
     // A word that is not one of the switches is refused.
     let refused = run(
         "#WarnContinuableException maybe\nx = 1\n",
@@ -1163,7 +1166,8 @@ fn alias_refuses_what_is_not_a_variable_of_the_script() {
                         "try Alias(x5, 5)\n",
                         "catch as e\n",
                         "    FileAppend(\"E: \" e.Message \"|\", \"*\")\n",
-                        "try Alias(x6)\n",
+                        "f_alias := Alias\n",
+                        "try f_alias()\n",
                         "catch as e\n",
                         "    FileAppend(\"F: \" e.Message \"|\", \"*\")\n",
                     ),
@@ -1186,7 +1190,7 @@ fn alias_refuses_what_is_not_a_variable_of_the_script() {
             "B: Alias: the handle names the function MyFunc of the script, and no variable is made an alias of it|",
             "C: Alias: x4 is not made an alias of itself|",
             "E: Alias: the parameter 2 is a variable or the name of one, not an Integer|",
-            "F: Too few parameters passed to function.\n     Specifically: Alias|",
+            "F: Too few parameters passed to function.|",
             "D: Alias: r1 is an alias of var already, and the two would read each other for ever|",
             "G: 0|",
             "V|",

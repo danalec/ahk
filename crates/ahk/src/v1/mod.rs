@@ -41,7 +41,7 @@ mod strings;
 mod sub_commands;
 mod table;
 mod variables;
-mod windows;
+pub(crate) mod windows;
 
 pub(crate) use names::the_command_has_a_body;
 pub(crate) use names::the_command_is_the_else;

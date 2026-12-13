@@ -48,7 +48,6 @@ pub(crate) use crate::settings::{
     set_store_caps_lock_mode, set_title_match_mode, set_win_delay,
 };
 use core::cmp::Ordering;
-use core::sync::atomic::{AtomicU32, Ordering as AtomicOrder};
 
 /// What kind of built-in a name is.
 ///
@@ -3566,6 +3565,12 @@ pub(crate) fn com_obj_connect(
         });
     };
     let kind = crate::classes::comvalue::the_kind_of_the_value(&first).unwrap_or(0);
+    if pointer == 0 || !matches!(kind, 9 | 13) {
+        return Err(RuntimeError {
+            message: crate::runtime::invalid_parameter(1, "ComObjConnect"),
+            line,
+        });
+    }
     // The prefix of the names of the events.
     let prefix = values
         .get(1)
@@ -6461,7 +6466,12 @@ pub(crate) fn sound_set_mute(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let setting = number_of(values, 0);
+    let Some(setting) = values.first().and_then(Value::to_number) else {
+        return Err(RuntimeError {
+            message: "Parameter #1 of SoundSetMute is invalid.".to_string(),
+            line,
+        });
+    };
     if !(-1.0..=1.0).contains(&setting) {
         return Err(RuntimeError {
             message: "the mute of a device is 1, 0 or -1.".into(),
@@ -8574,54 +8584,18 @@ pub(crate) fn logarithm(
     Ok(Value::Float(result))
 }
 
-/// The state of the generator of the random numbers.
-///
-/// The crate builds for a target that has no `std`, so there is no random
-/// crate and no clock of its own: the generator is a small xorshift, and
-/// the clock the host gave us is mixed into the seed, so that two runs do
-/// not answer the same.
-static RANDOM_STATE: AtomicU32 = AtomicU32::new(0);
-
-/// The next number of the generator, as a whole number.
-fn next_random(now_ms: u64) -> u32 {
-    let mut state = RANDOM_STATE.load(AtomicOrder::Relaxed);
-    if state == 0 {
-        // The first call seeds the generator.
-        state = (now_ms as u32) ^ 0x9E37_79B9 | 1;
-    }
-    state ^= state << 13;
-    state ^= state >> 17;
-    state ^= state << 5;
-    RANDOM_STATE.store(state, AtomicOrder::Relaxed);
-    state
-}
-
-/// The next number of the generator, between zero and one.
-fn unit_random(now_ms: u64) -> f64 {
-    next_random(now_ms) as f64 / (u32::MAX as f64 + 1.0)
-}
-
-/// `Random`: a number between the two the caller names.
-///
-/// Without arguments it is a number between zero and one; with one it is
-/// a whole number below it; with two it is a whole number between them,
-/// both ends counted.
 pub(crate) fn random(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The seed a call of RandomSeed left is mixed into the entropy of the
-    // machine, so that a seeded run of the same script asks the same numbers
-    // of the machine.
-    let now = rt.now_ms() ^ rt.the_seed_of_the_random();
     match values.len() {
-        0 => Ok(Value::Float(unit_random(now))),
+        0 => Ok(Value::Float(rt.next_random_unit())),
         1 => {
             let bound = number_argument(values, 0, line, "Random")?;
             if matches!(number_value(&values[0]), Some(Value::Float(_))) {
-                return Ok(Value::Float(unit_random(now) * bound));
+                return Ok(Value::Float(rt.next_random_unit() * bound));
             }
             let bound_i = bound as i64;
             if bound_i == 0 {
@@ -8629,7 +8603,7 @@ pub(crate) fn random(
             }
             let (low, high) = if bound_i > 0 { (0i64, bound_i) } else { (bound_i, 0i64) };
             let span = (high as i128 - low as i128) as u128 + 1;
-            let offset = (next_random(now) as u128 % span) as i128;
+            let offset = (rt.next_random_u32() as u128 % span) as i128;
             Ok(Value::Int((low as i128 + offset) as i64))
         }
         _ => {
@@ -8649,10 +8623,10 @@ pub(crate) fn random(
                     (high_i, low_i)
                 };
                 let span = (high_i as i128 - low_i as i128) as u128 + 1;
-                let offset = (next_random(now) as u128 % span) as i128;
+                let offset = (rt.next_random_u32() as u128 % span) as i128;
                 Ok(Value::Int((low_i as i128 + offset) as i64))
             } else {
-                Ok(Value::Float(low + unit_random(now) * (high - low)))
+                Ok(Value::Float(low + rt.next_random_unit() * (high - low)))
             }
         }
     }
@@ -9699,12 +9673,8 @@ pub(crate) fn sort(
     } else if options.random {
         // A shuffle: the items are put in a random order, and the options
         // of `N`, `C` and `CL` are still what the duplicates are read by.
-        // The seed a call of RandomSeed left is mixed into the entropy of the
-        // machine, so that a seeded run of the same script asks the same numbers
-        // of the machine.
-        let now = rt.now_ms() ^ rt.the_seed_of_the_random();
         for at in (1..order.len()).rev() {
-            let pick = (unit_random(now) * (at as f64 + 1.0)) as usize;
+            let pick = (rt.next_random_unit() * (at as f64 + 1.0)) as usize;
             order.swap(at, pick.min(at));
         }
     } else {
@@ -13158,7 +13128,25 @@ fn the_script_owns_the_window(
         .desktop()
         .gui_title(0, None)
         .map_err(|reason| desktop_failure(reason, line))?;
-    Ok(!target.is_empty() && current.contains(target))
+    if !target.is_empty() && current.contains(target) {
+        return Ok(true);
+    }
+    let criteria = crate::desktop::criteria::WindowCriteria::parse_in(target, rt.dialect());
+    if criteria.id.is_some()
+        && let Ok(windows) = rt.desktop().windows()
+    {
+        let wanted = crate::desktop::TheWindowWanted {
+            title: target.to_string(),
+            text: String::new(),
+            exclude_titles: Vec::new(),
+            exclude_texts: Vec::new(),
+            asked: true,
+        };
+        if let Some(matched) = the_windows_of_the_listing(rt, &windows, &wanted).first() {
+            return Ok(matched.title == current);
+        }
+    }
+    Ok(false)
 }
 
 /// The window a call of the family names, inside a listing of the windows.
@@ -14120,6 +14108,96 @@ pub(crate) fn file_recycle_empty(
 /// default button above 2 answers "Parameter #1 invalid." and ends the line
 /// (the probes of 7, 8, 15, 112 and 768). A default button the set does not
 /// have (4+512 and 1+512) is taken by the machine.
+fn parse_v2_msgbox_options(raw: &str, line: u32) -> Result<(i64, Option<f64>), RuntimeError> {
+    let mut flags: i64 = 0;
+    let mut timeout: Option<f64> = None;
+    for token in raw.split([' ', '\t']).filter(|t| !t.is_empty()) {
+        let lower = token.to_ascii_lowercase();
+        if let Some(hex) = lower.strip_prefix("0x") {
+            let Ok(v) = i64::from_str_radix(hex, 16) else {
+                return Err(RuntimeError {
+                    message: "Invalid option.".to_string(),
+                    line,
+                });
+            };
+            flags |= v;
+            continue;
+        }
+        if let Ok(v) = lower.parse::<i64>() {
+            flags |= v;
+            continue;
+        }
+        match lower.as_str() {
+            "ok" | "o" => {}
+            "okcancel" | "o/c" => flags |= 1,
+            "abortretryignore" | "a/r/i" => flags |= 2,
+            "yesnocancel" | "y/n/c" => flags |= 3,
+            "yesno" | "y/n" => flags |= 4,
+            "retrycancel" | "r/c" => flags |= 5,
+            "canceltrycontinue" | "c/t/c" => flags |= 6,
+            "iconx" => flags |= 0x10,
+            "icon?" => flags |= 0x20,
+            "icon!" => flags |= 0x30,
+            "iconi" => flags |= 0x40,
+            _ if lower.starts_with("default") => {
+                let rest = &lower[7..];
+                let Ok(n) = rest.parse::<u32>() else {
+                    return Err(RuntimeError {
+                        message: "Invalid option.".to_string(),
+                        line,
+                    });
+                };
+                match n {
+                    1 => {}
+                    2 => flags |= 0x100,
+                    3 => flags |= 0x200,
+                    4 => flags |= 0x300,
+                    _ => {}
+                }
+            }
+            _ if lower.starts_with('t') => {
+                let rest = &lower[1..];
+                let Ok(secs) = rest.parse::<f64>() else {
+                    return Err(RuntimeError {
+                        message: "Invalid option.".to_string(),
+                        line,
+                    });
+                };
+                if !secs.is_finite() || secs < 0.0 {
+                    return Err(RuntimeError {
+                        message: "Invalid option.".to_string(),
+                        line,
+                    });
+                }
+                timeout = Some(secs);
+            }
+            _ if lower.starts_with("owner") => {
+                let rest = &lower[5..];
+                if !rest.is_empty() {
+                    let valid = if let Some(hex) = rest.strip_prefix("0x") {
+                        i64::from_str_radix(hex, 16).is_ok()
+                    } else {
+                        rest.parse::<i64>().is_ok()
+                    };
+                    if !valid {
+                        return Err(RuntimeError {
+                            message: "Invalid option.".to_string(),
+                            line,
+                        });
+                    }
+                }
+            }
+            _ => {
+                return Err(RuntimeError {
+                    message: "Invalid option.".to_string(),
+                    line,
+                });
+            }
+        }
+    }
+    Ok((flags, timeout))
+}
+
 fn the_style_of_the_box_is_invalid(options: i64) -> bool {
     (options & 0x0F) > 6 || ((options & 0xF0) >> 4) > 4 || ((options & 0x300) >> 8) > 2
 }
@@ -14244,14 +14322,18 @@ pub(crate) fn msg_box_with_the_timeout(
     } else {
         String::new()
     };
-    let options = match values.get(2) {
-        Some(Value::Int(n)) => *n,
-        Some(Value::Float(f)) => *f as i64,
+    let (options, timeout) = match values.get(2) {
+        Some(Value::Int(n)) => (*n, timeout),
+        Some(Value::Float(f)) => (*f as i64, timeout),
         // The v1 hands the parameters of its commands as texts, and the
         // number is read the way `ArgToInt` reads one: a text that is no
         // number is a zero.
-        Some(value) if rt.dialect().is_the_v1() => text_to_double(&value.to_text()) as i64,
-        _ => 0,
+        Some(value) if rt.dialect().is_the_v1() => (text_to_double(&value.to_text()) as i64, timeout),
+        Some(Value::Text(raw)) => {
+            let (parsed_opts, parsed_timeout) = parse_v2_msgbox_options(raw, line)?;
+            (parsed_opts, parsed_timeout.or(timeout))
+        }
+        _ => (0, timeout),
     };
     // The style of the box is the `uType` of the message box of the machine,
     // and the v1 refuses a style the machine does not take with the message
@@ -18102,11 +18184,15 @@ pub(crate) fn com_call(
     } else {
         (NativeType::HResult, false, None, rest)
     };
-    // The object: a value of the COM, or the address of one.
+    // The object: a COM interface wrapper (`ComObject` or `VT_UNKNOWN`/`VT_DISPATCH`
+    // `ComValue`), or the raw address of one. Reject primitive `ComValue`s cleanly.
     let second = values.get(1).cloned().unwrap_or(Value::Int(0));
-    let pointer = match crate::classes::comvalue::the_number_of(&second) {
-        Some(pointer) if pointer >= 65536 => pointer,
-        _ => match second {
+    let pointer = match (
+        crate::classes::comvalue::the_number_of(&second),
+        crate::classes::comvalue::the_kind_of_the_value(&second),
+    ) {
+        (Some(pointer), Some(kind)) if pointer >= 65536 && matches!(kind, 0 | 9 | 13) => pointer,
+        (None, None) => match second {
             // The v2.0.33 takes the address of one too.
             Value::Int(pointer) if pointer >= 65536 => pointer,
             Value::Float(pointer) if pointer as i64 >= 65536 => pointer as i64,
@@ -18117,6 +18203,12 @@ pub(crate) fn com_call(
                 });
             }
         },
+        _ => {
+            return Err(RuntimeError {
+                message: crate::runtime::invalid_parameter(2, "ComCall"),
+                line,
+            });
+        }
     };
     let index = values
         .first()
@@ -18947,6 +19039,23 @@ pub(crate) fn win_get_client_pos(
 /// text for anything inside it. Any client of AT-SPI sees the same nothing. The
 /// walk therefore answers what the tree holds, which for that program is the
 /// empty text.
+fn control_hwnd_arg(values: &[Value], index: usize) -> Option<i64> {
+    match values.get(index) {
+        Some(Value::Int(hwnd)) if *hwnd != 0 => Some(*hwnd),
+        Some(value) => the_object_hwnd(value),
+        None => None,
+    }
+}
+
+fn control_spec_of(values: &[Value], index: usize) -> String {
+    match values.get(index) {
+        Some(value) if the_object_hwnd(value).is_some() => {
+            the_object_hwnd(value).unwrap_or_default().to_string()
+        }
+        _ => text_of(values, index),
+    }
+}
+
 pub(crate) fn control_get_text(
     rt: &mut Runtime<'_>,
     values: &[Value],
@@ -18956,7 +19065,7 @@ pub(crate) fn control_get_text(
     // The empty title is the window that is not there: measured on the
     // binary of v2.0.33, the `ControlGetText` of a control with an
     // empty title is refused with "Target window not found.".
-    let control = text_of(values, 0);
+    let control = control_spec_of(values, 0);
     let wanted = crate::desktop::TheWindowWanted::of(values, 1);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -18995,7 +19104,7 @@ pub(crate) fn control_flag(
     line: u32,
     variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let control = text_of(values, 0);
+    let control = control_spec_of(values, 0);
     let wanted = crate::desktop::TheWindowWanted::of(values, 1);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -19037,7 +19146,7 @@ pub(crate) fn control_set_text(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let text = text_of(values, 0);
-    let control = text_of(values, 1);
+    let control = control_spec_of(values, 1);
     let wanted = crate::desktop::TheWindowWanted::of(values, 2);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -19074,7 +19183,7 @@ pub(crate) fn control_act(
     line: u32,
     variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let control = text_of(values, 0);
+    let control = control_spec_of(values, 0);
     let wanted = crate::desktop::TheWindowWanted::of(values, 1);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -19114,7 +19223,7 @@ pub(crate) fn control_send_text(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let text = text_of(values, 0);
-    let control = text_of(values, 1);
+    let control = control_spec_of(values, 1);
     let wanted = crate::desktop::TheWindowWanted::of(values, 2);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -19171,11 +19280,25 @@ pub(crate) fn win_get_pid(
     } else {
         the_title_of_the_window(rt, &wanted, line)?
     };
-    match rt
+    let listed_pid = if !values.is_empty()
+        && let Ok(windows) = rt.desktop().windows()
+    {
+        the_windows_of_the_listing(rt, &windows, &wanted)
+            .into_iter()
+            .next()
+            .and_then(|w| (w.pid > 0).then_some(w.pid))
+    } else {
+        None
+    };
+    let pid = match rt
         .desktop()
         .window_pid(&title)
         .map_err(|e| desktop_failure(e, line))?
     {
+        Some(pid) => Some(pid),
+        None => listed_pid,
+    };
+    match pid {
         Some(pid) => Ok(Value::Int(pid)),
         None => Err(RuntimeError {
             message: TARGET_WINDOW.into(),
@@ -19217,18 +19340,31 @@ pub(crate) fn win_get_process(
     } else {
         the_title_of_the_window(rt, &wanted, line)?
     };
+    let listed_pid = if !values.is_empty()
+        && let Ok(windows) = rt.desktop().windows()
+    {
+        the_windows_of_the_listing(rt, &windows, &wanted)
+            .into_iter()
+            .next()
+            .and_then(|w| (w.pid > 0).then_some(w.pid))
+    } else {
+        None
+    };
     let pid = match rt
         .desktop()
         .window_pid(&title)
         .map_err(|e| desktop_failure(e, line))?
     {
         Some(pid) => pid,
-        None => {
-            return Err(RuntimeError {
-                message: TARGET_WINDOW.into(),
-                line,
-            });
-        }
+        None => match listed_pid {
+            Some(pid) => pid,
+            None => {
+                return Err(RuntimeError {
+                    message: TARGET_WINDOW.into(),
+                    line,
+                });
+            }
+        },
     };
     let number = pid.to_string();
     let answer = if variant == 0 {
@@ -20067,11 +20203,16 @@ pub(crate) fn control_get_hwnd(
             line,
         });
     }
-    let classnn = text_of(values, 0);
-    rt.desktop()
-        .gui_number_named(&classnn)
-        .map(Value::Int)
-        .map_err(|reason| desktop_failure(reason, line))
+    if let Some(hwnd) = control_hwnd_arg(values, 0) {
+        return Ok(Value::Int(hwnd));
+    }
+    let number = gui_control_number_of(rt, values, 0, line)?;
+    if let Ok(hwnd) = rt.desktop().gui_handle(number)
+        && hwnd != 0
+    {
+        return Ok(Value::Int(hwnd));
+    }
+    Ok(Value::Int(number as i64))
 }
 
 /// `ControlHide(Control)` and `ControlShow(Control)`: hide or show a control of
@@ -20088,7 +20229,7 @@ fn the_visibility_of_a_control(
             line,
         });
     }
-    let classnn = text_of(values, 0);
+    let classnn = control_spec_of(values, 0);
     rt.desktop()
         .gui_visibility(&classnn, on)
         .map_err(|reason| desktop_failure(reason, line))?;
@@ -20126,10 +20267,10 @@ pub(crate) fn control_get_classnn(
 ) -> Result<Value, RuntimeError> {
     // A control given by its handle is named by the class of it and its
     // place among the controls of the same class of its parent.
-    if let Some(Value::Int(hwnd)) = values.first() {
+    if let Some(hwnd) = control_hwnd_arg(values, 0) {
         let classnn = rt
             .desktop()
-            .control_classnn_of(*hwnd)
+            .control_classnn_of(hwnd)
             .map_err(|reason| desktop_failure(reason, line))?;
         return Ok(Value::Text(classnn.into()));
     }
@@ -20139,7 +20280,7 @@ pub(crate) fn control_get_classnn(
             line,
         });
     }
-    let classnn = text_of(values, 0);
+    let classnn = control_spec_of(values, 0);
     rt.desktop()
         .gui_number_named(&classnn)
         .map_err(|reason| desktop_failure(reason, line))?;
@@ -20165,7 +20306,7 @@ fn the_state_of_a_control(
             line,
         });
     }
-    let classnn = text_of(values, 1);
+    let classnn = control_spec_of(values, 1);
     rt.desktop()
         .gui_control_state(&classnn, what, on)
         .map_err(|reason| desktop_failure(reason, line))?;
@@ -20201,11 +20342,7 @@ fn the_tick_of_a_control(
             line,
         });
     }
-    let classnn = text_of(values, at);
-    let number = rt
-        .desktop()
-        .gui_number_named(&classnn)
-        .map_err(|reason| desktop_failure(reason, line))? as u64;
+    let number = gui_control_number_of(rt, values, at, line)?;
     let checked = rt
         .desktop()
         .gui_checked(number, setting)
@@ -20246,7 +20383,7 @@ pub(crate) fn edit_paste(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let text = text_of(values, 0);
-    let number = number_of(values, 1) as u64;
+    let number = gui_control_number_of(rt, values, 1, line)?;
     rt.desktop()
         .gui_paste(number, &text)
         .map_err(|reason| desktop_failure(reason, line))?;
@@ -20311,7 +20448,7 @@ pub(crate) fn control_move(
     // it by its ClassNN.
     let title = text_of(values, 5);
     the_window_of_the_script(rt, &title, line)?;
-    let classnn = text_of(values, 4);
+    let classnn = control_spec_of(values, 4);
     match rt.desktop().gui_number_named(&classnn) {
         Ok(number) => {
             if w.is_some() || h.is_some() {
@@ -20351,24 +20488,7 @@ pub(crate) fn win_set_title(
 ) -> Result<Value, RuntimeError> {
     let new_title = text_of(values, 0);
     let target = text_of(values, 1);
-    if !rt.desktop().gui_is_open() {
-        return Err(RuntimeError {
-            message: "Target window not found.".to_string(),
-            line,
-        });
-    }
-    let current = rt
-        .desktop()
-        .gui_title(0, None)
-        .map_err(|reason| desktop_failure(reason, line))?;
-    // The default match mode of v2 is that the title CONTAINS the text, and the
-    // case matters; a window that does not match is not there.
-    if !target.is_empty() && !current.contains(&target) {
-        return Err(RuntimeError {
-            message: "Target window not found.".to_string(),
-            line,
-        });
-    }
+    the_window_of_the_script(rt, &target, line)?;
     rt.desktop()
         .gui_title(0, Some(&new_title))
         .map_err(|reason| desktop_failure(reason, line))?;
@@ -20413,9 +20533,22 @@ fn the_window_of_the_script(
     let criteria =
         crate::desktop::criteria::WindowCriteria::parse_in(target, rt.dialect());
     if criteria.a_criterion_beside_the_title_is_written() {
-        // A class, an executable, an identifier, a process or a group is a
-        // question for the listing of the desktop: the window of the script
-        // is a window of the machine there, with its class and its process.
+        if criteria.id.is_some()
+            && let Ok(windows) = rt.desktop().windows()
+        {
+            let wanted = crate::desktop::TheWindowWanted {
+                title: target.to_string(),
+                text: String::new(),
+                exclude_titles: Vec::new(),
+                exclude_texts: Vec::new(),
+                asked: true,
+            };
+            if let Some(matched) = the_windows_of_the_listing(rt, &windows, &wanted).first()
+                && matched.title == current
+            {
+                return Ok(());
+            }
+        }
         return Err(RuntimeError {
             message: "Target window not found.".to_string(),
             line,
@@ -20799,15 +20932,13 @@ fn the_close_of_the_window(
     state: &str,
 ) -> Result<Value, RuntimeError> {
     let target = text_of(values, 0);
-    if let Err(script_err) = the_window_of_the_script(rt, &target, line) {
-        let every_window = the_command_acts_on_every_window_of_the_group(rt, &target);
-        if try_external_window_state(rt, values, state, line, every_window)? {
-            return Ok(Value::Text("".into()));
-        }
-        return Err(script_err);
+    let every_window = the_command_acts_on_every_window_of_the_group(rt, &target);
+    if try_external_window_state(rt, values, state, line, every_window)? {
+        return Ok(Value::Text("".into()));
     }
+    the_window_of_the_script(rt, &target, line)?;
     rt.desktop()
-        .gui_option("close", true)
+        .gui_destroy(0)
         .map_err(|reason| desktop_failure(reason, line))?;
     Ok(Value::Text("".into()))
 }
@@ -21053,7 +21184,7 @@ pub(crate) fn sound_get_name(
         {
             Some(name) => Ok(Value::Text(name.into())),
             None => Err(RuntimeError {
-                message: "Component not found".to_string(),
+                message: "Device not found".to_string(),
                 line,
             }),
         };
@@ -21095,7 +21226,7 @@ pub(crate) fn sound_get_interface(
             line,
         });
     }
-    let device = device_of(values, 1);
+    let device = device_of(values, 2);
     let pointer = rt
         .desktop()
         .sound_interface_of_the_device(&device, &iid)
@@ -21286,14 +21417,14 @@ pub(crate) fn control_style(
     let extended = variant == 1;
     // A control given by its handle: read its style directly without requiring
     // a visible WinTitle (e.g. `ControlGetStyle(this.hwnd)`).
-    if let Some(Value::Int(hwnd)) = values.first() {
+    if let Some(hwnd) = control_hwnd_arg(values, 0) {
         let style = rt
             .desktop()
-            .control_style_of_hwnd(*hwnd, extended)
+            .control_style_of_hwnd(hwnd, extended)
             .map_err(|reason| desktop_failure(reason, line))?;
         return Ok(Value::Int(style));
     }
-    let control = text_of(values, 0);
+    let control = control_spec_of(values, 0);
     let wanted = crate::desktop::TheWindowWanted::of(values, 1);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -21356,18 +21487,18 @@ pub(crate) fn control_set_style(
     };
     // A control given by its handle: the machine reads its style and
     // writes the new one, without a window of the script being open.
-    if let Some(Value::Int(hwnd)) = values.get(1) {
+    if let Some(hwnd) = control_hwnd_arg(values, 1) {
         let current = rt
             .desktop()
-            .control_style_of_hwnd(*hwnd, extended)
+            .control_style_of_hwnd(hwnd, extended)
             .map_err(|reason| desktop_failure(reason, line))?;
         let wanted = change.the_style_of(current as u32);
         rt.desktop()
-            .control_set_style_of_hwnd(*hwnd, wanted as i64, extended)
+            .control_set_style_of_hwnd(hwnd, wanted as i64, extended)
             .map_err(|reason| desktop_failure(reason, line))?;
         return Ok(Value::Text("".into()));
     }
-    let control = text_of(values, 1);
+    let control = control_spec_of(values, 1);
     let wanted = crate::desktop::TheWindowWanted::of(values, 2);
     if wanted.title.is_empty() {
         return Err(RuntimeError {
@@ -21494,7 +21625,7 @@ fn the_title_of_the_window(
         Some(window) => {
             let criteria = crate::desktop::criteria::WindowCriteria::parse(&wanted.title);
             if criteria.id.is_some() {
-                return Ok(window.id.to_string());
+                return Ok(format!("ahk_id {}", window.id));
             }
             Ok(window.title)
         }
@@ -21634,7 +21765,11 @@ pub(crate) fn win_get_controls_hwnd(
                     .desktop()
                     .gui_number_named(name)
                     .map_err(|reason| desktop_failure(reason, line))?;
-                answers.push(Value::Int(number));
+                let value = match rt.desktop().gui_handle(number as u64) {
+                    Ok(hwnd) if hwnd != 0 => hwnd,
+                    _ => number,
+                };
+                answers.push(Value::Int(value));
             }
         }
     } else {
@@ -22597,7 +22732,7 @@ pub(crate) fn post_message(
             message: reason,
             line,
         })?;
-    Ok(Value::Int(1))
+    Ok(Value::Text("".into()))
 }
 
 /// The window a `PostMessage` or a `SendMessage` goes to.
@@ -22739,15 +22874,23 @@ pub(crate) fn send_message(
 /// "Target window not found." -- the window of the script included -- because
 /// a region is a shape of Windows that this platform's windows do not have.
 pub(crate) fn win_set_region(
-    _rt: &mut Runtime<'_>,
-    _values: &[Value],
+    rt: &mut Runtime<'_>,
+    values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    Err(RuntimeError {
-        message: "Target window not found.".to_string(),
-        line,
-    })
+    let (_wanted, window) = the_target_of_a_window(rt, values, 1, line)?;
+    let options = text_of(values, 0);
+    let Some(region) = crate::v1::windows::the_region_of_the_v1(&options) else {
+        return Err(RuntimeError {
+            message: crate::runtime::invalid_parameter(1, "WinSetRegion"),
+            line,
+        });
+    };
+    rt.desktop()
+        .set_window_region(&window, &region)
+        .map_err(|reason| desktop_failure(reason, line))?;
+    Ok(Value::Text("".into()))
 }
 
 /// What became of the traversal of a window group.
@@ -23162,27 +23305,6 @@ pub(crate) fn menu_select(
     })
 }
 
-/// `GuiFromHwnd` and `GuiCtrlFromHwnd`: the object that a handle names.
-///
-/// Measured on the binary of v2.0.19: `GuiFromHwnd(g.Hwnd)`
-/// gives the SAME Gui object back, `GuiCtrlFromHwnd(e.Hwnd)` gives the same
-/// control object back, and a handle that no window owns answers the EMPTY
-/// TEXT -- not a failure. On this platform a handle is the number this
-/// runtime mints for the object (the same table `ObjPtr` reads), so the
-/// inverse is the same table read backwards.
-fn the_gui_object_of_a_handle(
-    rt: &mut Runtime<'_>,
-    values: &[Value],
-    line: u32,
-    name: &str,
-) -> Result<Value, RuntimeError> {
-    let number = number_argument(values, 0, line, name)? as i64;
-    match rt.the_object_of(number) {
-        Some(object) => Ok(object),
-        None => Ok(Value::Text("".into())),
-    }
-}
-
 /// `GuiFromHwnd`: the Gui object that a handle names.
 pub(crate) fn gui_from_hwnd(
     rt: &mut Runtime<'_>,
@@ -23190,25 +23312,47 @@ pub(crate) fn gui_from_hwnd(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let object = the_gui_object_of_a_handle(rt, values, line, "GuiFromHwnd")?;
-    let is_gui = match &object {
-        Value::Object(o) => o.borrow().class.eq_ignore_ascii_case("gui"),
-        _ => false,
-    };
-    if is_gui {
-        Ok(object)
-    } else {
-        Ok(rt.the_blank_unset())
+    let number = number_argument(values, 0, line, "GuiFromHwnd")? as i64;
+    let recurse = values.get(1).is_some_and(|v| v.truthy());
+    if number != 0 {
+        if let Some(object) = rt.the_object_of(number)
+            && matches!(&object, Value::Object(o) if o.borrow().class.eq_ignore_ascii_case("gui"))
+        {
+            return Ok(object);
+        }
+        for gui in rt.the_guis() {
+            let Value::Object(window) = gui else {
+                continue;
+            };
+            let stored = window
+                .borrow()
+                .value_of("hwnd")
+                .and_then(|v| v.to_number())
+                .map(|h| h as i64);
+            if stored == Some(number) {
+                return Ok(gui.clone());
+            }
+        }
+        if recurse {
+            for (_, gui, ctrl) in &rt.gui_controls {
+                let Value::Object(control) = ctrl else {
+                    continue;
+                };
+                let stored = control
+                    .borrow()
+                    .value_of("hwnd")
+                    .and_then(|v| v.to_number())
+                    .map(|h| h as i64);
+                if stored == Some(number) {
+                    return Ok(gui.clone());
+                }
+            }
+        }
     }
+    Ok(rt.the_blank_unset())
 }
 
 /// `GuiCtrlFromHwnd`: the control object that a handle names.
-///
-/// A control's handle lives in two tables on this platform: the identity
-/// table that `Hwnd` mints through, and the number the helper gave the
-/// control when it was added -- the one the `Control*` family reads. The
-/// inverse walks both, and answers the empty text when neither names a
-/// control.
 pub(crate) fn gui_ctrl_from_hwnd(
     rt: &mut Runtime<'_>,
     values: &[Value],
@@ -23216,6 +23360,9 @@ pub(crate) fn gui_ctrl_from_hwnd(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let number = number_argument(values, 0, line, "GuiCtrlFromHwnd")? as i64;
+    if number == 0 {
+        return Ok(rt.the_blank_unset());
+    }
     // First the identity table: the number `Hwnd` mints today.
     if let Some(object) = rt.the_object_of(number) {
         let is_control = match &object {
@@ -23226,7 +23373,20 @@ pub(crate) fn gui_ctrl_from_hwnd(
             return Ok(object);
         }
     }
-    // Then the numbers the helper handed out when the controls were added.
+    for (_, _, ctrl) in &rt.gui_controls {
+        let Value::Object(control) = ctrl else {
+            continue;
+        };
+        let stored = control
+            .borrow()
+            .value_of("hwnd")
+            .and_then(|v| v.to_number())
+            .map(|h| h as i64);
+        if stored == Some(number) {
+            return Ok(ctrl.clone());
+        }
+    }
+    // Legacy properties fallback for controls stored on window property maps.
     for gui in rt.the_guis() {
         let Value::Object(window) = gui else {
             continue;
@@ -23250,27 +23410,42 @@ pub(crate) fn gui_ctrl_from_hwnd(
     Ok(rt.the_blank_unset())
 }
 
-/// `MenuFromHandle`: **refused, with a reason of its own.**
-///
-/// The other two names take a number this runtime mints, and this one takes
-/// a Win32 HMENU: this runtime has no handle of a menu, because the menus
-/// are objects the script holds and the helper draws.
+/// `MenuFromHandle`: the `Menu` / `MenuBar` object matching a menu handle (`HMENU` or desktop id).
 pub(crate) fn menu_from_handle(
-    _rt: &mut Runtime<'_>,
-    _values: &[Value],
+    rt: &mut Runtime<'_>,
+    values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    Err(RuntimeError {
-        message: "a menu handle is a Win32 HMENU, and this runtime has no handle of a menu: the menus are objects the script holds and the helper draws".to_string(),
-        line,
-    })
+    let number = number_argument(values, 0, line, "MenuFromHandle")? as i64;
+    if number == 0 {
+        return Ok(rt.the_blank_unset());
+    }
+    let menus: Vec<Value> = rt.the_menus().to_vec();
+    for menu in menus {
+        let id = match &menu {
+            Value::Object(o) => o
+                .borrow()
+                .value_of("menu id")
+                .and_then(|v| match v {
+                    Value::Int(n) => Some(n as u64),
+                    _ => None,
+                }),
+            _ => None,
+        };
+        if let Some(id) = id
+            && rt.desktop().menu_handle(id).ok() == Some(number)
+        {
+            return Ok(menu);
+        }
+    }
+    Ok(rt.the_blank_unset())
 }
 
 /// The number of a list-shaped control of the script's own window, from its
 /// `ClassNN`. The `Control*` family names a control by its class and number;
 /// the helper knows each one by the number it gave it when it was added.
-fn the_number_of_a_combo(
+fn gui_control_number_of(
     rt: &mut Runtime<'_>,
     values: &[Value],
     control_index: usize,
@@ -23282,22 +23457,38 @@ fn the_number_of_a_combo(
             line,
         });
     }
-    if let Some(value) = values.get(control_index) {
-        if let Value::Int(number) = value
-            && *number > 0 {
+    if let Some(value) = values.get(control_index)
+        && let Some(number) = crate::classes::the_number_of_a_control(value)
+        && number > 0
+    {
+        return Ok(number);
+    }
+    let classnn = control_spec_of(values, control_index);
+    match rt.desktop().gui_number_named(&classnn) {
+        Ok(number) if number > 0 => Ok(number as u64),
+        Ok(_) => Err(RuntimeError {
+            message: TARGET_CONTROL.to_string(),
+            line,
+        }),
+        Err(reason) => {
+            if let Some(Value::Int(number)) = values.get(control_index)
+                && *number > 0
+                && *number <= 1024
+            {
                 return Ok(*number as u64);
             }
-        if let Some(number) = crate::classes::the_number_of_a_control(value)
-            && number > 0 {
-                return Ok(number);
-            }
+            Err(desktop_failure(reason, line))
+        }
     }
-    let classnn = text_of(values, control_index);
-    let number = rt
-        .desktop()
-        .gui_number_named(&classnn)
-        .map_err(|reason| desktop_failure(reason, line))?;
-    Ok(number as u64)
+}
+
+fn the_number_of_a_combo(
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    control_index: usize,
+    line: u32,
+) -> Result<u64, RuntimeError> {
+    gui_control_number_of(rt, values, control_index, line)
 }
 
 /// `ControlGetItems(Control, WinTitle)`: the items of a list-shaped control.
@@ -23323,7 +23514,7 @@ pub(crate) fn control_get_items(
             }
         }
         Err(own_err) => {
-            let control = text_of(values, 0);
+            let control = control_spec_of(values, 0);
             let title = text_of(values, 1);
             if !control.is_empty() && !title.is_empty() {
                 if let Some(items) = rt
@@ -23392,7 +23583,7 @@ pub(crate) fn control_choose_index(
             Ok(Value::Text("".into()))
         }
         Err(own_err) => {
-            let control = text_of(values, 1);
+            let control = control_spec_of(values, 1);
             let title = text_of(values, 2);
             if !control.is_empty()
                 && !title.is_empty()
@@ -23424,7 +23615,7 @@ pub(crate) fn control_choose_string(
             Ok(Value::Text("".into()))
         }
         Err(own_err) => {
-            let control = text_of(values, 1);
+            let control = control_spec_of(values, 1);
             let title = text_of(values, 2);
             if !control.is_empty() && !title.is_empty()
                 && let Some(items) = rt
@@ -23461,7 +23652,7 @@ pub(crate) fn control_get_choice(
             Ok(Value::Text(text.into()))
         }
         Err(own_err) => {
-            let control = text_of(values, 0);
+            let control = control_spec_of(values, 0);
             let title = text_of(values, 1);
             if !control.is_empty() && !title.is_empty()
                 && let Some(choice) = rt
@@ -23667,7 +23858,6 @@ pub(crate) fn list_view_get_content(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let options = text_of(values, 0);
-    let classnn = text_of(values, 1);
     let title = text_of(values, 2);
     the_window_of_the_script(rt, &title, line)?;
     if !rt.desktop().gui_is_open() {
@@ -23676,10 +23866,7 @@ pub(crate) fn list_view_get_content(
             line,
         });
     }
-    let number = rt
-        .desktop()
-        .gui_number_named(&classnn)
-        .map_err(|reason| desktop_failure(reason, line))?;
+    let number = gui_control_number_of(rt, values, 1, line)? as i64;
     let selected = options.eq_ignore_ascii_case("selected");
     rt.desktop()
         .gui_list_content(number as u64, selected)

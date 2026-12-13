@@ -1551,6 +1551,39 @@ fn the_run_script_of_a_process_it_does_not_wait_for_says_so() {
 }
 
 #[test]
+fn ks_audit_parity_randomseed_envupdate_func_props_inputhook_and_reflection() {
+    let report = run_ks(concat!(
+        "RandomSeed(42)\n",
+        "r1 := Random(1, 1000)\n",
+        "RandomSeed(42)\n",
+        "r2 := Random(1, 1000)\n",
+        "MsgBox (r1 == r2)\n",
+        "MsgBox EnvUpdate()\n",
+        "F(a, b := 1) {\n",
+        "    return a + b\n",
+        "}\n",
+        "z := 5\n",
+        "clos := (x) => x + z\n",
+        "class C {\n",
+        "    M(x) {\n",
+        "        return x\n",
+        "    }\n",
+        "}\n",
+        "fn := F\n",
+        "MsgBox fn.IsClosure \"|\" clos.IsClosure \"|\" fn.IsMethod \"|\" C.Prototype.GetMethod(\"M\").IsMethod \"|\" fn.Params.Length\n",
+        "ih := InputHook()\n",
+        "MsgBox Type(ih.OnMouseDown) \"|\" Type(ih.OnMouseMove) \"|\" Type(ih.OnMouseUp) \"|\" ih.BufferLengthMax \"|\" ih.VisibleMouseMove\n",
+        "MsgBox Struct.HasMethod(\"At\") \"|\" ScriptProcess.Prototype.HasMethod(\"Kill\") \"|\" ScriptProcess.Prototype.HasProp(\"ExitCode\")\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(line(&report, 0), "1");
+    assert_eq!(line(&report, 1), "");
+    assert_eq!(line(&report, 2), "0|1|0|1|2");
+    assert_eq!(line(&report, 3), "String|String|String|1023|1");
+    assert_eq!(line(&report, 4), "1|1|1");
+}
+
+#[test]
 fn the_v2_has_no_mail_and_no_run_script() {
     // The surface of the v2.0.19 stays pure: the two names are of the
     // ks dialect alone.
