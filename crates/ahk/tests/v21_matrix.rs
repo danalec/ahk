@@ -1,0 +1,1135 @@
+//! The cases of `docs/ahk-v2.1-reference-matrix.md` that the tree carries.
+//!
+//! Every expectation of this file was measured on the official binary of
+//! 2.1-alpha.39 (`AutoHotkey64.exe --headless`, `/ErrorStdOut`) and on the
+//! tree, with the instrument of `scripts/probe-v2.1-reference.py`. The row of
+//! the matrix that a test pins is named in the comment of the test.
+
+use ahk::desktop::{
+    Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard, Machine, Native, Network, Pictures,
+    Pointer, Processes, Screen, Sound, Timers, Windows, WindowsChange, WindowsRead,
+};
+use ahk::dialect;
+use ahk::runtime::{Report, Runtime};
+use std::time::Duration;
+
+/// A desktop that does nothing.
+#[derive(Debug, Default)]
+struct Fake;
+
+impl Desktop for Fake {}
+impl Pictures for Fake {}
+impl Network for Fake {}
+impl Sound for Fake {}
+impl Machine for Fake {}
+impl Dialogs for Fake {}
+impl Files for Fake {}
+impl Clipboard for Fake {}
+impl Timers for Fake {}
+impl Hotkeys for Fake {}
+impl Keyboard for Fake {
+    fn type_text(&mut self, _text: &str) -> Result<String, String> {
+        Ok(String::new())
+    }
+    fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+        Ok(String::new())
+    }
+}
+
+impl Pointer for Fake {
+    fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+        Ok(String::new())
+    }
+}
+
+impl Screen for Fake {
+    fn capture(
+        &mut self,
+        _x: i64,
+        _y: i64,
+        _width: i64,
+        _height: i64,
+        _filename: &str,
+    ) -> Result<String, String> {
+        Ok(String::new())
+    }
+    fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+        Ok("#000000".into())
+    }
+}
+
+impl Windows for Fake {}
+impl WindowsRead for Fake {}
+impl WindowsChange for Fake {}
+
+impl Processes for Fake {
+    fn run(&mut self, _command: &str, _window: &str) -> Result<(i32, String, String), String> {
+        Ok((0, String::new(), String::new()))
+    }
+}
+
+impl Native for Fake {
+    /// A call that answers the zero of its type: the answer of the call is
+    /// not the matter of the row, the answer of the `Void` type is.
+    fn call_native(
+        &mut self,
+        call: &mut ahk::dll::NativeCall,
+    ) -> Result<ahk::dll::NativeResult, ahk::dll::NativeFailure> {
+        Ok(ahk::dll::NativeResult {
+            kind: call.returns,
+            value: ahk::dll::NativeValue::Integer(0),
+        })
+    }
+}
+impl Com for Fake {}
+
+/// The dialect of the matrix: the v2.1.
+const V2_1: fn() -> &'static dyn ahk::dialect::Dialect = dialect::v2_1;
+
+/// A script of the v2.1, and the report of it.
+fn run(source: &str) -> Report {
+    let dialect = V2_1();
+    let statements = ahk::parse_with(source, dialect).expect("the script loads");
+    let mut desktop = Fake;
+    Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect)
+        .run(&statements)
+}
+
+/// The refusal of the load: the message and the line of it.
+fn the_refusal(source: &str) -> (String, u32) {
+    let error = ahk::parse_with(source, V2_1()).expect_err("the load is refused");
+    (error.message, error.line)
+}
+
+/// The first line of the message of a refusal.
+fn the_words(message: &str) -> &str {
+    message.lines().next().unwrap_or_default()
+}
+
+/// The output of a script that ran.
+fn the_output(source: &str) -> Vec<String> {
+    let report = run(source);
+    assert!(report.ok, "{source}: {:?}", report.error);
+    report.output
+}
+
+// ---------------------------------------------------------------------------
+// The `unset` operand of an operator: the largest family of the matrix.
+// ---------------------------------------------------------------------------
+
+/// The twelve rows of the matrix whose scripts carry `is unset` or `= unset`:
+/// optional chain `?.`, optional chain `?[`, optional chain `?(`, postfix
+/// `(x?)`, `x is unset`, `x is unset (has value)`, `x = unset`,
+/// `ObjCreateWithDataPtr`, `return unset`, `no-value return`,
+/// `arrow tail unset` and `compat mode return`.
+#[test]
+fn the_unset_operand_of_an_operator_is_refused_at_the_load() {
+    for source in [
+        "x := unset\nMsgBox (x?.a is unset)",
+        "x := unset\nMsgBox (x?[1] is unset)",
+        "F(a?) {\n    return a\n}\nMsgBox (F()?.z is unset)",
+        "x := unset\nMsgBox ((x?) is unset)",
+        "x := unset\nMsgBox (x is unset)",
+        "x := 5\nMsgBox (x is unset)",
+        "x := unset\nMsgBox (x = unset)",
+        "n := Int32(42)\np := ObjCreateWithDataPtr(Int32, n.Ptr)\nMsgBox (ObjGetDataPtr(p) = n.Ptr) \",\" (ObjGetDataPtr({}) is unset)",
+        "F() {\n    return unset\n}\nMsgBox (F() is unset)",
+        "F() {\n}\nMsgBox (F() is unset)",
+        "F() {\n}\nG() => F()\nMsgBox (G() is unset)",
+        "#Requires AutoHotkey 2.0\nF(x) {\n    if x\n        return 5\n}\nMsgBox (F(0) is unset)",
+    ] {
+        let (message, _) = the_refusal(source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's right operand must not be unset.",
+            "{source}"
+        );
+    }
+}
+
+/// The line of the refusal is the line of the operator.
+#[test]
+fn the_refusal_of_the_unset_operand_names_the_line_of_the_operator() {
+    let (_, line) = the_refusal("x := unset\n\n\nMsgBox (x is unset)");
+    assert_eq!(line, 4);
+    // A function that is never called is refused all the same: the refusal
+    // is one of the load.
+    let (message, line) = the_refusal("F() {\n    return (1 is unset)\n}\nMsgBox \"ok\"");
+    assert_eq!(
+        the_words(&message),
+        "This operator's right operand must not be unset."
+    );
+    assert_eq!(line, 2);
+}
+
+/// Every operator refuses the `unset` on its right, whatever its spelling.
+#[test]
+fn every_operator_refuses_the_unset_on_its_right() {
+    for operator in [
+        "is", "=", "==", "!=", "!==", "<", ">", "<=", ">=", "+", "-", "*", "/", "//", "**", "&",
+        "|", "^", "<<", ">>", "~=", "!~=", ".",
+    ] {
+        let source = format!("x := 1\nMsgBox (x {operator} unset)");
+        let (message, _) = the_refusal(&source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's right operand must not be unset.",
+            "{operator}"
+        );
+        // The spelling of the keyword is not the matter either.
+        for keyword in ["Unset", "UNSET"] {
+            let source = format!("x := 1\nMsgBox (x {operator} {keyword})");
+            let (message, _) = the_refusal(&source);
+            assert_eq!(
+                the_words(&message),
+                "This operator's right operand must not be unset.",
+                "{operator} {keyword}"
+            );
+        }
+        // A group around the keyword is the keyword.
+        let source = format!("x := 1\nMsgBox (x {operator} (unset))");
+        let (message, _) = the_refusal(&source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's right operand must not be unset.",
+            "{operator} (unset)"
+        );
+    }
+}
+
+/// The `unset` on the left of an operator has words of its own, and the
+/// short-circuit operators name the left one for the operand on the right.
+#[test]
+fn the_unset_on_the_left_is_refused_with_the_words_of_the_left() {
+    for operator in ["is", "=", "==", "<", "+", ".", "&&", "||"] {
+        let source = format!("x := 1\nMsgBox (unset {operator} x)");
+        let (message, _) = the_refusal(&source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's left operand must not be unset.",
+            "{operator}"
+        );
+    }
+    // The left operand is read before the right one.
+    let (message, _) = the_refusal("MsgBox (unset is unset)");
+    assert_eq!(
+        the_words(&message),
+        "This operator's left operand must not be unset."
+    );
+    // The `&&` and `||` name the left operand for `unset` on the right;
+    // in alpha.40 `??` permits `unset` on both sides (`x ?? unset ?? 1`, `(x ?? unset)?`).
+    for operator in ["&&", "||"] {
+        let source = format!("x := 1\nMsgBox (x {operator} unset)");
+        let (message, _) = the_refusal(&source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's left operand must not be unset.",
+            "{operator}"
+        );
+    }
+    assert_eq!(
+        the_output("x := unset\nMsgBox (x ?? 1) \"|\" (x ?? unset ?? 2)"),
+        vec!["1|2"]
+    );
+}
+
+/// An operator that takes one operand refuses it the way the right one is
+/// refused, and the compound assignments of an operator refuse it too.
+#[test]
+fn an_operator_of_one_operand_and_a_compound_assignment_refuse_the_unset() {
+    for source in [
+        "MsgBox (!unset)",
+        "MsgBox (-unset)",
+        "MsgBox (not unset)",
+        "MsgBox (~unset)",
+        "x := 1\nx += unset",
+        "x := 1\nx -= unset",
+        "x := \"a\"\nx .= unset",
+    ] {
+        let (message, _) = the_refusal(source);
+        assert_eq!(
+            the_words(&message),
+            "This operator's right operand must not be unset.",
+            "{source}"
+        );
+    }
+}
+
+/// The `unset` that is not the operand of an operator is read as before.
+#[test]
+fn the_unset_that_is_no_operand_is_read_as_before() {
+    assert_eq!(the_output("x := 5\nx := unset\nMsgBox IsSet(x)"), vec!["0"]);
+    assert_eq!(the_output("x := 1\nx ??= unset\nMsgBox IsSet(x)"), vec!["1"]);
+    assert_eq!(the_output("a := [unset]\nMsgBox a.Length"), vec!["1"]);
+    assert_eq!(the_output("MsgBox IsSet(unset)"), vec!["0"]);
+    assert_eq!(the_output("MsgBox Type(unset)"), vec!["unset"]);
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nF()\nMsgBox \"done\""),
+        vec!["done"]
+    );
+    assert_eq!(
+        the_output("F(a := unset) {\n    return IsSet(a)\n}\nMsgBox F()"),
+        vec!["0"]
+    );
+}
+
+/// The v2.0.33 of the tree keeps the "Syntax error." of the `is` of the
+/// absent value: the refusal of the alpha.39 is the v2.1's.
+#[test]
+fn the_v2_keeps_the_syntax_error_of_the_is_of_the_absent_value() {
+    let error = ahk::parse("y := x is unset").expect_err("does not parse");
+    assert_eq!(error.message, "Syntax error.");
+}
+
+// ---------------------------------------------------------------------------
+// The object literal whose property holds no value.
+// ---------------------------------------------------------------------------
+
+/// `object literal unset prop` and `chain does not cross ()`: a property
+/// whose value is `unset` is not made, so the count is one less and the read
+/// of it is the `PropertyError` of a property that is not there.
+#[test]
+fn an_object_literal_leaves_out_a_property_whose_value_is_unset() {
+    assert_eq!(
+        the_output("o := {prop: unset}\nMsgBox ObjOwnPropCount(o) \"|\" HasProp(o, \"prop\")"),
+        vec!["0|0"]
+    );
+    assert_eq!(
+        the_output("o := {a: 1, prop: unset, b: 2}\nMsgBox ObjOwnPropCount(o)"),
+        vec!["2"]
+    );
+    assert_eq!(
+        the_output(concat!(
+            "o := {prop: unset}\n",
+            "try {\n",
+            "    v := o.prop\n",
+            "    MsgBox \"read ok\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["PropertyError|This value of type \"Object\" has no property named \"prop\"."]
+    );
+    // The chain that does not cross the group reads the property that is not
+    // there.
+    assert_eq!(
+        the_output(concat!(
+            "h := {Prop: unset}\n",
+            "try {\n",
+            "    v := (h?.Prop)?.Inner\n",
+            "    MsgBox \"no throw\"\n",
+            "} catch as e {\n",
+            "    MsgBox Type(e)\n",
+            "}\n",
+        )),
+        vec!["PropertyError"]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The blank answer of a function that answers no value.
+// ---------------------------------------------------------------------------
+
+/// `v2.1 mode of a return` and `#Requires in a function`: the v2.1 answers
+/// the blank text of a body that reaches its closing brace, the way the
+/// v2.0 mode does.
+#[test]
+fn a_function_that_answers_no_value_answers_the_blank_text() {
+    for source in [
+        "F() {\n}\nr := F()\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r",
+        "F() {\n    return\n}\nr := F()\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r",
+        "F() {\n}\nG() => F()\nr := G()\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r",
+        "F(x) {\n    if x\n        return 1\n}\nr := F(0)\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r",
+    ] {
+        assert_eq!(the_output(source), vec!["1|String|"], "{source}");
+    }
+    // The blank is the empty text.
+    assert_eq!(
+        the_output("F() {\n}\nr := F()\nMsgBox (r = \"\") \"|\" StrLen(r)"),
+        vec!["1|0"]
+    );
+    // The `#Requires` of a function leaves the blank answer of the rest of
+    // the script.
+    assert_eq!(
+        the_output(concat!(
+            "F() {\n",
+            "    #Requires AutoHotkey 2.0\n",
+            "}\n",
+            "F()\n",
+            "G(x) {\n",
+            "    if x\n",
+            "        return 5\n",
+            "}\n",
+            "MsgBox Type(G(0))\n",
+        )),
+        vec!["String"]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The operations that answer an item whose value is not there.
+// ---------------------------------------------------------------------------
+
+/// `blank-unset delete`, `blank-unset Pop`, `blank-unset RemoveAt` and
+/// `blank-unset DeleteProp`: the answer of an item that holds no value is the
+/// blank text, and not the absent value.
+#[test]
+fn an_operation_that_answers_an_item_without_a_value_answers_the_blank_text() {
+    for (source, expected) in [
+        (
+            "a := [1, unset]\nb := a.Delete(2)\nMsgBox IsSet(b) \"|\" Type(b) \"|\" b \"|\" a.Length",
+            "1|String||2",
+        ),
+        (
+            "a := [unset]\nr := a.Pop()\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r \"|\" a.Length",
+            "1|String||0",
+        ),
+        (
+            "a := [unset]\nr := a.RemoveAt(1)\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r \"|\" a.Length",
+            "1|String||0",
+        ),
+        (
+            "o := {}\nr := o.DeleteProp(\"missing\")\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r",
+            "1|String|",
+        ),
+    ] {
+        assert_eq!(the_output(source), vec![expected], "{source}");
+    }
+    // An item that holds a value answers it.
+    assert_eq!(
+        the_output("a := [1, 2]\nb := a.Delete(2)\nMsgBox IsSet(b) \"|\" Type(b) \"|\" b"),
+        vec!["1|Integer|2"]
+    );
+}
+
+/// `blank-unset handle`: the window that is not there answers the blank text.
+#[test]
+fn a_handle_that_is_not_there_answers_the_blank_text() {
+    assert_eq!(
+        the_output("r := GuiFromHwnd(999999)\nMsgBox IsSet(r) \"|\" Type(r) \"|\" r"),
+        vec!["1|String|"]
+    );
+}
+
+/// `DllCall Void answer`: a call that answers nothing answers the blank text.
+#[test]
+fn a_dll_call_that_answers_nothing_answers_the_blank_text() {
+    assert_eq!(
+        the_output(concat!(
+            "z := DllCall(\"user32\\GetSystemMetrics\", \"Int\", 0, \"Void\")\n",
+            "MsgBox IsSet(z) \"|\" Type(z) \"|\" z\n",
+        )),
+        vec!["1|String|"]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The item that is not there, and the item that holds no value.
+// ---------------------------------------------------------------------------
+
+/// `Get answers unset` and `Array.Get absent`: the index of an array that is
+/// not there is an `IndexError`, whatever the key and whatever the default.
+#[test]
+fn the_get_of_an_array_refuses_an_index_that_is_not_there() {
+    for source in [
+        "a := [1, 2]\ntry {\n    v := a.Get(9)\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "a := [1, 2]\ntry {\n    v := a.Get(0)\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "a := [1, 2]\ntry {\n    v := a.Get(\"x\")\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "a := [1, 2]\ntry {\n    v := a.Get(9, 5)\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(the_output(source), vec!["IndexError|Invalid index."], "{source}");
+    }
+    // The index that is there answers the item.
+    assert_eq!(the_output("a := [1, 2]\nMsgBox a.Get(1)"), vec!["1"]);
+}
+
+/// `Map.Get absent`: the key that is not there is an `UnsetItemError`, and a
+/// default answers it.
+#[test]
+fn the_get_of_a_map_refuses_a_key_that_is_not_there() {
+    assert_eq!(
+        the_output(concat!(
+            "m := Map()\n",
+            "try {\n",
+            "    v := m.Get(\"k\")\n",
+            "    MsgBox \"no throw\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["UnsetItemError|Item has no value."]
+    );
+    assert_eq!(the_output("m := Map()\nMsgBox m.Get(\"k\", 5)"), vec!["5"]);
+    assert_eq!(the_output("m := Map(\"k\", 1)\nMsgBox m.Get(\"k\")"), vec!["1"]);
+}
+
+/// `??= on array item`: an item that holds no value is an `UnsetItemError`
+/// when it is read -- by the index, by the `Get` and by the `??=` -- and a
+/// property that holds no value is not an item.
+#[test]
+fn an_item_that_holds_no_value_is_refused_when_it_is_read() {
+    for source in [
+        "a := [unset]\ntry {\n    a[1] ??= 9\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "a := [unset]\ntry {\n    v := a[1]\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "a := [unset]\ntry {\n    v := a.Get(1)\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "m := Map(\"k\", unset)\ntry {\n    v := m[\"k\"]\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "m := Map(\"k\", unset)\ntry {\n    v := m.Get(\"k\")\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "m := Map(\"k\", unset)\ntry {\n    m[\"k\"] ??= 9\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "m := Map(\"k\", 1)\ntry {\n    v := m[\"z\"]\n    MsgBox \"no throw\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["UnsetItemError|Item has no value."],
+            "{source}"
+        );
+    }
+    // A property is not an item: the `??=` writes it.
+    assert_eq!(the_output("o := {a: unset}\no.a ??= 9\nMsgBox o.a"), vec!["9"]);
+    // An item that holds a value is read.
+    assert_eq!(the_output("a := [1]\na[1] ??= 9\nMsgBox a[1]"), vec!["1"]);
+}
+
+/// `bad item key`: the key of an array item that is not a number is an
+/// `IndexError`, the way the index that is not there is.
+#[test]
+fn the_key_of_an_array_item_that_is_not_a_number_is_an_index_error() {
+    assert_eq!(
+        the_output(concat!(
+            "a := [1, 2]\n",
+            "b := {}\n",
+            "try {\n",
+            "    v := a[b]\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["IndexError|Invalid index."]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The refusals of the load.
+// ---------------------------------------------------------------------------
+
+/// `reference of item`: the `&` of an item is refused at the load, and the
+/// `&` of a property is still the virtual reference of the v2.1.
+#[test]
+fn the_reference_of_an_item_is_refused_at_the_load() {
+    let (message, line) = the_refusal("a := [3, 4]\nr := &a[2]\n%r% := 9\nMsgBox a[2]");
+    assert_eq!(the_words(&message), "\"&\" requires a variable.");
+    assert_eq!(line, 2);
+    let (message, _) = the_refusal("m := Map(\"k\", 3)\nr := &m[\"k\"]\n%r% := 9\nMsgBox m[\"k\"]");
+    assert_eq!(the_words(&message), "\"&\" requires a variable.");
+    // The property and the variable are the references the v2.1 takes.
+    assert_eq!(
+        the_output("o := {a: 3}\nr := &o.a\n%r% := 9\nMsgBox o.a"),
+        vec!["9"]
+    );
+    assert_eq!(the_output("a := 3\nr := &a\n%r% := 9\nMsgBox a"), vec!["9"]);
+}
+
+/// `Ptr subclass`: a type of a struct is not a base class.
+#[test]
+fn a_type_of_a_struct_is_not_a_base_class() {
+    for base in [
+        "Struct",
+        "Struct.Ptr",
+        "Int8",
+        "Int16",
+        "Int32",
+        "Int64",
+        "UInt8",
+        "UInt16",
+        "UInt32",
+        "Float32",
+        "Float64",
+    ] {
+        let source = format!("class MyPtr extends {base} {{\n}}\nMsgBox 1");
+        let (message, _) = the_refusal(&source);
+        assert_eq!(the_words(&message), "Invalid base class.", "{base}");
+    }
+    // A struct of the script is not a base class either.
+    let (message, _) = the_refusal("struct S {\n    a : Int32\n}\nclass A extends S {\n}\nMsgBox 1");
+    assert_eq!(the_words(&message), "Invalid base class.");
+    // A class of the script is one, and a class of the runtime is one too:
+    // the type of a class value is "Class" on both sides.
+    assert_eq!(
+        the_output("class B {\n}\nclass A extends B {\n}\nMsgBox Type(A)"),
+        vec!["Class"]
+    );
+    assert_eq!(
+        the_output("class A extends Buffer {\n}\nMsgBox Type(A)"),
+        vec!["Class"]
+    );
+}
+
+/// `while + Until`: the `Until` of a `while` is refused at the load, and the
+/// `Until` of a `Loop` and of a `for` is read.
+#[test]
+fn a_while_does_not_take_an_until() {
+    let (message, line) = the_refusal("x := 1\nwhile true\n{\n    x++\n}\nUntil (A_Index == 5)\nMsgBox x");
+    assert_eq!(the_words(&message), "Unexpected \"Until\"");
+    assert_eq!(line, 6);
+    let (message, _) = the_refusal("x := 1\nwhile true\n    x++\nUntil (x == 5)\nMsgBox x");
+    assert_eq!(the_words(&message), "Unexpected \"Until\"");
+    assert_eq!(
+        the_output("x := 1\ny := 20\nLoop\n{\n    x *= 2\n}\nUntil x > y\nMsgBox x"),
+        vec!["32"]
+    );
+    assert_eq!(
+        the_output("x := 0\nfor v in [1, 2, 3]\n{\n    x++\n}\nUntil v = 2\nMsgBox x"),
+        vec!["2"]
+    );
+}
+
+/// `search without outputs`: the arity of a command is checked at the load.
+#[test]
+fn a_search_without_its_outputs_is_refused_at_the_load() {
+    for source in [
+        "z := ImageSearch(0, 0, 10, 10, \"the.png\")\nMsgBox z",
+        "z := ImageSearch(&x, 0, 0, 10, 10, \"the.png\")\nMsgBox z",
+        "z := PixelSearch(0, 0, 10, 10, 0xFF0000)\nMsgBox z",
+    ] {
+        let (message, _) = the_refusal(source);
+        assert_eq!(
+            the_words(&message),
+            "Too few parameters passed to function.",
+            "{source}"
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The words and the classes of the failures.
+// ---------------------------------------------------------------------------
+
+/// `box __Value`: the type that is named takes the article of its first
+/// letter.
+#[test]
+fn the_type_that_is_named_takes_the_article_of_its_first_letter() {
+    assert_eq!(
+        the_output(concat!(
+            "n := Int32(42)\n",
+            "m := Int32(9)\n",
+            "p := Struct.Ptr(n.Ptr)\n",
+            "try {\n",
+            "    p.__Value := m.Ptr\n",
+            "    MsgBox \"written\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["TypeError|Expected a Struct but got an Integer."]
+    );
+}
+
+/// `typed descriptor`: a typed property is not added to an object that is
+/// not a struct.
+#[test]
+fn a_typed_property_is_not_added_to_an_object_that_is_not_a_struct() {
+    for descriptor in ["{Type: Int32, Pack: 1}", "{Type: Int32}"] {
+        let source = format!(
+            "o := {{}}\ntry {{\n    o.DefineProp(\"x\", {descriptor})\n    MsgBox \"added\"\n}} catch as e {{\n    MsgBox e.__Class \"|\" e.Message\n}}\n"
+        );
+        assert_eq!(
+            the_output(&source),
+            vec!["Error|Cannot add typed property."],
+            "{descriptor}"
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The structs.
+// ---------------------------------------------------------------------------
+
+/// `type specifier`: the item of an array of a struct is the number it
+/// holds, and not a box of it.
+#[test]
+fn the_item_of_an_array_of_a_struct_is_the_number_it_holds() {
+    assert_eq!(
+        the_output(concat!(
+            "struct X {\n",
+            "    y : Int32[10]\n",
+            "}\n",
+            "z := X()\n",
+            "z.y[3] := 7\n",
+            "MsgBox z.Size \"|\" z.y.Size \"|\" Type(z.y[3]) \"|\" z.y[3]\n",
+        )),
+        vec!["40|40|Integer|7"]
+    );
+    assert_eq!(
+        the_output(concat!(
+            "struct X {\n",
+            "    y : Int32[10]\n",
+            "}\n",
+            "z := X()\n",
+            "z.y[3] := 7\n",
+            "try {\n",
+            "    MsgBox z.y[3].__Value\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["PropertyError|This value of type \"Integer\" has no property named \"__Value\"."]
+    );
+}
+
+/// `Struct.Prototype.__New`: a field whose type is a struct is not assigned.
+#[test]
+fn a_field_whose_type_is_a_struct_is_not_assigned() {
+    for source in [
+        concat!(
+            "struct INNER {\n",
+            "    a : Int32\n",
+            "}\n",
+            "struct OUTER {\n",
+            "    inner : INNER, tail : Int32\n",
+            "}\n",
+            "try {\n",
+            "    o := OUTER(INNER(7), 9)\n",
+            "    MsgBox o.inner.a \",\" o.tail\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        ),
+        concat!(
+            "struct INNER {\n",
+            "    a : Int32\n",
+            "}\n",
+            "struct OUTER {\n",
+            "    inner : INNER, tail : Int32\n",
+            "}\n",
+            "o := OUTER()\n",
+            "try {\n",
+            "    o.inner := INNER(7)\n",
+            "    MsgBox \"assigned\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        ),
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["Error|Assignment to struct is not supported."],
+            "{source}"
+        );
+    }
+    // A field whose type is a struct takes no argument at all.
+    assert_eq!(
+        the_output(concat!(
+            "struct INNER {\n",
+            "    a : Int32\n",
+            "}\n",
+            "struct OUTER {\n",
+            "    inner : INNER, tail : Int32\n",
+            "}\n",
+            "o := OUTER()\n",
+            "MsgBox o.Size \"|\" Type(o.inner)\n",
+        )),
+        vec!["8|INNER"]
+    );
+}
+
+/// `struct prototype read-only`: the prototype of a struct takes a property
+/// the script adds to it.
+#[test]
+fn the_prototype_of_a_struct_takes_a_property_the_script_adds() {
+    assert_eq!(
+        the_output(concat!(
+            "struct P {\n",
+            "    x : Int32\n",
+            "}\n",
+            "try {\n",
+            "    P.Prototype.newName := 5\n",
+            "    MsgBox \"written|\" P.Prototype.newName\n",
+            "} catch as e {\n",
+            "    MsgBox e.Message\n",
+            "}\n",
+        )),
+        vec!["written|5"]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The class of a base.
+// ---------------------------------------------------------------------------
+
+/// `Class(BaseClass)`: the instance of a class made from a base has no name
+/// of its own.
+#[test]
+fn the_instance_of_a_class_made_from_a_base_has_no_name() {
+    assert_eq!(the_output("C := Class(Map)\nMsgBox Type(C())"), vec![""]);
+    assert_eq!(the_output("C := Class(Object)\nMsgBox Type(C())"), vec![""]);
+    assert_eq!(
+        the_output("C := Class(Object)\no := C()\nMsgBox o.__Class \"|\" (o is Object)"),
+        vec!["|1"]
+    );
+    // The class itself is a class.
+    assert_eq!(
+        the_output("C := Class(Map)\nMsgBox Type(C) \"|\" C.__Class"),
+        vec!["Class|Class"]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The callback of a `HotIf`.
+// ---------------------------------------------------------------------------
+
+/// `HotIf previous`: the callback of a `HotIf` of the v2.1 takes exactly one
+/// parameter, and a function that takes none or two is refused with the
+/// words of the reference.
+#[test]
+fn the_callback_of_a_hotif_takes_exactly_one_parameter() {
+    // The script of the row of the matrix: the two functions take no
+    // parameter, and the first `HotIf` is the failure.
+    assert_eq!(
+        the_output(concat!(
+            "F1() {\n    return 1\n}\n",
+            "F2() {\n    return 2\n}\n",
+            "try {\n",
+            "    HotIf(F1)\n",
+            "    before := A_HotIf\n",
+            "    previous := HotIf(F2)\n",
+            "    MsgBox (previous = before)\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["ValueError|Invalid callback function."]
+    );
+    // A function that takes one parameter is the callback that is taken.
+    assert_eq!(
+        the_output(concat!(
+            "F1(a) {\n    return 1\n}\n",
+            "try {\n",
+            "    HotIf(F1)\n",
+            "    MsgBox \"set\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["set"]
+    );
+    // A function that takes two is refused the way the one that takes none
+    // is.
+    assert_eq!(
+        the_output(concat!(
+            "F1(a, b) {\n    return 1\n}\n",
+            "try {\n",
+            "    HotIf(F1)\n",
+            "    MsgBox \"set\"\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["ValueError|Invalid callback function."]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// The value of a call that answered no value.
+// ---------------------------------------------------------------------------
+
+/// `unset native argument` and `blank-unset v2.0 translation`: the value of
+/// a call that answered `unset` is not a value. `IsSet` reads it and the
+/// `??` takes it; every other use is the `UnsetError` of the reference, and
+/// the v2.0 compatibility mode does not translate it into the blank text.
+#[test]
+fn the_value_of_a_call_that_answered_no_value_is_not_read() {
+    // The row `unset native argument`.
+    assert_eq!(
+        the_output(concat!(
+            "F() {\n    return unset\n}\n",
+            "try {\n",
+            "    MsgBox DllCall(\"msvcrt\\strlen\", \"Str\", F())\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["UnsetError|No value was returned."]
+    );
+    // The row `blank-unset v2.0 translation`.
+    assert_eq!(
+        the_output(concat!(
+            "#Requires AutoHotkey 2.0\n",
+            "F() {\n    return unset\n}\n",
+            "try {\n",
+            "    r := F()\n",
+            "    MsgBox IsSet(r)\n",
+            "} catch as e {\n",
+            "    MsgBox e.__Class \"|\" e.Message\n",
+            "}\n",
+        )),
+        vec!["UnsetError|No value was returned."]
+    );
+    // The mode of the v2.0 keeps the absent value of the return.
+    assert_eq!(
+        the_output("#Requires AutoHotkey 2.0\nF() {\n    return unset\n}\nMsgBox IsSet(F())"),
+        vec!["0"]
+    );
+    // Every use that is not `IsSet` and not the `??` is the failure.
+    for source in [
+        // the assignment of a variable
+        "F() {\n    return unset\n}\ntry {\n    r := F()\n    MsgBox \"assigned\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the argument of a function
+        "F() {\n    return unset\n}\nG(a) {\n    return a\n}\ntry {\n    G(F())\n    MsgBox \"called\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the argument of a built-in
+        "F() {\n    return unset\n}\ntry {\n    MsgBox Type(F())\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the item of an array literal
+        "F() {\n    return unset\n}\ntry {\n    a := [F()]\n    MsgBox a.Length\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the value of a property of an object literal
+        "F() {\n    return unset\n}\ntry {\n    o := {p: F()}\n    MsgBox ObjOwnPropCount(o)\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the answer of a function
+        "F() {\n    return unset\n}\nG() {\n    return F()\n}\ntry {\n    MsgBox IsSet(G())\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the condition of an `if`
+        "F() {\n    return unset\n}\ntry {\n    if (F())\n        MsgBox \"yes\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the branch of a ternary
+        "F() {\n    return unset\n}\ntry {\n    MsgBox (1 ? F() : 2)\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["UnsetError|No value was returned."],
+            "{source}"
+        );
+    }
+    // `IsSet` reads it and answers zero, and the `??` takes the right side.
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nMsgBox IsSet(F())"),
+        vec!["0"]
+    );
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nMsgBox (F() ?? 7)"),
+        vec!["7"]
+    );
+    // The value of a call that is not used is not read at all.
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nF()\nMsgBox \"done\""),
+        vec!["done"]
+    );
+    // A built-in that answers no value answers the same value.
+    assert_eq!(the_output("MsgBox IsSet(ObjGetDataPtr({}))"), vec!["0"]);
+    // The body that reaches its closing brace still answers the blank text.
+    assert_eq!(
+        the_output("F() {\n}\nr := F()\nMsgBox IsSet(r) \"|\" Type(r)"),
+        vec!["1|String"]
+    );
+    // The mechanisms that read the absent value tolerate the answer of the
+    // call they read and no other one: `IsSet(G())` and `G() ?? 7` are the
+    // failure for a function `G` that answers the value of `F()`.
+    for source in [
+        "F() {\n    return unset\n}\nG() {\n    return F()\n}\ntry {\n    MsgBox IsSet(G())\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "F() {\n    return unset\n}\nG() {\n    return F()\n}\ntry {\n    MsgBox (G() ?? 7)\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "F() {\n    return unset\n}\nG() {\n    return F()\n}\nv := 0\ntry {\n    v := G() ?? 7\n    MsgBox v\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // The mark of the chain follows the call: `G()?.Missing` is the
+        // failure, and `F()?.Missing` is a skipped access.
+        "F() {\n    return unset\n}\nG() {\n    return F()\n}\ntry {\n    x := G()?.Missing\n    MsgBox \"in\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["UnsetError|No value was returned."],
+            "{source}"
+        );
+    }
+    // The mark tolerates the answer of the call it follows.
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nMsgBox IsSet(F()?.Missing)"),
+        vec!["0"]
+    );
+    // The member and the item of the value are read: the failure.
+    for source in [
+        "F() {\n    return unset\n}\ntry {\n    x := F().Missing\n    MsgBox \"in\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "F() {\n    return unset\n}\ntry {\n    x := F()[1]\n    MsgBox \"in\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        "F() {\n    return unset\n}\ntry {\n    MsgBox IsSet(F().Missing)\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["UnsetError|No value was returned."],
+            "{source}"
+        );
+    }
+}
+
+/// The same rule inside a loop, where the tree reads the body of the loop
+/// through its compiled path: the value of a call that answered `unset` is
+/// not a value there either. Measured on the binary of v2.1-alpha.39.
+#[test]
+fn a_loop_reads_the_value_of_a_call_that_answered_no_value() {
+    for source in [
+        // the assignment of a counted loop
+        "F() {\n    return unset\n}\ntry {\n    Loop 3 {\n        r := F()\n    }\n    MsgBox \"done\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the assignment of a `while`
+        "F() {\n    return unset\n}\ni := 0\ntry {\n    while (i < 3) {\n        r := F()\n        i++\n    }\n    MsgBox \"done\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the assignment of a `for`
+        "F() {\n    return unset\n}\ntry {\n    for k in [1, 2] {\n        r := F()\n    }\n    MsgBox \"done\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+        // the argument of a function
+        "F() {\n    return unset\n}\nG(a) {\n    return a\n}\ntry {\n    Loop 3 {\n        G(F())\n    }\n    MsgBox \"done\"\n} catch as e {\n    MsgBox e.__Class \"|\" e.Message\n}",
+    ] {
+        assert_eq!(
+            the_output(source),
+            vec!["UnsetError|No value was returned."],
+            "{source}"
+        );
+    }
+    // A call that is a statement of a loop is not read at all.
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nLoop 3 {\n    F()\n}\nMsgBox \"done\""),
+        vec!["done"]
+    );
+    // `IsSet` reads the answer of the call it is given, in a loop as well.
+    assert_eq!(
+        the_output("F() {\n    return unset\n}\nLoop 3 {\n    MsgBox IsSet(F())\n}"),
+        vec!["0", "0", "0"]
+    );
+}
+
+#[test]
+fn obj_get_data_ptr_returns_backing_pointer_for_owned_struct() {
+    let source = concat!(
+        "class Point {\n",
+        "    x : Int32\n",
+        "    y : Int32\n",
+        "}\n",
+        "pt := Point()\n",
+        "pt.x := 111\n",
+        "pt.y := -222\n",
+        "ptr := ObjGetDataPtr(pt)\n",
+        "NumPut(\"Int\", 333, ptr, 0)\n",
+        "MsgBox IsSet(ptr) \"|\" ObjGetDataSize(pt) \"|\" pt.x \"|\" pt.y\n",
+    );
+    assert_eq!(the_output(source), vec!["1|8|333|-222"]);
+}
+
+#[test]
+fn postfix_maybe_before_delimiters_omits_param() {
+    let source = concat!(
+        "F(a?) => IsSet(a)\n",
+        "x := unset\n",
+        "MsgBox F((x?.y)?) \"|\" F(x?)\n",
+    );
+    assert_eq!(the_output(source), vec!["0|0"]);
+}
+
+#[test]
+fn inline_module_sections_and_imported_function_lazy_init() {
+    let source = concat!(
+        "#Module M1\n",
+        "x := 10\n",
+        "inited := 42\n",
+        "f(v) => v + x\n",
+        "get_inited() => inited\n",
+        "#Module __Main\n",
+        "#Import M1\n",
+        "#Import M1 {get_inited}\n",
+        "fn_ref := get_inited\n",
+        "MsgBox M1.x \"|\" M1.f(5) \"|\" fn_ref()\n",
+    );
+    assert_eq!(the_output(source), vec!["10|15|42"]);
+}
+
+#[test]
+fn struct_array_class_and_pt_ptr_casing() {
+    let source = concat!(
+        "struct PT {\n",
+        "    x : Int32, y : Int32\n",
+        "}\n",
+        "T := PT[2]\n",
+        "arr := T()\n",
+        "arr[1].x := 10\n",
+        "arr[1].y := 20\n",
+        "arr[2].x := 30\n",
+        "arr[2].y := 40\n",
+        "ptr := PT.Ptr()\n",
+        "ptr.Value := ObjGetDataPtr(arr)\n",
+        "MsgBox Type(T) \"|\" Type(arr) \"|\" ObjGetDataSize(arr) \"|\" arr.Length \"|\" (arr is T) \"|\" (arr is Struct.Array) \"|\" arr[1].x \",\" arr[2].y \"|\" Type(ptr)\n",
+    );
+    assert_eq!(
+        the_output(source),
+        vec!["Class|PT[2]|16|2|1|1|10,40|PT.Ptr"]
+    );
+}
+
+#[test]
+fn true_v21_mode_blank_return_ternary_and_dll_void() {
+    let v21_source = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "f() {\n",
+        "}\n",
+        "g(c) => c ? f()? : 42\n",
+        "void_res := \"ok\"\n",
+        "try {\n",
+        "    x := DllCall(\"user32\\GetSystemMetrics\", \"Int\", 0, \"Void\")\n",
+        "} catch as e {\n",
+        "    void_res := e.__Class\n",
+        "}\n",
+        "MsgBox Type(f()?) \"|\" (f()? ?? \"U\") \"|\" (g(1)? ?? \"U\") \"|\" (g(0)? ?? \"U\") \"|\" void_res\n",
+    );
+    assert_eq!(the_output(v21_source), vec!["unset|U|U|42|UnsetError"]);
+
+    // Without `#Requires AutoHotkey >=2.1-alpha`, v2.1 runs in v2.0 compat mode.
+    let compat_source = concat!(
+        "f() {\n",
+        "}\n",
+        "z := DllCall(\"user32\\GetSystemMetrics\", \"Int\", 0, \"Void\")\n",
+        "MsgBox Type(f()?) \"|\" (f()? ?? \"U\") \"|\" IsSet(z) \"|\" Type(z)\n",
+    );
+    assert_eq!(the_output(compat_source), vec!["String||1|String"]);
+}
+
+#[test]
+fn true_v21_mode_array_map_and_object_unset_semantics() {
+    let source = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "a := [1, unset, 3]\n",
+        "m := Map(\"a\", 10)\n",
+        "o := {p: 1}\n",
+        "MsgBox (a[2] ?? \"U\") \"|\" (m[\"no\"] ?? \"U\") \"|\" (a.Get(2) ?? \"U\") \"|\" (m.Get(\"no\") ?? \"U\") \"|\" (m.Delete(\"no\") ?? \"U\") \"|\" (a.Delete(2) ?? \"U\") \"|\" ([unset].Pop() ?? \"U\") \"|\" ([unset].RemoveAt(1) ?? \"U\") \"|\" ({}.DeleteProp(\"x\") ?? \"U\") \"|\" (GuiFromHwnd(999999) ?? \"U\")\n",
+        "MsgBox (o.GetMethod(\"nope\") ?? \"U\") \"|\" (o.GetOwnPropDesc(\"nope\") ?? \"U\") \"|\" (ObjGetBase(Any.Prototype) ?? \"U\")\n",
+        "a2 := [1, unset, 3]\n",
+        "m2 := Map(\"a\", 10)\n",
+        "MsgBox a2.Get(2, 99) \"|\" m2.Get(\"no\", 88) \"|\" IsSet(a2[2]) \"|\" IsSet(m2[\"no\"]) \"|\" IsSet(a2.Get(2)) \"|\" IsSet(m2.Get(\"no\"))\n",
+        "a2[2] ??= 9\n",
+        "m2[\"no\"] ??= 9\n",
+        "MsgBox a2[2] \"|\" m2[\"no\"]\n",
+    );
+    assert_eq!(
+        the_output(source),
+        vec![
+            "U|U|U|U|U|U|U|U|U|U",
+            "U|U|U",
+            "99|88|0|0|0|0",
+            "9|9",
+        ]
+    );
+
+    // Direct calls raise UnsetError, OOB raises IndexError, direct item reads raise UnsetItemError.
+    let err_source = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "a := [1, unset, 3]\n",
+        "m := Map()\n",
+        "o := {}\n",
+        "r := \"\"\n",
+        "for name, fn in Map(\n",
+        "    \"idx\", () => a[2],\n",
+        "    \"oob\", () => a[99] ?? \"U\",\n",
+        "    \"oobget\", () => a.Get(99, 5) ?? \"U\",\n",
+        "    \"aget\", () => a.Get(2),\n",
+        "    \"mget\", () => m.Get(\"no\"),\n",
+        "    \"mgetm\", () => o.GetMethod(\"no\"),\n",
+        "    \"prop\", () => o.GetOwnPropDesc(\"no\"),\n",
+        "    \"base\", () => ObjGetBase(Any.Prototype),\n",
+        ") {\n",
+        "    try {\n",
+        "        fn()\n",
+        "    } catch as e {\n",
+        "        r .= name \":\" e.__Class \"|\"\n",
+        "    }\n",
+        "}\n",
+        "MsgBox r\n",
+    );
+    assert_eq!(
+        the_output(err_source),
+        vec!["aget:UnsetError|base:UnsetError|idx:UnsetItemError|mget:UnsetError|mgetm:UnsetError|oob:IndexError|oobget:IndexError|prop:UnsetError|"]
+    );
+}
