@@ -5,7 +5,7 @@
 # files inside a versioned subfolder (`ahk-v<version>-<arch>-windows\ahk.exe`),
 # so NestedInstallerFiles carries the per-architecture RelativeFilePath.
 PackageIdentifier: danalec.ahk
-PackageVersion: 0.9.3
+PackageVersion: 0.9.4
 MinimumOSVersion: 10.0.17763.0
 InstallerType: zip
 NestedInstallerType: portable
@@ -16,16 +16,16 @@ UpgradeBehavior: uninstallPrevious
 ReleaseDate: 2026-12-13
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-windows.zip
-    InstallerSha256: 0BDEE97A7530A90114A71FA4DEE282D05B380A72EFC6C19419C594E1C17181CD
+    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-windows.zip
+    InstallerSha256: 17D7BD4CA3C3827DD27887BC79D7D517F219D42FDC3AB881FD4FF026362883CD
     NestedInstallerFiles:
-      - RelativeFilePath: ahk-v0.9.3-x86_64-windows\ahk.exe
+      - RelativeFilePath: ahk-v0.9.4-x86_64-windows\ahk.exe
         PortableCommandAlias: ahk
   - Architecture: arm64
-    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-aarch64-windows.zip
-    InstallerSha256: 8CF5EB4BCAEE2B7E44B2677F0E46DE94FFDB9BB82172DFBDBC4E2D268144F599
+    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-aarch64-windows.zip
+    InstallerSha256: F4D1464D83E23DDBF034BFEC0263969F23CB88585FC77F845B7995972A4348B6
     NestedInstallerFiles:
-      - RelativeFilePath: ahk-v0.9.3-aarch64-windows\ahk.exe
+      - RelativeFilePath: ahk-v0.9.4-aarch64-windows\ahk.exe
         PortableCommandAlias: ahk
 ManifestType: installer
 ManifestVersion: 1.28.0
