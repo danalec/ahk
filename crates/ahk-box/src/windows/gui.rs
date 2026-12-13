@@ -34,7 +34,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetWindowTextLengthW, GetWindowTextW, HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST,
     DestroyIcon, IMAGE_BITMAP, IMAGE_ICON, IsDialogMessageW, IsWindowVisible, LB_ADDSTRING, LB_GETCOUNT,
     LB_GETCURSEL, LB_RESETCONTENT, LB_SETCURSEL, MINMAXINFO, RegisterClassExW, SM_CXBORDER,
-    SM_CXEDGE, SM_CXMENUCHECK, SM_CYBORDER, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE,
+    SM_CXEDGE, SM_CXMENUCHECK, SM_CXVSCROLL, SM_CYBORDER, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE,
     SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE,
     SW_SHOW, SendMessageW, SetForegroundWindow, SetMenu, SetParent, SetWindowLongPtrW,
     SetWindowPos, SetWindowTextW, ShowWindow,
@@ -129,6 +129,8 @@ pub struct TheControl {
     /// The "Icon" of the options of the `Gui, Add` of the v1 names the
     /// icon of a file of icons that a picture control shows.
     pub icon: Option<u32>,
+    /// Whether `AltSubmit` was specified on this control.
+    pub alt_submit: bool,
 }
 
 /// A window of the script.
@@ -587,6 +589,47 @@ static THE_CONTROL_CALLBACKS: std::sync::Mutex<Vec<ControlCallback>> =
 static THE_WINDOW_NAMES: std::sync::Mutex<Vec<(isize, String, String)>> =
     std::sync::Mutex::new(Vec::new());
 
+/// Control variable/registered names keyed by child HWND (for `A_GuiControl` in `OnMessage`).
+static THE_CONTROL_NAMES: std::sync::Mutex<Vec<(isize, String)>> =
+    std::sync::Mutex::new(Vec::new());
+
+std::thread_local! {
+    static SYNC_ON_MESSAGE_DONE: std::cell::Cell<(isize, u32, usize, isize)> =
+        const { std::cell::Cell::new((0, 0, 0, 0)) };
+}
+
+fn the_gui_and_control_names(hwnd: HWND) -> (String, String) {
+    if hwnd.is_null() {
+        return (String::new(), String::new());
+    }
+    let root = unsafe { GetAncestor(hwnd, GA_ROOT) };
+    let gui_name = THE_WINDOW_NAMES
+        .lock()
+        .ok()
+        .and_then(|table| {
+            table
+                .iter()
+                .find(|(h, _, _)| *h == root as isize)
+                .map(|(_, gui_name, _)| gui_name.clone())
+        })
+        .unwrap_or_default();
+    let ctrl_name = if hwnd != root {
+        THE_CONTROL_NAMES
+            .lock()
+            .ok()
+            .and_then(|table| {
+                table
+                    .iter()
+                    .find(|(h, _)| *h == hwnd as isize)
+                    .map(|(_, name)| name.clone())
+            })
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    (gui_name, ctrl_name)
+}
+
 /// The controls of one tab page: the handle of the control and the page.
 type TheControlsOfAPage = Vec<(isize, usize)>;
 
@@ -694,6 +737,42 @@ pub fn the_events_of_the_gui() -> Vec<String> {
                     message.hwnd as isize
                 );
             }
+            let msg_key = (
+                message.hwnd as isize,
+                message.message,
+                message.wParam,
+                message.lParam,
+            );
+            if super::hotkeys::the_message_is_watched(message.message) {
+                let (gui_name, ctrl_name) = the_gui_and_control_names(message.hwnd);
+                match ahk::callback::the_on_message_runs(
+                    message.message as i64,
+                    message.wParam as i64,
+                    message.lParam as i64,
+                    message.hwnd as isize as i64,
+                    &gui_name,
+                    &ctrl_name,
+                ) {
+                    Some(Some(_)) => continue,
+                    Some(None) => {
+                        SYNC_ON_MESSAGE_DONE.with(|cell| cell.set(msg_key));
+                    }
+                    None => {
+                        let root = GetAncestor(message.hwnd, GA_ROOT);
+                        if message.hwnd != root
+                            && let Ok(mut events) = THE_GUI_EVENTS.lock()
+                        {
+                            events.push(format!(
+                                "message:{}:{}:{}:{}:{gui_name}:{ctrl_name}",
+                                message.message,
+                                message.wParam,
+                                message.lParam,
+                                message.hwnd as isize
+                            ));
+                        }
+                    }
+                }
+            }
             if message.message == WM_KEYDOWN && !message.hwnd.is_null() {
                 let root = GetAncestor(message.hwnd, GA_ROOT);
                 if !root.is_null() {
@@ -726,6 +805,7 @@ pub fn the_events_of_the_gui() -> Vec<String> {
                             .is_some_and(|table| table.iter().any(|(h, _, _)| *h == root as isize))
                             || the_window_is_of_the_v2(root as isize);
                         if is_gui && IsDialogMessageW(root, &message) != 0 {
+                            SYNC_ON_MESSAGE_DONE.with(|cell| cell.set((0, 0, 0, 0)));
                             continue;
                         }
                     }
@@ -733,6 +813,7 @@ pub fn the_events_of_the_gui() -> Vec<String> {
             }
             TranslateMessage(&message);
             DispatchMessageW(&message);
+            SYNC_ON_MESSAGE_DONE.with(|cell| cell.set((0, 0, 0, 0)));
         }
     }
     match THE_GUI_EVENTS.lock() {
@@ -1006,13 +1087,39 @@ unsafe extern "system" fn the_procedure(
     // The tree queues the message, and the runtime calls the handler of it
     // between the statements of the script: the window of the script lives
     // on the thread of the script, and the handler cannot run there.
-    if super::hotkeys::the_message_is_watched(message)
-        && let Ok(mut events) = THE_GUI_EVENTS.lock() {
-            events.push(format!(
-                "message:{message}:{wparam}:{lparam}:{}",
-                window as isize
-            ));
+    if super::hotkeys::the_message_is_watched(message) {
+        let already_done = SYNC_ON_MESSAGE_DONE.with(|cell| {
+            let key = (window as isize, message, wparam, lparam);
+            if cell.get() == key {
+                cell.set((0, 0, 0, 0));
+                true
+            } else {
+                false
+            }
+        });
+        if !already_done {
+            let (gui_name, ctrl_name) = the_gui_and_control_names(window);
+            match ahk::callback::the_on_message_runs(
+                message as i64,
+                wparam as i64,
+                lparam as i64,
+                window as isize as i64,
+                &gui_name,
+                &ctrl_name,
+            ) {
+                Some(Some(val)) => return val as LRESULT,
+                Some(None) => {}
+                None => {
+                    if let Ok(mut events) = THE_GUI_EVENTS.lock() {
+                        events.push(format!(
+                            "message:{message}:{wparam}:{lparam}:{}:{gui_name}:{ctrl_name}",
+                            window as isize
+                        ));
+                    }
+                }
+            }
         }
+    }
     // The size of the window: the machine asks for the size that the
     // window may have, and the answer of it keeps the window inside the
     // "MinSize" and the "MaxSize" that the script gave to it.
@@ -1834,8 +1941,12 @@ fn the_measured_size_of_a_control(
                 format |= DT_EXPANDTABS | DT_EDITCONTROL | DT_NOPREFIX;
                 // The v1 leaves the room of an average character and of four
                 // pixels on the side of the text of the edit (source
-                // `script_gui.cpp:2667-2669`).
+                // `script_gui.cpp:2667-2669`), plus the vertical scrollbar width
+                // when `WS_VSCROLL` is present.
                 extra_width += 4 + metrics.tmAveCharWidth as i64;
+                if style & WS_VSCROLL != 0 {
+                    extra_width += GetSystemMetrics(SM_CXVSCROLL) as i64;
+                }
             }
             "text" | "link" => {
                 format |= DT_EXPANDTABS;
@@ -2122,7 +2233,14 @@ pub fn add_named(
         };
     let module: HINSTANCE = unsafe { GetModuleHandleW(std::ptr::null_mut()) };
     let class_name = Wide::of(class_name_str);
-    let text_wide = Wide::of(text);
+    let normalized_edit_text;
+    let initial_text = if kind == "edit" && text.contains('\n') {
+        normalized_edit_text = text.replace("\r\n", "\n").replace('\n', "\r\n");
+        normalized_edit_text.as_str()
+    } else {
+        text
+    };
+    let text_wide = Wide::of(initial_text);
     // The `WS_TABSTOP` and the `WS_GROUP` depend on the kind of the control
     // and on the group in which it is born: the first radio button of a
     // group is the one that has the `WS_GROUP` and the `WS_TABSTOP`
@@ -2142,6 +2260,10 @@ pub fn add_named(
     // more than one line (source `script_gui.cpp:2423` of v1.1.37.02).
     if kind == "edit" && (text.contains('\n') || text.contains('\r')) {
         bits |= ES_MULTILINE as u32;
+    }
+    const ES_AUTOHSCROLL: u32 = 0x0080;
+    if kind == "edit" && (bits & (ES_MULTILINE as u32)) == 0 {
+        bits |= ES_AUTOHSCROLL;
     }
     let bits = bits & !style.remove;
     // The place of the control: the one that the script gives, or the one
@@ -2202,7 +2324,14 @@ pub fn add_named(
             name: name.to_string(),
             text: text.to_string(),
             icon: style.icon,
+            alt_submit: style.alt_submit,
         });
+        if !name.is_empty()
+            && let Ok(mut names) = THE_CONTROL_NAMES.lock()
+        {
+            names.retain(|(h, _)| *h != handle as isize);
+            names.push((handle as isize, name.to_string()));
+        }
         if kind == "updown" {
             if (bits & UDS_AUTOBUDDY) != 0 && window.controls.len() >= 2 {
                 let buddy = window.controls[window.controls.len() - 2].handle;
@@ -2362,13 +2491,19 @@ pub fn the_colour_of_the_v1(text: &str) -> Result<u32, String> {
     if first.eq_ignore_ascii_case("default") {
         return Ok(0);
     }
-    if let Some(hex) = first.strip_prefix("0x") {
+    if let Some(hex) = first.strip_prefix("0x").or_else(|| first.strip_prefix("0X")) {
         return u32::from_str_radix(hex, 16)
             .map(|colour| colour & 0xFFFFFF)
             .map_err(|_| format!("the colour {first} is not a number of the machine."));
     }
     if first.chars().all(|c| c.is_ascii_hexdigit()) && first.len() <= 6 {
         return u32::from_str_radix(first, 16)
+            .map(|colour| colour & 0xFFFFFF)
+            .map_err(|_| format!("the colour {first} is not a number of the machine."));
+    }
+    if first.len() > 6 && first.chars().all(|c| c.is_ascii_digit()) {
+        return first
+            .parse::<u32>()
             .map(|colour| colour & 0xFFFFFF)
             .map_err(|_| format!("the colour {first} is not a number of the machine."));
     }
@@ -2495,6 +2630,16 @@ pub fn the_menu_bar_is_written(
     _json: &str,
     bar: super::menu::TheMenuBar,
 ) -> Result<(), String> {
+    the_menu_bar_is_written_ex(window, name, _json, bar, true)
+}
+
+pub fn the_menu_bar_is_written_ex(
+    window: &mut TheWindow,
+    name: &str,
+    _json: &str,
+    bar: super::menu::TheMenuBar,
+    redraw: bool,
+) -> Result<(), String> {
     // The bar of the window is the menu of the script, and the handle of
     // it does not change when the menu changes. The bar is written again
     // only when it is another one: writing the same one while a menu of
@@ -2536,7 +2681,9 @@ pub fn the_menu_bar_is_written(
     // of the bar is the room that is not the client area.
     window.menu = Some(bar);
     window.menu_name = name.to_string();
-    unsafe { windows_sys::Win32::UI::WindowsAndMessaging::DrawMenuBar(window.handle) };
+    if !same || redraw {
+        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::DrawMenuBar(window.handle) };
+    }
     Ok(())
 }
 
@@ -3530,7 +3677,12 @@ pub fn the_text_of(control: &TheControl) -> String {
         if read <= 0 {
             return String::new();
         }
-        String::from_utf16_lossy(&buffer[..read as usize])
+        let text = String::from_utf16_lossy(&buffer[..read as usize]);
+        if control.kind == "edit" {
+            text.replace("\r\n", "\n")
+        } else {
+            text
+        }
     }
 }
 
@@ -3926,6 +4078,11 @@ const SBT_POPOUT: usize = 0x0200;
 
 /// Read the text of part 1 (0-based index 0) of the window's status bar control.
 pub fn the_status_bar_text(window: &TheWindow) -> Result<String, String> {
+    the_status_bar_text_part(window, 1)
+}
+
+/// Read the text of a 1-based `part` of the window's status bar control.
+pub fn the_status_bar_text_part(window: &TheWindow, part: i64) -> Result<String, String> {
     let Some(control) = window
         .controls
         .iter()
@@ -3933,7 +4090,8 @@ pub fn the_status_bar_text(window: &TheWindow) -> Result<String, String> {
     else {
         return Err("the window of the script has no status bar.".to_string());
     };
-    let len_raw = unsafe { SendMessageW(control.handle, SB_GETTEXTLENGTHW, 0, 0) };
+    let idx = (part.max(1) - 1) as WPARAM;
+    let len_raw = unsafe { SendMessageW(control.handle, SB_GETTEXTLENGTHW, idx, 0) };
     let len = (len_raw as usize) & 0xFFFF;
     if len == 0 {
         return Ok(String::new());
@@ -3943,7 +4101,7 @@ pub fn the_status_bar_text(window: &TheWindow) -> Result<String, String> {
         SendMessageW(
             control.handle,
             SB_GETTEXTW,
-            0,
+            idx,
             buffer.as_mut_ptr() as LPARAM,
         )
     };
@@ -4422,6 +4580,9 @@ pub fn the_window_is_closed(window: &TheWindow) {
     if let Ok(mut table) = THE_CONTROL_CALLBACKS.lock() {
         let ctrl_handles: Vec<isize> = window.controls.iter().map(|c| c.handle as isize).collect();
         table.retain(|entry| !ctrl_handles.contains(&entry.control));
+        if let Ok(mut names) = THE_CONTROL_NAMES.lock() {
+            names.retain(|(h, _)| !ctrl_handles.contains(h));
+        }
     }
     if let Ok(mut table) = THE_WINDOW_NAMES.lock() {
         table.retain(|(handle, _, _)| *handle != window.handle as isize);
@@ -4953,6 +5114,11 @@ pub fn the_control_is_visible(control: &TheControl) -> bool {
     }
 }
 
+/// Whether the control is visible on screen (including ancestors, matching v1 `GuiControlGet, Visible`).
+pub fn the_control_is_visible_on_screen(control: &TheControl) -> bool {
+    unsafe { IsWindowVisible(control.handle) != 0 }
+}
+
 /// Whether the control is enabled.
 pub fn the_control_is_enabled(control: &TheControl) -> bool {
     unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled(control.handle) != 0 }
@@ -5173,6 +5339,59 @@ pub fn the_contents_of_the_v1(control: &TheControl) -> String {
         "progress" => the_position_of_a_progress(control).to_string(),
         "updown" => the_position_of_an_up_down(control).to_string(),
         "slider" => the_position_of_a_slider(control).to_string(),
+        "tab" | "tab2" | "tab3" => {
+            let selected = unsafe { SendMessageW(control.handle, TCM_GETCURSEL, 0, 0) as i64 };
+            if selected < 0 {
+                String::new()
+            } else if control.alt_submit {
+                (selected + 1).to_string()
+            } else {
+                the_text_of_a_tab(control, selected)
+            }
+        }
+        "dropdownlist" | "ddl" | "combobox" => {
+            if control.alt_submit {
+                let index = unsafe { SendMessageW(control.handle, CB_GETCURSEL, 0, 0) as i64 };
+                if index >= 0 {
+                    (index + 1).to_string()
+                } else if control.kind == "combobox" {
+                    the_text_of(control)
+                } else {
+                    String::new()
+                }
+            } else {
+                the_text_of_the_v1(control)
+            }
+        }
+        "listbox" => {
+            if control.alt_submit {
+                unsafe {
+                    const LBS_MULTIPLESEL: u32 = 0x0008;
+                    const LBS_EXTENDEDSEL: u32 = 0x0800;
+                    const LB_GETSEL: u32 = 0x0187;
+                    let sty = GetWindowLongPtrW(control.handle, GWL_STYLE) as u32;
+                    if (sty & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL)) != 0 {
+                        let count = SendMessageW(control.handle, LB_GETCOUNT, 0, 0) as i64;
+                        let mut picks = Vec::new();
+                        for idx in 0..count.max(0) {
+                            if SendMessageW(control.handle, LB_GETSEL, idx as WPARAM, 0) > 0 {
+                                picks.push((idx + 1).to_string());
+                            }
+                        }
+                        picks.join("|")
+                    } else {
+                        let index = SendMessageW(control.handle, LB_GETCURSEL, 0, 0) as i64;
+                        if index < 0 {
+                            String::new()
+                        } else {
+                            (index + 1).to_string()
+                        }
+                    }
+                }
+            } else {
+                the_text_of_the_v1(control)
+            }
+        }
         _ => the_text_of_the_v1(control),
     }
 }
@@ -5192,9 +5411,24 @@ fn the_position_of_a_slider(control: &TheControl) -> i64 {
     unsafe { SendMessageW(control.handle, TBM_GETPOS, 0, 0) as i64 }
 }
 
-/// The item that is chosen in a combo box, and its text.
+/// The item that is chosen in a combo box, list box, or tab control, and its text.
 pub fn the_choice_of_a_combo(control: &TheControl) -> Result<(i64, String), String> {
     unsafe {
+        if control.class.as_str() == "ListBox" {
+            let index = SendMessageW(control.handle, LB_GETCURSEL, 0, 0);
+            if index < 0 {
+                return Ok((0, String::new()));
+            }
+            let text = the_text_of_an_item_of_a_list(control, index as i64)?;
+            return Ok((index as i64 + 1, text));
+        }
+        if control.class.as_str() == "SysTabControl32" {
+            let index = SendMessageW(control.handle, TCM_GETCURSEL, 0, 0);
+            if index < 0 {
+                return Ok((0, String::new()));
+            }
+            return Ok((index as i64 + 1, String::new()));
+        }
         let index = SendMessageW(control.handle, CB_GETCURSEL, 0, 0);
         if index < 0 {
             return Ok((0, String::new()));
@@ -5231,13 +5465,19 @@ pub fn the_item_of_a_combo_is_removed(control: &TheControl, index: &str) -> Resu
     Ok(())
 }
 
-/// The item of a combo box that has a text.
+/// The item of a combo box or list box that has a text.
 pub fn the_item_of_a_combo_is_found(control: &TheControl, text: &str) -> Result<i64, String> {
+    const LB_FINDSTRINGEXACT: u32 = 0x01A2;
+    let msg = if control.class.as_str() == "ListBox" {
+        LB_FINDSTRINGEXACT
+    } else {
+        CB_FINDSTRINGEXACT
+    };
     unsafe {
         let wide = Wide::of(text);
         let index = SendMessageW(
             control.handle,
-            CB_FINDSTRINGEXACT,
+            msg,
             -1isize as WPARAM,
             wide.as_ptr() as LPARAM,
         ) as i64;
@@ -5880,6 +6120,50 @@ mod tests {
         let answer = the_item_of_a_control_is_chosen(control, "Thr", true);
         assert_eq!(answer.expect("the item is chosen"), 3);
         assert_eq!(the_text_of_the_v1(control), "Three");
+        the_window_is_closed(&window);
+    }
+
+    #[test]
+    fn qpv_wave1_decimal_colors_and_alt_submit_v1() {
+        assert_eq!(the_colour_of_the_v1("0x202020").unwrap(), 0x202020);
+        assert_eq!(the_colour_of_the_v1("0XEDEDED").unwrap(), 0xEDEDED);
+        assert_eq!(the_colour_of_the_v1("2105376").unwrap(), 0x202020);
+        assert_eq!(the_colour_of_the_v1("15592941").unwrap(), 0xEDEDED);
+
+        let mut window = open("alt submit test").expect("window");
+        let alt = TheStyleOfTheV1 {
+            alt_submit: true,
+            ..Default::default()
+        };
+        let (tab_num, _) = add_named(&mut window, "Tab3", "Main|Fill|Adjust", "CurrentPanelTab", None, alt.clone())
+            .expect("tab3");
+        the_item_of_a_control_is_selected(the_control(&window, tab_num).unwrap(), 2).unwrap();
+        assert_eq!(
+            the_contents_of_the_v1(the_control(&window, tab_num).unwrap()),
+            "2"
+        );
+        let (ddl_num, _) = add_named(&mut window, "DropDownList", "One|Two||Three", "FillAreaShape", None, alt.clone())
+            .expect("ddl");
+        assert_eq!(
+            the_contents_of_the_v1(the_control(&window, ddl_num).unwrap()),
+            "2"
+        );
+        let (chk_num, _) = add_named(
+            &mut window,
+            "CheckBox",
+            "Multi-threaded thumbnails",
+            "allowMultiCoreMode",
+            None,
+            TheStyleOfTheV1 {
+                checked: Some(1),
+                ..Default::default()
+            },
+        )
+        .expect("checkbox");
+        assert_eq!(
+            the_contents_of_the_v1(the_control(&window, chk_num).unwrap()),
+            "1"
+        );
         the_window_is_closed(&window);
     }
 }

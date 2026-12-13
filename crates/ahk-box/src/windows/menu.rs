@@ -435,7 +435,7 @@ impl TheMenu {
     ///
     /// The number of the item is free after this: the next item of the
     /// machine takes it.
-    pub fn delete(&mut self, name: &str) -> Result<Vec<usize>, String> {
+    pub fn delete(&mut self, name: &str) -> Result<(Vec<usize>, bool), String> {
         let Some(place) = self.the_place_of(name) else {
             return Err(format!("the menu has no item named {name:?}."));
         };
@@ -444,10 +444,11 @@ impl TheMenu {
         // always target the exact slot without destroying any submenu.
         unsafe { RemoveMenu(self.handle, place as u32, MF_BYPOSITION) };
         let removed = self.items.remove(place);
+        let had_submenu = removed.submenu.is_some();
         if let Some(icon) = removed.icon {
             unsafe { DeleteObject(icon) };
         }
-        Ok(vec![id])
+        Ok((vec![id], had_submenu))
     }
 
     /// Delete every item of the menu.
@@ -458,21 +459,23 @@ impl TheMenu {
     ///
     /// The handle of the menu stays: the bar of a window holds it, and
     /// the dropdown of the bar is the menu of the machine.
-    pub fn delete_all(&mut self) -> Result<Vec<usize>, String> {
-        let mut free = Vec::new();
-        while let Some(item) = self.items.first() {
-            let id = item.id;
+    pub fn delete_all(&mut self) -> Result<(Vec<usize>, bool), String> {
+        let mut free = Vec::with_capacity(self.items.len());
+        let mut had_submenu = false;
+        for removed in self.items.drain(..) {
             // The items go with `RemoveMenu`: the machine takes the menu
             // of an item away with `DeleteMenu`, and the menus of the
             // script live as long as the script does.
             unsafe { RemoveMenu(self.handle, 0, MF_BYPOSITION) };
-            let removed = self.items.remove(0);
+            if removed.submenu.is_some() {
+                had_submenu = true;
+            }
             if let Some(icon) = removed.icon {
                 unsafe { DeleteObject(icon) };
             }
-            free.push(id);
+            free.push(removed.id);
         }
-        Ok(free)
+        Ok((free, had_submenu))
     }
 
     /// Rename the item of a name or `"N&"` position.

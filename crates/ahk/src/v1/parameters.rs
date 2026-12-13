@@ -388,6 +388,10 @@ const RULES: &[Rule] = &[
         name: "KeyWait",
         check: the_name_of_a_key_in_the_first_parameter,
     },
+    Rule {
+        name: "SendLevel",
+        check: the_send_level_of_the_v1,
+    },
 ];
 
 /// The commands of the v1 whose complaint is a message of its own.
@@ -982,11 +986,22 @@ fn the_button_of_a_message_box(texts: &[String]) -> Option<usize> {
 /// "Left", the "Right" or the "Middle" -- and the letter that names it is
 /// the one that the v1 takes: the "L", the "R" and the "M". The case of the
 /// word does not matter. The number is not a button.
+fn the_send_level_of_the_v1(texts: &[String]) -> Option<usize> {
+    let text = the_text_at(texts, 0).trim();
+    if text.is_empty() {
+        return None;
+    }
+    match text.parse::<i64>() {
+        Ok(level) if (0..=100).contains(&level) => None,
+        _ => Some(0),
+    }
+}
+
 fn the_button_of_the_mouse(texts: &[String]) -> Option<usize> {
     let text = the_text_at(texts, 0).trim();
     if matches!(
         text.to_lowercase().as_str(),
-        "l" | "r" | "m" | "left" | "right" | "middle"
+        "l" | "r" | "m" | "left" | "right" | "middle" | "x1" | "x2"
     ) {
         return None;
     }

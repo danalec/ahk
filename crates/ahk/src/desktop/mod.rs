@@ -158,6 +158,11 @@ pub trait Keyboard {
         Err("this desktop cannot set a lock light".to_string())
     }
 
+    /// Whether a key is physically down right now (`GetKeyState(key, "P")` / `KeyWait`).
+    fn key_is_down_physical(&mut self, name: &str) -> Result<bool, String> {
+        self.key_is_down(name)
+    }
+
     /// Turn a lock key on or off.
     ///
     /// The desktop that can read the state of a lock key but not change it
@@ -166,7 +171,13 @@ pub trait Keyboard {
         Err("this desktop cannot change the state of the lock keys".to_string())
     }
 
-    /// Whether a lock key is on: "CapsLock", "NumLock" or "ScrollLock".
+    /// Set a lock key's `AlwaysOn` (`Some(true)`), `AlwaysOff` (`Some(false)`),
+    /// or clear permanent enforcement (`None`).
+    fn set_lock_always(&mut self, _lock: &str, _mode: Option<bool>) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// The name of a lock key: "CapsLock", "NumLock" or "ScrollLock".
     ///
     /// Measured on the binary of v2.0.19: a lock key is a key
     /// whose state is a switch, and not a key that is held: `SetCapsLockState`
@@ -1107,6 +1118,10 @@ pub trait WindowsRead {
     fn gui_status_text(&mut self) -> Result<String, String> {
         Err("this desktop cannot read the text of a status bar".to_string())
     }
+    /// Read text of 1-based `part` of a window's status bar (identified by HWND).
+    fn window_status_bar_text(&mut self, _window_hwnd: u64, _part: i64) -> Result<String, String> {
+        self.gui_status_text()
+    }
     /// Set the horizontal and/or vertical margin of a v2 Gui window.
     fn gui_margin(
         &mut self,
@@ -1257,6 +1272,42 @@ pub trait WindowsRead {
     /// the name of the window with no name is empty.
     fn v1_gui_name_of_handle(&mut self, _handle: i64) -> Result<String, String> {
         Err("this desktop cannot find the window of a handle".to_string())
+    }
+    /// Resolve a control specifier (ClassNN, text, or numeric HWND) inside `window_hwnd`.
+    fn resolve_control_hwnd(
+        &mut self,
+        _window_hwnd: u64,
+        _control: &str,
+    ) -> Result<Option<u64>, String> {
+        Ok(None)
+    }
+    /// Read a control's `(x, y, width, height)` relative to `window_hwnd`.
+    fn window_control_pos(
+        &mut self,
+        _window_hwnd: u64,
+        _control_hwnd: u64,
+    ) -> Result<(i64, i64, i64, i64), String> {
+        Err("this desktop cannot read control position".to_string())
+    }
+    /// Return the ClassNN of the currently focused control inside `window_hwnd`.
+    fn window_focused_control(&mut self, _window_hwnd: u64) -> Result<Option<String>, String> {
+        Ok(None)
+    }
+    /// Read the check state (`0` or `1`) of a Win32 control HWND.
+    fn control_checked_hwnd(&mut self, _control_hwnd: u64) -> Result<i64, String> {
+        Err("this desktop cannot read control check state".to_string())
+    }
+    /// Read the 1-based selected index and text of a ComboBox/ListBox/Tab HWND.
+    fn control_choice_hwnd(&mut self, _control_hwnd: u64) -> Result<(i64, String), String> {
+        Err("this desktop cannot read control choice".to_string())
+    }
+    /// Find an exact item string inside a ComboBox/ListBox HWND (1-based index or 0).
+    fn control_find_string_hwnd(
+        &mut self,
+        _control_hwnd: u64,
+        _needle: &str,
+    ) -> Result<i64, String> {
+        Err("this desktop cannot search control items".to_string())
     }
     /// The contents of the controls of the window of the v1 that a name names
     /// are read, and the answer is the text of every control that has a
@@ -1984,6 +2035,23 @@ pub trait WindowsChange {
     ) -> Result<(), String> {
         Ok(())
     }
+    /// Whether any v1 GUI window currently attaches `name` as its menu bar.
+    fn v1_gui_uses_menu_bar(&self, _name: &str) -> bool {
+        true
+    }
+    /// Whether building or updating a v1 GUI menu bar needs serialized JSON items.
+    fn v1_gui_menu_bar_needs_json(&self, _machine: Option<u64>) -> bool {
+        true
+    }
+    /// Update windows attached to `name` when one of its submenus changed structure.
+    fn v1_gui_submenu_bar_is_updated(
+        &mut self,
+        name: &str,
+        json: &str,
+        menu: u64,
+    ) -> Result<(), String> {
+        self.v1_gui_menu_bar_is_updated(name, json, menu)
+    }
     // -- the list view and the tree view of the v1 --------------------------------
     //
     // The `LV_*` and the `TV_*` of the v1: the rows and the columns of the
@@ -1995,6 +2063,53 @@ pub trait WindowsChange {
     /// write to them work on the window that carries them.
     fn v1_gui_use_window(&mut self, _window: &str) -> Result<(), String> {
         Ok(())
+    }
+    /// Execute a v1 `Control` sub-command directly on a resolved control HWND.
+    fn control_command_hwnd(
+        &mut self,
+        _control_hwnd: u64,
+        _sub_command: &str,
+        _value: &str,
+    ) -> Result<(), String> {
+        Err("this desktop cannot execute control sub-command".to_string())
+    }
+    /// Move/resize a control HWND relative to its parent window.
+    #[allow(clippy::too_many_arguments)]
+    fn control_move_hwnd(
+        &mut self,
+        _window_hwnd: u64,
+        _control_hwnd: u64,
+        _x: Option<i64>,
+        _y: Option<i64>,
+        _w: Option<i64>,
+        _h: Option<i64>,
+    ) -> Result<(), String> {
+        Err("this desktop cannot move a control".to_string())
+    }
+    /// Click coordinates `(x, y)` inside `window_hwnd`.
+    fn control_click_pos(
+        &mut self,
+        _window_hwnd: u64,
+        _x: i64,
+        _y: i64,
+        _button: &str,
+        _count: u32,
+    ) -> Result<(), String> {
+        Err("this desktop cannot click coordinates in a window".to_string())
+    }
+    /// Send literal text to a control HWND.
+    fn control_send_text_hwnd(&mut self, _control_hwnd: u64, _text: &str) -> Result<(), String> {
+        Err("this desktop cannot send text to a control handle".to_string())
+    }
+    /// Post key down/up messages for `vk` directly to a control HWND.
+    fn control_post_key_hwnd(
+        &mut self,
+        _control_hwnd: u64,
+        _vk: u16,
+        _down: bool,
+        _up: bool,
+    ) -> Result<(), String> {
+        Err("this desktop cannot send key to a control handle".to_string())
     }
     /// `LV_Add`: a row at the end; the answer is its number, from one.
     fn v1_lv_add(&mut self, _number: u64, _options: &str, _cells: &[String]) -> Result<i64, String> {
@@ -2604,6 +2719,14 @@ pub trait WindowsChange {
     fn set_window_title(&mut self, _window: &WindowInfo, _title: &str) -> Result<(), String> {
         Err("this desktop cannot give a window another title".to_string())
     }
+    /// Minimize all desktop windows (`undo = false`) or undo (`undo = true`).
+    fn minimize_all_windows(&mut self, _undo: bool) -> Result<(), String> {
+        Ok(())
+    }
+    /// Select a menu bar item path (e.g. `["File", "Open"]` or `["1&", "2&"]`) on a window HWND.
+    fn window_menu_select(&mut self, _window_hwnd: u64, _items: &[String]) -> Result<(), String> {
+        Err("this desktop cannot select an item of a window menu".to_string())
+    }
     /// Give a region to a window of the machine: the shape that it takes
     /// on the screen.
     ///
@@ -3134,6 +3257,11 @@ pub trait Files {
         Err("this desktop cannot open a file with the program of the machine".to_string())
     }
 
+    /// Open a file in the machine's editor (verb "edit" on Windows).
+    fn edit_with_the_default_editor(&mut self, path: &str) -> Result<(), String> {
+        self.open_with_the_default_program(path)
+    }
+
     /// The bytes of an open file, at a place in it.
     fn read_file_at(&mut self, _handle: i64, _pos: i64, _count: i64) -> Result<Vec<u8>, String> {
         Err("this desktop cannot read a file".to_string())
@@ -3456,6 +3584,35 @@ pub trait Hotkeys {
     /// Register a hotkey, spelled the way the script spells it.
     fn register_hotkey(&mut self, _name: &str) -> Result<String, String> {
         Err("this desktop cannot register a hotkey".to_string())
+    }
+
+    /// Register a hotkey, optionally forcing hook routing (e.g. when `#HotIf` applies).
+    fn register_hotkey_ex(&mut self, name: &str, force_hook: bool) -> Result<String, String> {
+        let _ = force_hook;
+        self.register_hotkey(name)
+    }
+
+    /// Take pending hook candidate hotkeys waiting for synchronous `#HotIf` evaluation.
+    fn pending_hotif_check(&mut self) -> Option<Vec<String>> {
+        None
+    }
+
+    /// Supply the synchronous `#HotIf` decision `Some((matched_name, should_suppress))` or `None`.
+    fn complete_hotif_check(&mut self, _decision: Option<(String, bool)>) {}
+
+    /// Install or uninstall the keyboard hook (`InstallKeybdHook` / `#InstallKeybdHook`).
+    fn install_keybd_hook(&mut self, _install: bool, _force: bool) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Install or uninstall the mouse hook (`InstallMouseHook` / `#InstallMouseHook`).
+    fn install_mouse_hook(&mut self, _install: bool, _force: bool) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Name of the physical key pressed immediately before the current/most recent one (`A_PriorKey`).
+    fn prior_key(&self) -> Option<String> {
+        None
     }
 
     /// Take a hotkey away.
@@ -5267,6 +5424,8 @@ pub struct TheStyleOfTheV1 {
     pub choose: Option<i64>,
     /// Optional `(min, max)` range (`RangeMin-Max` in `Gui, Add` for UpDown/Slider/Progress).
     pub range: Option<(i32, i32)>,
+    /// Whether `AltSubmit` was set on the control (`Tab3`, `DDL`, `ComboBox`, `ListBox`).
+    pub alt_submit: bool,
 }
 
 /// The sum of the capabilities: what the runtime drives.

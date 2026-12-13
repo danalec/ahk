@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "ahk"
-version = "0.9.2"
+version = "0.9.3"
 
 [[package]]
 name = "ahk-box"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "ahk",
  "ahk-box",
@@ -21,7 +21,7 @@ dependencies = [
 
 [[package]]
 name = "ahk-cli"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "ahk",
  "ahk-box",
@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "ahk-dll"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "ahk",
 ]

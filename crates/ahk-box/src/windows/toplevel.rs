@@ -1477,6 +1477,45 @@ pub fn the_state_of_the_window_is_set(window: i64, state: &str) -> Result<(), St
             }
         } else if state.eq_ignore_ascii_case("activate") {
             return the_window_is_activated(window);
+        } else if state.eq_ignore_ascii_case("top") {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                HWND_TOP, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+            };
+            SetWindowPos(
+                handle,
+                HWND_TOP,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            );
+        } else if state.eq_ignore_ascii_case("bottom")
+            || state.eq_ignore_ascii_case("movebottom")
+        {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                HWND_BOTTOM, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+            };
+            SetWindowPos(
+                handle,
+                HWND_BOTTOM,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            );
+        } else if state.eq_ignore_ascii_case("redraw") {
+            use windows_sys::Win32::Graphics::Gdi::{
+                InvalidateRect, RDW_ERASE, RDW_INVALIDATE, RDW_UPDATENOW, RedrawWindow,
+            };
+            InvalidateRect(handle, std::ptr::null(), 1);
+            RedrawWindow(
+                handle,
+                std::ptr::null(),
+                std::ptr::null_mut(),
+                RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW,
+            );
         } else {
             return Err(format!("the state of a window is not `{state}`."));
         }
@@ -1655,4 +1694,100 @@ pub fn the_windows_of_the_machine() -> Result<Vec<ahk::desktop::WindowInfo>, Str
         );
     }
     Ok(list)
+}
+
+/// Minimize all desktop windows (`undo = false`) or restore them (`undo = true`).
+pub fn the_windows_are_all_minimized(undo: bool) -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, PostMessageW, WM_COMMAND};
+    unsafe {
+        let class = super::sys::Wide::of("Shell_TrayWnd");
+        let tray = FindWindowW(class.as_ptr(), std::ptr::null());
+        if !tray.is_null() {
+            PostMessageW(tray, WM_COMMAND, if undo { 416 } else { 419 }, 0);
+        }
+    }
+    Ok(())
+}
+
+/// Select a menu bar item path on `window_hwnd` (`items` holds `Menu`, `SubMenu1..6`).
+pub fn the_menu_item_is_selected(window_hwnd: u64, items: &[String]) -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetMenu, GetMenuItemCount, GetMenuItemID, GetMenuStringW, GetSubMenu, MF_BYPOSITION,
+        PostMessageW, WM_COMMAND,
+    };
+    unsafe {
+        let hwnd = window_hwnd as HWND;
+        let mut cur_menu = GetMenu(hwnd);
+        if cur_menu.is_null() {
+            return Err("the window has no menu bar.".to_string());
+        }
+        let non_empty: Vec<&str> = items
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if non_empty.is_empty() {
+            return Err("no menu item was named.".to_string());
+        }
+        let strip_mnemonic = |raw: &str| -> String {
+            let clean = raw.replace("&&", "\x00").replace('&', "").replace('\x00', "&");
+            clean.split('\t').next().unwrap_or(&clean).trim().to_string()
+        };
+        let mut selected_pos: i32 = -1;
+        let mut parent_menu = cur_menu;
+        for (depth, target) in non_empty.iter().enumerate() {
+            let count = GetMenuItemCount(cur_menu);
+            if count <= 0 {
+                return Err(format!("menu item not found: {target}"));
+            }
+            let pos = if let Some(num) = target
+                .strip_suffix('&')
+                .and_then(|s| s.parse::<usize>().ok())
+                .filter(|&n| n >= 1 && n <= count as usize)
+            {
+                (num - 1) as i32
+            } else {
+                let target_lower = target.to_ascii_lowercase();
+                let mut found_pos = -1i32;
+                for idx in 0..count {
+                    let mut buf = [0u16; 512];
+                    let len = GetMenuStringW(
+                        cur_menu,
+                        idx as u32,
+                        buf.as_mut_ptr(),
+                        buf.len() as i32,
+                        MF_BYPOSITION,
+                    );
+                    if len <= 0 {
+                        continue;
+                    }
+                    let text = String::from_utf16_lossy(&buf[..len as usize]);
+                    let cleaned = strip_mnemonic(&text).to_ascii_lowercase();
+                    if cleaned == target_lower || cleaned.starts_with(&target_lower) {
+                        found_pos = idx;
+                        break;
+                    }
+                }
+                if found_pos < 0 {
+                    return Err(format!("menu item not found: {target}"));
+                }
+                found_pos
+            };
+            parent_menu = cur_menu;
+            selected_pos = pos;
+            if depth + 1 < non_empty.len() {
+                let sub = GetSubMenu(cur_menu, pos);
+                if sub.is_null() {
+                    return Err(format!("submenu not found: {target}"));
+                }
+                cur_menu = sub;
+            }
+        }
+        let cmd = GetMenuItemID(parent_menu, selected_pos);
+        if cmd == u32::MAX {
+            return Err("the chosen menu entry has no command identifier.".to_string());
+        }
+        PostMessageW(hwnd, WM_COMMAND, cmd as usize, 0);
+        Ok(())
+    }
 }

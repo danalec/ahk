@@ -4279,9 +4279,21 @@ pub(crate) fn dll_call_with_the_kind(
                         if room > 0 {
                             room
                         } else {
-                            rt.read_reference(target)
+                            let before = rt
+                                .read_reference(target)
                                 .map(|value| value.to_text().chars().count())
-                                .unwrap_or(0)
+                                .unwrap_or(0);
+                            if before == 0 && !text.is_empty() {
+                                return Err((
+                                    NativeFailureKind::Invalid,
+                                    RuntimeError {
+                                        message: "This DllCall requires a prior VarSetCapacity."
+                                            .into(),
+                                        line,
+                                    },
+                                ));
+                            }
+                            before
                         }
                     }
                     _ => 0,
@@ -5751,6 +5763,14 @@ pub(crate) fn has_prop(
     // not an object has no property, and the answer is zero and not a
     // refusal. The one property that every value has is its class.
     if !matches!(target, Value::Object(_)) {
+        if rt.dialect().the_object_has_the_methods_of_the_base_object()
+            && matches!(
+                target,
+                Value::Int(_) | Value::Float(_) | Value::Text(_) | Value::Reference(_)
+            )
+        {
+            return rt.base_object(&target, "hasprop", &[Value::Text(name.into())], line);
+        }
         return Ok(Value::Int(if name.eq_ignore_ascii_case("__class") {
             1
         } else {
@@ -5793,6 +5813,14 @@ pub(crate) fn has_method(
     }
     // A value that is not an object has no method, and the answer is zero.
     if !matches!(target, Value::Object(_)) {
+        if rt.dialect().the_object_has_the_methods_of_the_base_object()
+            && matches!(
+                target,
+                Value::Int(_) | Value::Float(_) | Value::Text(_) | Value::Reference(_)
+            )
+        {
+            return rt.base_object(&target, "hasmethod", &arguments, line);
+        }
         return Ok(Value::Int(0));
     }
     if rt.class_name_of(&target).is_some() {
@@ -5819,6 +5847,15 @@ pub(crate) fn get_method(
     let mut arguments = vec![Value::Text(name.into())];
     if let Some(count) = count {
         arguments.push(Value::Int(count as i64));
+    }
+    if !matches!(target, Value::Object(_))
+        && rt.dialect().the_object_has_the_methods_of_the_base_object()
+        && matches!(
+            target,
+            Value::Int(_) | Value::Float(_) | Value::Text(_) | Value::Reference(_)
+        )
+    {
+        return rt.base_object(&target, "getmethod", &arguments, line);
     }
     rt.own_method(&target, "getmethod", &arguments, line)
 }
@@ -5849,9 +5886,64 @@ pub(crate) fn has_base(
     }
     // A value that is not an object has no base, and the answer is zero.
     if !matches!(target, Value::Object(_)) {
+        if rt.dialect().the_object_has_the_methods_of_the_base_object()
+            && matches!(
+                target,
+                Value::Int(_) | Value::Float(_) | Value::Text(_) | Value::Reference(_)
+            )
+        {
+            return rt.base_object(&target, "hasbase", &[base], line);
+        }
         return Ok(Value::Int(0));
     }
     rt.own_method(&target, "hasbase", &[base], line)
+}
+
+/// Per-parameter `IsByRef` / `IsOptional` flags for built-in `Func` values.
+pub(crate) fn builtin_param_flags(name: &str, min: u8, max: u32, v2_1: bool) -> Vec<Value> {
+    let lower = name.to_lowercase();
+    let byref: &[usize] = match lower.as_str() {
+        "caretgetpos" => &[1, 2],
+        "controlgetpos" => &[1, 2, 3, 4],
+        "filegetshortcut" => &[2, 3, 4, 5, 6, 7, 8],
+        "imagesearch" => &[1, 2],
+        "issetref" => &[1],
+        "monitorget" | "monitorgetworkarea" => &[2, 3, 4, 5],
+        "mousegetpos" => &[1, 2, 3, 4],
+        "pixelsearch" => &[1, 2],
+        "regexmatch" => &[3],
+        "regexreplace" => &[4],
+        "run" => &[4],
+        "runwait" => {
+            if v2_1 {
+                &[]
+            } else {
+                &[4]
+            }
+        }
+        "splitpath" => &[2, 3, 4, 5, 6],
+        "strreplace" => &[5],
+        "varsetstrcapacity" => &[1],
+        "wingetclientpos" | "wingetpos" => &[1, 2, 3, 4],
+        _ => &[],
+    };
+    let early_opt: &[usize] = if v2_1 {
+        match lower.as_str() {
+            "controlgetpos" => &[1, 2, 3, 4],
+            "imagesearch" | "pixelsearch" => &[1, 2],
+            _ => &[],
+        }
+    } else {
+        &[]
+    };
+    let count = (max.min(32)) as usize;
+    let mut flags = Vec::with_capacity(count);
+    for idx in 1..=count {
+        let is_byref = byref.contains(&idx);
+        let is_opt = idx > min as usize || early_opt.contains(&idx);
+        flags.push(Value::Int((is_byref as i64) | ((is_opt as i64) << 1)));
+    }
+    flags
 }
 
 /// `IsSetRef`: whether a variable holds a value.
@@ -5974,21 +6066,26 @@ pub(crate) fn key_wait(
         });
     }
     // The "D" waits for the key to go down; the default waits for it to
-    // come up.
-    let wait_for_keydown = options.to_ascii_uppercase().contains('D');
+    // come up. The "L" polls logical state rather than physical hook state.
+    let upper = options.to_ascii_uppercase();
+    let wait_for_keydown = upper.contains('D');
+    let logical = upper.contains('L');
     // The "T" is the timeout in seconds: the number that comes after it.
     let timeout = the_timeout_of_the_key_wait(rt, &options, line)?;
     let start = rt.now_ms();
     // The `ErrorLevel` is zero while the wait goes on.
     rt.set_the_error_level(Value::Int(0));
+    let mut timed_out = false;
     loop {
-        let down = rt
-            .desktop()
-            .key_is_down(&name)
-            .map_err(|reason| RuntimeError {
-                message: reason,
-                line,
-            })?;
+        let down = if logical {
+            rt.desktop().key_is_down(&name)
+        } else {
+            rt.desktop().key_is_down_physical(&name)
+        }
+        .map_err(|reason| RuntimeError {
+            message: reason,
+            line,
+        })?;
         // The key is in the state that is waited for: the wait is over.
         if down == wait_for_keydown {
             break;
@@ -5998,6 +6095,7 @@ pub(crate) fn key_wait(
             let left = millis.saturating_sub(rt.now_ms() - start);
             if left == 0 {
                 rt.set_the_error_level(Value::Int(1));
+                timed_out = true;
                 break;
             }
             // The wait does not go past the timeout.
@@ -6008,7 +6106,11 @@ pub(crate) fn key_wait(
         rt.the_run_waits_for(KEY_POLL_MS, line)
             .map_err(|failure| crate::runtime::as_error(failure, line))?;
     }
-    Ok(Value::Text("".into()))
+    if rt.dialect().is_the_v1() {
+        Ok(Value::Text("".into()))
+    } else {
+        Ok(Value::Int(if timed_out { 0 } else { 1 }))
+    }
 }
 
 /// The timeout of the `KeyWait`, in milliseconds.
@@ -7582,6 +7684,14 @@ pub(crate) fn obj_add_ref(
             message: crate::runtime::invalid_parameter(1, name),
             line,
         });
+    }
+    let script_count = if variant == 1 {
+        rt.release_object_pointer(pointer)
+    } else {
+        rt.add_ref_object_pointer(pointer)
+    };
+    if let Some(count) = script_count {
+        return Ok(Value::Int(count));
     }
     let count = if variant == 1 {
         rt.desktop().com_pointer_is_released(pointer as u64)
@@ -11608,7 +11718,11 @@ pub(crate) fn click(
     // may hold more than one of them.
     let mut words: Vec<String> = Vec::new();
     for value in values {
-        for word in value.to_text().split_whitespace() {
+        for word in value
+            .to_text()
+            .split(|c: char| c.is_whitespace() || c == ',')
+            .filter(|w| !w.is_empty())
+        {
             words.push(word.to_string());
         }
     }
@@ -11784,19 +11898,31 @@ pub(crate) fn mouse_click(
         .get(2)
         .and_then(|value| value.to_number())
         .map(|number| number as i64);
-    let count = values
+    let raw_count = values
         .get(3)
         .and_then(|value| value.to_number())
-        .unwrap_or(1.0)
-        .max(1.0) as u32;
-    // The options are the sixth place: measured on the binary of
-    // v2.0.33, the `MouseClick "Left", 100, 100, 1, 2, "Down"` gives
-    // "ok", and the "Rel" is refused with "Parameter #6 of MouseClick is
-    // invalid.".
+        .unwrap_or(1.0);
+    let count = raw_count.max(1.0) as u32;
     let options = values
         .get(5)
         .map(|value| value.to_text().trim().to_lowercase())
         .unwrap_or_default();
+    let rel_flag = values
+        .get(6)
+        .map(|value| value.to_text().trim().to_lowercase())
+        .unwrap_or_default();
+    let (x, y) = if rt.dialect().is_the_v1()
+        && matches!(rel_flag.as_str(), "r" | "rel" | "relative")
+        && let (Some(dx), Some(dy)) = (x, y)
+    {
+        let (px, py) = rt
+            .desktop()
+            .mouse_position()
+            .map_err(|e| desktop_failure(e, line))?;
+        (Some(px + dx), Some(py + dy))
+    } else {
+        (x, y)
+    };
     if let Some(wheel) = wheel {
         let detail = rt
             .desktop()
@@ -11804,16 +11930,24 @@ pub(crate) fn mouse_click(
             .map_err(|e| desktop_failure(e, line))?;
         return Ok(Value::Text(detail.into()));
     }
+    if rt.dialect().is_the_v1() && raw_count == 0.0 && options.is_empty() {
+        if let (Some(tx), Some(ty)) = (x, y) {
+            rt.desktop()
+                .move_pointer(tx, ty)
+                .map_err(|e| desktop_failure(e, line))?;
+        }
+        return Ok(Value::Text("".into()));
+    }
     match options.as_str() {
         "" => {}
-        "down" => {
+        "down" | "d" => {
             let detail = rt
                 .desktop()
                 .mouse_down(x, y, name)
                 .map_err(|e| desktop_failure(e, line))?;
             return Ok(Value::Text(detail.into()));
         }
-        "up" => {
+        "up" | "u" => {
             let detail = rt
                 .desktop()
                 .mouse_up(x, y, name)
@@ -11890,7 +12024,15 @@ pub(crate) fn mouse_click_drag(
         }
     }
     let mut numbers: Vec<i64> = Vec::new();
+    let mut relative = false;
     for word in &words[at..] {
+        if rt.dialect().is_the_v1()
+            && numbers.len() >= 4
+            && matches!(word.to_ascii_lowercase().as_str(), "r" | "rel" | "relative")
+        {
+            relative = true;
+            continue;
+        }
         match word.parse::<f64>() {
             Ok(number) => numbers.push(number as i64),
             Err(_) => {
@@ -11912,7 +12054,17 @@ pub(crate) fn mouse_click_drag(
             line,
         });
     }
-    let (x1, y1, x2, y2) = (numbers[0], numbers[1], numbers[2], numbers[3]);
+    let (mut x1, mut y1, mut x2, mut y2) = (numbers[0], numbers[1], numbers[2], numbers[3]);
+    if relative {
+        let (px, py) = rt
+            .desktop()
+            .mouse_position()
+            .map_err(|e| desktop_failure(e, line))?;
+        x1 += px;
+        y1 += py;
+        x2 += x1;
+        y2 += y1;
+    }
     rt.desktop()
         .mouse_down(Some(x1), Some(y1), &button)
         .map_err(|e| desktop_failure(e, line))?;
@@ -12052,7 +12204,11 @@ pub(crate) fn is_label(
 fn words_of(values: &[Value]) -> Vec<String> {
     let mut words = Vec::new();
     for value in values {
-        for word in value.to_text().split_whitespace() {
+        for word in value
+            .to_text()
+            .split(|c: char| c.is_whitespace() || c == ',')
+            .filter(|w| !w.is_empty())
+        {
             words.push(word.to_string());
         }
     }
@@ -12065,6 +12221,8 @@ fn button_of(word: &str) -> Option<&'static str> {
         "left" | "l" => Some("left"),
         "right" | "r" => Some("right"),
         "middle" | "m" => Some("middle"),
+        "x1" => Some("x1"),
+        "x2" => Some("x2"),
         _ => None,
     }
 }
@@ -13834,15 +13992,45 @@ fn set_lock_state(
     lock: &str,
 ) -> Result<Value, RuntimeError> {
     let word = text_of(values, 0).trim().to_lowercase();
-    let wanted = match word.as_str() {
-        "on" => Some(true),
-        "off" => Some(false),
-        _ => None,
-    };
-    if let Some(on) = wanted {
-        rt.desktop()
-            .set_lock_light(lock, on)
-            .map_err(|reason| desktop_failure(reason, line))?;
+    match word.as_str() {
+        "alwaysoff" => {
+            rt.desktop()
+                .set_lock_always(lock, Some(false))
+                .map_err(|reason| desktop_failure(reason, line))?;
+            rt.desktop()
+                .set_lock_light(lock, false)
+                .map_err(|reason| desktop_failure(reason, line))?;
+        }
+        "alwayson" => {
+            rt.desktop()
+                .set_lock_always(lock, Some(true))
+                .map_err(|reason| desktop_failure(reason, line))?;
+            rt.desktop()
+                .set_lock_light(lock, true)
+                .map_err(|reason| desktop_failure(reason, line))?;
+        }
+        "on" => {
+            rt.desktop()
+                .set_lock_always(lock, None)
+                .map_err(|reason| desktop_failure(reason, line))?;
+            rt.desktop()
+                .set_lock_light(lock, true)
+                .map_err(|reason| desktop_failure(reason, line))?;
+        }
+        "off" => {
+            rt.desktop()
+                .set_lock_always(lock, None)
+                .map_err(|reason| desktop_failure(reason, line))?;
+            rt.desktop()
+                .set_lock_light(lock, false)
+                .map_err(|reason| desktop_failure(reason, line))?;
+        }
+        "" => {
+            rt.desktop()
+                .set_lock_always(lock, None)
+                .map_err(|reason| desktop_failure(reason, line))?;
+        }
+        _ => {}
     }
     Ok(Value::Text("".into()))
 }
@@ -14380,39 +14568,87 @@ pub(crate) fn send(
     if crate::settings::send_mode_is_play() {
         return send_play_impl(rt, values, line);
     }
-    let text = rt.interpolate(&text_of(values, 0), line)?;
+    send_without_play_redirect(rt, values, line)
+}
+
+pub(crate) fn send_without_play_redirect(
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+) -> Result<Value, RuntimeError> {
+    let text = if rt.dialect().is_the_v1() {
+        text_of(values, 0)
+    } else {
+        rt.interpolate(&text_of(values, 0), line)?
+    };
     let mut parts = Vec::new();
     for part in split_send(&text, rt.dialect().carries_the_sleep_of_a_send()) {
         let said = match part {
-            SendPart::Text(text) => rt.desktop().type_keys(&text),
-            SendPart::Characters(text) => rt.desktop().type_text(&text),
+            SendPart::Text(text) => rt.desktop().type_keys(&text).map_err(|e| desktop_failure(e, line))?,
+            SendPart::Characters(text) => rt.desktop().type_text(&text).map_err(|e| desktop_failure(e, line))?,
             SendPart::Key { name, modifiers } => {
-                if modifiers.is_empty() {
-                    if let Some(wheel) = the_wheel_of(&name.to_lowercase()) {
-                        rt.desktop().mouse_wheel(None, None, wheel, 1)
-                    } else {
-                        rt.desktop().press_key(&name, &modifiers)
+                if let Some(wheel) = the_wheel_of(&name.to_lowercase()) {
+                    for m in &modifiers {
+                        rt.desktop().key_down(m).map_err(|e| desktop_failure(e, line))?;
                     }
+                    let wheel_res = rt.desktop().mouse_wheel(None, None, wheel, 1);
+                    for m in modifiers.iter().rev() {
+                        let _ = rt.desktop().key_up(m);
+                    }
+                    wheel_res.map_err(|e| desktop_failure(e, line))?
+                } else if let Some(button) = mouse_button(&name) {
+                    let action = MouseSend {
+                        x: None,
+                        y: None,
+                        button,
+                        count: 1,
+                        down: None,
+                        modifiers: &modifiers,
+                        fallback_key: &name,
+                    };
+                    send_mouse_action(rt, &action, line)?
                 } else {
-                    rt.desktop().press_key(&name, &modifiers)
+                    rt.desktop().press_key(&name, &modifiers).map_err(|e| desktop_failure(e, line))?
                 }
+            }
+            SendPart::Click {
+                x,
+                y,
+                button,
+                count,
+                down,
+                modifiers,
+            } => {
+                let action = MouseSend {
+                    x,
+                    y,
+                    button: &button,
+                    count,
+                    down,
+                    modifiers: &modifiers,
+                    fallback_key: "LButton",
+                };
+                send_mouse_action(rt, &action, line)?
             }
             SendPart::Down(name) => match mouse_button(&name) {
                 Some(button) => rt.desktop().mouse_down(None, None, button),
                 None => rt.desktop().key_down(&name),
-            },
+            }
+            .map_err(|e| desktop_failure(e, line))?,
             SendPart::Up(name) => match mouse_button(&name) {
                 Some(button) => rt.desktop().mouse_up(None, None, button),
                 None => rt.desktop().key_up(&name),
-            },
+            }
+            .map_err(|e| desktop_failure(e, line))?,
             // The pause of the AHK_H waits the way `Sleep` waits, and says
             // nothing.
             SendPart::Sleep(millis) => rt
                 .the_run_waits_for(millis, line)
                 .map(|()| String::new())
-                .map_err(|failure| crate::runtime::as_error(failure, line).message),
+                .map_err(|failure| crate::runtime::as_error(failure, line).message)
+                .map_err(|e| desktop_failure(e, line))?,
         };
-        parts.push(said.map_err(|e| desktop_failure(e, line))?);
+        parts.push(said);
     }
     Ok(Value::Text(parts.concat().into()))
 }
@@ -14423,7 +14659,11 @@ pub(crate) fn send_play_impl(
     values: &[Value],
     line: u32,
 ) -> Result<Value, RuntimeError> {
-    let text = rt.interpolate(&text_of(values, 0), line)?;
+    let text = if rt.dialect().is_the_v1() {
+        text_of(values, 0)
+    } else {
+        rt.interpolate(&text_of(values, 0), line)?
+    };
     let (delay_ms, duration_ms) = crate::settings::play_delays();
     let mut parts = Vec::new();
     let mut batch: Vec<crate::desktop::PlayStep> = Vec::new();
@@ -14459,6 +14699,28 @@ pub(crate) fn send_play_impl(
                         continue;
                     }
                 batch.push(crate::desktop::PlayStep::Key { name, modifiers });
+            }
+            SendPart::Click {
+                x,
+                y,
+                button,
+                count,
+                down,
+                modifiers,
+            } => {
+                flush(rt, &mut batch, &mut parts)?;
+                let action = MouseSend {
+                    x,
+                    y,
+                    button: &button,
+                    count,
+                    down,
+                    modifiers: &modifiers,
+                    fallback_key: "LButton",
+                };
+                let said = send_mouse_action(rt, &action, line)?;
+                parts.push(said);
+                continue;
             }
             SendPart::Down(name) => {
                 if let Some(button) = mouse_button(&name) {
@@ -15228,7 +15490,7 @@ fn hex_float_text(magnitude: f64, spec: &FormatSpec, uppercase: bool) -> String 
 // -- the parts of a `Send` --------------------------------------------------------
 
 /// One part of what a `Send` types.
-enum SendPart {
+pub(crate) enum SendPart {
     /// Text, written with the keys of the layout that carry its characters.
     Text(String),
     /// Text of the mode `{Text}`, typed as it stands.
@@ -15244,6 +15506,15 @@ enum SendPart {
     Up(String),
     /// The pause of the AHK_H: a number in braces, in milliseconds.
     Sleep(u64),
+    /// A braced `{Click ...}` sequence with optional modifiers held.
+    Click {
+        x: Option<i64>,
+        y: Option<i64>,
+        button: String,
+        count: u32,
+        down: Option<bool>,
+        modifiers: Vec<String>,
+    },
 }
 
 /// The mouse button a key name means, if it means one.
@@ -15256,8 +15527,109 @@ fn mouse_button(name: &str) -> Option<&'static str> {
         "lbutton" | "left" => Some("left"),
         "rbutton" | "right" => Some("right"),
         "mbutton" | "middle" => Some("middle"),
+        "xbutton1" | "x1" => Some("x1"),
+        "xbutton2" | "x2" => Some("x2"),
         _ => None,
     }
+}
+
+struct MouseSend<'a> {
+    x: Option<i64>,
+    y: Option<i64>,
+    button: &'a str,
+    count: u32,
+    down: Option<bool>,
+    modifiers: &'a [String],
+    fallback_key: &'a str,
+}
+
+fn send_mouse_action(
+    rt: &mut Runtime<'_>,
+    action: &MouseSend<'_>,
+    line: u32,
+) -> Result<String, RuntimeError> {
+    for m in action.modifiers {
+        rt.desktop().key_down(m).map_err(|e| desktop_failure(e, line))?;
+    }
+    let result: Result<String, String> = (|| {
+        match action.down {
+            Some(true) => rt.desktop().mouse_down(action.x, action.y, action.button),
+            Some(false) => rt.desktop().mouse_up(action.x, action.y, action.button),
+            None => {
+                if let (Some(cx), Some(cy)) = (action.x, action.y) {
+                    rt.desktop().click(cx, cy, action.button, action.count.max(1))
+                } else {
+                    let mut last = String::new();
+                    for _ in 0..action.count.max(1) {
+                        match rt.desktop().mouse_down(None, None, action.button) {
+                            Ok(_) => {
+                                last = rt.desktop().mouse_up(None, None, action.button)?;
+                            }
+                            Err(msg) if msg.contains("cannot hold a mouse button") => {
+                                last = rt.desktop().press_key(action.fallback_key, &[])?;
+                            }
+                            Err(err) => return Err(err),
+                        }
+                    }
+                    Ok(last)
+                }
+            }
+        }
+    })();
+    for m in action.modifiers.iter().rev() {
+        let _ = rt.desktop().key_up(m);
+    }
+    result.map_err(|e| desktop_failure(e, line))
+}
+
+fn parse_click_braced(inner: &str, modifiers: &mut Vec<String>) -> Option<SendPart> {
+    let trimmed = inner.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    if lower != "click"
+        && !lower.starts_with("click ")
+        && !lower.starts_with("click\t")
+        && !lower.starts_with("click,")
+    {
+        return None;
+    }
+    let rest = trimmed[5..].trim();
+    let mut button = "left".to_string();
+    let mut down: Option<bool> = None;
+    let mut nums: Vec<i64> = Vec::new();
+    for raw in rest.split([',', ' ', '\t']) {
+        let tok = raw.trim();
+        if tok.is_empty() {
+            continue;
+        }
+        match tok.to_ascii_lowercase().as_str() {
+            "left" | "l" => button = "left".to_string(),
+            "right" | "r" => button = "right".to_string(),
+            "middle" | "m" => button = "middle".to_string(),
+            "x1" => button = "x1".to_string(),
+            "x2" => button = "x2".to_string(),
+            "down" | "d" => down = Some(true),
+            "up" | "u" => down = Some(false),
+            _ => {
+                if let Ok(n) = tok.parse::<i64>() {
+                    nums.push(n);
+                }
+            }
+        }
+    }
+    let (x, y, count) = match nums.as_slice() {
+        [] => (None, None, 1),
+        [c] => (None, None, (*c).max(0) as u32),
+        [cx, cy] => (Some(*cx), Some(*cy), 1),
+        [cx, cy, c, ..] => (Some(*cx), Some(*cy), (*c).max(0) as u32),
+    };
+    Some(SendPart::Click {
+        x,
+        y,
+        button,
+        count,
+        down,
+        modifiers: core::mem::take(modifiers),
+    })
 }
 
 /// Split what a `Send` says into the text and the keys.
@@ -15274,7 +15646,7 @@ fn mouse_button(name: &str) -> Option<&'static str> {
 ///
 /// The text of a `Send` that is not a key is text, and it is typed as it
 /// stands.
-fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
+pub(crate) fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
     let mut parts = Vec::new();
     let mut buffer = String::new();
     let mut modifiers: Vec<String> = Vec::new();
@@ -15314,15 +15686,6 @@ fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
                 continue;
             }
         }
-        // A character with modifiers waiting for it is a key.
-        if !modifiers.is_empty() {
-            parts.push(SendPart::Key {
-                name: chars[index].to_string(),
-                modifiers: core::mem::take(&mut modifiers),
-            });
-            index += 1;
-            continue;
-        }
         if chars[index] == '{'
             && let Some(offset) = chars[index + 1..].iter().position(|c| *c == '}') {
                 let close = index + 1 + offset;
@@ -15335,28 +15698,28 @@ fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
                     && name.chars().next().is_some_and(|c| c.is_ascii_digit())
                     && name.chars().count() > 1
                 {
-                    // The `Send 123{100}456` of the AHK_H. The source of the
-                    // v1-H (`source/keyboard_mouse.cpp`, `SendKeys`) takes the
-                    // pause only when the name begins with a digit and is
-                    // longer than one character: `{5}` is the key named 5.
-                    // It waits `ATOI` of the name -- the leading digits, and
-                    // no cap.
                     let digits: String = name
                         .chars()
                         .take_while(|c| c.is_ascii_digit())
                         .collect();
+                    modifiers.clear();
                     parts.push(SendPart::Sleep(digits.parse::<u64>().unwrap_or(0)));
                 } else if name.chars().count() == 1
                     && modifier_name(name.chars().next().unwrap()).is_some()
                 {
+                    modifiers.clear();
                     parts.push(SendPart::Text(name));
-                } else if name.eq_ignore_ascii_case("text") {
-                    // The mode `{Text}`: the rest is typed as it stands.
+                } else if name.eq_ignore_ascii_case("text") || name.eq_ignore_ascii_case("raw") {
+                    // `{Text}` and `{Raw}`: the rest is sent as literal characters.
+                    modifiers.clear();
                     characters = true;
                 } else if crate::keys::parse_blind_directive(&name).is_some() {
                     // `{Blind}` and v2.1 left/right `{Blind>^}` / `{Blind<^}`
                     // directives modify how held keys are preserved; they do
                     // not emit a literal keystroke named "Blind...".
+                    modifiers.clear();
+                } else if let Some(click_part) = parse_click_braced(&name, &mut modifiers) {
+                    parts.push(click_part);
                 } else {
                     let (key, state, times) = match name.rsplit_once(' ') {
                         Some((key, "down")) => (key.to_string(), Some(true), 1),
@@ -15369,8 +15732,14 @@ fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
                         _ => (name.clone(), None, 1),
                     };
                     match state {
-                        Some(true) => parts.push(SendPart::Down(key)),
-                        Some(false) => parts.push(SendPart::Up(key)),
+                        Some(true) => {
+                            modifiers.clear();
+                            parts.push(SendPart::Down(key));
+                        }
+                        Some(false) => {
+                            modifiers.clear();
+                            parts.push(SendPart::Up(key));
+                        }
                         None => {
                             let modifiers = core::mem::take(&mut modifiers);
                             for _ in 0..times {
@@ -15385,6 +15754,15 @@ fn split_send(text: &str, the_sleep_of_the_fork: bool) -> Vec<SendPart> {
                 index = close + 1;
                 continue;
             }
+        // A character with modifiers waiting for it is a key.
+        if !modifiers.is_empty() {
+            parts.push(SendPart::Key {
+                name: chars[index].to_string(),
+                modifiers: core::mem::take(&mut modifiers),
+            });
+            index += 1;
+            continue;
+        }
         buffer.push(chars[index]);
         index += 1;
     }
@@ -17371,7 +17749,11 @@ pub(crate) fn reg_write(
         });
     }
     let key = the_key_of(values, 2, "RegWrite", line)?;
-    let name = the_value_name_of(values, 3, line)?;
+    let name = if rt.dialect().is_the_v1() {
+        text_of(values, 3).trim().to_string()
+    } else {
+        the_value_name_of(values, 3, line)?
+    };
     // A value of REG_DWORD is a number, and the registry holds it as one.
     let value = if kind == "REG_DWORD" {
         format!("{}", number_argument(values, 0, line, "RegWrite")? as i64)
@@ -20221,7 +20603,7 @@ fn the_last_window_is_remembered(rt: &mut Runtime<'_>, window: &crate::desktop::
 /// `WinClose`, and `WinKill` will operate upon all the group's windows" --
 /// and every other windowing command operates upon the topmost one only.
 /// A target that names no group is one window, as it always was.
-fn the_command_acts_on_every_window_of_the_group(rt: &Runtime<'_>, target: &str) -> bool {
+pub(crate) fn the_command_acts_on_every_window_of_the_group(rt: &Runtime<'_>, target: &str) -> bool {
     crate::desktop::criteria::WindowCriteria::parse_in(target, rt.dialect()).the_group_is_named()
 }
 
@@ -20560,9 +20942,7 @@ pub(crate) fn obj_from_ptr(
     match rt.the_object_of(number) {
         Some(value) => Ok(value),
         None => Err(RuntimeError {
-            message: format!(
-                "the number {number} does not name an object this script has asked about"
-            ),
+            message: crate::runtime::invalid_parameter(1, "ObjFromPtr"),
             line,
         }),
     }
@@ -20605,7 +20985,7 @@ pub(crate) fn obj_ptr_add_ref(
             line,
         });
     }
-    Ok(Value::Int(rt.the_pointer_of(&value)))
+    Ok(Value::Int(rt.the_pointer_of_add_ref(&value)))
 }
 
 pub(crate) fn obj_from_ptr_add_ref(
@@ -20618,9 +20998,7 @@ pub(crate) fn obj_from_ptr_add_ref(
     match rt.the_object_of(number) {
         Some(value) => Ok(value),
         None => Err(RuntimeError {
-            message: format!(
-                "the number {number} does not name an object this script has asked about"
-            ),
+            message: crate::runtime::invalid_parameter(1, "ObjFromPtrAddRef"),
             line,
         }),
     }
@@ -21606,6 +21984,12 @@ pub(crate) fn control_send(
             SendPart::Sleep(_) => {
                 return Err(RuntimeError {
                     message: "a pause in braces has no text to put into a control".into(),
+                    line,
+                });
+            }
+            SendPart::Click { .. } => {
+                return Err(RuntimeError {
+                    message: "a mouse click in braces has no text to put into a control".into(),
                     line,
                 });
             }
@@ -23318,6 +23702,7 @@ mod the_tests_of_a_send {
                 SendPart::Down(name) => format!("down:{name}"),
                 SendPart::Up(name) => format!("up:{name}"),
                 SendPart::Sleep(millis) => format!("sleep:{millis}"),
+                SendPart::Click { button, count, .. } => format!("click:{button}:{count}"),
             })
             .collect()
     }

@@ -34,11 +34,11 @@ uname -m    # arm64 (Apple Silicon) or x86_64 (Intel)
 
 | 你的 Mac | 發行封存檔 | 最低 macOS |
 |---|---|---|
-| 任何 Mac（Apple Silicon 或 Intel） | `ahk-v0.9.2-universal2-macos.tar.gz` | 11.0（Apple Silicon）/ 10.13（Intel） |
-| Apple Silicon（`arm64`：M1/M2/M3/M4） | `ahk-v0.9.2-aarch64-macos.tar.gz` | macOS 11.0（Big Sur） |
-| Intel（`x86_64`） | `ahk-v0.9.2-x86_64-macos.tar.gz` | macOS 10.13（High Sierra） |
+| 任何 Mac（Apple Silicon 或 Intel） | `ahk-v0.9.3-universal2-macos.tar.gz` | 11.0（Apple Silicon）/ 10.13（Intel） |
+| Apple Silicon（`arm64`：M1/M2/M3/M4） | `ahk-v0.9.3-aarch64-macos.tar.gz` | macOS 11.0（Big Sur） |
+| Intel（`x86_64`） | `ahk-v0.9.3-x86_64-macos.tar.gz` | macOS 10.13（High Sierra） |
 
-`0.9.2` 是撰寫本頁時所依據的發行版本；日後的發行請改用較新的版本號。
+`0.9.3` 是撰寫本頁時所依據的發行版本；日後的發行請改用較新的版本號。
 
 ---
 
@@ -59,7 +59,7 @@ brew install danalec/ahk/ahk
    與 Intel Mac 上原生執行）：
 
    ```sh
-   VER=0.9.2
+   VER=0.9.3
    FILE="ahk-v${VER}-universal2-macos.tar.gz"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}.sha256"

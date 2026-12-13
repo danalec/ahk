@@ -21,6 +21,7 @@
 //! The tree of the hotkeys is shared between the thread of the machine
 //! and the script, and the script asks it for the hotkey that fired.
 
+use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -177,8 +178,8 @@ pub struct TheMenuRequest {
 pub struct TheHotkeys {
     /// The hotkeys that are registered, and the number of each of them.
     registered: Vec<(i32, String)>,
-    /// The hotkeys that fired, and that the script has not read yet.
-    fired: Vec<String>,
+    /// The hotkeys that fired, and that the script has not read yet (FIFO order).
+    fired: VecDeque<String>,
     /// The event that says that a hotkey fired.
     ///
     /// The `Condvar` of the `std` is of Windows Vista on the machine:
@@ -186,6 +187,12 @@ pub struct TheHotkeys {
     /// kernel32 is of Windows 2000, and it is the one that the wait
     /// uses.
     fired_now: TheEvent,
+    /// Pending synchronous `#HotIf` evaluation candidates sent from a hook thread.
+    hotif_pending: Option<Vec<String>>,
+    /// Completed `#HotIf` decision: `Some((matched_name, should_suppress))` or `None`.
+    hotif_result: Option<Option<(String, bool)>>,
+    /// Event signalled by the script thread when `hotif_result` is populated.
+    hotif_done: TheEvent,
     /// The window of the script, and the one that owns the hotkeys.
     ///
     /// The window is a number and not a pointer: the pointer is not
@@ -291,7 +298,7 @@ unsafe extern "system" fn the_procedure_of_the_hotkeys(
                     .find(|(other, _)| *other == number)
                     .map(|(_, name)| name.clone());
                 if let Some(name) = name {
-                    hotkeys.fired.push(name);
+                    hotkeys.fired.push_back(name);
                     // The wait of the script ends here: the
                     // keyboard was pressed, and the run does not
                     // need to ask.
@@ -797,8 +804,41 @@ pub fn push_fired(name: String) {
     if let Some(shared) = the_state()
         && let Ok(mut hotkeys) = shared.lock()
     {
-        hotkeys.fired.push(name);
+        hotkeys.fired.push_back(name);
         hotkeys.fired_now.signal();
+    }
+}
+
+/// Evaluate synchronous `#HotIf` candidates from a hook thread by handing them
+/// to the script thread via `THE_MACHINE` without holding any mutex across wait.
+pub fn eval_hotif_sync(candidates: Vec<String>, timeout_ms: u32) -> Option<(String, bool)> {
+    let shared = the_state()?;
+    let done_event = {
+        let mut hotkeys = shared.lock().ok()?;
+        hotkeys.hotif_pending = Some(candidates);
+        hotkeys.hotif_result = None;
+        hotkeys.hotif_done.reset();
+        let done_event = hotkeys.hotif_done.clone();
+        hotkeys.fired_now.signal();
+        done_event
+    };
+    done_event.wait(timeout_ms as u64);
+    let mut hotkeys = shared.lock().ok()?;
+    hotkeys.hotif_pending = None;
+    hotkeys.hotif_result.take().flatten()
+}
+
+/// Take pending hook `#HotIf` candidates waiting for evaluation on the script thread.
+pub fn take_pending_hotif(shared: &TheShared) -> Option<Vec<String>> {
+    let mut hotkeys = shared.lock().ok()?;
+    hotkeys.hotif_pending.take()
+}
+
+/// Deliver the `#HotIf` decision from the script thread and wake the waiting hook thread.
+pub fn complete_hotif(shared: &TheShared, decision: Option<(String, bool)>) {
+    if let Ok(mut hotkeys) = shared.lock() {
+        hotkeys.hotif_result = Some(decision);
+        hotkeys.hotif_done.signal();
     }
 }
 
@@ -808,11 +848,16 @@ pub fn push_fired(name: String) {
 /// low-level keyboard hook (`WH_KEYBOARD_LL`) on the hotkey window thread;
 /// key combinations are registered with `RegisterHotKey`.
 pub fn register(shared: &TheShared, name: &str) -> Result<String, String> {
+    register_ex(shared, name, false)
+}
+
+/// Register a hotkey, optionally forcing low-level hook routing (e.g. `#HotIf`).
+pub fn register_ex(shared: &TheShared, name: &str, force_hook: bool) -> Result<String, String> {
     if ahk::hotkeys::parse_hotstring(name).is_some() {
         return super::inputhook::register_hotstring(shared, name);
     }
-    if crate::hotkeys::HookHotkeyMatcher::needs_keyboard_hook(name) {
-        return super::inputhook::register_hook_hotkey(shared, name);
+    if force_hook || crate::hotkeys::HookHotkeyMatcher::needs_keyboard_hook(name) {
+        return super::inputhook::register_hook_hotkey_ex(shared, name, force_hook);
     }
     let (modifiers, key) = the_parts_of_a_hotkey(name)?;
     let window = the_window_of_the_hotkeys(shared)?;
@@ -964,12 +1009,12 @@ pub fn the_key_is_a_hotkey(vk: u16, modifiers: u32) -> bool {
         .any(|(_, name)| the_same_combination(name, modifiers, vk))
 }
 
-/// The hotkey that fired, when one of them fired.
+/// The hotkey that fired, when one of them fired (FIFO order).
 pub fn the_fired(shared: &TheShared) -> Result<Option<String>, String> {
     let mut hotkeys = shared
         .lock()
         .map_err(|_| "the machine is busy.".to_string())?;
-    Ok(hotkeys.fired.pop())
+    Ok(hotkeys.fired.pop_front())
 }
 
 /// The run waits for an event of the machine.
@@ -1121,6 +1166,13 @@ impl TheEvent {
         };
         TheEvent {
             handle: Arc::new(EventHandle(handle)),
+        }
+    }
+
+    /// Reset an event before waiting for a fresh signal.
+    fn reset(&self) {
+        if !self.handle.0.is_null() {
+            unsafe { windows_sys::Win32::System::Threading::ResetEvent(self.handle.0) };
         }
     }
 

@@ -1,0 +1,803 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+Any	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:1_checks
+Array	class		objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:3_checks
+BoundFunc	class		objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Buffer	class		native			verified	v2:2.0.33		5fb0b56d3040	pipeline_run:3_checks
+Class	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:1_checks
+ClipboardAll	class		clipboard			unreviewed			85e7814310a2	
+Closure	class		objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+ComObject	class		com			unreviewed			652f96910bd5	
+ComValue	class		com			unreviewed			652f96910bd5	
+Enumerator	class		objects			verified	v2:2.0.33		41c188ebc1d9	pipeline_run:2_checks
+Error	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+File	class		files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+Float	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:4_checks
+Func	class		objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Gui	class		gui			unreviewed			506e0ecc00d1	
+Gui.ActiveX	class		gui			unreviewed			506e0ecc00d1	
+Gui.Button	class		gui			unreviewed			506e0ecc00d1	
+Gui.CheckBox	class		gui			unreviewed			506e0ecc00d1	
+Gui.ComboBox	class		gui			unreviewed			506e0ecc00d1	
+Gui.Control	class		gui			unreviewed			506e0ecc00d1	
+Gui.Custom	class		gui			unreviewed			506e0ecc00d1	
+Gui.DDL	class		gui			unreviewed			506e0ecc00d1	
+Gui.DateTime	class		gui			unreviewed			506e0ecc00d1	
+Gui.Edit	class		gui			unreviewed			506e0ecc00d1	
+Gui.GroupBox	class		gui			unreviewed			506e0ecc00d1	
+Gui.Hotkey	class		gui			unreviewed			506e0ecc00d1	
+Gui.Link	class		gui			unreviewed			506e0ecc00d1	
+Gui.List	class		gui			unreviewed			506e0ecc00d1	
+Gui.ListBox	class		gui			unreviewed			506e0ecc00d1	
+Gui.ListView	class		gui			unreviewed			506e0ecc00d1	
+Gui.MonthCal	class		gui			unreviewed			506e0ecc00d1	
+Gui.Pic	class		gui			unreviewed			506e0ecc00d1	
+Gui.Progress	class		gui			unreviewed			506e0ecc00d1	
+Gui.Radio	class		gui			unreviewed			506e0ecc00d1	
+Gui.Slider	class		gui			unreviewed			506e0ecc00d1	
+Gui.StatusBar	class		gui			unreviewed			506e0ecc00d1	
+Gui.Tab	class		gui			unreviewed			506e0ecc00d1	
+Gui.Text	class		gui			unreviewed			506e0ecc00d1	
+Gui.TreeView	class		gui			unreviewed			506e0ecc00d1	
+Gui.UpDown	class		gui			unreviewed			506e0ecc00d1	
+IndexError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+InputHook	class		input			unreviewed			ffcdb1841fb6	
+Integer	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:5_checks
+Map	class		objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:3_checks
+MemberError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+MemoryError	class		core			unreviewed			06abd1743618	
+Menu	class		gui			unreviewed			5223368ac954	
+MethodError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+Number	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:3_checks
+Object	class		objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:3_checks
+OSError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Primitive	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:1_checks
+PropertyError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+RegExMatchInfo	class		objects			verified	v2:2.0.33		1e7524d87ac4	pipeline_run:3_checks
+String	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:3_checks
+TargetError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+TimeoutError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+TypeError	class		core			verified	v2:2.0.33		6563e5538c83	pipeline_run:1_checks
+UnsetError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+UnsetItemError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+ValueError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+ZeroDivisionError	class		core			verified	v2:2.0.33		06abd1743618	pipeline_run:1_checks
+BlockInput	command		input	1	1	unreviewed			6c997da8854f	
+CallbackCreate	command		input	1	3	unreviewed			130c41b56259	
+CallbackFree	command		input	1	1	unreviewed			e0d19dbc28ea	
+ClipWait	command		input	0	2	unreviewed			43174a235b0a	
+ControlAddItem	command		gui	2	6	unreviewed			d76d42c222e5	
+ControlChooseIndex	command		gui	2	6	unreviewed			13f2345bad8e	
+ControlChooseString	command		gui	2	6	unreviewed			202fc17c7758	
+ControlClick	command		gui	0	8	unreviewed			8a882aa07899	
+ControlDeleteItem	command		gui	2	6	unreviewed			fc35b569e127	
+ControlFindItem	command		gui	2	6	unreviewed			ff371708b607	
+ControlFocus	command		gui	1	5	unreviewed			0cef2aedf017	
+ControlGetChecked	command		gui	1	5	unreviewed			c7b128ba8a0a	
+ControlGetChoice	command		gui	1	5	unreviewed			c3cbfa556cad	
+ControlGetClassNN	command		gui	1	5	unreviewed			231727acb1ec	
+ControlGetEnabled	command		gui	1	5	unreviewed			b33da2d0b914	
+ControlGetExStyle	command		gui	1	5	unreviewed			e16b627e8779	
+ControlGetFocus	command		gui	0	4	unreviewed			633402d83760	
+ControlGetHwnd	command		gui	1	5	unreviewed			fe0970a36bff	
+ControlGetIndex	command		gui	1	5	unreviewed			170b750313fa	
+ControlGetItems	command		gui	1	5	unreviewed			1a91e57005b3	
+ControlGetPos	command		gui	0	9	unreviewed			6c3302779453	
+ControlGetStyle	command		gui	1	5	unreviewed			956de066e376	
+ControlGetText	command		gui	1	5	unreviewed			986e88e70bb8	
+ControlGetVisible	command		gui	1	5	unreviewed			80212e3a5370	
+ControlHide	command		gui	1	5	unreviewed			304c66e71ce0	
+ControlHideDropDown	command		gui	1	5	unreviewed			eed63b204258	
+ControlMove	command		gui	0	9	unreviewed			fc2e0d24e487	
+ControlSend	command		gui	1	6	unreviewed			f8b3b9319bed	
+ControlSendText	command		gui	1	6	unreviewed			502a70987c46	
+ControlSetChecked	command		gui	2	6	unreviewed			94db91c6c240	
+ControlSetEnabled	command		gui	2	6	unreviewed			254d72a0ea47	
+ControlSetExStyle	command		gui	2	6	unreviewed			2dfa8b708ae5	
+ControlSetStyle	command		gui	2	6	unreviewed			70775597ce78	
+ControlSetText	command		gui	2	6	unreviewed			1f7b14a91437	
+ControlShow	command		gui	1	5	unreviewed			b23fed01b52a	
+ControlShowDropDown	command		gui	1	5	unreviewed			8102421f8aa6	
+CoordMode	command		script	1	2	verified	v2:2.0.33		a0e7a87caa85	pipeline_run:5_checks
+Critical	command		script	0	1	unreviewed			c7083eed7eed	
+DateAdd	command		time	3	3	verified	v2:2.0.33		eca415f6426c	pipeline_run:6_checks
+DateDiff	command		time	3	3	verified	v2:2.0.33		8acb937766ee	pipeline_run:6_checks
+DetectHiddenText	command		gui	1	1	verified	v2:2.0.33		c515607e688c	pipeline_run:5_checks
+DetectHiddenWindows	command		gui	1	1	verified	v2:2.0.33		aac8794a06c9	pipeline_run:5_checks
+DirCopy	command		files	2	3	unreviewed			eee4e534f95a	
+DirCreate	command		files	1	1	unreviewed			f08a478bffd3	
+DirDelete	command		files	1	2	unreviewed			47df7acf1d5a	
+DirExist	command		files	1	1	verified	v2:2.0.33		4cb302cf4202	pipeline_run:6_checks
+DirMove	command		files	2	3	unreviewed			32f82cf7f596	
+DirSelect	command		files	0	3	unreviewed			dbc3e07e2038	
+Download	command		files	2	2	unreviewed			b521120b999b	
+DriveEject	command		files	0	1	unreviewed			9da54b79c98b	
+DriveGetCapacity	command		files	1	1	unreviewed			8fa023f95cb4	
+DriveGetFilesystem	command		files	1	1	unreviewed			a4b98ada3cf0	
+DriveGetLabel	command		files	1	1	unreviewed			dfd3ea4ab5dc	
+DriveGetList	command		files	0	1	unreviewed			10300c4085a2	
+DriveGetSerial	command		files	1	1	unreviewed			44d0e8318eba	
+DriveGetSpaceFree	command		files	1	1	unreviewed			49383ed1e284	
+DriveGetStatus	command		files	1	1	unreviewed			7d8a1e3cf902	
+DriveGetStatusCD	command		files	0	1	unreviewed			998d0a25f92c	
+DriveGetType	command		files	1	1	unreviewed			779b6e9fc059	
+DriveLock	command		files	1	1	unreviewed			e9f3d51fd655	
+DriveRetract	command		files	0	1	unreviewed			8b80b82ec070	
+DriveSetLabel	command		files	1	2	unreviewed			4f7e8803502d	
+DriveUnlock	command		files	1	1	unreviewed			e8d6d78c0052	
+Edit	command		gui	0	0	unreviewed			021418e87df8	
+EditGetCurrentCol	command		gui	1	5	verified	v2:2.0.33		8b2e68f9e3e6	pipeline_run:4_checks
+EditGetCurrentLine	command		gui	1	5	verified	v2:2.0.33		b5d90f841da0	pipeline_run:4_checks
+EditGetLine	command		gui	2	6	verified	v2:2.0.33		14b13c72a199	pipeline_run:4_checks
+EditGetLineCount	command		gui	1	5	verified	v2:2.0.33		30b18ba82ae8	pipeline_run:4_checks
+EditGetSelectedText	command		gui	1	5	verified	v2:2.0.33		a4c8bcb9b11a	pipeline_run:4_checks
+EditPaste	command		gui	2	6	unreviewed			3c68f43f7ac4	
+EnvGet	command		script	1	1	verified	v2:2.0.33		f672e0e2c54c	pipeline_run:6_checks
+EnvSet	command		script	1	2	unreviewed			e7e5650d5152	
+Exit	command		script	0	1	unreviewed			ce253cc7d54d	
+ExitApp	command		script	0	1	unreviewed			e44930990402	
+FileAppend	command		files	1	3	unreviewed			ed41869cc982	
+FileCopy	command		files	2	3	unreviewed			6f3e891e4608	
+FileCreateShortcut	command		files	2	9	unreviewed			5cacde310b2b	
+FileDelete	command		files	1	1	unreviewed			5b0e5be2c1ed	
+FileEncoding	command		files	1	1	verified	v2:2.0.33		64183c65af5d	pipeline_run:5_checks
+FileExist	command		files	1	1	verified	v2:2.0.33		424512eb4668	pipeline_run:6_checks
+FileGetAttrib	command		files	0	1	verified	v2:2.0.33		a864691c8999	pipeline_run:3_checks
+FileGetShortcut	command		files	1	8	verified	v2:2.0.33		484931b12173	pipeline_run:3_checks
+FileGetSize	command		files	0	2	verified	v2:2.0.33		9edaaf7fcf12	pipeline_run:3_checks
+FileGetTime	command		files	0	2	verified	v2:2.0.33		84e4ad4668f1	pipeline_run:3_checks
+FileGetVersion	command		files	0	1	verified	v2:2.0.33		7010ff9c547d	pipeline_run:3_checks
+FileInstall	command		files	2	3	unreviewed			51ba81406528	
+FileMove	command		files	2	3	unreviewed			7740ba82256b	
+FileRead	command		files	1	2	verified	v2:2.0.33		33995c91600c	pipeline_run:4_checks
+FileRecycle	command		files	1	1	unreviewed			29c6aedc9da4	
+FileRecycleEmpty	command		files	0	1	unreviewed			e1530dd4a993	
+FileSelect	command		files	0	4	unreviewed			f73d04471827	
+FileSetAttrib	command		files	1	3	unreviewed			ece21d164e8c	
+FileSetTime	command		files	0	4	unreviewed			b8fbd62eadf2	
+GetKeyName	command		input	1	1	verified	v2:2.0.33		72497ebf93aa	pipeline_run:6_checks
+GetKeySC	command		input	1	1	verified	v2:2.0.33		cffcafaf7b50	pipeline_run:5_checks
+GetKeyState	command		input	1	2	verified	v2:2.0.33		a1c397188857	pipeline_run:4_checks
+GetKeyVK	command		input	1	1	verified	v2:2.0.33		26035d0f10da	pipeline_run:6_checks
+GroupActivate	command		gui	1	2	unreviewed			389af84ae1b1	
+GroupAdd	command		gui	1	5	unreviewed			c45aec348336	
+GroupClose	command		gui	1	2	unreviewed			978f244a7452	
+GroupDeactivate	command		gui	1	2	unreviewed			b8f252a46500	
+GuiCtrlFromHwnd	command		gui	1	1	unreviewed			bfeba9f24576	
+GuiFromHwnd	command		gui	1	2	unreviewed			b44ea7fc043e	
+HotIf	command		input	0	1	unreviewed			0537fa77de9d	
+HotIfWinActive	command		input	0	2	unreviewed			7bcba6bffa89	
+HotIfWinExist	command		input	0	2	unreviewed			56816896c7c7	
+HotIfWinNotActive	command		input	0	2	unreviewed			dd4708795956	
+HotIfWinNotExist	command		input	0	2	unreviewed			a22eae501d0f	
+Hotkey	command		input	1	3	unreviewed			9f14b875dd01	
+Hotstring	command		input	1	3	unreviewed			434c960d64ec	
+IL_Add	command		gui	2	4	unreviewed			003fb0f24d29	
+IL_Create	command		gui	0	3	unreviewed			c2a259cca70b	
+IL_Destroy	command		gui	1	1	unreviewed			846926dfb9fc	
+ImageSearch	command		screen	7	7	unreviewed			9cacac08ec41	
+IniDelete	command		files	2	3	unreviewed			f0cfead46da0	
+IniRead	command		files	1	4	unreviewed			a96310da980a	
+IniWrite	command		files	3	4	unreviewed			8763feaae2a5	
+InputBox	command		gui	0	4	unreviewed			7135334c427c	
+InstallKeybdHook	command		input	0	2	unreviewed			eb12e29b9e1f	
+InstallMouseHook	command		input	0	2	unreviewed			e1f51602ceea	
+IsLabel	command		input	1	1	verified	v2:2.0.33		627de4f9fe6f	pipeline_run:5_checks
+KeyHistory	command		input	0	1	unreviewed			42b6d6de2630	
+KeyWait	command		input	1	2	unreviewed			cc6528c5ee1f	
+ListHotkeys	command		input	0	0	unreviewed			69e513b750f9	
+ListLines	command		gui	0	1	unreviewed			4f2804c0236a	
+ListVars	command		gui	0	0	unreviewed			04df2a67510d	
+ListViewGetContent	command		gui	0	6	verified	v2:2.0.33		f147275a29a9	pipeline_run:3_checks
+LoadPicture	command		screen	1	3	verified	v2:2.0.33		c68574609225	pipeline_run:4_checks
+MenuFromHandle	command		gui	1	1	unreviewed			1fc7f8b89496	
+MenuSelect	command		gui	0	11	unreviewed			98b5426b1ece	
+MonitorGet	command		gui	0	5	verified	v2:2.0.33		df562c54fb74	pipeline_run:3_checks
+MonitorGetCount	command		gui	0	0	verified	v2:2.0.33		55fa7d207409	pipeline_run:3_checks
+MonitorGetName	command		gui	0	1	verified	v2:2.0.33		6c1067787b44	pipeline_run:3_checks
+MonitorGetPrimary	command		gui	0	0	verified	v2:2.0.33		ed6f2e604c0f	pipeline_run:3_checks
+MonitorGetWorkArea	command		gui	0	5	verified	v2:2.0.33		e19aa48490c4	pipeline_run:3_checks
+MouseClick	command		input	0	7	unreviewed			a3bd98de2e9b	
+MouseClickDrag	command		input	0	7	unreviewed			ac832357ddf2	
+MouseGetPos	command		input	0	5	unreviewed			0ed294fb1bd4	
+MouseMove	command		input	2	4	unreviewed			35241843ac8c	
+MsgBox	command		gui	0	3	unreviewed			daef71b80af3	
+OnClipboardChange	command		clipboard	1	2	verified	v2:2.0.33		d2bfba53e641	pipeline_run:4_checks
+OnError	command		script	1	2	verified	v2:2.0.33		924521c2e3b4	pipeline_run:4_checks
+OnExit	command		script	1	2	verified	v2:2.0.33		26e7d1c35b81	pipeline_run:4_checks
+OnMessage	command		script	2	3	verified	v2:2.0.33		10819ee323c7	pipeline_run:4_checks
+OutputDebug	command		machine	1	1	unreviewed			b00004c4fb03	
+Pause	command		script	0	1	unreviewed			74960611728d	
+Persistent	command		script	0	1	unreviewed			86b9e6fc3c1c	
+PixelGetColor	command		screen	2	3	unreviewed			c6f17ce21184	
+PixelSearch	command		screen	7	8	unreviewed			cacce6a83d4d	
+PostMessage	command		gui	1	8	unreviewed			ea6b941a9a7d	
+ProcessClose	command		machine	1	1	unreviewed			ae8b8b518e9c	
+ProcessExist	command		machine	0	1	unreviewed			6f27ca41188e	
+ProcessGetName	command		machine	0	1	unreviewed			d430f6b06b53	
+ProcessGetParent	command		machine	0	1	unreviewed			ea9a95b8f893	
+ProcessGetPath	command		machine	0	1	unreviewed			4829ae6c2ee4	
+ProcessSetPriority	command		machine	1	2	unreviewed			412cbfef5912	
+ProcessWait	command		machine	1	2	unreviewed			56c33a4a8e5c	
+ProcessWaitClose	command		machine	1	2	unreviewed			0ea445b2e26d	
+Reload	command		script	0	0	unreviewed			90fac5457aba	
+Run	command		machine	1	4	unreviewed			1e87168e3854	
+RunAs	command		machine	0	3	unreviewed			e2127107229e	
+Send	command		input	1	1	unreviewed			504bb7a3df47	
+SendEvent	command		input	1	1	unreviewed			bed25be772ab	
+SendInput	command		input	1	1	unreviewed			b4341b811b0e	
+SendLevel	command		input	1	1	unreviewed			088f5fe03f29	
+SendMessage	command		gui	1	9	unreviewed			29956b0e4f6d	
+SendMode	command		input	1	1	unreviewed			74fc0791de0e	
+SendPlay	command		input	1	1	unreviewed			457555d8b2e0	
+SendText	command		input	1	1	unreviewed			7a5e91b0f4a2	
+SetCapsLockState	command		input	0	1	unreviewed			4c74ae79887c	
+SetControlDelay	command		gui	1	1	verified	v2:2.0.33		9b5da3691d81	pipeline_run:5_checks
+SetDefaultMouseSpeed	command		input	1	1	verified	v2:2.0.33		7be45ea33ab2	pipeline_run:5_checks
+SetKeyDelay	command		input	0	3	verified	v2:2.0.33		c3ce503b251f	pipeline_run:7_checks
+SetMouseDelay	command		input	1	2	verified	v2:2.0.33		3a7d83015703	pipeline_run:5_checks
+SetNumLockState	command		input	0	1	unreviewed			1f3862031abd	
+SetRegView	command		registry	1	1	verified	v2:2.0.33		6c3c65caf6f7	pipeline_run:5_checks
+SetScrollLockState	command		input	0	1	unreviewed			b535bd8243f3	
+SetStoreCapsLockMode	command		input	1	1	verified	v2:2.0.33		9d1aa63c8dfa	pipeline_run:5_checks
+SetTimer	command		script	0	3	unreviewed			0ec2d09f3b9a	
+SetTitleMatchMode	command		gui	1	1	verified	v2:2.0.33		1ee1c198e9fd	pipeline_run:5_checks
+SetWinDelay	command		gui	1	1	verified	v2:2.0.33		50b4e3a06e12	pipeline_run:5_checks
+SetWorkingDir	command		script	1	1	unreviewed			a608a6c70561	
+Shutdown	command		machine	1	1	unreviewed			8346fd3d0167	
+Sleep	command		script	1	1	unreviewed			0c761258104f	
+SoundBeep	command		sound	0	2	unreviewed			ff36a0e4353a	
+SoundPlay	command		sound	1	2	unreviewed			7e1d42aed2ed	
+StatusBarGetText	command		gui	0	5	unreviewed			487a262dc344	
+StatusBarWait	command		gui	0	8	unreviewed			c21869b0189a	
+StrSplit	command		core	1	4	verified	v2:2.0.33		84110085cc91	pipeline_run:8_checks
+Suspend	command		script	0	1	unreviewed			c3322b8794be	
+SysGet	command		machine	1	1	verified	v2:2.0.33		96a92b028de6	pipeline_run:5_checks
+SysGetIPAddresses	command		machine	0	0	verified	v2:2.0.33		68b290815f62	pipeline_run:3_checks
+Thread	command		script	1	3	unreviewed			7ed038e66135	
+ToolTip	command		gui	0	4	unreviewed			4d6606d1481c	
+TraySetIcon	command		gui	0	3	unreviewed			287e9a85613f	
+TrayTip	command		gui	0	3	unreviewed			cd85fc0f8c0a	
+WinActivate	command		gui	0	4	unreviewed			61565ae8e519	
+WinActivateBottom	command		gui	0	4	unreviewed			751fd103f18d	
+WinClose	command		gui	0	5	unreviewed			bd6ab07b246e	
+WinGetClass	command		gui	0	4	unreviewed			cf7a51e071ce	
+WinGetClientPos	command		gui	0	8	unreviewed			010904707f00	
+WinGetControls	command		gui	0	4	unreviewed			b3580f376086	
+WinGetControlsHwnd	command		gui	0	4	unreviewed			37dbfedbbe70	
+WinGetCount	command		gui	0	4	unreviewed			26da1f6272d9	
+WinGetExStyle	command		gui	0	4	unreviewed			e91f85f0ac22	
+WinGetID	command		gui	0	4	unreviewed			ac5720dc933d	
+WinGetIDLast	command		gui	0	4	unreviewed			77e9d05006ad	
+WinGetList	command		gui	0	4	unreviewed			40c0c8f7a80c	
+WinGetMinMax	command		gui	0	4	unreviewed			acc2dbe95f1d	
+WinGetPID	command		gui	0	4	unreviewed			5d9898840b47	
+WinGetPos	command		gui	0	8	unreviewed			0f8d697ac86a	
+WinGetProcessName	command		gui	0	4	unreviewed			23844f4dd3c3	
+WinGetProcessPath	command		gui	0	4	unreviewed			b8c4a35e4d5d	
+WinGetStyle	command		gui	0	4	unreviewed			e371ff2d7f35	
+WinGetText	command		gui	0	4	unreviewed			de9f5e940ddb	
+WinGetTitle	command		gui	0	4	unreviewed			4c32313dd133	
+WinGetTransColor	command		gui	0	4	unreviewed			a276a2cf0f2c	
+WinGetTransparent	command		gui	0	4	unreviewed			c646aac1f79c	
+WinHide	command		gui	0	4	unreviewed			cd1f6cec46f0	
+WinKill	command		gui	0	5	unreviewed			853a57a2e828	
+WinMaximize	command		gui	0	4	unreviewed			5c792bf05950	
+WinMinimize	command		gui	0	4	unreviewed			0a0a41da92c7	
+WinMinimizeAll	command		gui	0	0	unreviewed			6a43a5f88f9c	
+WinMinimizeAllUndo	command		gui	0	0	unreviewed			483c3f8f4703	
+WinMove	command		gui	0	8	unreviewed			de4fbe30d6dc	
+WinMoveBottom	command		gui	0	4	unreviewed			b2a498efe89a	
+WinMoveTop	command		gui	0	4	unreviewed			998c5bca8e23	
+WinRedraw	command		gui	0	4	unreviewed			d31c719a323c	
+WinRestore	command		gui	0	4	unreviewed			c1ae999ff784	
+WinSetAlwaysOnTop	command		gui	0	5	unreviewed			a852ab28d2e1	
+WinSetEnabled	command		gui	1	5	unreviewed			a5d6aa163a71	
+WinSetExStyle	command		gui	1	5	unreviewed			eb4859d872b2	
+WinSetRegion	command		gui	0	5	unreviewed			f86d8f9321aa	
+WinSetStyle	command		gui	1	5	unreviewed			e935d25debce	
+WinSetTitle	command		gui	1	5	unreviewed			fc7834c5f3b7	
+WinSetTransColor	command		gui	1	5	unreviewed			65af709b2b4c	
+WinSetTransparent	command		gui	1	5	unreviewed			8650a61d5e50	
+WinShow	command		gui	0	4	unreviewed			11914325fc28	
+WinWait	command		gui	0	5	unreviewed			4d434f40ac19	
+WinWaitActive	command		gui	0	5	unreviewed			272d2f126dcf	
+WinWaitClose	command		gui	0	5	unreviewed			5796e2c31c5a	
+WinWaitNotActive	command		gui	0	5	unreviewed			71cf2ae6f11e	
+AhkPath	variable		machine			verified	v2:2.0.33		24b1323eaf77	pipeline_run:1_checks
+AhkVersion	variable		machine			verified	v2:2.0.33		0d35298ee145	pipeline_run:1_checks
+AllowMainWindow	variable		script			verified	v2:2.0.33		df1bff48b4a9	pipeline_run:1_checks
+AppData	variable		machine			verified	v2:2.0.33		ac11bfc8a2ad	pipeline_run:1_checks
+AppDataCommon	variable		machine			verified	v2:2.0.33		a3877dfda0de	pipeline_run:1_checks
+Clipboard	variable		clipboard			verified	v2:2.0.33		2859a1328a89	pipeline_run:1_checks
+ComputerName	variable		machine			verified	v2:2.0.33		9b58bab0e462	pipeline_run:1_checks
+ComSpec	variable		machine			verified	v2:2.0.33		2a37721f438c	pipeline_run:1_checks
+ControlDelay	variable		gui			unreviewed			b409ddab4fb0	
+CoordModeCaret	variable		gui			verified	v2:2.0.33		63631dc92af4	pipeline_run:1_checks
+CoordModeMenu	variable		gui			verified	v2:2.0.33		67ec1bc7c498	pipeline_run:1_checks
+CoordModeMouse	variable		input			verified	v2:2.0.33		3b854d66a2b1	pipeline_run:1_checks
+CoordModePixel	variable		input			verified	v2:2.0.33		44c6500ab5cb	pipeline_run:1_checks
+CoordModeToolTip	variable		gui			verified	v2:2.0.33		25e6b56e98a3	pipeline_run:1_checks
+Cursor	variable		input			verified	v2:2.0.33		f56ae46ad60e	pipeline_run:1_checks
+DD	variable		time			verified	v2:2.0.33		e8fcb06f2a1c	pipeline_run:1_checks
+DDD	variable		time			verified	v2:2.0.33		d0d63fd7ad9a	pipeline_run:1_checks
+DDDD	variable		time			verified	v2:2.0.33		eb2b73ae7d6d	pipeline_run:1_checks
+DefaultMouseSpeed	variable		input			verified	v2:2.0.33		b9499aa3839c	pipeline_run:1_checks
+Desktop	variable		machine			verified	v2:2.0.33		4126eb846533	pipeline_run:1_checks
+DesktopCommon	variable		machine			verified	v2:2.0.33		89ca35212727	pipeline_run:1_checks
+DetectHiddenText	variable		gui			verified	v2:2.0.33		c515607e688c	pipeline_run:1_checks
+DetectHiddenWindows	variable		gui			verified	v2:2.0.33		aac8794a06c9	pipeline_run:1_checks
+EndChar	variable		script			verified	v2:2.0.33		b60d0a3463ae	pipeline_run:1_checks
+EventInfo	variable		input			verified	v2:2.0.33		5ad98c547d26	pipeline_run:1_checks
+FileEncoding	variable		files			verified	v2:2.0.33		64183c65af5d	pipeline_run:1_checks
+HotkeyInterval	variable		input			verified	v2:2.0.33		5d912fefcc58	pipeline_run:1_checks
+HotkeyModifierTimeout	variable		input			verified	v2:2.0.33		a17e52959126	pipeline_run:1_checks
+Hour	variable		time			verified	v2:2.0.33		2f393e4da701	pipeline_run:1_checks
+IconFile	variable		gui			verified	v2:2.0.33		01096679c30d	pipeline_run:1_checks
+IconHidden	variable		gui			verified	v2:2.0.33		62b97b44b9ef	pipeline_run:1_checks
+IconNumber	variable		gui			verified	v2:2.0.33		1f64c1af0837	pipeline_run:1_checks
+IconTip	variable		gui			verified	v2:2.0.33		144780ecff70	pipeline_run:1_checks
+Index	variable		script			verified	v2:2.0.33		2ef90acb1e60	pipeline_run:1_checks
+InitialWorkingDir	variable		script			unreviewed			0cb8b2ae03e8	
+Is64bitOS	variable		script			verified	v2:2.0.33		be313ea669a7	pipeline_run:1_checks
+IsAdmin	variable		script			verified	v2:2.0.33		3ad602e6391d	pipeline_run:1_checks
+IsCompiled	variable		script			verified	v2:2.0.33		8f484a7ac39d	pipeline_run:1_checks
+IsCritical	variable		script			verified	v2:2.0.33		10b9dee6bd20	pipeline_run:1_checks
+IsPaused	variable		script			verified	v2:2.0.33		511d31728bbb	pipeline_run:1_checks
+IsSuspended	variable		script			verified	v2:2.0.33		37aead59bfbe	pipeline_run:1_checks
+KeyDelay	variable		input			verified	v2:2.0.33		6e5aa54f2d12	pipeline_run:1_checks
+KeyDelayPlay	variable		input			verified	v2:2.0.33		9e698c8e613d	pipeline_run:1_checks
+KeyDuration	variable		input			verified	v2:2.0.33		69f5d6aee701	pipeline_run:1_checks
+KeyDurationPlay	variable		input			verified	v2:2.0.33		4cc7b3c2fb40	pipeline_run:1_checks
+Language	variable		machine			verified	v2:2.0.33		a7882c0c79a4	pipeline_run:1_checks
+LastError	variable		native			verified	v2:2.0.33		f9ec6182c3fc	pipeline_run:1_checks
+LineFile	variable		script			verified	v2:2.0.33		a43c2ab30496	pipeline_run:1_checks
+LineNumber	variable		script			verified	v2:2.0.33		cfa0670f657b	pipeline_run:1_checks
+ListLines	variable		gui			unreviewed			4f2804c0236a	
+LoopField	variable		files			verified	v2:2.0.33		497122084804	pipeline_run:1_checks
+LoopFileAttrib	variable		files			verified	v2:2.0.33		f99d8908fdff	pipeline_run:1_checks
+LoopFileDir	variable		files			verified	v2:2.0.33		936168a2ff2c	pipeline_run:1_checks
+LoopFileExt	variable		files			verified	v2:2.0.33		812e46ce3a3e	pipeline_run:1_checks
+LoopFileFullPath	variable		files			verified	v2:2.0.33		859cb4d90191	pipeline_run:1_checks
+LoopFileName	variable		files			verified	v2:2.0.33		a07bc0bba1fb	pipeline_run:1_checks
+LoopFilePath	variable		files			verified	v2:2.0.33		3efc8291d1a1	pipeline_run:1_checks
+LoopFileShortName	variable		files			verified	v2:2.0.33		8b7fa204d7cb	pipeline_run:1_checks
+LoopFileShortPath	variable		files			verified	v2:2.0.33		b5dcb1a0918b	pipeline_run:1_checks
+LoopFileSize	variable		files			verified	v2:2.0.33		d9d04f44a3cc	pipeline_run:1_checks
+LoopFileSizeKB	variable		files			verified	v2:2.0.33		886f200dba2b	pipeline_run:1_checks
+LoopFileSizeMB	variable		files			verified	v2:2.0.33		4a5930749852	pipeline_run:1_checks
+LoopFileTimeAccessed	variable		files			verified	v2:2.0.33		48115dfe4ab3	pipeline_run:1_checks
+LoopFileTimeCreated	variable		files			verified	v2:2.0.33		3c280a2e0838	pipeline_run:1_checks
+LoopFileTimeModified	variable		files			verified	v2:2.0.33		6d571c93ea16	pipeline_run:1_checks
+LoopReadLine	variable		files			verified	v2:2.0.33		142f713017e3	pipeline_run:1_checks
+LoopRegKey	variable		registry			verified	v2:2.0.33		879ac3110e1b	pipeline_run:1_checks
+LoopRegName	variable		registry			verified	v2:2.0.33		200532bd1a51	pipeline_run:1_checks
+LoopRegTimeModified	variable		registry			verified	v2:2.0.33		9aca50402883	pipeline_run:1_checks
+LoopRegType	variable		registry			verified	v2:2.0.33		16e6df4eb955	pipeline_run:1_checks
+MaxHotkeysPerInterval	variable		input			verified	v2:2.0.33		4c539baf4168	pipeline_run:1_checks
+MDay	variable		time			verified	v2:2.0.33		db1f7d4ddcf7	pipeline_run:1_checks
+MenuMaskKey	variable		input			unreviewed			cc7a1f5a789c	
+Min	variable		time			verified	v2:2.0.33		1462ab706b66	pipeline_run:1_checks
+MM	variable		time			verified	v2:2.0.33		31700ec3c10a	pipeline_run:1_checks
+MMM	variable		time			verified	v2:2.0.33		f541b23d278c	pipeline_run:1_checks
+MMMM	variable		time			verified	v2:2.0.33		6c4d0e6b5375	pipeline_run:1_checks
+Mon	variable		time			verified	v2:2.0.33		3b36351b96cc	pipeline_run:1_checks
+MouseDelay	variable		input			unreviewed			cc41b8bfcff4	
+MouseDelayPlay	variable		input			unreviewed			1ff6c0090973	
+MSec	variable		time			verified	v2:2.0.33		885367cd02ff	pipeline_run:1_checks
+MyDocuments	variable		machine			verified	v2:2.0.33		8fa4f4cefdd9	pipeline_run:1_checks
+Now	variable		time			verified	v2:2.0.33		d061efd2dacd	pipeline_run:1_checks
+NowUTC	variable		time			verified	v2:2.0.33		9ad69a6b6008	pipeline_run:1_checks
+OSVersion	variable		machine			verified	v2:2.0.33		286e0d9682d8	pipeline_run:1_checks
+PriorHotkey	variable		input			verified	v2:2.0.33		d073e38820cc	pipeline_run:1_checks
+PriorKey	variable		input			verified	v2:2.0.33		71ae8064f81d	pipeline_run:1_checks
+ProgramFiles	variable		machine			verified	v2:2.0.33		8277a557b104	pipeline_run:1_checks
+Programs	variable		machine			verified	v2:2.0.33		78feac6c08bb	pipeline_run:1_checks
+ProgramsCommon	variable		machine			verified	v2:2.0.33		038f6c97af1c	pipeline_run:1_checks
+PtrSize	variable		native			verified	v2:2.0.33		0ebeeb68de9f	pipeline_run:1_checks
+RegView	variable		registry			verified	v2:2.0.33		ab088971013b	pipeline_run:1_checks
+ScreenDPI	variable		screen			verified	v2:2.0.33		1f46ed32252b	pipeline_run:1_checks
+ScreenHeight	variable		screen			verified	v2:2.0.33		8398e1980656	pipeline_run:1_checks
+ScreenWidth	variable		screen			verified	v2:2.0.33		5c81f659ea35	pipeline_run:1_checks
+ScriptDir	variable		script			verified	v2:2.0.33		d24e21f24e4f	pipeline_run:1_checks
+ScriptFullPath	variable		script			verified	v2:2.0.33		c680ab5d8e96	pipeline_run:1_checks
+ScriptHwnd	variable		gui			verified	v2:2.0.33		ad49fa17280b	pipeline_run:1_checks
+ScriptName	variable		script			verified	v2:2.0.33		a412fa640cbb	pipeline_run:1_checks
+Sec	variable		time			verified	v2:2.0.33		a0fc470bc555	pipeline_run:1_checks
+SendLevel	variable		input			unreviewed			088f5fe03f29	
+SendMode	variable		input			unreviewed			74fc0791de0e	
+Space	variable		script			verified	v2:2.0.33		f9a9bbc41476	pipeline_run:1_checks
+StartMenu	variable		machine			verified	v2:2.0.33		69665d5ad580	pipeline_run:1_checks
+StartMenuCommon	variable		machine			verified	v2:2.0.33		342e8c1626ed	pipeline_run:1_checks
+Startup	variable		machine			verified	v2:2.0.33		3422fa839bd4	pipeline_run:1_checks
+StartupCommon	variable		machine			verified	v2:2.0.33		62c352043c62	pipeline_run:1_checks
+StoreCapsLockMode	variable		input			verified	v2:2.0.33		a5b0d2e08026	pipeline_run:1_checks
+Tab	variable		script			verified	v2:2.0.33		0adc36f8f981	pipeline_run:1_checks
+Temp	variable		machine			verified	v2:2.0.33		243c135d01ea	pipeline_run:1_checks
+ThisFunc	variable		script			verified	v2:2.0.33		b4e4e9bbc93d	pipeline_run:1_checks
+ThisHotkey	variable		input			verified	v2:2.0.33		71e6bbe37a48	pipeline_run:1_checks
+TickCount	variable		time			verified	v2:2.0.33		5ff9d3549c44	pipeline_run:1_checks
+TimeIdle	variable		input			verified	v2:2.0.33		c9ed3604a51e	pipeline_run:1_checks
+TimeIdleKeyboard	variable		input			verified	v2:2.0.33		f4567f35ab19	pipeline_run:1_checks
+TimeIdleMouse	variable		input			verified	v2:2.0.33		1fdf530e83c1	pipeline_run:1_checks
+TimeIdlePhysical	variable		input			verified	v2:2.0.33		1aaa84950342	pipeline_run:1_checks
+TimeSincePriorHotkey	variable		input			verified	v2:2.0.33		0dc9bbd9060f	pipeline_run:1_checks
+TimeSinceThisHotkey	variable		input			verified	v2:2.0.33		3bdbf50f898a	pipeline_run:1_checks
+TitleMatchMode	variable		gui			verified	v2:2.0.33		3fb0c4859675	pipeline_run:1_checks
+TitleMatchModeSpeed	variable		gui			verified	v2:2.0.33		701b428d08ed	pipeline_run:1_checks
+TrayMenu	variable		gui			unreviewed			45e86428aeb0	
+UserName	variable		machine			verified	v2:2.0.33		0dfcfa456bb9	pipeline_run:1_checks
+WDay	variable		time			verified	v2:2.0.33		638704e7d9e9	pipeline_run:1_checks
+WinDelay	variable		gui			unreviewed			885a1018530f	
+WinDir	variable		gui			unreviewed			3a62a7ac2f84	
+WorkingDir	variable		script			verified	v2:2.0.33		c1e8f3834e3c	pipeline_run:1_checks
+YDay	variable		time			verified	v2:2.0.33		13eb47f9fbd4	pipeline_run:1_checks
+Year	variable		time			verified	v2:2.0.33		e887a01861ba	pipeline_run:1_checks
+YWeek	variable		time			verified	v2:2.0.33		c423b7531e45	pipeline_run:1_checks
+YYYY	variable		time			verified	v2:2.0.33		22f76ff06bd9	pipeline_run:1_checks
+Abs	function		core	1	1	verified	v2:2.0.33		117db3093c0c	pipeline_run:7_checks
+ACos	function		core	1	1	verified	v2:2.0.33		a28b778ba17b	pipeline_run:7_checks
+ASin	function		core	1	1	verified	v2:2.0.33		235adde5a307	pipeline_run:7_checks
+ATan	function		core	1	1	verified	v2:2.0.33		d25bf6c3d53d	pipeline_run:7_checks
+CaretGetPos	function		gui	0	2	verified	v2:2.0.33		69fcfce4d8d0	pipeline_run:3_checks
+Ceil	function		core	1	1	verified	v2:2.0.33		b4a93fcffab3	pipeline_run:7_checks
+Chr	function		core	1	1	verified	v2:2.0.33		540ee9626adc	pipeline_run:7_checks
+Click	function		input	0	6	unreviewed			496960c6eb62	
+ComCall	function		com	2	255	unreviewed			caa02818f082	
+ComObjActive	function		com	1	1	unreviewed			8399bdb7535a	
+ComObjConnect	function		com	1	2	unreviewed			f310e7a244e4	
+ComObjFlags	function		com	1	3	verified	v2:2.0.33		de826c72ddeb	pipeline_run:4_checks
+ComObjFromPtr	function		com	1	1	verified	v2:2.0.33		c772c8ca0a24	pipeline_run:4_checks
+ComObjGet	function		com	1	1	unreviewed			b0226a3d8cf6	
+ComObjQuery	function		com	2	3	verified	v2:2.0.33		a255adc21011	pipeline_run:4_checks
+ComObjType	function		com	1	2	verified	v2:2.0.33		aa5394beca6d	pipeline_run:4_checks
+ComObjValue	function		com	1	1	verified	v2:2.0.33		3cb69736bec1	pipeline_run:4_checks
+Cos	function		core	1	1	verified	v2:2.0.33		caca9c8106d2	pipeline_run:6_checks
+DllCall	function		native	1	255	unreviewed			037c3b23139d	
+Exp	function		core	1	1	verified	v2:2.0.33		6b8f7331d570	pipeline_run:6_checks
+FileOpen	function		files	2	3	unreviewed			b0c8f9b4f744	
+Floor	function		core	1	1	verified	v2:2.0.33		ccf286bd2153	pipeline_run:7_checks
+Format	function		core	1	255	verified	v2:2.0.33		6affbc9b4823	pipeline_run:7_checks
+FormatTime	function		time	0	2	verified	v2:2.0.33		3c80248a508c	pipeline_run:4_checks
+GetMethod	function		core	1	3	verified	v2:2.0.33		fcfede27c99b	pipeline_run:5_checks
+HasBase	function		core	2	2	verified	v2:2.0.33		276803cff6ee	pipeline_run:5_checks
+HasMethod	function		core	1	3	verified	v2:2.0.33		9548dfde1ab2	pipeline_run:5_checks
+HasProp	function		core	2	2	verified	v2:2.0.33		c21cd55f2eb4	pipeline_run:5_checks
+InStr	function		core	2	5	verified	v2:2.0.33		68375fb971b2	pipeline_run:9_checks
+IsAlnum	function		core	1	2	verified	v2:2.0.33		04da310ab16d	pipeline_run:7_checks
+IsAlpha	function		core	1	2	verified	v2:2.0.33		0dc8791ca763	pipeline_run:7_checks
+IsDigit	function		core	1	1	verified	v2:2.0.33		c312549e0846	pipeline_run:7_checks
+IsFloat	function		core	1	1	verified	v2:2.0.33		5993e0721708	pipeline_run:7_checks
+IsInteger	function		core	1	1	verified	v2:2.0.33		a92fe2606bc8	pipeline_run:7_checks
+IsLower	function		core	1	2	verified	v2:2.0.33		a79c3bd283f3	pipeline_run:7_checks
+IsNumber	function		core	1	1	verified	v2:2.0.33		fda4031a0d34	pipeline_run:8_checks
+IsObject	function		core	1	1	verified	v2:2.0.33		23200ba71ce2	pipeline_run:7_checks
+IsSetRef	function		core	1	1	verified	v2:2.0.33		c48d8d187723	pipeline_run:5_checks
+IsSpace	function		core	1	1	verified	v2:2.0.33		a7881e4db72b	pipeline_run:7_checks
+IsTime	function		core	1	1	verified	v2:2.0.33		60cf783e5a30	pipeline_run:7_checks
+IsUpper	function		core	1	2	verified	v2:2.0.33		7cfcbc6df21f	pipeline_run:7_checks
+IsXDigit	function		core	1	1	verified	v2:2.0.33		b123d9cb11d8	pipeline_run:7_checks
+Ln	function		core	1	1	verified	v2:2.0.33		413119655308	pipeline_run:8_checks
+Log	function		core	1	1	verified	v2:2.0.33		e0ddd13d76c8	pipeline_run:7_checks
+LTrim	function		core	1	2	verified	v2:2.0.33		06aa64e15970	pipeline_run:6_checks
+Max	function		core	1	255	verified	v2:2.0.33		1a0aed11d2a9	pipeline_run:6_checks
+Min	function		time	1	255	verified	v2:2.0.33		1462ab706b66	pipeline_run:5_checks
+Mod	function		core	2	2	verified	v2:2.0.33		c0eb07d2adbf	pipeline_run:8_checks
+NumGet	function		native	2	3	verified	v2:2.0.33		4cb664e79e21	pipeline_run:5_checks
+NumPut	function		native	3	255	unreviewed			1f3f46b1e036	
+ObjAddRef	function		objects	1	1	verified	v2:2.0.33		ee829f39349a	pipeline_run:4_checks
+ObjBindMethod	function		com	1	255	verified	v2:2.0.33		51b77de8c48d	pipeline_run:4_checks
+ObjFromPtr	function		com	1	1	verified	v2:2.0.33		18841154d415	pipeline_run:5_checks
+ObjFromPtrAddRef	function		com	1	1	verified	v2:2.0.33		d8af79e87194	pipeline_run:5_checks
+ObjGetBase	function		objects	1	1	verified	v2:2.0.33		d011b0e5909f	pipeline_run:5_checks
+ObjGetCapacity	function		objects	1	1	verified	v2:2.0.33		cdec63d7fef0	pipeline_run:5_checks
+ObjHasOwnProp	function		objects	2	2	verified	v2:2.0.33		170618fa90fa	pipeline_run:5_checks
+ObjOwnPropCount	function		objects	1	1	verified	v2:2.0.33		c137061b8b2a	pipeline_run:5_checks
+ObjOwnProps	function		objects	1	1	verified	v2:2.0.33		ab5a1bbf780e	pipeline_run:5_checks
+ObjPtr	function		com	1	1	verified	v2:2.0.33		2c0c0e1eec6b	pipeline_run:5_checks
+ObjPtrAddRef	function		com	1	1	verified	v2:2.0.33		21c5e05cfb04	pipeline_run:5_checks
+ObjRelease	function		com	1	1	verified	v2:2.0.33		72f3870de6b3	pipeline_run:4_checks
+ObjSetBase	function		objects	2	2	verified	v2:2.0.33		e4a24194142b	pipeline_run:5_checks
+ObjSetCapacity	function		objects	2	2	verified	v2:2.0.33		fcd494cade4f	pipeline_run:5_checks
+Ord	function		core	1	1	verified	v2:2.0.33		3d2e9fbed75c	pipeline_run:7_checks
+Random	function		core	0	2	verified	v2:2.0.33		94bffadd4ff6	pipeline_run:5_checks
+RegCreateKey	function		registry	0	1	verified	v2:2.0.33		0f334d8fadbb	pipeline_run:3_checks
+RegDelete	function		registry	0	2	unreviewed			6e881ef7e0af	
+RegDeleteKey	function		registry	0	1	unreviewed			8a67d1aca021	
+RegExMatch	function		core	2	4	verified	v2:2.0.33		78e3a1c8916c	pipeline_run:6_checks
+RegExReplace	function		core	2	6	verified	v2:2.0.33		5f4d5aea0357	pipeline_run:6_checks
+RegRead	function		registry	0	3	unreviewed			0fa5f3b5c7b2	
+RegWrite	function		registry	1	4	unreviewed			127b1977ece7	
+Round	function		core	1	2	verified	v2:2.0.33		4d1601ae86e7	pipeline_run:8_checks
+RTrim	function		core	1	2	verified	v2:2.0.33		42f1aef9f964	pipeline_run:6_checks
+RunWait	function		machine	1	4	unreviewed			26309e9e1c05	
+Sin	function		core	1	1	verified	v2:2.0.33		26374b8dce67	pipeline_run:6_checks
+Sort	function		core	1	3	verified	v2:2.0.33		ab0d99b223d3	pipeline_run:7_checks
+SoundGetInterface	function		sound	1	3	unreviewed			da25127060d3	
+SoundGetMute	function		sound	0	2	unreviewed			fd92d13f103e	
+SoundGetName	function		sound	0	2	unreviewed			4d35fc753ad1	
+SoundGetVolume	function		sound	0	2	unreviewed			bdc1ff6f01ad	
+SoundSetMute	function		sound	1	3	unreviewed			39a9b4fc6ba3	
+SoundSetVolume	function		sound	1	3	unreviewed			8062254b64cb	
+SplitPath	function		files	1	6	verified	v2:2.0.33		fe213997cca9	pipeline_run:6_checks
+Sqrt	function		core	1	1	verified	v2:2.0.33		32f53e4fc62e	pipeline_run:7_checks
+StrCompare	function		core	2	3	verified	v2:2.0.33		149d641fa2ec	pipeline_run:7_checks
+StrGet	function		core	1	3	verified	v2:2.0.33		b73b3d89634e	pipeline_run:5_checks
+StrLen	function		core	1	1	verified	v2:2.0.33		438549215013	pipeline_run:7_checks
+StrLower	function		core	1	1	verified	v2:2.0.33		11f2c69c8069	pipeline_run:6_checks
+StrPtr	function		core	1	1	verified	v2:2.0.33		6b43ad9d6384	pipeline_run:6_checks
+StrPut	function		core	1	4	verified	v2:2.0.33		b85d5447b9df	pipeline_run:6_checks
+StrReplace	function		core	2	6	verified	v2:2.0.33		73b2c3444361	pipeline_run:7_checks
+StrTitle	function		core	1	1	verified	v2:2.0.33		13a405a6104a	pipeline_run:5_checks
+StrUpper	function		core	1	1	verified	v2:2.0.33		b1ce596a8fd7	pipeline_run:5_checks
+SubStr	function		core	2	3	verified	v2:2.0.33		fc80984806f6	pipeline_run:8_checks
+Tan	function		core	1	1	verified	v2:2.0.33		c272e05f491e	pipeline_run:6_checks
+Trim	function		core	1	2	verified	v2:2.0.33		959014911d03	pipeline_run:7_checks
+Type	function		core	1	1	verified	v2:2.0.33		277f740dc6f1	pipeline_run:8_checks
+VarSetStrCapacity	function		native	1	2	verified	v2:2.0.33		93dcab249cf3	pipeline_run:5_checks
+VerCompare	function		core	2	2	verified	v2:2.0.33		770162b7f917	pipeline_run:6_checks
+WinActive	function		gui	0	4	unreviewed			7aadc9343167	
+WinExist	function		gui	0	4	unreviewed			8ed0deb50303	
+Gui.__Enum	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.__New	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Add	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddActiveX	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddButton	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddCheckBox	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddComboBox	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddCustom	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddDateTime	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddDDL	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddDropDownList	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddEdit	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddGroupBox	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddHotkey	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddLink	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddListBox	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddListView	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddMonthCal	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddPic	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddPicture	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddProgress	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddRadio	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddSlider	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddStatusBar	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddTab	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddTab2	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddTab3	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddText	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddTreeView	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.AddUpDown	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Destroy	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Flash	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.GetClientPos	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.GetPos	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Hide	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Maximize	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Minimize	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Move	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.OnEvent	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Opt	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Restore	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.SetFont	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Show	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Submit	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.__Item	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Hwnd	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Title	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.Name	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.FocusedCtrl	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.BackColor	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.MarginX	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.MarginY	method	Gui	gui			unreviewed			506e0ecc00d1	
+Gui.MenuBar	method	Gui	gui			unreviewed			506e0ecc00d1	
+Hotkey.__New	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.KeyOpt	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Start	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Stop	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Wait	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.BackspaceIsUndo	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.CaseSensitive	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.FindAnywhere	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.NotifyNonText	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.VisibleNonText	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.VisibleText	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.EndKey	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.EndMods	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.EndReason	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.InProgress	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Input	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Match	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.MinSendLevel	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.OnChar	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.OnEnd	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.OnKeyDown	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.OnKeyUp	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+Hotkey.Timeout	method	Hotkey	input			unreviewed			1e7cd96f08d7	
+File.AtEOF	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Close	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Encoding	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Handle	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Length	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Pos	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.RawRead	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.RawWrite	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Read	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadChar	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadDouble	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadFloat	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadInt	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadInt64	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadLine	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadShort	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadUChar	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadUInt	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.ReadUShort	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Seek	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.Write	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteChar	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteDouble	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteFloat	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteInt	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteInt64	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteLine	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteShort	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteUChar	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteUInt	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+File.WriteUShort	method	File	files			verified	v2:2.0.33		6d9b00c7485d	pipeline_run:2_checks
+Gui.Control.Focus	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.GetPos	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Move	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.OnCommand	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.OnEvent	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.OnNotify	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Opt	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Redraw	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.SetFont	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.ClassNN	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Enabled	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Focused	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Gui	method	Gui.Control	gui			unreviewed			506e0ecc00d1	
+Gui.Control.Hwnd	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Name	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Text	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Type	method	Gui.Control	core			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Value	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Control.Visible	method	Gui.Control	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.List.Add	method	Gui.List	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.List.Choose	method	Gui.List	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.List.Delete	method	Gui.List	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Add	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.AddStandard	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Check	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.ClickCount	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Default	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Delete	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Disable	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Enable	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Handle	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Insert	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Rename	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.SetColor	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.SetIcon	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Show	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.ToggleCheck	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.ToggleEnable	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Menu.Uncheck	method	Gui.Menu	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Buffer.Ptr	method	Buffer	native			verified	v2:2.0.33		5fb0b56d3040	pipeline_run:2_checks
+Buffer.Size	method	Buffer	native			verified	v2:2.0.33		5fb0b56d3040	pipeline_run:2_checks
+Buffer.__New	method	Buffer	native			verified	v2:2.0.33		5fb0b56d3040	pipeline_run:2_checks
+Map.__Item	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Capacity	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.CaseSense	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Count	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.__Enum	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.__New	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Clear	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Clone	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Delete	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Get	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Has	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Set	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.DefineProp	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.DeleteProp	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.GetOwnPropDesc	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.HasOwnProp	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.OwnProps	method	Map	objects			verified	v2:2.0.33		c8ba6d5bcbd1	pipeline_run:2_checks
+Gui.ListView.Add	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.Delete	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.DeleteCol	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.GetCount	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.GetNext	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.GetText	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.Insert	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.InsertCol	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.Modify	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.ModifyCol	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.ListView.SetImageList	method	Gui.ListView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Func.Bind	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.Call	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.IsByRef	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.IsOptional	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.IsBuiltIn	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.IsVariadic	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.MaxParams	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.MinParams	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Func.Name	method	Func	objects			verified	v2:2.0.33		0dc7f5dcbe70	pipeline_run:2_checks
+Array.__Item	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Capacity	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Length	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.__New	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.__Enum	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Clone	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Delete	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Get	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Has	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.InsertAt	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.Pop	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:3_checks
+Array.Push	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Array.RemoveAt	method	Array	objects			verified	v2:2.0.33		a190b8ac72ac	pipeline_run:2_checks
+Gui.StatusBar.SetIcon	method	Gui.StatusBar	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.StatusBar.SetParts	method	Gui.StatusBar	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.StatusBar.SetText	method	Gui.StatusBar	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+InputHook.__New	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.KeyOpt	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Start	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Stop	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Wait	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.BackspaceIsUndo	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.CaseSensitive	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.FindAnywhere	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.NotifyNonText	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.VisibleNonText	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.VisibleText	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.EndKey	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.EndMods	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.EndReason	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.InProgress	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Input	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Match	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.MinSendLevel	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.OnChar	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.OnEnd	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.OnKeyDown	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.OnKeyUp	method	InputHook	input			unreviewed			ffcdb1841fb6	
+InputHook.Timeout	method	InputHook	input			unreviewed			ffcdb1841fb6	
+Gui.TreeView.Add	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.Delete	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.Get	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetChild	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetCount	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetNext	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetParent	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetPrev	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetSelection	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.GetText	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.Modify	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.TreeView.SetImageList	method	Gui.TreeView	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.DateTime.SetFormat	method	Gui.DateTime	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Gui.Tab.UseTab	method	Gui.Tab	gui			verified	v2:2.0.33		506e0ecc00d1	pipeline_run:1_checks
+Object.Base	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.Clone	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.DefineProp	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.DeleteProp	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.GetOwnPropDesc	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.HasOwnProp	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.OwnProps	method	Object	objects			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Class.Base	method	Class	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Class.Call	method	Class	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Class.Prototype	method	Class	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Class.__Init	method	Class	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:1_checks
+Object.GetMethod	method	Object	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.HasBase	method	Object	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.HasMethod	method	Object	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Object.HasProp	method	Object	core			verified	v2:2.0.33		6563e5538c83	pipeline_run:2_checks
+Error.Message	method	Error	core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Error.What	method	Error	core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Error.Extra	method	Error	core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Error.File	method	Error	files			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Error.Line	method	Error	core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Error.Stack	method	Error	core			verified	v2:2.0.33		06abd1743618	pipeline_run:2_checks
+Enumerator.Call	method	Enumerator	objects			verified	v2:2.0.33		41c188ebc1d9	pipeline_run:2_checks
+ComValue.Ptr	method	ComValue	com			unreviewed			652f96910bd5	
+ClipboardAll.Ptr	method	ClipboardAll	clipboard			unreviewed			85e7814310a2	
+ClipboardAll.Size	method	ClipboardAll	clipboard			unreviewed			85e7814310a2	

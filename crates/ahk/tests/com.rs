@@ -604,3 +604,45 @@ empty_hi := empty_arr.MaxIndex()
     assert_eq!(value_of(&v1_report, "r"), Value::Text("hi".into()));
     assert_eq!(int_of(&v1_report, "hi"), 1);
 }
+
+#[test]
+fn obj_ptr_add_ref_release_and_from_ptr_round_trip() {
+    let mut machine = TheMachine::default();
+    let source = r#"
+o := {a: 1}
+p1 := ObjPtr(o)
+ge64k := (p1 >= 65536)
+c1 := ObjAddRef(p1)
+c2 := ObjAddRef(p1)
+r1 := ObjRelease(p1)
+r2 := ObjRelease(p1)
+p2 := ObjPtrAddRef(o)
+same := (p1 == p2)
+ra := ObjRelease(p2)
+from1 := (ObjFromPtr(p1) == o)
+from2 := (ObjFromPtrAddRef(p1) == o)
+try {
+    ObjFromPtr(0)
+} catch Any as e {
+    zerr := e.__Class
+}
+try {
+    ObjFromPtrAddRef(0)
+} catch Any as e {
+    zaerr := e.__Class
+}
+"#;
+    let report = run(source, &mut machine);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(int_of(&report, "ge64k"), 1);
+    assert_eq!(int_of(&report, "c1"), 2);
+    assert_eq!(int_of(&report, "c2"), 3);
+    assert_eq!(int_of(&report, "r1"), 2);
+    assert_eq!(int_of(&report, "r2"), 1);
+    assert_eq!(int_of(&report, "same"), 1);
+    assert_eq!(int_of(&report, "ra"), 1);
+    assert_eq!(int_of(&report, "from1"), 1);
+    assert_eq!(int_of(&report, "from2"), 1);
+    assert_eq!(value_of(&report, "zerr"), Value::Text("ValueError".into()));
+    assert_eq!(value_of(&report, "zaerr"), Value::Text("ValueError".into()));
+}

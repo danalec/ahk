@@ -202,6 +202,7 @@ jobs:
           python3 scripts/gen-capability-matrix.py --check
           python3 scripts/take-the-today-out.py --check
           python3 scripts/gen-v1-reference.py --check --binary target/debug/ahk
+          python3 scripts/bug-hunt/audit_registry.py check
 
       # The icons of the tree come out of one drawing, and this is what keeps
       # them the ones the drawing gives: a resource edited by hand, or a logo

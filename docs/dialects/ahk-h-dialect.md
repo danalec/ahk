@@ -10,7 +10,7 @@
 > under `docs/commands/` (117 pages) — and the export tables come out of
 > the PE export directories of `x64w/AutoHotkey.dll` and
 > `x64w/AutoHotkey.exe` of each release. The `HASH` file of each release
-> pins the binaries. The state of the tree is release **0.9.2**:
+> pins the binaries. The state of the tree is release **0.9.3**:
 > **all phases H0–H8 are carried in full (0 pending across the 231 contract
 > rows of `h1`/`h2`), including phase E0 of
 > [`docs/design/ahk2exe-design.md`](../design/ahk2exe-design.md) (`ResDllCreate`, `BinRun`,

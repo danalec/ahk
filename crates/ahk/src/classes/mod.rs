@@ -87,7 +87,7 @@ pub(crate) mod typed;
 /// measured on it. The first argument of every one of them
 /// is the object itself: the reference is the method, and the object is
 /// one of the arguments of the call.
-const METHODS: [(&str, &str, &str, i64, i64); 69] = [
+const METHODS: [(&str, &str, &str, i64, i64); 70] = [
     ("comobjarray", "minindex", "MinIndex", 1, 2),
     ("comobjarray", "maxindex", "MaxIndex", 1, 2),
     ("comobjarray", "clone", "Clone", 1, 1),
@@ -169,6 +169,7 @@ const METHODS: [(&str, &str, &str, i64, i64); 69] = [
     ("regexmatchinfo", "len", "Len", 1, 2),
     ("regexmatchinfo", "name", "Name", 2, 2),
     ("regexmatchinfo", "pos", "Pos", 1, 2),
+    ("oserror", "__new", "__New", 1, 4),
 ];
 
 /// The number of the arguments of the calls of the members.
@@ -181,7 +182,7 @@ const METHODS: [(&str, &str, &str, i64, i64); 69] = [
 ///
 /// The methods of the base object are the ones every object has, and the
 /// class of them is `object`.
-const CALLS: [(&str, &str, i64, i64); 69] = [
+const CALLS: [(&str, &str, i64, i64); 70] = [
     ("comobjarray", "minindex", 0, 1),
     ("comobjarray", "maxindex", 0, 1),
     ("comobjarray", "clone", 0, 0),
@@ -259,6 +260,7 @@ const CALLS: [(&str, &str, i64, i64); 69] = [
     ("regexmatchinfo", "len", 0, 1),
     ("regexmatchinfo", "name", 1, 1),
     ("regexmatchinfo", "pos", 0, 1),
+    ("oserror", "__new", 0, 3),
 ];
 
 /// The class types that v2 makes with a call of their own.
@@ -274,7 +276,7 @@ const CALLS: [(&str, &str, i64, i64); 69] = [
 /// base object -- the `Class`, the `Object` and the classes of the
 /// failures -- carry the name of the base in the `What`, and the `Menu`
 /// carries its own.
-const CONSTRUCTORS: [(&str, i64, i64, &str, &str); 17] = [
+const CONSTRUCTORS: [(&str, i64, i64, &str, &str); 18] = [
     ("array", 0, -1, "Array.Call", "Array.Prototype.__New"),
     ("buffer", 0, 2, "Buffer.Call", "Buffer.Prototype.__New"),
     ("class", 0, 0, "Object.Call", ""),
@@ -288,6 +290,7 @@ const CONSTRUCTORS: [(&str, i64, i64, &str, &str); 17] = [
     ("comobjarray", 2, 9, "", "ComObjArray.Call"),
     ("comobject", 1, 2, "", "ComObject.Call"),
     ("comvalue", 2, 3, "", "ComValue.Call"),
+    ("comvalueref", 2, 3, "", "ComValueRef.Call"),
     ("error", 0, 3, "Object.Call", "Error.Prototype.__New"),
     ("float", 1, 1, "", "Float.Call"),
     ("gui", 0, 3, "Gui.Call", "Gui.Prototype.__New"),
@@ -378,6 +381,9 @@ const THE_COM_VALUE: [&str; 1] = ["ptr"];
 /// The names of the `ComObjArray` class (`ComObjArray extends ComValue`).
 const THE_COM_OBJ_ARRAY: [&str; 6] = ["__enum", "__item", "clone", "maxindex", "minindex", "ptr"];
 
+/// The names of the `ComValueRef` class (`ComValueRef extends ComValue`).
+const THE_COM_VALUE_REF: [&str; 3] = ["__item", "__value", "ptr"];
+
 /// The names of the base object.
 ///
 /// Measured on the binary of v2.0.19: the table of the
@@ -426,7 +432,7 @@ const BASE: [(&str, &str); 10] = [
 
 /// The names of the properties of the class types, the way v2 spells
 /// them.
-const PROPERTIES: [(&str, &str, &str); 30] = [
+const PROPERTIES: [(&str, &str, &str); 32] = [
     ("map", "count", "Count"),
     ("map", "capacity", "Capacity"),
     ("map", "casesense", "CaseSense"),
@@ -436,6 +442,8 @@ const PROPERTIES: [(&str, &str, &str); 30] = [
     ("buffer", "ptr", "Ptr"),
     ("comobjarray", "ptr", "Ptr"),
     ("comvalue", "ptr", "Ptr"),
+    ("comvalueref", "ptr", "Ptr"),
+    ("comvalueref", "__value", "__Value"),
     ("func", "name", "Name"),
     ("func", "minparams", "MinParams"),
     ("func", "maxparams", "MaxParams"),
@@ -505,11 +513,18 @@ pub(crate) fn the_property_is_read_only(class: &str, name: &str) -> bool {
 /// owns the class of the value and the members that the class declares -- the
 /// methods of it and the properties of it. The names are in the order of
 /// v2, and the case of them does not count.
-const PROTOTYPE_MEMBERS: [(&str, &[&str]); 17] = [
+const PROTOTYPE_MEMBERS: [(&str, &[&str]); 21] = [
+    (
+        "any",
+        &["__Init", "Base", "GetMethod", "HasBase", "HasMethod", "HasProp"],
+    ),
     (
         "comobjarray",
-        &["__Enum", "__Item", "Clone", "MaxIndex", "MinIndex", "Ptr"],
+        &["__Enum", "__Item", "Clone", "MaxIndex", "MinIndex"],
     ),
+    ("comvalue", &["Ptr"]),
+    ("comvalueref", &["__Item"]),
+    ("oserror", &["__New"]),
     (
         "object",
         &[
@@ -724,7 +739,7 @@ const PROTOTYPE_MEMBERS: [(&str, &[&str]); 17] = [
 /// answers `HasMethod` with the names of the methods of it. The `__Item` of a
 /// class is not one of them, and the `__Class` of the value is not one
 /// either.
-const PROTOTYPE_METHODS: [(&str, &[&str]); 17] = [
+const PROTOTYPE_METHODS: [(&str, &[&str]); 18] = [
     ("comobjarray", &["__Enum", "Clone", "MaxIndex", "MinIndex"]),
     (
         "object",
@@ -752,6 +767,7 @@ const PROTOTYPE_METHODS: [(&str, &[&str]); 17] = [
     ),
     ("buffer", &["__New"]),
     ("error", &["__New"]),
+    ("oserror", &["__New"]),
     (
         "file",
         &[
@@ -867,7 +883,7 @@ const PROTOTYPE_METHODS: [(&str, &[&str]); 17] = [
 /// `Any`, of a `ComObject` and of a `ComValue` is not one: it has no method
 /// at all, and the refusal says 'This value of type "Prototype" has no method
 /// named "OwnProps".'.
-const NOT_A_PROTOTYPE: [&str; 4] = ["any", "comobject", "comvalue", "varref"];
+const NOT_A_PROTOTYPE: [&str; 5] = ["any", "comobject", "comvalue", "comvalueref", "varref"];
 
 /// The name of a method of the base object, the way v2 spells it.
 ///
@@ -1006,7 +1022,11 @@ fn own_method_meta(
             }
             ("gui.edit", "setcue") => return Some(("SetCue", 2, 3, false)),
             ("gui.combobox", "setcue") => return Some(("SetCue", 2, 2, false)),
+            ("object", "__ref") | ("module", "__ref") | ("struct", "__ref") => {
+                return Some(("__Ref", 2, 2, false));
+            }
             ("object", "props") => return Some(("Props", 1, 1, false)),
+            ("struct", "__new") => return Some(("__New", 1, 1, true)),
             _ => {}
         }
     }
@@ -1440,7 +1460,7 @@ fn the_arity_failure_of_a_constructor(
 /// they. The hotkey is the one that is not a name of its own: the name
 /// `Hotkey` is a function of the dialect, and the class of a hotkey is
 /// the class of the object that the function makes.
-pub(crate) const TYPES: [&str; 28] = [
+pub(crate) const TYPES: [&str; 29] = [
     // The reference of a variable is a class of v2 too: measured on the
 
     // binary of v2.0.19, Type(VarRef) is Class and
@@ -1456,6 +1476,7 @@ pub(crate) const TYPES: [&str; 28] = [
     "comobjarray",
     "comobject",
     "comvalue",
+    "comvalueref",
     "enumerator",
     "error",
     "file",
@@ -1581,15 +1602,20 @@ pub fn the_class_types() -> Vec<String> {
 /// the `Map` owns the call and the prototype, and the class value of the
 /// `Error` owns the prototype alone. The classes that a script calls are
 /// the ones that own the call.
-const THE_CLASSES_THAT_OWN_THE_CALL: [&str; 11] = [
+const THE_CLASSES_THAT_OWN_THE_CALL: [&str; 16] = [
     "object",
     "map",
     "array",
     "buffer",
     "menu",
+    "menubar",
     "inputhook",
     "clipboardall",
     "gui",
+    "number",
+    "integer",
+    "float",
+    "string",
     "comobjarray",
     "comobject",
     "comvalue",
@@ -1763,8 +1789,27 @@ pub(crate) fn the_base_of(class: &str) -> Option<&'static str> {
         return Some("func");
     }
 
-    if class.eq_ignore_ascii_case("comobjarray") {
+    if class.eq_ignore_ascii_case("clipboardall") {
+        return Some("buffer");
+    }
+
+    if class.eq_ignore_ascii_case("boundfunc") {
+        return Some("func");
+    }
+
+    if class.eq_ignore_ascii_case("menubar") {
+        return Some("menu");
+    }
+
+    if class.eq_ignore_ascii_case("comobject")
+        || class.eq_ignore_ascii_case("comobjarray")
+        || class.eq_ignore_ascii_case("comvalueref")
+    {
         return Some("comvalue");
+    }
+
+    if class.eq_ignore_ascii_case("comvalue") || class.eq_ignore_ascii_case("varref") {
+        return Some("any");
     }
 
     error::the_base_of(class)
@@ -1831,14 +1876,16 @@ pub(crate) fn object_with(class: &str, properties: Vec<(&str, Value)>) -> Value 
 ///
 /// The dialect spells some of them with more than one capital, and the
 /// name of the class is the name that the dialect uses.
-const THE_SPELLINGS: [(&str, &str); 11] = [
+const THE_SPELLINGS: &[(&str, &str)] = &[
     ("boundfunc", "BoundFunc"),
     ("clipboardall", "ClipboardAll"),
     ("closure", "Closure"),
     ("comobjarray", "ComObjArray"),
     ("comobject", "ComObject"),
     ("comvalue", "ComValue"),
+    ("comvalueref", "ComValueRef"),
     ("inputhook", "InputHook"),
+    ("json", "JSON"),
     ("menubar", "MenuBar"),
     ("regexmatchinfo", "RegExMatchInfo"),
     ("varref", "VarRef"),
@@ -2018,6 +2065,10 @@ pub(crate) fn construct(
 
     if class.eq_ignore_ascii_case("comvalue") {
         return Some(comvalue::construct(arguments, rt, line));
+    }
+
+    if class.eq_ignore_ascii_case("comvalueref") {
+        return Some(comvalue::construct_ref(arguments, rt, line));
     }
 
     // The class of the object of the COM: the class of the machine and
@@ -2397,7 +2448,7 @@ fn call_once(
 
         "comobjarray" => comvalue::call_array(method, this, arguments, rt, line),
 
-        "comvalue" => comvalue::call(method, this, arguments, rt, line),
+        "comvalue" | "comvalueref" => comvalue::call(method, this, arguments, rt, line),
 
         "enumerator" => enumerator::call(method, this, arguments, rt, line),
 
@@ -2564,6 +2615,8 @@ pub(crate) fn property(
 
         "comvalue" => comvalue::property(name, this, rt, line),
 
+        "comvalueref" => comvalue::property_ref(name, this, rt, line),
+
         "enumerator" => enumerator::property(name, this, rt, line),
 
         "error" => error::property(name, this, rt, line),
@@ -2680,6 +2733,8 @@ pub(crate) fn set_property(
 
         "comvalue" => comvalue::set_property(name, this, value, rt, line),
 
+        "comvalueref" => comvalue::set_property_ref(name, this, value, rt, line),
+
         "error" => error::set_property(name, this, value, rt, line),
 
         "file" => file::set_property(name, this, value, rt, line),
@@ -2783,6 +2838,8 @@ pub(crate) fn item(
 
         "comvalue" => comvalue::item(key, this, rt, line),
 
+        "comvalueref" => comvalue::ref_item(key, this, rt, line),
+
         "file" => file::item(key, this, rt, line),
 
         "gui" => gui::item(key, this, rt, line),
@@ -2832,6 +2889,8 @@ pub(crate) fn set_item(
 
         "comvalue" => comvalue::set_item(key, this, value, rt, line),
 
+        "comvalueref" => comvalue::set_ref_item(key, this, value, rt, line),
+
         "map" => map::set_item(key, this, value, rt, line),
 
         // An element of an array of the definition of a `Struct` of the
@@ -2871,6 +2930,8 @@ pub fn names(class: &str) -> Vec<&'static str> {
         "comobjarray" => THE_COM_OBJ_ARRAY.to_vec(),
 
         "comvalue" => THE_COM_VALUE.to_vec(),
+
+        "comvalueref" => THE_COM_VALUE_REF.to_vec(),
 
         "enumerator" => enumerator::names(),
 

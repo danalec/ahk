@@ -162,7 +162,7 @@ pub(crate) fn construct(
     let Some(action) = arguments.get(1) else {
         return Err(fail("Nonexistent hotkey.", line));
     };
-    let (function, takes_name) = hotkeys::action_of(action, line)?;
+    let (function, takes_name, callback) = hotkeys::action_of_callback(action, rt, line)?;
     let options = match arguments.get(2) {
         Some(value) => value.to_text(),
         None => String::new(),
@@ -176,6 +176,7 @@ pub(crate) fn construct(
         takes_name,
         options,
         object: Some(object.clone()),
+        callback,
     };
     hotkeys::register(rt, shape, line)?;
     Ok(object)

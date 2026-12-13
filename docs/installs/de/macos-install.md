@@ -35,11 +35,11 @@ herunter:
 
 | Ihr Mac | Release-Archiv | Mindestversion von macOS |
 |---|---|---|
-| Jeder Mac (Apple Silicon oder Intel) | `ahk-v0.9.2-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
-| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.2-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
-| Intel (`x86_64`) | `ahk-v0.9.2-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
+| Jeder Mac (Apple Silicon oder Intel) | `ahk-v0.9.3-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
+| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.3-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
+| Intel (`x86_64`) | `ahk-v0.9.3-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
 
-`0.9.2` ist die Version des Releases, gegen das diese Seite geschrieben wurde;
+`0.9.3` ist die Version des Releases, gegen das diese Seite geschrieben wurde;
 ersetzen Sie sie bei späteren Releases durch die neuere Versionsnummer.
 
 ---
@@ -62,7 +62,7 @@ Zum Deinstallieren: `brew uninstall ahk`.
    läuft):
 
    ```sh
-   VER=0.9.2
+   VER=0.9.3
    FILE="ahk-v${VER}-universal2-macos.tar.gz"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}.sha256"

@@ -1,0 +1,111 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+#AllowSameLineComments	directive		script			unreviewed			4169b9a0191d	
+#DllImport	directive		script			unreviewed			0d345fbc6fb7	
+#WarnContinuableException	directive		script			unreviewed			fc4d9374db3e	
+#WindowClassGui	directive		script			unreviewed			ba0b74fab9cc	
+#WindowClassMain	directive		script			unreviewed			3579b67ebe9d	
+addFile	function		misc			unreviewed			8852d3f7d1ad	
+addScript	function		misc			unreviewed			af6b382871ed	
+ahkassign	function		misc			unreviewed			7bdcc4e683a4	
+ahkdll	function		misc			verified	h-v1:1.1.37.02-H		607c9ce51d4b	pipeline_run:1_checks
+ahkExec	function		misc			unreviewed			967a79355608	
+ahkExecuteLine	function		misc			unreviewed			8e1ef0986ca1	
+AhkExported	function		misc			bug	h-v1:1.1.37.02-H		fb889cdbec02	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'AhkExported:0:0:1:0')
+ahkFindFunc	function		misc			unreviewed			b2361db5a39c	
+ahkFindLabel	function		misc			unreviewed			534b9adf7731	
+ahkFunction	function		misc			unreviewed			a6332ccebcfa	
+ahkgetvar	function		misc			unreviewed			4c260a884f86	
+ahkisunicode	function		misc			verified	h-v1:1.1.37.02-H		29b1a33b36cc	pipeline_run:1_checks
+ahkLabel	function		misc			unreviewed			2140094a93c8	
+ahkPause	function		misc			unreviewed			83d4f82fa51c	
+ahkPostFunction	function		misc			unreviewed			4d2fc2151bd1	
+ahkReady	function		misc			unreviewed			37ce8dd33d20	
+ahkReload	function		misc			verified	h-v1:1.1.37.02-H		426e5341e4da	pipeline_run:1_checks
+ahkTerminate	function		misc			verified	h-v1:1.1.37.02-H		a23bac6a8f6b	pipeline_run:1_checks
+ahktextdll	function		misc			verified	h-v1:1.1.37.02-H		de169149582a	pipeline_run:1_checks
+AhkThread	function		misc			unreviewed			a33e91fc1fc4	
+Alias	function		misc			bug	h-v1:1.1.37.02-H		e212e27ed4c7	meta:oracle=('OK', 'Alias:1:2:1:0'),rust=('OK', 'Alias:2:2:1:0')
+BinRun	function		misc			unreviewed			29485eda7130	
+BinToHex	function		misc			bug	h-v1:1.1.37.02-H		dca2fe453085	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'BinToHex:1:2:1:0')
+ComObjDll	function		core			unreviewed			57b131171aae	
+CreateScript	function		misc			unreviewed			9f4a46c53c7e	
+CriticalObject	function		misc			verified	h-v1:1.1.37.02-H		f25ba4713523	pipeline_run:1_checks
+CriticalSection	function		misc			bug	h-v1:1.1.37.02-H		7882ea9f0303	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'CriticalSection:0:1:1:0')
+CryptAES	function		misc			verified	h-v1:1.1.37.02-H		ace320dde4c4	pipeline_run:1_checks
+DirGetParent	function		files			bug	h-v1:1.1.37.02-H		436726f3c8ec	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'DirGetParent:1:2:1:0')
+DynaCall	function		misc			unreviewed			ca379657c8cc	
+DynaRun	function		misc			unreviewed			97ba3f3caf22	
+ErrorMessage	function		misc			bug	h-v1:1.1.37.02-H		9dbcf5be6b6f	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ErrorMessage:0:1:1:0')
+FileReplace	function		files			unreviewed			e823aadbe6bd	
+FindFunc	function		misc			bug	h-v1:1.1.37.02-H		278f010b1ebd	meta:oracle=('OK', 'FindFunc:1:1:1:0'),rust=('OK', 'FindFunc:1:2:1:0')
+FindLabel	function		misc			bug	h-v1:1.1.37.02-H		7c1ec39d9786	meta:oracle=('OK', 'FindLabel:1:1:1:0'),rust=('OK', 'FindLabel:1:2:1:0')
+GetEnv	function		misc			bug	h-v1:1.1.37.02-H		2ef3d38c22b8	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'GetEnv:0:0:1:0')
+GetVar	function		misc			verified	h-v1:1.1.37.02-H		ca4b5cf7b04d	pipeline_run:1_checks
+HexToBin	function		misc			bug	h-v1:1.1.37.02-H		832925834218	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HexToBin:2:2:1:0')
+HIBYTE	function		misc			bug	h-v1:1.1.37.02-H		1a6d44215e13	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HIBYTE:1:1:1:0')
+HIWORD	function		misc			bug	h-v1:1.1.37.02-H		f92948b46421	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'HIWORD:1:1:1:0')
+IsBom	function		core			bug	h-v1:1.1.37.02-H		3e6090e0060d	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'IsBOM:1:2:1:0')
+LOBYTE	function		misc			bug	h-v1:1.1.37.02-H		29d30595238c	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'LOBYTE:1:1:1:0')
+LOWORD	function		misc			bug	h-v1:1.1.37.02-H		82eabc6f8620	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'LOWORD:1:1:1:0')
+MAKELANGID	function		misc			bug	h-v1:1.1.37.02-H		a4e746d95e3e	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELANGID:2:2:1:0')
+MAKELCID	function		misc			bug	h-v1:1.1.37.02-H		c7e6354fe7f3	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELCID:2:2:1:0')
+MAKELONG	function		misc			bug	h-v1:1.1.37.02-H		aa6c8def0725	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELONG:2:2:1:0')
+MAKELPARAM	function		misc			bug	h-v1:1.1.37.02-H		61fad50af6a4	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELPARAM:2:2:1:0')
+MAKELRESULT	function		misc			bug	h-v1:1.1.37.02-H		765fa12cb7f2	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKELRESULT:2:2:1:0')
+MAKEWORD	function		misc			bug	h-v1:1.1.37.02-H		836db605ae21	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKEWORD:2:2:1:0')
+MAKEWPARAM	function		misc			bug	h-v1:1.1.37.02-H		a9535fda76c8	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MAKEWPARAM:2:2:1:0')
+MCodeH	function		misc			bug	h-v1:1.1.37.02-H		6a6951a3775a	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'MCodeH:1:10000:1:0')
+MemoryFindResource	function		misc			unreviewed			148889836dca	
+MemoryFreeLibrary	function		misc			unreviewed			8a9c28d0a0ce	
+MemoryGetProcAddress	function		misc			unreviewed			4000457b9722	
+MemoryLoadLibrary	function		misc			unreviewed			589f089ac1bb	
+MemoryLoadResource	function		misc			unreviewed			9326372668f6	
+MemoryLoadString	function		misc			unreviewed			f39a4100a27e	
+MemorySizeofResource	function		misc			unreviewed			8a7b0ac3b1a5	
+ObjByRef	function		core			bug	h-v1:1.1.37.02-H		2b6bbdab32a6	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ObjByRef:1:8:1:0')
+ObjDump	function		core			bug	h-v1:1.1.37.02-H		6a913d1bff24	meta:oracle=('OK', 'ObjDump:1:4:1:0'),rust=('OK', 'ObjDump:2:4:1:0')
+ObjLoad	function		core			verified	h-v1:1.1.37.02-H		f6419f0bdb3d	pipeline_run:1_checks
+ObjShare	function		core			bug	h-v1:1.1.37.02-H		0ff0613ec316	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ObjShare:1:1:1:0')
+ResDelete	function		misc			bug	h-v1:1.1.37.02-H		40395e7be9ab	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResDelete:2:4:1:0')
+ResDllCreate	function		misc			bug	h-v1:1.1.37.02-H		613add2b4ffd	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResDllCreate:1:1:1:0')
+ResExist	function		misc			bug	h-v1:1.1.37.02-H		44b90406e443	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResExist:2:4:1:0')
+ResGet	function		misc			bug	h-v1:1.1.37.02-H		87454979eeff	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResGet:3:5:1:0')
+ResourceLoadLibrary	function		misc			unreviewed			0a14c78045cc	
+ResPut	function		misc			bug	h-v1:1.1.37.02-H		27bd0ca07c38	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResPut:4:6:1:0')
+ResPutFile	function		misc			bug	h-v1:1.1.37.02-H		a6dd90437155	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ResPutFile:3:5:1:0')
+SetNumScrollCapsLockState	function		misc			verified	h-v1:1.1.37.02-H		8dd60839b657	pipeline_run:1_checks
+SevenZip	function		misc			bug	h-v1:1.1.37.02-H		f14636f0aed5	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'SevenZip:0:1:1:0')
+sizeof	function		misc			verified	h-v1:1.1.37.02-H		e764a72a7d8b	pipeline_run:1_checks
+StrPutVar	function		core			bug	h-v1:1.1.37.02-H		1352205b2d4c	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'StrPutVar:2:3:1:0')
+Struct	function		core			verified	h-v1:1.1.37.02-H		070c8da09792	pipeline_run:1_checks
+ToChar	function		misc			bug	h-v1:1.1.37.02-H		444e0e6fe07a	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToChar:1:1:1:0')
+ToInt	function		misc			bug	h-v1:1.1.37.02-H		c343a63c9244	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToInt:1:1:1:0')
+ToShort	function		misc			bug	h-v1:1.1.37.02-H		9f5e2b675439	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToShort:1:1:1:0')
+ToUChar	function		misc			bug	h-v1:1.1.37.02-H		a369d49ce95f	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUChar:1:1:1:0')
+ToUInt	function		misc			bug	h-v1:1.1.37.02-H		01193f923930	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUInt:1:1:1:0')
+ToUShort	function		misc			bug	h-v1:1.1.37.02-H		7db7c594beed	meta:oracle=('OK', 'NONFUNC'),rust=('OK', 'ToUShort:1:1:1:0')
+UnZip	function		misc			unreviewed			91e6eb7734a6	
+UnZipBuffer	function		misc			unreviewed			4b685b24b0ec	
+UnZipRawMemory	function		misc			unreviewed			a563b10673fc	
+WinApi	function		gui			unreviewed			50c460a0959d	
+ZipAddBuffer	function		misc			unreviewed			b5bc7159dcc4	
+ZipAddFile	function		misc			unreviewed			4d6c179f45e9	
+ZipAddFolder	function		misc			unreviewed			cb5953b7a8fd	
+ZipCloseBuffer	function		misc			unreviewed			fd294eedad95	
+ZipCloseFile	function		misc			unreviewed			cab86c5b61f2	
+ZipCompressionLevel	function		misc			unreviewed			582bf97daff2	
+ZipCreateBuffer	function		misc			unreviewed			7876939f18d2	
+ZipCreateFile	function		misc			unreviewed			fd7b4611257d	
+ZipInfo	function		misc			unreviewed			63ee36a3f18b	
+ZipOptions	function		misc			unreviewed			35db7640d33f	
+ZipRawMemory	function		misc			unreviewed			c15bbc8c8087	
+A_AhkDir	variable		machine			verified	h-v1:1.1.37.02-H		b09458efa814	pipeline_run:1_checks
+A_DllDir	variable		machine			verified	h-v1:1.1.37.02-H		af59e9c9b709	pipeline_run:1_checks
+A_DllPath	variable		machine			verified	h-v1:1.1.37.02-H		e7d6b6936a87	pipeline_run:1_checks
+A_GlobalStruct	variable		machine			verified	h-v1:1.1.37.02-H		3ef6d64de28f	pipeline_run:1_checks
+A_IsDll	variable		machine			verified	h-v1:1.1.37.02-H		e3b3c252a39b	pipeline_run:1_checks
+A_IsMini	variable		machine			verified	h-v1:1.1.37.02-H		da2a6a28a04b	pipeline_run:1_checks
+A_MemoryModule	variable		machine			verified	h-v1:1.1.37.02-H		cc5357daba3e	pipeline_run:1_checks
+A_ModuleHandle	variable		machine			verified	h-v1:1.1.37.02-H		945c47779e82	pipeline_run:1_checks
+A_ScriptStruct	variable		machine			verified	h-v1:1.1.37.02-H		aa4239bae706	pipeline_run:1_checks
+Null	variable		misc			verified	h-v1:1.1.37.02-H		327ce7cde31e	pipeline_run:1_checks

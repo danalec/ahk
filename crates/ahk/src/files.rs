@@ -458,7 +458,7 @@ pub fn file_install(
 ) -> Result<Value, RuntimeError> {
     let from = text_of(values, 0);
     let to = text_of(values, 1);
-    let index = if rt.dialect().is_the_v1() { 3 } else { 2 };
+    let index = 2;
     let overwrite = flag_of(values, index, "FileInstall", line)?;
     rt.desktop()
         .copy_file(&from, &to, overwrite)

@@ -15,9 +15,9 @@ use super::sys::Wide;
 use ahk::desktop::{Files, TheNameOfAResource, TheResourceOfAFile};
 
 use crate::files::{
-    decode, encode_ini, ending_of, read_ini, section_of, split_the_pattern,
-    the_encoding_of_an_ini, the_failure_of_the_machine, the_lines_of,
-    the_value_of_an_ini, write_key,
+    decode, delete_ini_entry, encode_ini, read_ini, split_group, split_the_pattern,
+    the_encoding_of_an_ini, the_failure_of_the_machine, the_lines_of, the_value_of_an_ini,
+    write_key,
 };
 
 /// The work of the files, for the desktop of a Windows machine.
@@ -130,6 +130,11 @@ impl Files for TheFiles {
     /// the editor of the machine.
     fn open_with_the_default_program(&mut self, path: &str) -> Result<(), String> {
         open_with_the_program_of_the_machine(path)
+    }
+
+    /// Open a file in the machine's editor (ShellExecuteExW verb "edit").
+    fn edit_with_the_default_editor(&mut self, path: &str) -> Result<(), String> {
+        edit_with_the_editor_of_the_machine(path)
     }
 
     fn read_file_at(&mut self, handle: i64, pos: i64, count: i64) -> Result<Vec<u8>, String> {
@@ -376,15 +381,66 @@ impl Files for TheFiles {
     }
 
     fn set_file_attributes(&mut self, path: &str, attributes: &[String]) -> Result<String, String> {
-        let metadata =
-            fs::metadata(path).map_err(|error| the_failure_of_the_machine(path, &error))?;
-        let readonly = attributes
-            .iter()
-            .any(|letter| letter.eq_ignore_ascii_case("R"));
-        let mut permissions = metadata.permissions();
-        permissions.set_readonly(readonly);
-        fs::set_permissions(path, permissions)
-            .map_err(|error| the_failure_of_the_machine(path, &error))?;
+        use windows_sys::Win32::Storage::FileSystem::{
+            FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_NORMAL,
+            FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_READONLY, FILE_ATTRIBUTE_SYSTEM,
+            FILE_ATTRIBUTE_TEMPORARY, GetFileAttributesW, INVALID_FILE_ATTRIBUTES,
+            SetFileAttributesW,
+        };
+        let wide = Wide::of(path);
+        let current = unsafe { GetFileAttributesW(wide.as_ptr()) };
+        if current == INVALID_FILE_ATTRIBUTES {
+            let code = unsafe { windows_sys::Win32::Foundation::GetLastError() };
+            return Err(the_failure_of_the_machine(
+                path,
+                &std::io::Error::from_raw_os_error(code as i32),
+            ));
+        }
+        let bit_for = |ch: char| -> u32 {
+            match ch.to_ascii_uppercase() {
+                'R' => FILE_ATTRIBUTE_READONLY,
+                'A' => FILE_ATTRIBUTE_ARCHIVE,
+                'S' => FILE_ATTRIBUTE_SYSTEM,
+                'H' => FILE_ATTRIBUTE_HIDDEN,
+                'N' => FILE_ATTRIBUTE_NORMAL,
+                'O' => FILE_ATTRIBUTE_OFFLINE,
+                'T' => FILE_ATTRIBUTE_TEMPORARY,
+                _ => 0,
+            }
+        };
+        let editable = FILE_ATTRIBUTE_READONLY
+            | FILE_ATTRIBUTE_ARCHIVE
+            | FILE_ATTRIBUTE_SYSTEM
+            | FILE_ATTRIBUTE_HIDDEN
+            | FILE_ATTRIBUTE_OFFLINE
+            | FILE_ATTRIBUTE_TEMPORARY;
+        let mut attrs = current;
+        for group in attributes {
+            let (operator, wanted) = split_group(group);
+            let mut mask = 0u32;
+            for ch in wanted.chars() {
+                mask |= bit_for(ch);
+            }
+            match operator {
+                Some('+') => attrs |= mask,
+                Some('-') => attrs &= !mask,
+                Some('^') => attrs ^= mask,
+                None => attrs = (attrs & !editable) | mask,
+                _ => {}
+            }
+        }
+        let mut final_attrs = attrs & !FILE_ATTRIBUTE_NORMAL;
+        if final_attrs == 0 {
+            final_attrs = FILE_ATTRIBUTE_NORMAL;
+        }
+        let ok = unsafe { SetFileAttributesW(wide.as_ptr(), final_attrs) };
+        if ok == 0 {
+            let code = unsafe { windows_sys::Win32::Foundation::GetLastError() };
+            return Err(the_failure_of_the_machine(
+                path,
+                &std::io::Error::from_raw_os_error(code as i32),
+            ));
+        }
         Ok(String::new())
     }
 
@@ -504,25 +560,15 @@ impl Files for TheFiles {
     }
 
     fn ini_delete(&mut self, path: &str, section: &str, key: &str) -> Result<String, String> {
-        let text = read_ini(path).unwrap_or_default();
-        let ending = ending_of(&text);
-        let lines: Vec<String> = text.lines().map(|line| line.to_string()).collect();
-        let written = match section_of(&lines, section) {
-            Some((start, end)) => {
-                let mut kept: Vec<String> = Vec::new();
-                for (index, line) in lines.iter().enumerate() {
-                    if index > start && index < end
-                        && let Some((name, _)) = line.split_once('=')
-                            && name.trim().eq_ignore_ascii_case(key) {
-                                continue;
-                            }
-                    kept.push(line.clone());
-                }
-                kept.join(ending)
+        let bytes = match fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(String::new());
             }
-            None => text.clone(),
+            Err(error) => return Err(the_failure_of_the_machine(path, &error)),
         };
-        fs::write(path, written).map_err(|error| the_failure_of_the_machine(path, &error))?;
+        let encoded = delete_ini_entry(&bytes, section, key, "ANSI");
+        fs::write(path, encoded).map_err(|error| the_failure_of_the_machine(path, &error))?;
         Ok(String::new())
     }
 
@@ -1104,6 +1150,9 @@ macro_rules! the_files_of_the_desktop {
         fn open_with_the_default_program(&mut self, _path: &str) -> Result<(), String> {
             self.state.files.open_with_the_default_program(_path)
         }
+        fn edit_with_the_default_editor(&mut self, _path: &str) -> Result<(), String> {
+            self.state.files.edit_with_the_default_editor(_path)
+        }
         fn read_file_at(
             &mut self,
             _handle: i64,
@@ -1306,6 +1355,40 @@ pub fn open_with_the_program_of_the_machine(path: &str) -> Result<(), String> {
     info.fMask = SEE_MASK_FLAG_NO_UI;
     let answer = unsafe { ShellExecuteExW(&mut info) };
     if answer == 0 {
+        return Err(super::sys::the_last_error());
+    }
+    Ok(())
+}
+
+/// Open a file in the machine's editor ("edit" verb, falling back to notepad.exe).
+pub fn edit_with_the_editor_of_the_machine(path: &str) -> Result<(), String> {
+    use windows_sys::Win32::UI::Shell::{SHELLEXECUTEINFOW, ShellExecuteExW};
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    const SEE_MASK_FLAG_NO_UI: u32 = 0x0000_0400;
+    if std::fs::metadata(path).is_err() {
+        return Err(format!("there is no file to edit: {path}"));
+    }
+    let verb = Wide::of("edit");
+    let file = Wide::of(path);
+    let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
+    info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+    info.lpVerb = verb.as_ptr();
+    info.lpFile = file.as_ptr();
+    info.nShow = SW_SHOWNORMAL;
+    info.fMask = SEE_MASK_FLAG_NO_UI;
+    if unsafe { ShellExecuteExW(&mut info) } != 0 {
+        return Ok(());
+    }
+    let open_verb = Wide::of("open");
+    let notepad = Wide::of("notepad.exe");
+    let mut fallback: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
+    fallback.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+    fallback.lpVerb = open_verb.as_ptr();
+    fallback.lpFile = notepad.as_ptr();
+    fallback.lpParameters = file.as_ptr();
+    fallback.nShow = SW_SHOWNORMAL;
+    fallback.fMask = SEE_MASK_FLAG_NO_UI;
+    if unsafe { ShellExecuteExW(&mut fallback) } == 0 {
         return Err(super::sys::the_last_error());
     }
     Ok(())

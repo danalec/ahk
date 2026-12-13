@@ -381,6 +381,421 @@ pub fn control_set_style_by_hwnd(
     unsafe { super::styles::the_style_is_written(control, style, extended, false) }
 }
 
+/// Resolve `control` (empty -> `window`, numeric HWND, or ClassNN/text) to a Win32 HWND.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn resolve_control_hwnd(window: HWND, control: &str) -> Option<u64> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::IsWindow;
+    let trimmed = control.trim();
+    if trimmed.is_empty() {
+        return Some(window as usize as u64);
+    }
+    let parsed = if let Some(hex) = trimmed.strip_prefix("0x").or_else(|| trimmed.strip_prefix("0X")) {
+        usize::from_str_radix(hex, 16).ok()
+    } else {
+        trimmed.parse::<usize>().ok()
+    };
+    if let Some(num) = parsed
+        && num != 0
+        && unsafe { IsWindow(num as HWND) } != 0
+    {
+        return Some(num as u64);
+    }
+    the_control_of(window, trimmed).map(|h| h as usize as u64)
+}
+
+/// Window-relative position and size `(x, y, width, height)` of `control` inside `window`.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn window_control_pos(window: HWND, control: HWND) -> Result<(i64, i64, i64, i64), String> {
+    use windows_sys::Win32::Foundation::RECT;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsWindow};
+    unsafe {
+        if IsWindow(window) == 0 || IsWindow(control) == 0 {
+            return Err("the control or window handle is not valid.".to_string());
+        }
+        let mut wr: RECT = std::mem::zeroed();
+        let mut cr: RECT = std::mem::zeroed();
+        if GetWindowRect(window, &mut wr) == 0 || GetWindowRect(control, &mut cr) == 0 {
+            return Err("failed to read control rectangle.".to_string());
+        }
+        Ok((
+            (cr.left - wr.left) as i64,
+            (cr.top - wr.top) as i64,
+            (cr.right - cr.left) as i64,
+            (cr.bottom - cr.top) as i64,
+        ))
+    }
+}
+
+/// Focused control ClassNN inside `window`, if any.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn window_focused_control(window: HWND) -> Result<Option<String>, String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GUITHREADINFO, GetGUIThreadInfo, GetWindowThreadProcessId, IsChild, IsWindow,
+    };
+    unsafe {
+        if IsWindow(window) == 0 {
+            return Err("the target window does not exist.".to_string());
+        }
+        let tid = GetWindowThreadProcessId(window, std::ptr::null_mut());
+        let mut info: GUITHREADINFO = std::mem::zeroed();
+        info.cbSize = std::mem::size_of::<GUITHREADINFO>() as u32;
+        if GetGUIThreadInfo(tid, &mut info) == 0 || info.hwndFocus.is_null() {
+            return Ok(None);
+        }
+        if info.hwndFocus == window || IsChild(window, info.hwndFocus) != 0 {
+            Ok(Some(control_classnn(info.hwndFocus)))
+        } else {
+            Ok(None)
+        }
+    }
+}
+
+/// Execute a v1 `Control` sub-command directly on a control HWND.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_command_hwnd(hwnd: HWND, sub_command: &str, value: &str) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::{LPARAM, WPARAM};
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        BM_SETCHECK, CB_ADDSTRING, CB_DELETESTRING, CB_SETCURSEL, CB_SHOWDROPDOWN, IsWindow,
+        LB_ADDSTRING, LB_SETCURSEL, SW_HIDE, SW_SHOWNA, ShowWindow,
+    };
+    const LB_DELETESTRING: u32 = 0x0182;
+    const CB_SELECTSTRING: u32 = 0x014D;
+    const LB_SELECTSTRING: u32 = 0x018C;
+    const EM_REPLACESEL: u32 = 0x00C2;
+    const TCM_GETITEMCOUNT: u32 = 0x1304;
+    const TCM_GETCURSEL: u32 = 0x130B;
+    const TCM_SETCURSEL: u32 = 0x130C;
+    unsafe {
+        if IsWindow(hwnd) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        let cls = the_class_name_of(hwnd);
+        let is_lb = cls.eq_ignore_ascii_case("ListBox");
+        let is_tab = cls.eq_ignore_ascii_case("SysTabControl32");
+        match sub_command {
+            "enable" => {
+                EnableWindow(hwnd, 1);
+            }
+            "disable" => {
+                EnableWindow(hwnd, 0);
+            }
+            "show" => {
+                ShowWindow(hwnd, SW_SHOWNA);
+            }
+            "hide" => {
+                ShowWindow(hwnd, SW_HIDE);
+            }
+            "check" => {
+                SendMessageW(hwnd, BM_SETCHECK, 1, 0);
+            }
+            "uncheck" => {
+                SendMessageW(hwnd, BM_SETCHECK, 0, 0);
+            }
+            "add" => {
+                let wide = Wide::of(value);
+                let msg = if is_lb { LB_ADDSTRING } else { CB_ADDSTRING };
+                let res = SendMessageW(hwnd, msg, 0, wide.as_ptr() as LPARAM);
+                if res < 0 {
+                    return Err("failed to add item.".to_string());
+                }
+            }
+            "delete" => {
+                let idx = value
+                    .trim()
+                    .parse::<isize>()
+                    .map_err(|_| "invalid item index.".to_string())?
+                    - 1;
+                if idx < 0 {
+                    return Err("invalid item index.".to_string());
+                }
+                let msg = if is_lb { LB_DELETESTRING } else { CB_DELETESTRING };
+                let res = SendMessageW(hwnd, msg, idx as WPARAM, 0);
+                if res < 0 {
+                    return Err("failed to delete item.".to_string());
+                }
+            }
+            "choose" => {
+                let idx = value
+                    .trim()
+                    .parse::<isize>()
+                    .map_err(|_| "invalid item index.".to_string())?
+                    - 1;
+                if idx < 0 {
+                    return Err("invalid item index.".to_string());
+                }
+                let msg = if is_tab {
+                    TCM_SETCURSEL
+                } else if is_lb {
+                    LB_SETCURSEL
+                } else {
+                    CB_SETCURSEL
+                };
+                let res = SendMessageW(hwnd, msg, idx as WPARAM, 0);
+                if res < 0 {
+                    return Err("failed to choose item.".to_string());
+                }
+            }
+            "choosestring" => {
+                let wide = Wide::of(value);
+                let msg = if is_lb { LB_SELECTSTRING } else { CB_SELECTSTRING };
+                let res = SendMessageW(hwnd, msg, -1isize as WPARAM, wide.as_ptr() as LPARAM);
+                if res < 0 {
+                    return Err("item text not found.".to_string());
+                }
+            }
+            "editpaste" => {
+                let wide = Wide::of(value);
+                SendMessageW(hwnd, EM_REPLACESEL, 1, wide.as_ptr() as LPARAM);
+            }
+            "tableft" | "tabright" => {
+                let step = value.trim().parse::<isize>().unwrap_or(1).max(1);
+                let cur = SendMessageW(hwnd, TCM_GETCURSEL, 0, 0).max(0) as isize;
+                let total = SendMessageW(hwnd, TCM_GETITEMCOUNT, 0, 0) as isize;
+                if total <= 0 {
+                    return Err("tab control has no tabs.".to_string());
+                }
+                let next = if sub_command == "tableft" {
+                    (cur - step).clamp(0, total - 1)
+                } else {
+                    (cur + step).clamp(0, total - 1)
+                };
+                SendMessageW(hwnd, TCM_SETCURSEL, next as WPARAM, 0);
+            }
+            "showdropdown" => {
+                SendMessageW(hwnd, CB_SHOWDROPDOWN, 1, 0);
+            }
+            "hidedropdown" => {
+                SendMessageW(hwnd, CB_SHOWDROPDOWN, 0, 0);
+            }
+            "style" | "exstyle" => {
+                let extended = sub_command == "exstyle";
+                let Some(change) = ahk::window_style::the_style_change_of_a_text(value.trim()) else {
+                    return Err("Parameter #2 invalid.".to_string());
+                };
+                let current = control_style_by_hwnd(hwnd, extended)? as u32;
+                let wanted = change.the_style_of(current) as i64;
+                control_set_style_by_hwnd(hwnd, wanted, extended)?;
+            }
+            _ => return Err(format!("unknown Control sub-command: {sub_command}")),
+        }
+    }
+    Ok(())
+}
+
+/// Move and/or resize a control HWND relative to its parent window.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_move_hwnd(
+    window: HWND,
+    control: HWND,
+    x: Option<i64>,
+    y: Option<i64>,
+    w: Option<i64>,
+    h: Option<i64>,
+) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::{POINT, RECT};
+    use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsWindow, MoveWindow};
+    unsafe {
+        if IsWindow(control) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        let mut cr: RECT = std::mem::zeroed();
+        if GetWindowRect(control, &mut cr) == 0 {
+            return Err("failed to read control position.".to_string());
+        }
+        let parent = {
+            let p = GetParent(control);
+            if p.is_null() { window } else { p }
+        };
+        let mut pt = POINT {
+            x: cr.left,
+            y: cr.top,
+        };
+        ScreenToClient(parent, &mut pt);
+        let nx = x.unwrap_or(pt.x as i64) as i32;
+        let ny = y.unwrap_or(pt.y as i64) as i32;
+        let nw = w.unwrap_or((cr.right - cr.left) as i64) as i32;
+        let nh = h.unwrap_or((cr.bottom - cr.top) as i64) as i32;
+        if MoveWindow(control, nx, ny, nw, nh, 1) == 0 {
+            return Err("failed to move control.".to_string());
+        }
+    }
+    Ok(())
+}
+
+/// Click coordinates `(x, y)` (client/window coordinates) inside `window`.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_click_pos(
+    window: HWND,
+    x: i64,
+    y: i64,
+    button: &str,
+    count: u32,
+) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, ScreenToClient};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        ChildWindowFromPointEx, CWP_ALL, IsWindow, PostMessageW,
+    };
+    const MK_LBUTTON: usize = 0x0001;
+    const MK_RBUTTON: usize = 0x0002;
+    const MK_MBUTTON: usize = 0x0010;
+    const WM_LBUTTONDOWN: u32 = 0x0201;
+    const WM_LBUTTONUP: u32 = 0x0202;
+    const WM_RBUTTONDOWN: u32 = 0x0204;
+    const WM_RBUTTONUP: u32 = 0x0205;
+    const WM_MBUTTONDOWN: u32 = 0x0207;
+    const WM_MBUTTONUP: u32 = 0x0208;
+    unsafe {
+        if IsWindow(window) == 0 {
+            return Err("target window does not exist.".to_string());
+        }
+        let mut pt = POINT {
+            x: x as i32,
+            y: y as i32,
+        };
+        let child = ChildWindowFromPointEx(window, pt, CWP_ALL);
+        let target = if child.is_null() { window } else { child };
+        if target != window {
+            ClientToScreen(window, &mut pt);
+            ScreenToClient(target, &mut pt);
+        }
+        let lparam = ((pt.y as u16 as usize) << 16) | (pt.x as u16 as usize);
+        let (down_msg, up_msg, wparam) = match button.trim().to_ascii_lowercase().as_str() {
+            "right" | "r" => (WM_RBUTTONDOWN, WM_RBUTTONUP, MK_RBUTTON),
+            "middle" | "m" => (WM_MBUTTONDOWN, WM_MBUTTONUP, MK_MBUTTON),
+            _ => (WM_LBUTTONDOWN, WM_LBUTTONUP, MK_LBUTTON),
+        };
+        for _ in 0..count.max(1) {
+            PostMessageW(target, down_msg, wparam, lparam as LPARAM);
+            PostMessageW(target, up_msg, 0, lparam as LPARAM);
+        }
+    }
+    Ok(())
+}
+
+/// Send literal text directly to a control HWND via `WM_CHAR`.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_send_text_hwnd(control: HWND, text: &str) -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::IsWindow;
+    unsafe {
+        if IsWindow(control) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        for letter in text.encode_utf16() {
+            SendMessageW(control, 0x0102, letter as usize, 1);
+        }
+    }
+    Ok(())
+}
+
+/// Post key down/up messages for virtual key `vk` directly to a control HWND.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_post_key_hwnd(control: HWND, vk: u16, down: bool, up: bool) -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::IsWindow;
+    const WM_KEYDOWN: u32 = 0x0100;
+    const WM_KEYUP: u32 = 0x0101;
+    const WM_CHAR: u32 = 0x0102;
+    const VK_BACK: u16 = 0x08;
+    unsafe {
+        if IsWindow(control) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        if down {
+            SendMessageW(control, WM_KEYDOWN, vk as usize, 1);
+            if vk == VK_BACK {
+                SendMessageW(control, WM_CHAR, 0x08, 1);
+            }
+        }
+        if up {
+            SendMessageW(control, WM_KEYUP, vk as usize, 0xC000_0001usize as LPARAM);
+        }
+    }
+    Ok(())
+}
+
+/// Read the check state (`0` or `1`) of a Win32 button/checkbox HWND.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_checked_hwnd(hwnd: HWND) -> Result<i64, String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{BM_GETCHECK, IsWindow};
+    unsafe {
+        if IsWindow(hwnd) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        let state = SendMessageW(hwnd, BM_GETCHECK, 0, 0);
+        Ok(if state == 1 { 1 } else { 0 })
+    }
+}
+
+/// Read the 1-based selected index and item text of a ComboBox, ListBox, or Tab HWND.
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_choice_hwnd(hwnd: HWND) -> Result<(i64, String), String> {
+    use windows_sys::Win32::Foundation::{LPARAM, WPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CB_GETCURSEL, CB_GETLBTEXT, CB_GETLBTEXTLEN, IsWindow, LB_GETCURSEL,
+    };
+    const LB_GETTEXT: u32 = 0x0189;
+    const LB_GETTEXTLEN: u32 = 0x018A;
+    const TCM_GETCURSEL: u32 = 0x130B;
+    unsafe {
+        if IsWindow(hwnd) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        let cls = the_class_name_of(hwnd);
+        if cls.eq_ignore_ascii_case("SysTabControl32") {
+            let sel = SendMessageW(hwnd, TCM_GETCURSEL, 0, 0);
+            if sel < 0 {
+                return Ok((0, String::new()));
+            }
+            return Ok((sel as i64 + 1, String::new()));
+        }
+        let (get_sel, get_len, get_text) = if cls.eq_ignore_ascii_case("ListBox") {
+            (LB_GETCURSEL, LB_GETTEXTLEN, LB_GETTEXT)
+        } else {
+            (CB_GETCURSEL, CB_GETLBTEXTLEN, CB_GETLBTEXT)
+        };
+        let sel = SendMessageW(hwnd, get_sel, 0, 0);
+        if sel < 0 {
+            return Ok((0, String::new()));
+        }
+        let len = SendMessageW(hwnd, get_len, sel as WPARAM, 0);
+        if len <= 0 {
+            return Ok((sel as i64 + 1, String::new()));
+        }
+        let mut buf = vec![0u16; len as usize + 1];
+        let read = SendMessageW(hwnd, get_text, sel as WPARAM, buf.as_mut_ptr() as LPARAM);
+        let text = if read > 0 {
+            String::from_utf16_lossy(&buf[..read as usize])
+        } else {
+            String::new()
+        };
+        Ok((sel as i64 + 1, text))
+    }
+}
+
+/// Find an exact item string inside a ComboBox or ListBox HWND (1-based index or 0 if not found).
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+pub fn control_find_string_hwnd(hwnd: HWND, needle: &str) -> Result<i64, String> {
+    use windows_sys::Win32::Foundation::{LPARAM, WPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::IsWindow;
+    const CB_FINDSTRINGEXACT: u32 = 0x0158;
+    const LB_FINDSTRINGEXACT: u32 = 0x01A2;
+    unsafe {
+        if IsWindow(hwnd) == 0 {
+            return Err("target control does not exist.".to_string());
+        }
+        let msg = if the_class_name_of(hwnd).eq_ignore_ascii_case("ListBox") {
+            LB_FINDSTRINGEXACT
+        } else {
+            CB_FINDSTRINGEXACT
+        };
+        let wide = Wide::of(needle);
+        let res = SendMessageW(hwnd, msg, -1isize as WPARAM, wide.as_ptr() as LPARAM);
+        Ok(if res < 0 { 0 } else { res as i64 + 1 })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

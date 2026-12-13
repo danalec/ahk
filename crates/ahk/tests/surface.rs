@@ -295,11 +295,12 @@ fn the_kind_and_the_arity_of_a_name_are_the_ones_of_the_binary() {
 fn every_class_type_of_the_tree_is_a_class_of_v2() {
     let surface = surface_names();
     // The classes that the extraction of the surface table missed, measured on
-    // the binary of v2.0.19 and v2.0.33: `VarRef` and `ComObjArray` are
-    // built-in classes (`ComObjArray extends ComValue`, returned by COM
-    // `VT_ARRAY` members such as `Scripting.Dictionary`'s `Keys`/`Items`)
-    // that the table extraction did not list.
-    const THE_CLASSES_THE_EXTRACTION_MISSED: [&str; 2] = ["varref", "comobjarray"];
+    // the binary of v2.0.19 and v2.0.33: `VarRef`, `ComObjArray`, and
+    // `ComValueRef` are built-in classes (`ComObjArray extends ComValue`,
+    // `ComValueRef extends ComValue`, returned by COM `VT_ARRAY` and
+    // `VT_BYREF` members) that the table extraction did not list.
+    const THE_CLASSES_THE_EXTRACTION_MISSED: [&str; 3] =
+        ["varref", "comobjarray", "comvalueref"];
     let invented: Vec<String> = classes::the_class_types()
         .into_iter()
         .filter(|name| !surface.contains(name.as_str()))

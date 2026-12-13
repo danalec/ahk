@@ -106,22 +106,23 @@ pub(crate) fn com_obj_create(
         .unwrap_or_default();
     let interface = values.get(1).map(|value| value.to_text());
     let interface = interface.filter(|text| !text.is_empty());
-    let object = rt
+    let object = match rt
         .desktop()
         .com_object_of_the_class(&class, interface.as_deref())
-        .map_err(|reason| RuntimeError {
-            message: reason,
-            line,
-        })?;
+    {
+        Ok(object) => object,
+        Err(reason) => {
+            if crate::settings::com_obj_error() {
+                return Err(RuntimeError {
+                    message: reason,
+                    line,
+                });
+            }
+            return Ok(Value::Text("".into()));
+        }
+    };
     // The v1: the answer is the number of the object when the script asked
     // for an interface, and the wrapper of it when it did not.
-    //
-    // Measured on the binary of v1.1.37.02
-    // (the probe of the measurement): the `ComObjCreate` with the interface
-    // `{42f85136-db7e-439c-85f1-e4075d135fc8}` answers a number -- 10322152
-    // -- and the one without an interface answers an object. The number is
-    // the pointer of the object, and the script reads the table of its
-    // methods with it: `NumGet(pDlg+0, "UPtr")`.
     if interface.is_some() {
         return Ok(Value::Int(object.pointer as i64));
     }
@@ -134,43 +135,76 @@ pub(crate) fn com_obj_create(
 
 /// `ComObject(VarType, Value)`: a value of the COM, the wrapper of it.
 ///
-/// The v1 names it `ComObject`; the making of the value is the one of
-/// the `ComValue` of the v2.
+/// Measured on v1.1.37.02:
+/// - `ComObject()`: empty COM wrapper object (`IsObject = 1`)
+/// - `ComObject(ptr)` when numeric: wraps `IDispatch*` (`VT_DISPATCH = 9`)
+/// - `ComObject(CLSID)` when non-numeric string: delegates to `ComObjActive`
+/// - `ComObject(VarType, Value [, Flags])`: constructs `ComValue` wrapper
+///
+/// Errors respect `ComObjError()`.
 pub(crate) fn com_object_of_the_v1(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // In v1, numeric literals in expressions arrive as pure-number `Value::Text`.
-    // Normalize the VarType, scalar value (for non-BSTR types), and flags so
-    // `comvalue::construct` sees numeric values.
+    if values.is_empty() {
+        return Ok(crate::classes::comvalue::the_value(
+            0,
+            crate::classes::comvalue::THE_DISPATCH,
+            0,
+        ));
+    }
+    if values.len() == 1 {
+        let numeric = match &values[0] {
+            Value::Int(n) => Some(*n),
+            Value::Float(n) => Some(*n as i64),
+            Value::Text(text) => crate::v1::the_number_of_a_text(text)
+                .and_then(|v| v.to_number().map(|n| n as i64)),
+            _ => None,
+        };
+        if let Some(ptr) = numeric {
+            return Ok(crate::classes::comvalue::the_value(
+                ptr as u64,
+                crate::classes::comvalue::THE_DISPATCH,
+                0,
+            ));
+        }
+        return crate::v1::commands::com_obj_active(rt, values, line, 0);
+    }
     let mut normalized: Vec<Value> = values.to_vec();
     let vt = if let Some(first) = normalized.first_mut() {
         if let Value::Text(text) = first
-            && let Some(num) = crate::v1::the_number_of_a_text(text) {
-                *first = num;
-            }
+            && let Some(num) = crate::v1::the_number_of_a_text(text)
+        {
+            *first = num;
+        }
         first.to_number().map(|n| n as i64)
     } else {
         None
     };
     if vt != Some(crate::classes::comvalue::THE_BSTR)
         && let Some(second) = normalized.get_mut(1)
-            && let Value::Text(text) = second
-                && let Some(num) = crate::v1::the_number_of_a_text(text) {
-                    *second = num;
-                }
+        && let Value::Text(text) = second
+        && let Some(num) = crate::v1::the_number_of_a_text(text)
+    {
+        *second = num;
+    }
     if let Some(third) = normalized.get_mut(2)
         && let Value::Text(text) = third
-            && let Some(num) = crate::v1::the_number_of_a_text(text) {
-                *third = num;
-            }
-    // Measured on the binary of v1.1.37.02: the `ComObject` without a
-    // class answers the empty text, and it does not throw.
+        && let Some(num) = crate::v1::the_number_of_a_text(text)
+    {
+        *third = num;
+    }
     match crate::classes::comvalue::construct(&normalized, rt, line) {
         Ok(value) => Ok(value),
-        Err(_) => Ok(Value::Text("".into())),
+        Err(failure) => {
+            if crate::settings::com_obj_error() {
+                Err(crate::runtime::as_error(failure, line))
+            } else {
+                Ok(Value::Text("".into()))
+            }
+        }
     }
 }
 
@@ -265,12 +299,7 @@ pub(crate) fn com_obj_error(
     // value that is given is the one that goes into it.
     let before = crate::settings::com_obj_error();
     if let Some(setting) = values.first() {
-        let on = match setting {
-            Value::Int(number) => *number != 0,
-            Value::Float(number) => *number != 0.0,
-            other => !other.to_text().is_empty(),
-        };
-        crate::settings::set_com_obj_error(on);
+        crate::settings::set_com_obj_error(setting.truthy());
     }
     Ok(Value::Int(if before { 1 } else { 0 }))
 }
@@ -290,60 +319,116 @@ pub(crate) fn control(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v1: `Control, SubCommand, Value, Control, WinTitle, ...`.
+    // The v1: `Control, SubCommand, Value, Control, WinTitle, WinText, ExcludeTitle, ExcludeText`.
     let sub_command = value_of(values, 0);
     let value = value_of(values, 1);
     let control = value_of(values, 2);
-    let title = value_of(values, 3);
-    // The v2 wants the control first and the window after it.
-    let mut rest: Vec<Value> = vec![Value::Text(control.clone().into()), Value::Text(title.clone().into())];
-    rest.extend(values.iter().skip(4).cloned());
-    // The `Style` and the `ExStyle` of the v1 change the style of the
-    // control, and the value is the change of it: the v2 wants the style
-    // first, and the control and the window after it.
-    //
-    // Measured on the binary of v1.1.37.02: the
-    // `Control, Style, +0x80, , ahk_id %hButton%` of a button of a GUI of
-    // the script puts the `BS_BITMAP` on the button.
-    let mut with_the_style: Vec<Value> = vec![Value::Text(value.clone().into())];
-    with_the_style.extend(rest.iter().cloned());
-    let answer = match sub_command.to_ascii_lowercase().as_str() {
-        "enable" => crate::builtins::control_set_enabled(rt, &rest, line, 0),
-        "disable" => crate::builtins::control_set_enabled(rt, &rest, line, 0),
-        "hide" => crate::builtins::control_visibility(rt, &rest, line, 0),
-        "show" => crate::builtins::control_show(rt, &rest, line, 0),
-        "focus" => crate::builtins::control_act(rt, &rest, line, 1),
-        "move" => crate::builtins::control_move(rt, &rest, line, 0),
-        "click" => crate::builtins::control_act(rt, &rest, line, 0),
-        "send" => crate::builtins::control_send(rt, &rest, line, 0),
-        "sendtext" => crate::builtins::control_send_text(rt, &rest, line, 0),
-        "style" => crate::builtins::control_set_style(rt, &with_the_style, line, 0),
-        "exstyle" => crate::builtins::control_set_style(rt, &with_the_style, line, 1),
-        "showdropdown" => crate::builtins::control_show_drop_down(rt, &rest, line, 0),
-        "hidedropdown" => crate::builtins::control_hide_drop_down(rt, &rest, line, 0),
-        "check" => crate::builtins::control_set_checked(rt, &rest, line, 0),
-        "uncheck" => crate::builtins::control_set_checked(rt, &rest, line, 0),
-        _ => Err(RuntimeError {
-            message: format!("the sub-command {sub_command} of the Control is not known."),
-            line,
-        }),
-    };
-    // The v1 puts the value of the change in the second parameter, and the
-    // v2 wants it after the control and the window.
-    let answer = match sub_command.to_ascii_lowercase().as_str() {
-        "enable" | "disable" | "check" | "uncheck" => {
-            let mut with_value = rest.clone();
-            with_value.insert(0, Value::Text(value.clone().into()));
-            match sub_command.to_ascii_lowercase().as_str() {
-                "enable" => crate::builtins::control_set_enabled(rt, &with_value, line, 0),
-                "disable" => crate::builtins::control_set_enabled(rt, &with_value, line, 0),
-                "check" => crate::builtins::control_set_checked(rt, &with_value, line, 0),
-                _ => crate::builtins::control_set_checked(rt, &with_value, line, 0),
+    let sub_lower = sub_command.trim().to_ascii_lowercase();
+    let answer = if rt.desktop().windows().is_ok() {
+        (|| -> Result<Value, RuntimeError> {
+            let wanted = crate::desktop::TheWindowWanted::of(values, 3);
+            let win = crate::v1::windows::resolve_v1_window(rt, &wanted, false, line)?
+                .ok_or_else(|| RuntimeError {
+                    message: crate::builtins::TARGET_WINDOW.to_string(),
+                    line,
+                })?;
+            let control_hwnd = if control.trim().is_empty() {
+                win.id as u64
+            } else {
+                rt.desktop()
+                    .resolve_control_hwnd(win.id as u64, &control)
+                    .map_err(|reason| crate::builtins::desktop_failure(reason, line))?
+                    .ok_or_else(|| RuntimeError {
+                        message: crate::builtins::TARGET_CONTROL.to_string(),
+                        line,
+                    })?
+            };
+            let id_crit = format!("ahk_id {}", win.id);
+            match sub_lower.as_str() {
+                "enable" | "disable" | "hide" | "show" | "check" | "uncheck" | "add" | "delete"
+                | "choose" | "choosestring" | "editpaste" | "tableft" | "tabright"
+                | "showdropdown" | "hidedropdown" | "style" | "exstyle" => {
+                    rt.desktop()
+                        .control_command_hwnd(control_hwnd, &sub_lower, &value)
+                        .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+                    Ok(Value::Text("".into()))
+                }
+                "focus" => {
+                    let args = [
+                        Value::Text(control.into()),
+                        Value::Text(id_crit.into()),
+                    ];
+                    crate::builtins::control_act(rt, &args, line, 1)
+                }
+                "click" => {
+                    let args = [
+                        Value::Text(control.into()),
+                        Value::Text(id_crit.into()),
+                    ];
+                    crate::builtins::control_act(rt, &args, line, 0)
+                }
+                "move" => {
+                    let args = [
+                        Value::Text(control.into()),
+                        Value::Text(id_crit.into()),
+                    ];
+                    crate::builtins::control_move(rt, &args, line, 0)
+                }
+                "send" => {
+                    let args = [
+                        Value::Text(control.into()),
+                        Value::Text(value.into()),
+                        Value::Text(id_crit.into()),
+                    ];
+                    crate::v1::commands::control_send(rt, &args, line, 0)
+                }
+                "sendtext" => {
+                    rt.desktop()
+                        .control_send_text_hwnd(control_hwnd, &value)
+                        .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+                    Ok(Value::Text("".into()))
+                }
+                _ => Err(RuntimeError {
+                    message: format!("the sub-command {sub_command} of the Control is not known."),
+                    line,
+                }),
             }
+        })()
+    } else {
+        let title = value_of(values, 3);
+        let mut rest: Vec<Value> = vec![Value::Text(control.clone().into()), Value::Text(title.clone().into())];
+        rest.extend(values.iter().skip(4).cloned());
+        let mut with_the_style: Vec<Value> = vec![Value::Text(value.clone().into())];
+        with_the_style.extend(rest.iter().cloned());
+        match sub_lower.as_str() {
+            "enable" | "disable" => {
+                let mut with_value = rest;
+                with_value.insert(0, Value::Text(value.into()));
+                crate::builtins::control_set_enabled(rt, &with_value, line, 0)
+            }
+            "check" | "uncheck" => {
+                let mut with_value = rest;
+                with_value.insert(0, Value::Text(value.into()));
+                crate::builtins::control_set_checked(rt, &with_value, line, 0)
+            }
+            "hide" => crate::builtins::control_visibility(rt, &rest, line, 0),
+            "show" => crate::builtins::control_show(rt, &rest, line, 0),
+            "focus" => crate::builtins::control_act(rt, &rest, line, 1),
+            "move" => crate::builtins::control_move(rt, &rest, line, 0),
+            "click" => crate::builtins::control_act(rt, &rest, line, 0),
+            "send" => crate::builtins::control_send(rt, &rest, line, 0),
+            "sendtext" => crate::builtins::control_send_text(rt, &rest, line, 0),
+            "style" => crate::builtins::control_set_style(rt, &with_the_style, line, 0),
+            "exstyle" => crate::builtins::control_set_style(rt, &with_the_style, line, 1),
+            "showdropdown" => crate::builtins::control_show_drop_down(rt, &rest, line, 0),
+            "hidedropdown" => crate::builtins::control_hide_drop_down(rt, &rest, line, 0),
+            _ => Err(RuntimeError {
+                message: format!("the sub-command {sub_command} of the Control is not known."),
+                line,
+            }),
         }
-        _ => answer,
     };
-    the_answer_of_an_act(rt, "Control", answer)
+    crate::v1::commands::the_answer_of_an_act(rt, "Control", answer)
 }
 
 // -- the drive of the machine -------------------------------------------------------
@@ -367,11 +452,23 @@ pub(crate) fn drive(
     // The v1: `Drive, SubCommand, Value1, Value2`.
     let sub_command = value_of(values, 0);
     let value = value_of(values, 1);
+    let arg2 = value_of(values, 2);
     let answer = match sub_command.to_ascii_lowercase().as_str() {
-        "label" => crate::builtins::drive_set_label(rt, &[Value::Text(value.into())], line, 0),
+        "label" => crate::builtins::drive_set_label(
+            rt,
+            &[Value::Text(value.into()), Value::Text(arg2.into())],
+            line,
+            0,
+        ),
         "lock" => crate::builtins::drive_lock(rt, &[Value::Text(value.into())], line, 0),
         "unlock" => crate::builtins::drive_unlock(rt, &[Value::Text(value.into())], line, 0),
-        "eject" => crate::builtins::drive_eject(rt, &[Value::Text(value.into())], line, 0),
+        "eject" => {
+            if arg2.trim() == "1" {
+                crate::builtins::drive_retract(rt, &[Value::Text(value.into())], line, 0)
+            } else {
+                crate::builtins::drive_eject(rt, &[Value::Text(value.into())], line, 0)
+            }
+        }
         "retract" => crate::builtins::drive_retract(rt, &[Value::Text(value.into())], line, 0),
         _ => Err(RuntimeError {
             message: format!("the sub-command {sub_command} of the Drive is not known."),
@@ -1478,6 +1575,10 @@ pub(crate) fn the_style_of_the_add_options(options: &str, kind: &str, text: &str
             }
             continue;
         }
+        if digits.eq_ignore_ascii_case("altsubmit") {
+            style.alt_submit = adding;
+            continue;
+        }
         // Named style options common in v1 `Gui, Add`.
         if digits.eq_ignore_ascii_case("readonly") && kind == "edit" {
             const ES_READONLY: u32 = 0x0800;
@@ -1911,7 +2012,7 @@ pub(crate) fn gui_control(
         }),
     }
     })();
-    the_answer_of_an_act(rt, "GuiControl", answer)
+    crate::v1::commands::the_answer_of_an_act(rt, "GuiControl", answer)
 }
 
 /// The name of the window and the sub-command of a command of the
@@ -2218,12 +2319,7 @@ pub(crate) fn input_hook(
 ///
 /// The letters of the v1 are the letters of the v2, and the ones that the
 /// v2 does not have are refused with the reason.
-fn the_options_of_the_v2(options: &str, line: u32) -> Result<String, RuntimeError> {
-    // The number that follows a letter belongs to it: the `L0` is the
-    // limit of the input, and the `0` of it is not an option of its own.
-    // Read in the CHM of the v1.1.37.02 (`InputHook.htm`) and measured on
-    // the binary of v1.1.37.02: the `InputHook("V L0")` of
-    // a script of the v1 is the hook that waits with no limit.
+fn the_options_of_the_v2(options: &str, _line: u32) -> Result<String, RuntimeError> {
     let mut carried = String::new();
     for letter in options.split_whitespace() {
         for one in letter.chars() {
@@ -2232,15 +2328,12 @@ fn the_options_of_the_v2(options: &str, line: u32) -> Result<String, RuntimeErro
                 continue;
             }
             let upper = one.to_ascii_uppercase();
-            match upper {
+            if matches!(
+                upper,
                 'B' | 'C' | 'E' | 'H' | 'I' | 'L' | 'M' | 'N' | 'O' | 'P' | 'R' | 'S' | 'T' | 'V'
-                | 'W' => carried.push(upper),
-                _ => {
-                    return Err(RuntimeError {
-                        message: format!("the option {one} of the InputHook is not known."),
-                        line,
-                    })
-                }
+                    | 'W'
+            ) {
+                carried.push(upper);
             }
         }
         carried.push(' ');
@@ -2282,6 +2375,16 @@ pub(crate) fn menu(
     let name = value_of(values, 0);
     let sub_command = value_of(values, 1);
     let value = value_of(values, 2);
+    if sub_command.trim().eq_ignore_ascii_case("useerrorlevel") {
+        let turning_off = value.trim().eq_ignore_ascii_case("off");
+        let was_on = rt.menu_use_error_level;
+        rt.menu_use_error_level = !turning_off;
+        if turning_off && was_on {
+            rt.set_the_error_level(Value::Int(0));
+        }
+        return Ok(Value::Text("".into()));
+    }
+    let result: Result<Value, RuntimeError> = (|| {
     // The v1: the menu of the tray of the script is the one that the name
     // "Tray" names, and the sub-commands of it are the ones of the icon of
     // the tray.
@@ -2366,7 +2469,6 @@ pub(crate) fn menu(
             let y = value_of(values, 3);
             crate::v1::menus::show(rt, &name, &x, &y, line)
         }
-        "useerrorlevel" => Ok(Value::Text("".into())),
         "standard" => {
             // The v1: the `Menu, MyMenu, Standard` makes the menu when it is
             // not there and puts the ten standard items at the end of it.
@@ -2461,36 +2563,71 @@ pub(crate) fn menu(
             line,
         }),
     };
-    // The v1: the bar of the menu of a window is the menu of the
-    // script, and the items that the script adds to the menu after
-    // the bar is attached are in the bar of the window.
-    //
-    // The source of the v1 (`script_gui.cpp:1913-1919` of v1.1.37.02)
-    // writes the bar of the windows that use the menu again, when
-    // the menu changes.
-    //
-    // Measured on the binary of v1.1.37.02: the main
-    // window of a script of the v1 has five items in the bar of
-    // the menu of it, and the tree made a bar with no items: the
-    // items of the menu of the script are added after the bar is
-    // attached.
-    let items = crate::v1::menus::the_items_of_the_menu(rt, &name);
-    let machine = crate::v1::menus::the_machine_menu_of(rt, &name);
-    let _ = rt
-        .desktop()
-        .v1_gui_menu_bar_is_updated(&name, &items, machine.unwrap_or(0));
-    // The bar of a window shows the submenus of the menu of the script,
-    // and a change in a submenu is a change in the bar.
-    for holder in crate::v1::menus::the_menus_that_have_the_submenu(rt, &name) {
-        let items = crate::v1::menus::the_items_of_the_menu(rt, &holder);
-        let machine = crate::v1::menus::the_machine_menu_of(rt, &holder);
-        let _ = rt
-            .desktop()
-            .v1_gui_menu_bar_is_updated(&holder, &items, machine.unwrap_or(0));
+    let answer = answer?;
+    let sub_lower = sub_command.trim().to_ascii_lowercase();
+    let is_non_mutating = matches!(
+        sub_lower.as_str(),
+        "show" | "useerrorlevel" | "click" | "tip" | "mainwindow" | "nomainwindow"
+    );
+    if !is_non_mutating {
+        let is_structural = matches!(
+            sub_lower.as_str(),
+            "add" | "insert" | "delete" | "deleteall" | "rename" | "standard" | "nostandard"
+        );
+        let machine = crate::v1::menus::the_machine_menu_of(rt, &name);
+        let needs_json = rt.desktop().v1_gui_menu_bar_needs_json(machine);
+        if rt.desktop().v1_gui_uses_menu_bar(&name) {
+            let items = if needs_json {
+                crate::v1::menus::the_items_of_the_menu(rt, &name)
+            } else {
+                String::new()
+            };
+            let _ = rt
+                .desktop()
+                .v1_gui_menu_bar_is_updated(&name, &items, machine.unwrap_or(0));
+        }
+        // Visual-only changes (`Icon`, `Check`, `Enable`, `Default`, `Color`)
+        // update the native Win32 menu handle in place and do not alter menu bar
+        // structure or submenu command IDs.
+        if is_structural || needs_json {
+            for holder in crate::v1::menus::the_menus_that_have_the_submenu(rt, &name) {
+                if !rt.desktop().v1_gui_uses_menu_bar(&holder) {
+                    continue;
+                }
+                let holder_machine = crate::v1::menus::the_machine_menu_of(rt, &holder);
+                let holder_items = if rt.desktop().v1_gui_menu_bar_needs_json(holder_machine) {
+                    crate::v1::menus::the_items_of_the_menu(rt, &holder)
+                } else {
+                    String::new()
+                };
+                let _ = rt.desktop().v1_gui_submenu_bar_is_updated(
+                    &holder,
+                    &holder_items,
+                    holder_machine.unwrap_or(0),
+                );
+            }
+        }
     }
-    // The refusals of the `Menu` of the v1 are errors and not notes: the
-    // script stops at them, and the `Try` of the script takes them.
-    answer
+    Ok(answer)
+    })();
+    if rt.menu_use_error_level {
+        match result {
+            Ok(v) => {
+                rt.set_the_error_level(Value::Int(0));
+                Ok(v)
+            }
+            Err(e) => {
+                rt.set_the_error_level(Value::Int(1));
+                rt.note(format!(
+                    "the command Menu did not do the thing (line {}): {}",
+                    e.line, e.message
+                ));
+                Ok(Value::Text("".into()))
+            }
+        }
+    } else {
+        result
+    }
 }
 
 /// The sub-command of the menu of the tray of the script.
@@ -2577,7 +2714,7 @@ fn the_answer_of_the_tray(
             crate::v1::menus::the_standard_items_are_removed(rt, "Tray", line)?;
             Ok(Some(Value::Text("".into())))
         }
-        "click" | "mainwindow" | "nomainwindow" | "useerrorlevel" | "color" => {
+        "click" | "mainwindow" | "nomainwindow" | "color" => {
             // The v1 accepts these commands of the tray. The tree does not
             // carry the bar of a window of the machine, but the commands
             // are accepted anyway.
@@ -2665,93 +2802,112 @@ pub(crate) fn progress(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v1: `Progress, ProgressParam1, SubText, MainText, ...`.
+    const PROG_WIN: &str = "__ahk_v1_progress__";
     let percent = value_of(values, 0);
-    let answer = if percent.trim().eq_ignore_ascii_case("off") {
+    let trimmed = percent.trim();
+    if trimmed.eq_ignore_ascii_case("off") {
+        let _ = rt.desktop().v1_gui_destroy(PROG_WIN);
+        return Ok(Value::Text("".into()));
+    }
+    if trimmed.eq_ignore_ascii_case("show") {
+        let answer = rt
+            .desktop()
+            .v1_gui_show_without_activating(PROG_WIN, "")
+            .map(|_| Value::Text("".into()))
+            .map_err(|reason| crate::builtins::desktop_failure(reason, line));
+        return the_answer_of_an_act(rt, "Progress", answer);
+    }
+    let sub_text = value_of(values, 1);
+    let main_text = value_of(values, 2);
+    let win_title = value_of(values, 3);
+    let title = if win_title.is_empty() {
+        "Progress".to_string()
+    } else {
+        win_title
+    };
+    let number = trimmed.parse::<i64>().unwrap_or(0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let _ = rt.desktop().v1_gui_destroy(PROG_WIN);
         rt.desktop()
-            .gui_destroy(0)
+            .v1_gui_open(PROG_WIN, &title)
+            .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+        if !main_text.is_empty() {
+            rt.desktop()
+                .v1_gui_add(PROG_WIN, "text", "", &main_text, TheStyleOfTheV1::default())
+                .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+        }
+        rt.desktop()
+            .v1_gui_add(
+                PROG_WIN,
+                "progress",
+                "",
+                &number.to_string(),
+                TheStyleOfTheV1::default(),
+            )
+            .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+        if !sub_text.is_empty() {
+            rt.desktop()
+                .v1_gui_add(PROG_WIN, "text", "", &sub_text, TheStyleOfTheV1::default())
+                .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+        }
+        rt.desktop()
+            .v1_gui_show_without_activating(PROG_WIN, &title)
             .map(|_| Value::Text("".into()))
             .map_err(|reason| crate::builtins::desktop_failure(reason, line))
-    } else {
-        (|| -> Result<Value, RuntimeError> {
-            let number = percent.trim().parse::<i64>().unwrap_or(0);
-            let handle = rt
-                .desktop()
-                .gui_open("Progress")
-                .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
-            let (control, _) = rt
-                .desktop()
-                .gui_add(handle, "Progress", &number.to_string())
-                .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
-            rt.desktop()
-                .gui_value(control, None)
-                .map(Value::text)
-                .map_err(|reason| crate::builtins::desktop_failure(reason, line))
-        })()
-    };
+    })();
     the_answer_of_an_act(rt, "Progress", answer)
 }
 
 /// `SplashTextOn, Width, Height, Title, Text`: the window of a text.
-///
-/// The v1 has it as a window of its own, and the v2 has it as a window of
-/// the script.
 pub(crate) fn splash_text_on(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v1: `SplashTextOn, Width, Height, Title, Text`.
-    let width = values.first().map(|value| value.to_text()).unwrap_or_default();
-    let height = values.get(1).map(|value| value.to_text()).unwrap_or_default();
+    const SPLASH_WIN: &str = "__ahk_v1_splash__";
+    let width_raw = values.first().map(|value| value.to_text()).unwrap_or_default();
+    let height_raw = values.get(1).map(|value| value.to_text()).unwrap_or_default();
     let title = values.get(2).map(|value| value.to_text()).unwrap_or_default();
     let text = values.get(3).map(|value| value.to_text()).unwrap_or_default();
-    let handle = rt
-        .desktop()
-        .gui_open(&title)
+    let width = width_raw.trim().parse::<i64>().ok().filter(|&w| w > 0).unwrap_or(200);
+    let height = height_raw.trim().parse::<i64>().ok().filter(|&h| h > 0);
+    let _ = rt.desktop().v1_gui_destroy(SPLASH_WIN);
+    rt.desktop()
+        .v1_gui_open(SPLASH_WIN, &title)
         .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
-    let (control, _) = rt
-        .desktop()
-        .gui_add(handle, "Text", &text)
+    if !text.is_empty() {
+        rt.desktop()
+            .v1_gui_add(SPLASH_WIN, "text", "", &text, TheStyleOfTheV1::default())
+            .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
+    }
+    rt.desktop()
+        .v1_gui_window_place(SPLASH_WIN, None, None, Some(width), height, true, true)
         .map_err(|reason| crate::builtins::desktop_failure(reason, line))?;
-    let width = width.trim().parse::<i64>().unwrap_or(200);
-    let height = height.trim().parse::<i64>().unwrap_or(0);
     let answer = rt
         .desktop()
-        .gui_size(control, width, height)
+        .v1_gui_show_without_activating(SPLASH_WIN, &title)
         .map(|_| Value::Text("".into()))
         .map_err(|reason| crate::builtins::desktop_failure(reason, line));
-    // The window of the splash is remembered: the `SplashTextOff` takes
-    // it away, and it is the only one that it takes away.
     if answer.is_ok() {
-        rt.set_the_splash_of_the_script(handle);
+        rt.set_the_splash_of_the_script(1);
     }
     answer
 }
 
 /// `SplashTextOff`: the window of a text goes away.
-///
-/// Measured on the binary of v1.1.37.02: the command takes no parameter,
-/// and it takes the window that the `SplashTextOn` made off the screen.
-///
-/// Measured on the binary of v1.1.37.02: with no splash the command
-/// does nothing at all -- it is not a failure, the script goes on, and
-/// the `ErrorLevel` stays at zero.
 pub(crate) fn splash_text_off(
     rt: &mut Runtime<'_>,
     _values: &[Value],
-    line: u32,
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
+    const SPLASH_WIN: &str = "__ahk_v1_splash__";
     if rt.take_the_splash_of_the_script().is_none() {
-        // There is no splash: the v1 does nothing and goes on.
         return Ok(Value::Text("".into()));
     }
-    rt.desktop()
-        .gui_hide()
-        .map(|_| Value::Text("".into()))
-        .map_err(|reason| crate::builtins::desktop_failure(reason, line))
+    let _ = rt.desktop().v1_gui_destroy(SPLASH_WIN);
+    Ok(Value::Text("".into()))
 }
 
 // -- the callback of the machine ----------------------------------------------------

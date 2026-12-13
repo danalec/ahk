@@ -230,3 +230,21 @@ fn the_plain_dialects_do_not_answer_the_names() {
         }
     }
 }
+
+#[test]
+fn h2_metadata_and_json_class_spelling() {
+    let source = concat!(
+        "jc := JSON.Prototype.__Class\n",
+        "uv := UObject.IsVariadic\n",
+        "ffm := FindFunc.MaxParams\n",
+        "flm := FindLabel.MaxParams\n",
+        "tcm := ToChar.MaxParams\n",
+    );
+    let report = run(source, ahk::dialect::h2()).expect("h2 metadata loads");
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.variables.get("jc"), Some(&ahk::runtime::Value::Text("JSON".into())));
+    assert_eq!(report.variables.get("uv"), Some(&ahk::runtime::Value::Int(1)));
+    assert_eq!(report.variables.get("ffm"), Some(&ahk::runtime::Value::Int(2)));
+    assert_eq!(report.variables.get("flm"), Some(&ahk::runtime::Value::Int(2)));
+    assert_eq!(report.variables.get("tcm"), Some(&ahk::runtime::Value::Int(2)));
+}

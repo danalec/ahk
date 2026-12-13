@@ -663,8 +663,13 @@ fn read_line(this: &Value, rt: &mut Runtime, line: u32) -> Result<Value, Runtime
         raw.extend_from_slice(&bytes);
         match line_of(&raw, file.encoding) {
             Some((end, after)) => {
+                let slice = if rt.dialect().is_the_v1() {
+                    &raw[..after]
+                } else {
+                    &raw[..end]
+                };
                 let (text, _) =
-                    decode(&raw[..end], file.encoding).map_err(|reason| fail(reason, line))?;
+                    decode(slice, file.encoding).map_err(|reason| fail(reason, line))?;
                 file.pos += after as i64;
                 break text;
             }

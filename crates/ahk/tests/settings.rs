@@ -212,3 +212,38 @@ fn a_level_of_the_send_that_is_not_a_number_is_refused() {
         vec!["Expected a Number but got a String. | TypeError"]
     );
 }
+
+#[test]
+fn set_key_delay_matches_v2_return_duration_and_errors() {
+    let report = run(
+        r#"
+r0 := Type(SetKeyDelay()) ":" SetKeyDelay()
+r1 := SetKeyDelay(12)
+a1 := A_KeyDelay ":" A_KeyDuration
+SetKeyDelay(15, 4)
+a2 := A_KeyDelay ":" A_KeyDuration
+SetKeyDelay(20, 5, "Play")
+a3 := A_KeyDelayPlay ":" A_KeyDurationPlay
+SetKeyDelay(, 7)
+a4 := A_KeyDelay ":" A_KeyDuration
+SetKeyDelay(10, -1)
+SetKeyDelay(-1, -1, "Play")
+try {
+    SetKeyDelay(10, "")
+} catch Any as e {
+    err2 := e.__Class
+}
+try {
+    SetKeyDelay(10, 5, "bad")
+} catch Any as e {
+    err3 := e.__Class
+}
+MsgBox r0 "|" Type(r1) ":" r1 "|" a1 "|" a2 "|" a3 "|" a4 "|" err2 "|" err3
+"#,
+    );
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec!["String:|String:|12:-1|15:4|20:5|15:7|TypeError|ValueError"]
+    );
+}

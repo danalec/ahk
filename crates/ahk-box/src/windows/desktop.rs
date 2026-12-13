@@ -1298,7 +1298,7 @@ impl WindowsRead for WindowsDesktop {
             if control.name.is_empty() {
                 continue;
             }
-            answer.push((control.name.clone(), super::gui::the_text_of_the_v1(control)));
+            answer.push((control.name.clone(), super::gui::the_contents_of_the_v1(control)));
         }
         Ok(answer)
     }
@@ -1365,6 +1365,42 @@ impl WindowsRead for WindowsDesktop {
             return Err("there is no window of the script".to_string());
         };
         super::gui::the_status_bar_text(window)
+    }
+    fn window_status_bar_text(&mut self, window_hwnd: u64, part: i64) -> Result<String, String> {
+        if let Some(window) = self
+            .state
+            .guis
+            .values()
+            .find(|w| w.handle as u64 == window_hwnd)
+        {
+            return super::gui::the_status_bar_text_part(window, part);
+        }
+        Err("the target window has no accessible status bar.".to_string())
+    }
+    fn resolve_control_hwnd(
+        &mut self,
+        window_hwnd: u64,
+        control: &str,
+    ) -> Result<Option<u64>, String> {
+        Ok(super::controls::resolve_control_hwnd(
+            window_hwnd as windows_sys::Win32::Foundation::HWND,
+            control,
+        ))
+    }
+    fn window_control_pos(
+        &mut self,
+        window_hwnd: u64,
+        control_hwnd: u64,
+    ) -> Result<(i64, i64, i64, i64), String> {
+        super::controls::window_control_pos(
+            window_hwnd as windows_sys::Win32::Foundation::HWND,
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+        )
+    }
+    fn window_focused_control(&mut self, window_hwnd: u64) -> Result<Option<String>, String> {
+        super::controls::window_focused_control(
+            window_hwnd as windows_sys::Win32::Foundation::HWND,
+        )
     }
     fn menu_handle(&mut self, menu: u64) -> Result<i64, String> {
         let Some(m) = self.state.menus.get((menu.max(1) - 1) as usize) else {
@@ -1593,6 +1629,36 @@ impl WindowsRead for WindowsDesktop {
             return Ok(ControlFlag::NoSuchWindow);
         };
         Ok(super::controls::control_enabled(window, control))
+    }
+    fn control_get_choice(&mut self, control: &str, title: &str) -> Result<Option<String>, String> {
+        let Some(window) = self.the_window_of(control, title)? else {
+            return Ok(None);
+        };
+        let Some(ctrl) = super::controls::the_control_of(window, control) else {
+            return Ok(None);
+        };
+        let (_, text) = super::controls::control_choice_hwnd(ctrl)?;
+        Ok(Some(text))
+    }
+    fn control_checked_hwnd(&mut self, control_hwnd: u64) -> Result<i64, String> {
+        super::controls::control_checked_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+        )
+    }
+    fn control_choice_hwnd(&mut self, control_hwnd: u64) -> Result<(i64, String), String> {
+        super::controls::control_choice_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+        )
+    }
+    fn control_find_string_hwnd(
+        &mut self,
+        control_hwnd: u64,
+        needle: &str,
+    ) -> Result<i64, String> {
+        super::controls::control_find_string_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+            needle,
+        )
     }
 }
 impl WindowsChange for WindowsDesktop {
@@ -2309,7 +2375,7 @@ impl WindowsChange for WindowsDesktop {
                 if let Some(on) = setting {
                     super::gui::the_visibility_is_changed(control, on);
                 }
-                Ok(super::gui::the_control_is_visible(control) as i64)
+                Ok(super::gui::the_control_is_visible_on_screen(control) as i64)
             }
             other => Err(format!("the tree does not carry the {other} of a control.")),
         }
@@ -2520,28 +2586,24 @@ impl WindowsChange for WindowsDesktop {
         json: &str,
         menu: u64,
     ) -> Result<(), String> {
-        // The v1: the bar of the menu of a window is the menu of the
-        // script, and the items that the script adds to the menu after
-        // the bar is attached are in the bar of the window.
-        //
-        // The source of the v1 (`script_gui.cpp:1913-1919` of
-        // v1.1.37.02) writes the bar of the windows that use the menu
-        // again, when the menu changes.
-        let names: Vec<String> = self
-            .state
+        self.update_v1_gui_menu_bar_with_redraw(name, json, menu, true)
+    }
+    fn v1_gui_uses_menu_bar(&self, name: &str) -> bool {
+        self.state
             .guis
-            .iter()
-            .filter(|(_, window)| window.menu_name.eq_ignore_ascii_case(name))
-            .map(|(name, _)| name.clone())
-            .collect();
-        for window in names {
-            let bar = self.the_menu_bar_is_made(json, menu)?;
-            let Some(window) = self.state.guis.get_mut(&window) else {
-                continue;
-            };
-            super::gui::the_menu_bar_is_written(window, name, json, bar)?;
-        }
-        Ok(())
+            .values()
+            .any(|window| window.menu_name.eq_ignore_ascii_case(name))
+    }
+    fn v1_gui_menu_bar_needs_json(&self, machine: Option<u64>) -> bool {
+        machine.is_none()
+    }
+    fn v1_gui_submenu_bar_is_updated(
+        &mut self,
+        name: &str,
+        json: &str,
+        menu: u64,
+    ) -> Result<(), String> {
+        self.update_v1_gui_menu_bar_with_redraw(name, json, menu, false)
     }
     fn v1_lv_add(&mut self, number: u64, options: &str, cells: &[String]) -> Result<i64, String> {
         let control = self.the_v1_control(number)?;
@@ -2717,11 +2779,13 @@ impl WindowsChange for WindowsDesktop {
         let Some(m) = self.state.menus.get_mut((menu.max(1) - 1) as usize) else {
             return Err(format!("there is no menu with the number {menu}"));
         };
-        let free = m.delete_all()?;
+        let (free, had_submenu) = m.delete_all()?;
         self.state.the_menu_items_are_free(free);
         // The menus that the items opened are dead: the machine takes
-        // them away with the items. They are made again.
-        self.the_dead_menus_are_made_again();
+        // them away with the items. They are made again only if any existed.
+        if had_submenu {
+            self.the_dead_menus_are_made_again();
+        }
         Ok(())
     }
     fn menu_insert(
@@ -2785,11 +2849,13 @@ impl WindowsChange for WindowsDesktop {
         let Some(m) = self.state.menus.get_mut((menu.max(1) - 1) as usize) else {
             return Err(format!("there is no menu with the number {menu}"));
         };
-        let free = m.delete(name)?;
+        let (free, had_submenu) = m.delete(name)?;
         self.state.the_menu_items_are_free(free);
         // The menu that the item opened is dead: the machine takes it
-        // away with the item. It is made again.
-        self.the_dead_menus_are_made_again();
+        // away with the item. It is made again only if one was attached.
+        if had_submenu {
+            self.the_dead_menus_are_made_again();
+        }
         Ok(())
     }
     fn menu_delete_the_menu(&mut self, menu: u64) -> Result<(), String> {
@@ -3099,6 +3165,12 @@ impl WindowsChange for WindowsDesktop {
         super::toplevel::the_state_of_the_window_is_set(window.id, state)?;
         Ok(true)
     }
+    fn minimize_all_windows(&mut self, undo: bool) -> Result<(), String> {
+        super::toplevel::the_windows_are_all_minimized(undo)
+    }
+    fn window_menu_select(&mut self, window_hwnd: u64, items: &[String]) -> Result<(), String> {
+        super::toplevel::the_menu_item_is_selected(window_hwnd, items)
+    }
     fn gui_visibility(&mut self, classnn: &str, on: bool) -> Result<(), String> {
         let number = self.gui_number_named(classnn)?;
         let Some(window) = self.the_v2_window() else {
@@ -3146,6 +3218,72 @@ impl WindowsChange for WindowsDesktop {
         };
         Ok(super::controls::control_send_text(window, control, text))
     }
+    fn control_command_hwnd(
+        &mut self,
+        control_hwnd: u64,
+        sub_command: &str,
+        value: &str,
+    ) -> Result<(), String> {
+        super::controls::control_command_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+            sub_command,
+            value,
+        )
+    }
+    fn control_move_hwnd(
+        &mut self,
+        window_hwnd: u64,
+        control_hwnd: u64,
+        x: Option<i64>,
+        y: Option<i64>,
+        w: Option<i64>,
+        h: Option<i64>,
+    ) -> Result<(), String> {
+        super::controls::control_move_hwnd(
+            window_hwnd as windows_sys::Win32::Foundation::HWND,
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+            x,
+            y,
+            w,
+            h,
+        )
+    }
+    fn control_click_pos(
+        &mut self,
+        window_hwnd: u64,
+        x: i64,
+        y: i64,
+        button: &str,
+        count: u32,
+    ) -> Result<(), String> {
+        super::controls::control_click_pos(
+            window_hwnd as windows_sys::Win32::Foundation::HWND,
+            x,
+            y,
+            button,
+            count,
+        )
+    }
+    fn control_send_text_hwnd(&mut self, control_hwnd: u64, text: &str) -> Result<(), String> {
+        super::controls::control_send_text_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+            text,
+        )
+    }
+    fn control_post_key_hwnd(
+        &mut self,
+        control_hwnd: u64,
+        vk: u16,
+        down: bool,
+        up: bool,
+    ) -> Result<(), String> {
+        super::controls::control_post_key_hwnd(
+            control_hwnd as windows_sys::Win32::Foundation::HWND,
+            vk,
+            down,
+            up,
+        )
+    }
 }
 
 /// The files of the machine.
@@ -3188,6 +3326,33 @@ impl Hotkeys for WindowsDesktop {
     fn register_hotkey(&mut self, name: &str) -> Result<String, String> {
         self.the_thread_of_the_hotkeys_starts()?;
         super::hotkeys::register(&self.state.hotkeys, name)
+    }
+
+    fn register_hotkey_ex(&mut self, name: &str, force_hook: bool) -> Result<String, String> {
+        self.the_thread_of_the_hotkeys_starts()?;
+        super::hotkeys::register_ex(&self.state.hotkeys, name, force_hook)
+    }
+
+    fn pending_hotif_check(&mut self) -> Option<Vec<String>> {
+        super::hotkeys::take_pending_hotif(&self.state.hotkeys)
+    }
+
+    fn complete_hotif_check(&mut self, decision: Option<(String, bool)>) {
+        super::hotkeys::complete_hotif(&self.state.hotkeys, decision)
+    }
+
+    fn install_keybd_hook(&mut self, install: bool, force: bool) -> Result<(), String> {
+        self.the_thread_of_the_hotkeys_starts()?;
+        super::inputhook::install_explicit_hook(&self.state.hotkeys, true, install, force)
+    }
+
+    fn install_mouse_hook(&mut self, install: bool, force: bool) -> Result<(), String> {
+        self.the_thread_of_the_hotkeys_starts()?;
+        super::inputhook::install_explicit_hook(&self.state.hotkeys, false, install, force)
+    }
+
+    fn prior_key(&self) -> Option<String> {
+        super::inputhook::prior_key_name()
     }
 
     fn unregister_hotkey(&mut self, name: &str) -> Result<String, String> {
@@ -3496,6 +3661,30 @@ impl WindowsDesktop {
             .ok_or_else(|| format!("there is no control with the number {number}"))
     }
 
+    fn update_v1_gui_menu_bar_with_redraw(
+        &mut self,
+        name: &str,
+        json: &str,
+        menu: u64,
+        redraw: bool,
+    ) -> Result<(), String> {
+        let names: Vec<String> = self
+            .state
+            .guis
+            .iter()
+            .filter(|(_, window)| window.menu_name.eq_ignore_ascii_case(name))
+            .map(|(name, _)| name.clone())
+            .collect();
+        for window in names {
+            let bar = self.the_menu_bar_is_made(json, menu)?;
+            let Some(window) = self.state.guis.get_mut(&window) else {
+                continue;
+            };
+            super::gui::the_menu_bar_is_written_ex(window, name, json, bar, redraw)?;
+        }
+        Ok(())
+    }
+
     /// The bar of the menu of a window of the v1 is made.
     ///
     /// The bar is the menu of the machine when the machine has one: the
@@ -3592,9 +3781,12 @@ impl WindowsDesktop {
         let Some(held) = self.state.menus.get(menu) else {
             return;
         };
-        for item in held.items.iter() {
+        for (idx, item) in held.items.iter().enumerate() {
             if !item.callback.is_empty() {
-                out.push((item.id, item.callback.clone()));
+                out.push((
+                    item.id,
+                    format!("{}\x1f{}\x1f{}\x1f{}", item.callback, item.name, idx + 1, menu + 1),
+                ));
             }
             if let Some(child) = item.submenu {
                 self.the_callbacks_are_collected(child, out, depth + 1);
@@ -3669,11 +3861,17 @@ impl WindowsDesktop {
             return None;
         }
         let held = self.state.menus.get(menu)?;
-        if let Some(item) = held.items.iter().find(|item| item.id == id) {
+        if let Some((idx, item)) = held.items.iter().enumerate().find(|(_, item)| item.id == id) {
             if item.callback.is_empty() {
                 return None;
             }
-            return Some(item.callback.clone());
+            return Some(format!(
+                "{}\x1f{}\x1f{}\x1f{}",
+                item.callback,
+                item.name,
+                idx + 1,
+                menu + 1
+            ));
         }
         for item in held.items.iter() {
             let Some(child) = item.submenu else { continue };
@@ -3888,6 +4086,15 @@ impl Keyboard for WindowsDesktop {
 
     fn key_is_down(&mut self, name: &str) -> Result<bool, String> {
         super::keyboard::key_is_down(name)
+    }
+
+    fn key_is_down_physical(&mut self, name: &str) -> Result<bool, String> {
+        super::keyboard::key_is_down_physical(name)
+    }
+
+    fn set_lock_always(&mut self, lock: &str, mode: Option<bool>) -> Result<(), String> {
+        super::inputhook::set_lock_always(lock, mode);
+        Ok(())
     }
 
     fn keys_down(&mut self) -> Result<Vec<String>, String> {

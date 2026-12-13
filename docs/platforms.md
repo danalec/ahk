@@ -212,7 +212,7 @@ The release workflow builds nine assets: `x86_64-windows`,
 `aarch64-windows`, `x86_64-linux-gnu`, `aarch64-linux-gnu`,
 `x86_64-macos`, `aarch64-macos`, `universal2-macos` (the two of the Mac in
 one file), and the two of the XP floor, `i686-windows-xp` and
-`x86_64-windows-xp`. The project is released (v0.9.2, tag `v0.9.2`); the
+`x86_64-windows-xp`. The project is released (v0.9.3, tag `v0.9.3`); the
 workflow builds the assets and a tag publishes them.
 
 `aarch64-windows` is the Windows 11 of a machine with a processor of the ARM.

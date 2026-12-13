@@ -1220,6 +1220,17 @@ impl Libraries {
             let address = self.the_address_in_the_library(handle, function, TheLibrary::Kept)?;
             return Ok((address, None));
         }
+        // If the library is already mapped in the process (such as kernel32,
+        // user32, gdi32, gdiplus, qpvmain.dll, etc.), reuse its module handle
+        // and cache resolved symbols without taking LoadLibrary/FreeLibrary
+        // loader locks on every DllCall.
+        #[cfg(target_os = "windows")]
+        if what == TheLibrary::Closed
+            && let Some(handle) = loader::the_module_in_the_process(library)
+        {
+            let address = self.the_address_in_the_library(handle, function, TheLibrary::Kept)?;
+            return Ok((address, None));
+        }
         // A library that is not loaded yet is loaded now.
         let handle =
             load_the_library(library).ok_or_else(|| NativeFailure::no_library("Failed to load DLL."))?;
@@ -1795,6 +1806,9 @@ pub fn prepare_call(
     }
     let before = the_last_error();
     let (target, to_close) = libraries.symbol_for_call(&native.library, &native.function)?;
+    if native.function.eq_ignore_ascii_case("FreeLibrary") {
+        libraries.symbols.clear();
+    }
     the_last_error_is_set_to(before);
     Ok(Box::new(move |native: &mut NativeCall| {
         let answer = call_at(target, native);
@@ -1826,6 +1840,9 @@ pub fn call(
     // to find the library and the function left their own error behind.
     let before = the_last_error();
     let (target, to_close) = libraries.symbol_for_call(&native.library, &native.function)?;
+    if native.function.eq_ignore_ascii_case("FreeLibrary") {
+        libraries.symbols.clear();
+    }
     the_last_error_is_set_to(before);
     let answer = call_at(target, native);
     // The library that the call loaded is closed when the call is done: a
@@ -1837,6 +1854,9 @@ pub fn call(
     if let Some(handle) = to_close {
         loader::unload(handle);
         the_last_error_is_set_to(after);
+    }
+    if native.function.eq_ignore_ascii_case("FreeLibrary") {
+        libraries.symbols.clear();
     }
     answer
 }

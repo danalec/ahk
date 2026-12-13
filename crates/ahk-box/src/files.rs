@@ -649,36 +649,11 @@ impl ahk::desktop::Files for LabDesktop {
             }
             Err(error) => return Err(format!("the file {path:?} cannot be read: {error}")),
         };
-        let text = decode(&bytes);
-        let ending = ending_of(&text);
-        let mut lines: Vec<String> = text.lines().map(|line| line.to_string()).collect();
-        if let Some((start, end)) = section_of(&lines, section) {
-            if key.is_empty() {
-                // The whole section goes away.
-                lines.drain(start..end);
-            } else {
-                let mut key_at = None;
-                for (offset, line) in lines[(start + 1)..end].iter().enumerate() {
-                    if let Some((name, _)) = line.split_once('=')
-                        && name.trim().eq_ignore_ascii_case(key) {
-                            key_at = Some(start + 1 + offset);
-                            break;
-                        }
-                }
-                if let Some(index) = key_at {
-                    lines.remove(index);
-                }
-            }
-        }
-        let mut written = lines.join(ending);
-        if !written.is_empty() {
-            written.push_str(ending);
-        }
-        let encoding = the_encoding_of_an_ini(&bytes, true, "");
-        fs::write(path, encode_ini(&written, encoding))
+        let encoded = delete_ini_entry(&bytes, section, key, "");
+        fs::write(path, encoded)
             .map_err(|error| format!("the file {path:?} cannot be written: {error}"))?;
         Ok(format!(
-            "took the key {key:?} of the section {section:?} away"
+            "took the key {key:?} away from the section {section:?}"
         ))
     }
 
@@ -1320,13 +1295,13 @@ pub(crate) fn the_value_of_an_ini(
     key: &str,
     default: &str,
 ) -> Result<String, String> {
-    let ending = ending_of(text);
     let found = if section.is_empty() {
-        Some(sections_of(text).join(ending))
+        Some(sections_of(text).join("\n"))
     } else if key.is_empty() {
         // Measured on the binary of AutoHotkey v1.1.37.02: the section that
-        // is not there is the empty text, and not the failure of the reader.
-        Some(section_content(text, section, ending).unwrap_or_default())
+        // is not there is the empty text, and not the failure of the reader;
+        // multiple entries are separated by `\n`.
+        Some(section_content(text, section, "\n").unwrap_or_default())
     } else {
         value_of(text, section, key)
     };
@@ -1411,15 +1386,77 @@ fn is_the_key_of_a_line(line: &str) -> bool {
 /// `"[S]` is written in a new section at the end of the file. The key that
 /// is new goes after the last key of the section, and the empty lines that
 /// close the section stay after it.
+pub(crate) fn delete_ini_entry(
+    bytes: &[u8],
+    section: &str,
+    key: &str,
+    default_encoding: &str,
+) -> Vec<u8> {
+    let text = decode(bytes);
+    let ending = ending_of(&text);
+    let mut lines: Vec<String> = text.lines().map(|line| line.to_string()).collect();
+    if let Some((start, end)) = section_of(&lines, section) {
+        if key.is_empty() {
+            lines.drain(start..end);
+        } else {
+            let mut key_at = None;
+            for (offset, line) in lines[(start + 1)..end].iter().enumerate() {
+                if let Some((name, _)) = line.split_once('=')
+                    && name.trim().eq_ignore_ascii_case(key)
+                {
+                    key_at = Some(start + 1 + offset);
+                    break;
+                }
+            }
+            if let Some(index) = key_at {
+                lines.remove(index);
+            }
+        }
+    }
+    let mut written = lines.join(ending);
+    if !written.is_empty() {
+        written.push_str(ending);
+    }
+    let encoding = the_encoding_of_an_ini(bytes, true, default_encoding);
+    encode_ini(&written, encoding)
+}
+
 pub(crate) fn write_key(text: &str, ending: &str, section: &str, key: &str, value: &str) -> String {
-    // The lines of the file with the ending of each one of them: the lines
-    // that the writer does not write keep the ending they were written with.
-    //
-    // Measured on the binary of AutoHotkey v1.1.37.02: the `IniWrite` of a
-    // key in a file whose lines end with a linefeed keeps the linefeeds of
-    // the lines that it does not write, and the line that it writes ends
-    // with a carriage return and a linefeed.
     let lines: Vec<String> = text.split_inclusive('\n').map(str::to_string).collect();
+    if key.is_empty() {
+        let mut section_body = String::new();
+        for entry in value.split('\n') {
+            let trimmed = entry.strip_suffix('\r').unwrap_or(entry);
+            section_body.push_str(trimmed);
+            section_body.push_str(ending);
+        }
+        let mut written = String::new();
+        match section_of(&lines, section) {
+            Some((start, end)) => {
+                for line in &lines[..=start] {
+                    written.push_str(line);
+                }
+                if !written.is_empty() && !written.ends_with('\n') {
+                    written.push_str(ending);
+                }
+                written.push_str(&section_body);
+                for line in &lines[end..] {
+                    written.push_str(line);
+                }
+            }
+            None => {
+                for line in &lines {
+                    written.push_str(line);
+                }
+                if !written.is_empty() && !written.ends_with('\n') {
+                    written.push_str(ending);
+                }
+                written.push_str(&format!("[{section}]{ending}"));
+                written.push_str(&section_body);
+            }
+        }
+        return written;
+    }
     let pair = format!("{key}={value}");
     // The line that is written again, the place where the line that is new
     // goes, and whether the line that is new is the header of a section
@@ -2299,7 +2336,7 @@ mod tests {
         let text = "[S]\r\nE1=one\r\n[T]\r\nT1=two\r\n";
         assert_eq!(
             the_value_of_an_ini(text, "", "", ""),
-            Ok("S\r\nT".to_string())
+            Ok("S\nT".to_string())
         );
     }
 

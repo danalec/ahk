@@ -381,6 +381,74 @@ pub(crate) fn call(
             }
         }
         "delete" => {
+            if rt.dialect().the_array_has_the_methods_of_the_v1() {
+                if arguments.is_empty() {
+                    return Some(Ok(Value::Text("".into())));
+                }
+                if arguments.len() >= 2 {
+                    let Some(first) = arguments[0].to_text().trim().parse::<i64>().ok() else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    let Some(last) = arguments[1].to_text().trim().parse::<i64>().ok() else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    if first > last {
+                        return Some(Ok(Value::Int(0)));
+                    }
+                    let Some(state) = state(this) else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    let mut state = state.borrow_mut();
+                    let Some(items) = the_items_mut(&mut state) else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    let len = items.len() as i64;
+                    let start = first.max(1);
+                    let end = last.min(len);
+                    let mut removed: i64 = 0;
+                    for idx in start..=end {
+                        let p = (idx - 1) as usize;
+                        if element_value(&items[p]).is_some() {
+                            removed += 1;
+                            items[p] = element(None);
+                        }
+                    }
+                    return Some(Ok(Value::Int(removed)));
+                }
+                let key = &arguments[0];
+                let idx_opt = match key {
+                    Value::Int(n) => Some(*n),
+                    Value::Text(t) => t.trim().parse::<i64>().ok(),
+                    _ => None,
+                };
+                if let Some(index) = idx_opt {
+                    let Some(state) = state(this) else {
+                        return Some(Ok(Value::Text("".into())));
+                    };
+                    let mut state = state.borrow_mut();
+                    let Some(items) = the_items_mut(&mut state) else {
+                        return Some(Ok(Value::Text("".into())));
+                    };
+                    let length = items.len() as i64;
+                    let Some(place) = place(index, length) else {
+                        return Some(Ok(Value::Text("".into())));
+                    };
+                    let removed =
+                        element_value(&items[place]).unwrap_or_else(|| Value::Text("".into()));
+                    items[place] = element(None);
+                    return Some(Ok(removed));
+                }
+                if let Value::Object(object) = this {
+                    let removed = object
+                        .borrow_mut()
+                        .properties
+                        .remove(&key.to_text().to_lowercase())
+                        .map(|prop| prop.value)
+                        .unwrap_or_else(|| Value::Text("".into()));
+                    return Some(Ok(removed));
+                }
+                return Some(Ok(Value::Text("".into())));
+            }
             let Some(index) = arguments.first() else {
                 return failure("Too few parameters passed to function.");
             };

@@ -15,7 +15,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::builtins::BuiltinHandler;
-use crate::runtime::{Reference, Runtime, RuntimeError, Value};
+use crate::runtime::{Runtime, RuntimeError, Value};
 
 mod chars;
 mod commands;
@@ -282,7 +282,9 @@ pub(crate) fn msg_box_of_the_v1(
     variant: u8,
 ) -> Result<Value, RuntimeError> {
     let reordered: Vec<Value> = match values.len() {
-        0..=2 => vec![values.first().cloned().unwrap_or(Value::Text("".into()))],
+        0 => vec![Value::Text("Press OK to continue.".into())],
+        1 => vec![values[0].clone()],
+        2 => vec![Value::Text("".into()), values[1].clone(), values[0].clone()],
         _ => vec![values[2].clone(), values[1].clone(), values[0].clone()],
     };
     // The fourth parameter is the time the box waits for the person.
@@ -348,11 +350,27 @@ pub(crate) fn hotstring_of_the_v1(
     //
     // The tree answers the empty text for the three of them: it does not
     // carry the end characters of the machine.
-    if matches!(
-        text.to_lowercase().as_str(),
-        "endchars" | "mousereset" | "reset"
-    ) {
-        return Ok(Value::Text("".into()));
+    match text.to_lowercase().as_str() {
+        "endchars" => {
+            let old = rt.hotstring_end_chars.clone();
+            if let Some(new_val) = values.get(1)
+                && !matches!(new_val, Value::Unset)
+            {
+                rt.hotstring_end_chars = new_val.to_text();
+            }
+            return Ok(Value::Text(old.into()));
+        }
+        "mousereset" => {
+            let old = if rt.hotstring_mouse_reset { "1" } else { "0" };
+            if let Some(new_val) = values.get(1)
+                && !matches!(new_val, Value::Unset)
+            {
+                rt.hotstring_mouse_reset = new_val.truthy();
+            }
+            return Ok(Value::Text(old.into()));
+        }
+        "reset" => return Ok(Value::Text("".into())),
+        _ => {}
     }
     // The trigger of the hotstring is between the two pairs of colons, and
     // the action is what comes after them.
@@ -436,6 +454,12 @@ pub(crate) fn hotstring_of_the_v1(
         arguments.push(Value::Text(action.to_string().into()));
     } else if let Some(second) = values.get(1) {
         arguments.push(second.clone());
+    }
+    if let Some(third) = values.get(2) {
+        while arguments.len() < 2 {
+            arguments.push(Value::Unset);
+        }
+        arguments.push(third.clone());
     }
     crate::builtins::hotstring(rt, &arguments, line, 1)
 }
@@ -852,21 +876,51 @@ pub(crate) fn ini_delete(
     }
 }
 
-/// `PixelGetColor, name, x, y`: the colour of a pixel of the screen.
+/// `PixelGetColor, name, x, y [, Mode]`: the colour of a pixel of the screen.
+/// Returns `0xBBGGRR` by default and `0xRRGGBB` when `RGB` is present in `Mode`.
 pub(crate) fn pixel_get_color(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_answer_goes_into_the_first_output(
-        rt,
-        "PixelGetColor",
-        values,
-        line,
-        crate::builtins::pixel_get_color,
-        0,
-    )
+    let x = values.get(1).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let y = values.get(2).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let mode = values
+        .get(3)
+        .map(Value::to_text)
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let is_rgb = mode.contains("rgb");
+    match rt.desktop().pixel(x, y) {
+        Ok(raw) => {
+            let trimmed = raw.trim().trim_start_matches('#');
+            let formatted = if trimmed.len() == 6
+                && let (Ok(r), Ok(g), Ok(b)) = (
+                    u8::from_str_radix(&trimmed[0..2], 16),
+                    u8::from_str_radix(&trimmed[2..4], 16),
+                    u8::from_str_radix(&trimmed[4..6], 16),
+                ) {
+                if is_rgb {
+                    format!("0x{r:02X}{g:02X}{b:02X}")
+                } else {
+                    format!("0x{b:02X}{g:02X}{r:02X}")
+                }
+            } else {
+                raw
+            };
+            let val = Value::Text(formatted.into());
+            write_the_answer(rt, "PixelGetColor", values, 0, val.clone(), line)?;
+            rt.set_the_error_level(Value::Int(0));
+            Ok(val)
+        }
+        Err(reason) => {
+            write_the_answer(rt, "PixelGetColor", values, 0, Value::Text("".into()), line)?;
+            rt.set_the_error_level(Value::Int(1));
+            rt.note(format!("the command PixelGetColor did not do the thing: {reason}"));
+            Ok(Value::Text("".into()))
+        }
+    }
 }
 
 /// `Random, name, min, max`: a number between the two.
@@ -1116,15 +1170,15 @@ pub(crate) fn string_replace(
 ) -> Result<Value, RuntimeError> {
     let haystack = values
         .get(1)
-        .map(|value| value.to_text())
+        .map(|value| rt.the_text_of(value))
         .unwrap_or_default();
     let needle = values
         .get(2)
-        .map(|value| value.to_text())
+        .map(|value| rt.the_text_of(value))
         .unwrap_or_default();
     let replacement = values
         .get(3)
-        .map(|value| value.to_text())
+        .map(|value| rt.the_text_of(value))
         .unwrap_or_default();
     let every = values
         .get(4)
@@ -1458,6 +1512,13 @@ pub(crate) fn file_append(
             values[1] = Value::Text(rest.to_string().into());
         }
     }
+    if translation
+        && values
+            .first()
+            .is_some_and(|v| !matches!(v, Value::Object(_)) && v.to_text().contains("\r\n"))
+    {
+        translation = false;
+    }
     let answer = crate::files::file_append_with_the_translation(
         rt,
         &values,
@@ -1601,11 +1662,7 @@ pub(crate) fn file_copy(
     let files = files::the_files_of_the_pattern(rt, &from, line)?;
     let mut failed = 0;
     for file in files {
-        let destination = if files::is_a_pattern(&from) {
-            files::the_path_in_the_folder(&to, files::the_name_of_the_file(&file))
-        } else {
-            to.clone()
-        };
+        let destination = files::the_destination_of_the_copy(rt, &from, &file, &to);
         if let Err(reason) = rt.desktop().copy_file(&file, &destination, overwrite) {
             failed += 1;
             rt.note(format!("the file {file} was not copied: {reason}"));
@@ -1705,11 +1762,7 @@ pub(crate) fn file_move(
     let files = files::the_files_of_the_pattern(rt, &from, line)?;
     let mut failed = 0;
     for file in files {
-        let destination = if files::is_a_pattern(&from) {
-            files::the_path_in_the_folder(&to, files::the_name_of_the_file(&file))
-        } else {
-            to.clone()
-        };
+        let destination = files::the_destination_of_the_copy(rt, &from, &file, &to);
         if let Err(reason) = rt.desktop().move_file(&file, &destination, overwrite) {
             failed += 1;
             rt.note(format!("the file {file} was not moved: {reason}"));
@@ -1908,14 +1961,30 @@ pub(crate) fn file_select_file(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_answer_goes_into_the_first_output(
-        rt,
-        "FileSelectFile",
-        values,
-        line,
-        crate::builtins::file_select,
-        0,
-    )
+    let options = values.get(1).map(Value::to_text).unwrap_or_default();
+    let root = values.get(2).map(Value::to_text).unwrap_or_default();
+    let title = values.get(3).map(Value::to_text).unwrap_or_default();
+    let filter = values.get(4).map(Value::to_text).unwrap_or_default();
+    match crate::dialogs::file_select_for_v1(rt, &options, &root, &title, &filter, line) {
+        Ok((chosen, cancelled)) => {
+            write_the_answer(rt, "FileSelectFile", values, 0, Value::Text(chosen.clone().into()), line)?;
+            rt.set_the_error_level(Value::Int(if cancelled { 1 } else { 0 }));
+            Ok(Value::Text(chosen.into()))
+        }
+        Err(failure) => {
+            write_the_answer(rt, "FileSelectFile", values, 0, Value::Text("".into()), line)?;
+            if rt.in_a_try_block() {
+                return Err(the_exception_of_a_command(
+                    rt,
+                    "FileSelectFile",
+                    &failure.message,
+                    line,
+                ));
+            }
+            rt.set_the_error_level(Value::Int(1));
+            Ok(Value::Text("".into()))
+        }
+    }
 }
 
 /// `FileSelectFolder, name, ...`: the folder that the user chose.
@@ -1925,27 +1994,94 @@ pub(crate) fn file_select_folder(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_answer_goes_into_the_first_output(
-        rt,
-        "FileSelectFolder",
-        values,
-        line,
-        crate::builtins::dir_select,
-        0,
-    )
+    let starting = values.get(1).cloned().unwrap_or_else(|| Value::Text("".into()));
+    let options = match values.get(2) {
+        None | Some(Value::Unset) => Value::Int(3),
+        Some(v) => {
+            let text = v.to_text();
+            if text.trim().is_empty() {
+                Value::Int(3)
+            } else {
+                v.clone()
+            }
+        }
+    };
+    let prompt = values.get(3).cloned().unwrap_or_else(|| Value::Text("".into()));
+    let dir_args = [starting, options, prompt];
+    match crate::builtins::dir_select(rt, &dir_args, line, 0) {
+        Ok(answer) => {
+            let empty = answer.to_text().is_empty();
+            write_the_answer(rt, "FileSelectFolder", values, 0, answer.clone(), line)?;
+            rt.set_the_error_level(Value::Int(if empty { 1 } else { 0 }));
+            Ok(answer)
+        }
+        Err(failure) => {
+            write_the_answer(rt, "FileSelectFolder", values, 0, Value::Text("".into()), line)?;
+            if rt.in_a_try_block() {
+                return Err(the_exception_of_a_command(
+                    rt,
+                    "FileSelectFolder",
+                    &failure.message,
+                    line,
+                ));
+            }
+            rt.set_the_error_level(Value::Int(1));
+            Ok(Value::Text("".into()))
+        }
+    }
 }
 
-/// `InputBox, name, ...`: the text that the user wrote.
+/// `InputBox, OutputVar [, Title, Prompt, HIDE, Width, Height, X, Y, Font, Timeout, Default]`
 pub(crate) fn input_box_of_the_v1(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v2 answers with an object that carries the text of the user in
-    // its `Value`, and the v1 writes that text into the variable of the
-    // caller.
-    let answer = crate::builtins::input_box(rt, values.get(1..).unwrap_or(&[]), line, 0)?;
+    let text_at = |idx: usize| -> String {
+        values.get(idx).map(|v| v.to_text()).unwrap_or_default()
+    };
+    let title = text_at(1);
+    let prompt = text_at(2);
+    let hide = text_at(3);
+    let width = text_at(4);
+    let height = text_at(5);
+    let x = text_at(6);
+    let y = text_at(7);
+    let timeout = text_at(9);
+    let default = text_at(10);
+
+    let mut opts: Vec<String> = Vec::new();
+    if hide.trim().eq_ignore_ascii_case("hide") {
+        opts.push("Password".to_string());
+    }
+    let push_dim = |opts: &mut Vec<String>, prefix: &str, raw: &str| {
+        let trimmed = raw.trim();
+        if !trimmed.is_empty() && trimmed.parse::<f64>().is_ok() {
+            opts.push(format!("{prefix}{}", trimmed.parse::<f64>().unwrap_or(0.0) as i64));
+        }
+    };
+    push_dim(&mut opts, "w", &width);
+    push_dim(&mut opts, "h", &height);
+    push_dim(&mut opts, "x", &x);
+    push_dim(&mut opts, "y", &y);
+    let timeout_trim = timeout.trim();
+    if !timeout_trim.is_empty() && timeout_trim.parse::<f64>().is_ok() {
+        opts.push(format!("T{timeout_trim}"));
+    }
+    let options = opts.join(" ");
+
+    let answer = crate::builtins::input_box(
+        rt,
+        &[
+            Value::Text(prompt.into()),
+            Value::Text(title.into()),
+            Value::Text(options.into()),
+            Value::Text(default.into()),
+        ],
+        line,
+        0,
+    )?;
     let text = match rt.read_property(&answer, "Value", line) {
         Ok(value) => value,
         Err(failure) => {
@@ -1955,7 +2091,17 @@ pub(crate) fn input_box_of_the_v1(
             });
         }
     };
+    let result_str = rt
+        .read_property(&answer, "Result", line)
+        .map(|v| v.to_text())
+        .unwrap_or_default();
+    let error_level = match result_str.as_str() {
+        "OK" => 0,
+        "Timeout" => 2,
+        _ => 1,
+    };
     write_the_answer(rt, "InputBox", values, 0, text, line)?;
+    rt.set_the_error_level(Value::Int(error_level));
     Ok(answer)
 }
 
@@ -2181,7 +2327,8 @@ pub(crate) fn clip_wait_of_the_v1(
     line: u32,
     variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = crate::builtins::clip_wait(rt, values, line, variant)?;
+    let slice = &values[..values.len().min(1)];
+    let answer = crate::builtins::clip_wait(rt, slice, line, variant)?;
     let expired = matches!(answer, Value::Int(0));
     rt.set_the_error_level(Value::Int(if expired { 1 } else { 0 }));
     Ok(answer)
@@ -2201,24 +2348,19 @@ pub(crate) fn dll_call_of_the_v1(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The "Str" of the v1 writes into the variable of the script, and the
-    // variable needs a buffer of its own: the call is a critical error when
-    // it has none, and the script ends with it.
-    //
-    // Measured on the binary of v1.1.37.02: the
-    // `DllCall("GetCurrencyFormatW", "UInt", 0x0400, "UInt", 0, "Str",
-    // "1149.99", "Ptr", 0, "Str", CurrencyStr, "Int", Size)` of a script
-    // whose `CurrencyStr` had no `VarSetCapacity` before it is a critical
-    // error: "This DllCall requires a prior VarSetCapacity.".
-    if let Some(error) = the_call_that_needs_a_capacity(rt, values, line) {
-        return Err(error);
-    }
+    // Measured on v1.1.37.02: passing a `Str` variable with no buffer writes
+    // into it fails with "This DllCall requires a prior VarSetCapacity.", while
+    // read-only empty input strings (such as optional path parameters) proceed
+    // without failing before the call.
     match crate::builtins::dll_call_with_the_kind(rt, values, line) {
         Ok(answer) => {
             rt.set_the_error_level(Value::Int(0));
             Ok(answer)
         }
         Err((kind, error)) => {
+            if error.message == "This DllCall requires a prior VarSetCapacity." {
+                return Err(error);
+            }
             // The code of the failure is the `ErrorLevel` of the v1.
             let code = the_code_of_the_failure(kind);
             rt.set_the_error_level(Value::Int(code));
@@ -2244,63 +2386,6 @@ pub(crate) fn dll_call_of_the_v1(
             rt.note(format!("the call did not go: {}", error.message));
             Ok(Value::Text("".into()))
         }
-    }
-}
-
-/// The failure of a native call that writes into a variable with no room.
-///
-/// The arguments of a native call are the target, and then the pairs of a
-/// type and of a value. A "Str" that is a variable is the buffer that the
-/// machine writes into, and the v1 refuses the call when the variable has
-/// no buffer of its own.
-///
-/// The variable that has content of its own is not refused: the machine
-/// reads the content of it, and the call goes on.
-///
-/// Measured on the binary of v1.1.37.02: the
-/// `DllCall("kernel32\lstrlenA", "Str", s)` of a script whose `s` holds
-/// "hello" answers one -- the length of the ANSI text of the buffer of the
-/// variable -- and the call is not refused. The
-/// `DllCall("ole32\CLSIDFromString", "WStr", String, "UPtr", &CLSID)` of a
-/// script whose `String` holds a GUID is the same: the call goes on and
-/// answers zero.
-fn the_call_that_needs_a_capacity(
-    rt: &mut Runtime<'_>,
-    values: &[Value],
-    line: u32,
-) -> Option<RuntimeError> {
-    let mut index = 1;
-    while index + 1 < values.len() {
-        let Value::Text(kind) = &values[index] else {
-            return None;
-        };
-        let value = &values[index + 1];
-        let (kind, _) = crate::dll::parse_type(kind)?;
-        if kind.is_text()
-            && let Value::Reference(reference) = value
-                && rt.the_room_of_the_buffer_of_a_variable(reference) == 0
-                    && !the_variable_has_content(rt, reference)
-                {
-                    return Some(RuntimeError {
-                        message: "This DllCall requires a prior VarSetCapacity.".to_string(),
-                        line,
-                    });
-                }
-        index += 2;
-    }
-    None
-}
-
-/// Whether the variable has content of its own.
-///
-/// The content is what the machine reads when the variable is the argument
-/// of a native call as a "Str" or as a "WStr", and a variable that has none
-/// of it is the one that the call refuses.
-fn the_variable_has_content(rt: &Runtime<'_>, reference: &Reference) -> bool {
-    let target = rt.the_variable_of_the_reference(reference);
-    match rt.read_reference(&target) {
-        Some(value) => !value.to_text().is_empty(),
-        None => false,
     }
 }
 

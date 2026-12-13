@@ -34,11 +34,11 @@ uname -m    # arm64 (Apple Silicon) or x86_64 (Intel)
 
 | Mac | 릴리스 아카이브 | 최소 macOS |
 |---|---|---|
-| 모든 Mac (Apple Silicon 또는 Intel) | `ahk-v0.9.2-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
-| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.2-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
-| Intel (`x86_64`) | `ahk-v0.9.2-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
+| 모든 Mac (Apple Silicon 또는 Intel) | `ahk-v0.9.3-universal2-macos.tar.gz` | 11.0 (Apple Silicon) / 10.13 (Intel) |
+| Apple Silicon (`arm64`: M1/M2/M3/M4) | `ahk-v0.9.3-aarch64-macos.tar.gz` | macOS 11.0 (Big Sur) |
+| Intel (`x86_64`) | `ahk-v0.9.3-x86_64-macos.tar.gz` | macOS 10.13 (High Sierra) |
 
-`0.9.2`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 이후 릴리스에서는
+`0.9.3`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 이후 릴리스에서는
 그 자리에 더 새로운 버전 번호를 넣으십시오.
 
 ---
@@ -60,7 +60,7 @@ brew install danalec/ahk/ahk
    Apple Silicon과 Intel Mac 양쪽에서 네이티브로 실행됩니다):
 
    ```sh
-   VER=0.9.2
+   VER=0.9.3
    FILE="ahk-v${VER}-universal2-macos.tar.gz"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}"
    curl -LO "https://github.com/danalec/ahk/releases/download/v${VER}/${FILE}.sha256"

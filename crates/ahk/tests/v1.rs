@@ -13570,20 +13570,26 @@ fn the_file_of_the_ini_write_that_cannot_be_written_is_not_a_failure() {
     assert_eq!(report.variables.get("x"), Some(&Value::Int(1)));
 }
 
-/// The `FileAppend` of the v1 writes the linefeeds of the text as CR+LF.
-///
-/// Measured on the binary of AutoHotkey v1.1.37.02: the linefeeds that have
-/// none get a carriage return, and the text that carries CR+LF is written as
-/// it is: the v1 does not add a carriage return to a linefeed that has one.
+/// The `FileAppend` of the v1 writes the linefeeds of the text as CR+LF unless
+/// the text already contains CR+LF (measured on AutoHotkey v1.1.37.02).
 #[test]
 fn the_file_append_of_the_v1_writes_the_linefeeds_as_a_carriage_return_and_a_linefeed() {
     let (report, calls) = run_and_the_calls(
-        "text := \"one`ntwo`r`nthree\"\nFileAppend, %text%, the-file.txt",
+        "text := \"one`ntwo\"\nFileAppend, %text%, the-file.txt",
     );
     assert!(report.ok, "{:?}", report.error);
     assert_eq!(
         calls,
-        vec!["append_file the-file.txt one\r\ntwo\r\nthree".to_string()]
+        vec!["append_file the-file.txt one\r\ntwo".to_string()]
+    );
+
+    let (report2, calls2) = run_and_the_calls(
+        "text := \"one`ntwo`r`nthree\"\nFileAppend, %text%, the-file.txt",
+    );
+    assert!(report2.ok, "{:?}", report2.error);
+    assert_eq!(
+        calls2,
+        vec!["append_file the-file.txt one\ntwo\r\nthree".to_string()]
     );
 }
 
@@ -16043,4 +16049,1566 @@ fn v1_static_var_capacity_and_address_persist_across_call_depths() {
     );
     assert!(report.ok, "{:?}", report.error);
     assert_eq!(report.output, vec!["80|80|80|80|128|42|1|1".to_string()]);
+}
+
+#[test]
+fn v1_object_methods_dynamic_func_calls_and_distinct_int_str_keys() {
+    let report = run(
+        "m := {\"1\": \"str\", 1: \"int\"}\n\
+         m_str := m[\"1\"]\n\
+         m_int := m[1]\n\
+         m_cnt := m.Count()\n\
+         m_hk1 := m.HasKey(1)\n\
+         m_hks := m.HasKey(\"1\")\n\
+         m_loop := \"\"\n\
+         for k, v in m\n\
+             m_loop .= k \":\" v \";\"\n\
+         d_int := m.Delete(1)\n\
+         m_after := m.Count() \"|\" m.HasKey(1) \"|\" m.HasKey(\"1\")\n\
+         o := {a: 1, b: 2}\n\
+         del_o := o.Delete(\"a\")\n\
+         o2 := {x: 10, y: 20}\n\
+         rem_o := o2.Remove(\"x\")\n\
+         cl := o2.Clone()\n\
+         cl.y := 99\n\
+         o3 := {}\n\
+         o3.SetCapacity(10)\n\
+         o3.SetCapacity(\"buf\", 32)\n\
+         cap_ok := (o3.GetCapacity() == 10) \"|\" (o3.GetCapacity(\"buf\") == 32) \"|\" (o3.GetAddress(\"buf\") != 0)\n\
+         arr := [10, 20, 30, 40]\n\
+         arr_del := arr.Delete(2, 3)\n\
+         arr_state := arr_del \"|\" arr.Count() \"|\" arr.HasKey(1) \"|\" arr.HasKey(2) \"|\" arr.HasKey(3) \"|\" arr.HasKey(4)\n\
+         fn := Func(\"MyLen\")\n\
+         bf := fn.Bind(\"hello\")\n\
+         inst := new V1B(100)\n\
+         bm := ObjBindMethod(inst, \"Add\", 23)\n\
+         dyn := %fn%(\"abc\") \"|\" %bf%() \"|\" %bm%()\n\
+         FileAppend, % m_int \"|\" m_str \"|\" m_cnt \"|\" m_hk1 \"|\" m_hks \"|\" m_loop \"||\" d_int \"|\" m_after \"||\" del_o \"|\" o.Count() \"|\" rem_o \"|\" o2.Count() \"|\" o2.y \"|\" cl.y \"||\" cap_ok \"||\" arr_state \"||\" dyn, *\n\
+         MyLen(s) {\n\
+             return StrLen(s)\n\
+         }\n\
+         class V1B {\n\
+             __New(v) {\n\
+                 this._v := v\n\
+             }\n\
+             Add(n) {\n\
+                 return this._v + n\n\
+             }\n\
+         }\n",
+    );
+    assert!(report.ok, "{:?} at line {:?}", report.error, report.error_line);
+    assert_eq!(
+        report.output,
+        vec!["int|str|2|1|1|1:int;1:str;||int|1|0|1||1|1|10|1|20|99||1|1|1||2|2|1|0|0|1||3|5|123".to_string()]
+    );
+}
+
+#[test]
+fn v1_arity_and_builtin_variable_parity() {
+    let report = run(
+        r#"
+SetBatchLines, -1
+sb := Func("SB_SetParts").MaxParams
+ca := Func("ComObjArray").MaxParams
+obm := Func("ObjBindMethod").MaxParams
+bl := A_BatchLines
+ic := "[" . A_IsCompiled . "]"
+inum := "[" . A_IconNumber . "]"
+itip := "[" . A_IconTip . "]"
+tsh := A_TimeSinceThisHotkey
+tph := A_TimeSincePriorHotkey
+cs := ComSpec
+pf := ProgramFiles
+"#,
+    );
+    assert!(report.ok, "{:?}", report.error);
+    let vars = report.variables;
+    assert_eq!(vars.get("sb"), Some(&Value::Int(255)));
+    assert_eq!(vars.get("ca"), Some(&Value::Int(9)));
+    assert_eq!(vars.get("obm"), Some(&Value::Int(10001)));
+    assert_eq!(vars.get("bl"), Some(&Value::Text("-1".into())));
+    assert_eq!(vars.get("ic"), Some(&Value::Text("[]".into())));
+    assert_eq!(vars.get("inum"), Some(&Value::Text("[]".into())));
+    assert_eq!(vars.get("itip"), Some(&Value::Text("[]".into())));
+    assert_eq!(vars.get("tsh"), Some(&Value::Int(-1)));
+    assert_eq!(vars.get("tph"), Some(&Value::Int(-1)));
+    assert!(matches!(vars.get("cs"), Some(Value::Text(_))));
+    assert!(matches!(vars.get("pf"), Some(Value::Text(_))));
+}
+
+#[test]
+fn v1_float_string_replace_and_obj_bind_method_callable_property() {
+    let report = run(
+        r#"
+x := Abs(-3.5)
+y := Sqrt(4)
+StringReplace, abs_s, x, ., _, All
+StringReplace, sqrt_s, y, ., _, All
+o := {v: 10, m: Func("_TestBindTarget")}
+fn := ObjBindMethod(o, "m", 5)
+bound_res := fn.Call()
+_TestBindTarget(self, x) {
+    return self.v + x
+}
+"#,
+    );
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.variables.get("abs_s"), Some(&Value::Text("3_500000".into())));
+    assert_eq!(report.variables.get("sqrt_s"), Some(&Value::Text("2_000000".into())));
+    assert_eq!(report.variables.get("bound_res"), Some(&Value::Int(15)));
+}
+
+#[test]
+fn v1_wave1_track1_directives_and_script_fixes() {
+    // 1. Directives: non-numeric #ClipboardTimeout, #MaxThreads, #MaxThreadsPerHotkey, #MaxThreadsBuffer
+    //    and out-of-range #InputLevel / bad #MenuMaskKey vs valid ones.
+    let report = run(concat!(
+        "#ClipboardTimeout abc\n",
+        "#MaxThreads abc\n",
+        "#MaxThreadsPerHotkey abc\n",
+        "#MaxThreadsBuffer Bogus\n",
+        "#InputLevel abc\n",
+        "#MenuMaskKey Esc\n",
+        "#CommentFlag, //\n",
+        "x := 10 // comment with flag\n",
+        "FileAppend, %x%|%A_MenuMaskKey%, *\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.output, vec!["10|".to_string()]);
+
+    // Out-of-range #InputLevel & invalid #MenuMaskKey fail at load
+    let bad_level = run("#InputLevel 101\nFileAppend, x, *\n");
+    assert!(!bad_level.ok);
+    let bad_mask = run("#MenuMaskKey BogusKey999\nFileAppend, x, *\n");
+    assert!(!bad_mask.ok);
+
+    // 2. #NoEnv off falls back to env in expressions (like %VAR%)
+    let r_env = run("x := AHK_TEST_ENV\nFileAppend, [%x%], *");
+    assert!(r_env.ok, "{:?}", r_env.error);
+    assert_eq!(r_env.output, vec!["[the value of the environment]".to_string()]);
+
+    let r_no = run("#NoEnv\nx := AHK_TEST_ENV\nFileAppend, [%x%], *");
+    assert!(r_no.ok, "{:?}", r_no.error);
+    assert_eq!(r_no.output, vec!["[]".to_string()]);
+
+    // 3. IsSet rejects literal/property, accepts var & %var%
+    let r_bad_isset = run("FileAppend, % IsSet(123), *");
+    assert!(!r_bad_isset.ok);
+    let r_bad_prop = run("o := {k: 1}\nFileAppend, % IsSet(o.k), *");
+    assert!(!r_bad_prop.ok);
+
+    // 4. Critical numeric interval, Pause/Suspend v1 words + Permit, Thread NoTimers
+    let report = run(concat!(
+        "Critical, 50\n",
+        "c50 := A_IsCritical\n",
+        "Critical, Off\n",
+        "c0 := A_IsCritical\n",
+        "Pause, On\n",
+        "p1 := A_IsPaused\n",
+        "Pause, Off\n",
+        "p0 := A_IsPaused\n",
+        "Suspend, On\n",
+        "s1 := A_IsSuspended\n",
+        "Suspend, Permit\n",
+        "sp := A_IsSuspended\n",
+        "Suspend, Off\n",
+        "s0 := A_IsSuspended\n",
+        "Thread, NoTimers\n",
+        "nt1 := ErrorLevel\n",
+        "Thread, NoTimers, false\n",
+        "nt2 := ErrorLevel\n",
+        "Gosub, MySub\n",
+        "FileAppend, % c50 \"|\" c0 \"|\" p1 \"|\" p0 \"|\" s1 \"|\" sp \"|\" s0 \"|\" nt1 \"|\" nt2 \"|\" lbl \"|\" A_ThisLabel, *\n",
+        "return\n",
+        "MySub:\n",
+        "lbl := A_ThisLabel\n",
+        "return\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.output, vec!["50|0|1|0|1|1|0|0|0|MySub|".to_string()]);
+}
+
+#[test]
+fn v1_wave1_track2_files_ini_reg_com_fixes() {
+    // 1. FileOpen invalid mode throws inside try, returns 0 outside;
+    //    FileAppend skips LF->CRLF translation when string already contains CRLF;
+    //    FileInstall reads overwrite flag at index 2.
+    {
+        let _guard = THE_TURN.lock().unwrap_or_else(|poison| poison.into_inner());
+        let mut desktop = Fake {
+            clipboard: String::new(),
+            calls: RefCell::new(Vec::new()),
+            modes: RefCell::new(Vec::new()),
+            fired: RefCell::new(Vec::new()),
+            gui: RefCell::new(None),
+            guis: RefCell::new(BTreeMap::new()),
+            menus: RefCell::new(0),
+            bar: RefCell::new(0),
+            chosen: RefCell::new(None),
+            windows: Vec::new(),
+            boxes: RefCell::new(Vec::new()),
+            the_button: "OK".to_string(),
+        };
+        let script = concat!(
+            "try {\n",
+            "    f := FileOpen(\"x.txt\", \"q\")\n",
+            "    out := \"none\"\n",
+            "} catch e {\n",
+            "    out := e.What \":\" e.Message\n",
+            "}\n",
+            "f2 := FileOpen(\"x.txt\", \"q\")\n",
+            "FileAppend, % \"a`r`nb`nc\", out.txt\n",
+            "FileInstall, a.txt, dst.bin, 1\n",
+            "FileCopy, *.txt, *.bak\n",
+            "FileMove, a.txt, C:\\work\n",
+            "FileAppend, % out \"|\" f2, *\n",
+        );
+        let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+        let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+            .with_dialect(dialect::v1())
+            .run(&stmts);
+        assert!(report.ok, "{:?}", report.error);
+        assert_eq!(
+            report.output,
+            vec!["FileOpen:Parameter #2 invalid.|0".to_string()]
+        );
+        let calls = desktop.calls.borrow();
+        assert!(
+            calls.iter().any(|c| c == "append_file out.txt a\r\nb\nc"),
+            "calls={calls:?}"
+        );
+        assert!(
+            calls.iter().any(|c| c == "copy_file a.txt dst.bin true"),
+            "calls={calls:?}"
+        );
+        assert!(
+            calls.iter().any(|c| c == "copy_file C:\\work\\a.txt a.bak false"),
+            "calls={calls:?}"
+        );
+        assert!(
+            calls.iter().any(|c| c == "move_file C:\\work\\a.txt C:\\work\\a.txt false"),
+            "calls={calls:?}"
+        );
+    }
+
+    // 2. ComObject / ComObjError / ComObjConnect("", "") / RegRead/Write/Delete legacy split
+    let report = run(concat!(
+        "c0 := ComObject()\n",
+        "c1 := ComObject(0)\n",
+        "ComObjError(0)\n",
+        "ba := ComObjActive(\"NoSuch.App\")\n",
+        "bg := ComObjGet(\"NoSuch.Moniker\")\n",
+        "bc := ComObjCreate(\"NoSuch.Class\")\n",
+        "bo := ComObject(\"NoSuch.ProgId\")\n",
+        "FileAppend, % IsObject(c0) \":\" IsObject(c1) \":\" ComObjType(c1) \":[\" ba \"][\" bg \"][\" bc \"][\" bo \"]\", *\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.output, vec!["1:1:9:[][][][]".to_string()]);
+
+    // ComObjError(1) throws on ComObjActive / ComObject("ProgId") / ComObjCreate / ComObjGet
+    let report = run(concat!(
+        "errCount := 0\n",
+        "try ComObjActive(\"NoSuch.App\")\n",
+        "catch\n",
+        "    errCount += 1\n",
+        "try ComObjGet(\"NoSuch.Moniker\")\n",
+        "catch\n",
+        "    errCount += 1\n",
+        "try ComObjCreate(\"NoSuch.Class\")\n",
+        "catch\n",
+        "    errCount += 1\n",
+        "try ComObject(\"NoSuch.ProgId\")\n",
+        "catch\n",
+        "    errCount += 1\n",
+        "FileAppend, %errCount%, *\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.output, vec!["4".to_string()]);
+
+    // Legacy 4/5-arg RegRead / RegWrite / 3-arg RegDelete + FileSelectFile/Folder blank options
+    let report = run(concat!(
+        "FileSelectFolder, fsf_out, , , Pick\n",
+        "fsf_el := ErrorLevel\n",
+        "FileSelectFile, ffile_out, M3, , Pick, *.txt\n",
+        "ffile_el := ErrorLevel\n",
+        "FileAppend, % fsf_el \"|\" ffile_el, *\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.output, vec!["1|1".to_string()]);
+}
+
+#[test]
+fn v1_wave2_track3_input_sound_and_machine_fixes() {
+    use ahk::desktop::{DriveSpace, Image, ImageOptions, ImageSearch, SoundControl};
+
+    let bad_sl = the_refusal_of_the_load("SendLevel, 101");
+    assert_eq!(bad_sl, "Parameter #1 invalid.\n     Specifically: 101");
+
+    let report = run(concat!(
+        "ErrorLevel := 5\n",
+        "BlockInput, SendAndMouse\n",
+        "b_el := ErrorLevel\n",
+        "ErrorLevel := 5\n",
+        "KeyHistory\n",
+        "k_el := ErrorLevel\n",
+        "ErrorLevel := 5\n",
+        "ListHotkeys\n",
+        "l_el := ErrorLevel\n",
+        "ErrorLevel := 5\n",
+        "OutputDebug, hi\n",
+        "o_el := ErrorLevel\n",
+        "ErrorLevel := 5\n",
+        "RunAs\n",
+        "r_el := ErrorLevel\n",
+        "xl := 101\n",
+        "SendLevel, %xl%\n",
+        "sl := A_SendLevel\n",
+        "SendMode, InputThenPlay\n",
+        "sm := A_SendMode\n",
+        "ih := InputHook(\"Z V L5\")\n",
+        "her := ih.EndReason\n",
+        "old_ec := Hotstring(\"EndChars\", \"abc\")\n",
+        "cur_ec := Hotstring(\"EndChars\")\n",
+        "mr := Hotstring(\"MouseReset\")\n",
+        "Hotkey, IfWinActive, ZZZ_NO_SUCH\n",
+        "hk1 := ErrorLevel\n",
+        "Hotkey, ^!F24, Off, UseErrorLevel\n",
+        "hk2 := ErrorLevel\n",
+        "ClipWait, 0.01, 1\n",
+        "cw := ErrorLevel\n",
+        "FileAppend, % b_el k_el l_el o_el r_el \"|\" sl \"|\" sm \"|\" her \"|\" cur_ec \"|\" mr \"|\" hk1 \"|\" hk2 \"|\" cw, *\n",
+    ));
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec!["55555|0|InputThenPlay|Stopped|abc|1|0|5|1".to_string()]
+    );
+
+    #[derive(Default)]
+    struct Wave2Fake {
+        log: Vec<String>,
+        clipboard: String,
+        vol: f64,
+        muted: bool,
+    }
+    impl Desktop for Wave2Fake {}
+    impl Clipboard for Wave2Fake {
+        fn clipboard_read(&mut self) -> Result<String, String> {
+            Ok(self.clipboard.clone())
+        }
+        fn clipboard_write(&mut self, text: &str) -> Result<String, String> {
+            self.clipboard = text.to_string();
+            Ok(self.clipboard.clone())
+        }
+    }
+    impl Timers for Wave2Fake {}
+    impl Dialogs for Wave2Fake {}
+    impl Windows for Wave2Fake {}
+    impl WindowsRead for Wave2Fake {}
+    impl WindowsChange for Wave2Fake {}
+    impl Hotkeys for Wave2Fake {
+        fn register_hotkey(&mut self, name: &str) -> Result<String, String> {
+            self.log.push(format!("reg_hk:{name}"));
+            Ok(String::new())
+        }
+        fn unregister_hotkey(&mut self, name: &str) -> Result<String, String> {
+            self.log.push(format!("unreg_hk:{name}"));
+            Ok(String::new())
+        }
+        fn fired_hotkey(&mut self) -> Result<Option<String>, String> {
+            Ok(None)
+        }
+    }
+    impl Native for Wave2Fake {}
+    impl Com for Wave2Fake {}
+    impl Files for Wave2Fake {}
+    impl Machine for Wave2Fake {
+        fn drive_label(&mut self, path: &str) -> Result<Option<String>, String> {
+            Ok(if path.starts_with('C') || path.starts_with('D') { Some("OS".into()) } else { None })
+        }
+        fn drive_set_label(&mut self, path: &str, label: &str) -> Result<(), String> {
+            self.log.push(format!("label:{path}:{label}"));
+            Ok(())
+        }
+        fn drive_retract(&mut self, path: &str) -> Result<(), String> {
+            self.log.push(format!("retract:{path}"));
+            Ok(())
+        }
+        fn drive_status(&mut self, path: &str) -> Result<Option<String>, String> {
+            Ok(if path.starts_with('C') {
+                Some("Ready".into())
+            } else {
+                None
+            })
+        }
+        fn drive_space(&mut self, path: &str) -> Result<Option<DriveSpace>, String> {
+            Ok(if path.starts_with('C') {
+                Some(DriveSpace {
+                    free: 10,
+                    capacity: 20,
+                    filesystem: "NTFS".into(),
+                    kind: "Fixed".into(),
+                })
+            } else {
+                None
+            })
+        }
+    }
+    impl Network for Wave2Fake {}
+    impl Keyboard for Wave2Fake {
+        fn type_text(&mut self, text: &str) -> Result<String, String> {
+            self.log.push(format!("type_text:{text}"));
+            Ok(String::new())
+        }
+        fn press_key(&mut self, name: &str, modifiers: &[String]) -> Result<String, String> {
+            self.log.push(format!("press_key:{}:{name}", modifiers.join("")));
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Wave2Fake {
+        fn click(&mut self, x: i64, y: i64, button: &str, count: u32) -> Result<String, String> {
+            self.log.push(format!("click:{button}:{x}:{y}:{count}"));
+            Ok(String::new())
+        }
+        fn mouse_down(&mut self, x: Option<i64>, y: Option<i64>, button: &str) -> Result<String, String> {
+            self.log.push(format!("down:{button}:{x:?}:{y:?}"));
+            Ok(String::new())
+        }
+        fn mouse_up(&mut self, x: Option<i64>, y: Option<i64>, button: &str) -> Result<String, String> {
+            self.log.push(format!("up:{button}:{x:?}:{y:?}"));
+            Ok(String::new())
+        }
+        fn move_pointer(&mut self, x: i64, y: i64) -> Result<String, String> {
+            self.log.push(format!("move:{x}:{y}"));
+            Ok(String::new())
+        }
+        fn mouse_position(&mut self) -> Result<(i64, i64), String> {
+            Ok((100, 200))
+        }
+    }
+    impl Sound for Wave2Fake {
+        fn sound_control(&mut self, _component: &str, control: &str, _device: &str) -> Result<SoundControl, ahk::desktop::SoundFailure> {
+            if control.eq_ignore_ascii_case("mute") {
+                Ok(SoundControl::Switch(self.muted))
+            } else {
+                Ok(SoundControl::Volume(self.vol))
+            }
+        }
+        fn sound_control_is_set(&mut self, _component: &str, control: &str, setting: f64, _device: &str) -> Result<(), ahk::desktop::SoundFailure> {
+            if control.eq_ignore_ascii_case("mute") {
+                self.muted = setting != 0.0;
+                self.log.push(format!("mute:{}", self.muted));
+            } else {
+                self.vol = setting;
+                self.log.push(format!("vol:{setting}"));
+            }
+            Ok(())
+        }
+    }
+    impl Processes for Wave2Fake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+        fn process_exist(&mut self, which: Option<&str>) -> Result<u32, String> {
+            Ok(if which.is_none() { 4242 } else { 0 })
+        }
+    }
+    impl Screen for Wave2Fake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#112233".into())
+        }
+        fn pixel_search(&mut self, _x1: i64, _y1: i64, _x2: i64, _y2: i64, color: &str) -> Result<Option<(i64, i64)>, String> {
+            self.log.push(format!("psearch:{color}"));
+            Ok(if color == "#563412" { Some((7, 8)) } else { None })
+        }
+    }
+    impl Pictures for Wave2Fake {
+        fn image_search(&mut self, _x1: i64, _y1: i64, _x2: i64, _y2: i64, _img: &Image, _opt: &ImageOptions) -> Result<ImageSearch, String> {
+            Ok(ImageSearch::NotLoadable)
+        }
+    }
+
+    let _guard = THE_TURN.lock().unwrap_or_else(|p| p.into_inner());
+    let mut desktop = Wave2Fake { vol: 50.0, ..Default::default() };
+    let script = concat!(
+        "SendMode, Play\n",
+        "y := \"secret\"\n",
+        "SendEvent, {Raw}+a\n",
+        "SendInput, +b\n",
+        "SendRaw, `%y`%\n",
+        "Hotstring(\"::zzw2\", \"hello\")\n",
+        "Hotstring(\"::zzw2\", , \"Off\")\n",
+        "Click, 10, 20\n",
+        "MouseClick, Left, 10, 20, , , D\n",
+        "MouseClick, Left, 5, 5, 0, , , R\n",
+        "MouseClickDrag, X1, 1, 2, 3, 4, 0, R\n",
+        "SoundSet, +10\n",
+        "SoundSet, +, Master, Mute\n",
+        "SoundSetWaveVolume, -15\n",
+        "Drive, Label, C:, MyLbl\n",
+        "Drive, Eject, D:, 1\n",
+        "DriveGet, st1, Status, C:\n",
+        "DriveGet, st2, Status, Q:\n",
+        "DriveSpaceFree, spbad, Q:\n",
+        "spe := ErrorLevel\n",
+        "Process, Exist\n",
+        "pe := ErrorLevel\n",
+        "PixelGetColor, pg1, 0, 0\n",
+        "PixelGetColor, pg2, 0, 0, RGB\n",
+        "ImageSearch, ix, iy, 0, 0, 1, 1, no_such.png\n",
+        "ie := ErrorLevel\n",
+        "PixelSearch, px, py, 0, 0, 1, 1, 0x123456\n",
+        "pse := ErrorLevel\n",
+        "Clipboard := \"hello\"\n",
+        "ClipWait, 0.1, 1\n",
+        "cw1 := ErrorLevel\n",
+        "Clipboard := \"\"\n",
+        "ClipWait, 0.01, 1\n",
+        "cw2 := ErrorLevel\n",
+        "FileAppend, % st1 \"|\" st2 \"|\" spe \"|\" pe \"|\" pg1 \"|\" pg2 \"|\" ie \"|\" px \":\" py \":\" pse \"|\" cw1 \":\" cw2, *\n",
+    );
+    let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect::v1())
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec!["Ready|Invalid|1|4242|0x332211|0x112233|2|7:8:0|0:1".to_string()]
+    );
+    assert!(desktop.log.contains(&"type_text:+a".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"press_key:shift:b".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"type_text:%y%".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"click:left:10:20:1".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"down:left:Some(10):Some(20)".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"move:105:205".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"down:x1:Some(101):Some(202)".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"vol:60".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"mute:true".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"vol:45".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"label:C::MyLbl".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"retract:D:".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"psearch:#563412".to_string()), "{:?}", desktop.log);
+}
+
+#[test]
+fn v1_wave3a_track5_gui_menus_and_dialogs_fixes() {
+    use ahk::desktop::{InputAnswer, InputOptions, WindowInfo};
+
+    #[derive(Default)]
+    struct Wave3AFake {
+        log: Vec<String>,
+        input_result: &'static str,
+        status_text: String,
+    }
+    impl Desktop for Wave3AFake {}
+    impl Clipboard for Wave3AFake {}
+    impl Timers for Wave3AFake {}
+    impl Dialogs for Wave3AFake {
+        fn msg_box_with_the_timeout(
+            &mut self,
+            text: &str,
+            title: &str,
+            options: i64,
+            timeout: Option<f64>,
+        ) -> Result<String, String> {
+            self.log.push(format!("msgbox:{options}:{title}:{text}:{timeout:?}"));
+            Ok("OK".to_string())
+        }
+        fn input_box(
+            &mut self,
+            prompt: &str,
+            title: &str,
+            options: &InputOptions,
+            default: &str,
+        ) -> Result<InputAnswer, String> {
+            self.log.push(format!(
+                "inputbox:{title}:{prompt}:{}:{:?}:{:?}:{:?}:{:?}:{:?}:{default}",
+                options.password,
+                options.width,
+                options.height,
+                options.x,
+                options.y,
+                options.timeout
+            ));
+            let res = if self.input_result.is_empty() { "OK" } else { self.input_result };
+            Ok(InputAnswer {
+                value: format!("typed:{default}"),
+                result: res.to_string(),
+            })
+        }
+        fn notify(&mut self, title: &str, text: &str) -> Result<(), String> {
+            self.log.push(format!("notify:{title}:{text}"));
+            Ok(())
+        }
+    }
+    impl Windows for Wave3AFake {}
+    impl WindowsRead for Wave3AFake {
+        fn v1_gui_number_named(&mut self, _window: &str, name: &str) -> Result<i64, String> {
+            if name == "GoodCtrl" {
+                Ok(1)
+            } else {
+                Err("missing control".to_string())
+            }
+        }
+        fn windows(&mut self) -> Result<Vec<WindowInfo>, String> {
+            Ok(vec![WindowInfo {
+                id: 777,
+                title: "MySBWin".into(),
+                class: "AutoHotkeyGUI".into(),
+                ..Default::default()
+            }])
+        }
+        fn window_status_bar_text(&mut self, hwnd: u64, part: i64) -> Result<String, String> {
+            self.log.push(format!("sb:{hwnd}:{part}"));
+            Ok(self.status_text.clone())
+        }
+    }
+    impl WindowsChange for Wave3AFake {
+        fn v1_gui_open(&mut self, name: &str, title: &str) -> Result<String, String> {
+            self.log.push(format!("v1_open:{name}:{title}"));
+            Ok(name.to_string())
+        }
+        fn v1_gui_add(
+            &mut self,
+            window: &str,
+            kind: &str,
+            _var: &str,
+            text: &str,
+            _style: TheStyleOfTheV1,
+        ) -> Result<(u64, String), String> {
+            self.log.push(format!("v1_add:{window}:{kind}:{text}"));
+            Ok((1, "Edit1".to_string()))
+        }
+        fn v1_gui_value(
+            &mut self,
+            window: &str,
+            number: u64,
+            setting: Option<&str>,
+        ) -> Result<String, String> {
+            self.log.push(format!("v1_val:{window}:{number}:{setting:?}"));
+            Ok(setting.unwrap_or("").to_string())
+        }
+        fn v1_gui_window_place(
+            &mut self,
+            window: &str,
+            _x: Option<i64>,
+            _y: Option<i64>,
+            width: Option<i64>,
+            height: Option<i64>,
+            _cx: bool,
+            _cy: bool,
+        ) -> Result<(), String> {
+            self.log.push(format!("v1_place:{window}:{width:?}:{height:?}"));
+            Ok(())
+        }
+        fn v1_gui_show_without_activating(&mut self, window: &str, title: &str) -> Result<(), String> {
+            self.log.push(format!("v1_show_na:{window}:{title}"));
+            Ok(())
+        }
+        fn v1_gui_destroy(&mut self, window: &str) -> Result<(), String> {
+            self.log.push(format!("v1_destroy:{window}"));
+            Ok(())
+        }
+    }
+    impl Hotkeys for Wave3AFake {}
+    impl Native for Wave3AFake {}
+    impl Com for Wave3AFake {}
+    impl Files for Wave3AFake {
+        fn edit_with_the_default_editor(&mut self, path: &str) -> Result<(), String> {
+            self.log.push(format!("edit_file:{path}"));
+            Ok(())
+        }
+    }
+    impl Machine for Wave3AFake {}
+    impl Network for Wave3AFake {}
+    impl Keyboard for Wave3AFake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for Wave3AFake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn mouse_position(&mut self) -> Result<(i64, i64), String> {
+            Ok((321, 654))
+        }
+    }
+    impl Processes for Wave3AFake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Screen for Wave3AFake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+        fn tooltip_show(&mut self, text: &str, x: i64, y: i64) -> Result<i64, String> {
+            self.log.push(format!("tooltip:{text}:{x}:{y}"));
+            Ok(1)
+        }
+    }
+    impl Sound for Wave3AFake {}
+    impl Pictures for Wave3AFake {}
+
+    let _guard = THE_TURN.lock().unwrap_or_else(|p| p.into_inner());
+    let mut desktop = Wave3AFake {
+        input_result: "Timeout",
+        status_text: "UpdatedSB".into(),
+        ..Default::default()
+    };
+    let script = concat!(
+        "ErrorLevel := 55\n",
+        "GuiControl, Text, GoodCtrl, ok\n",
+        "g_ok := ErrorLevel\n",
+        "GuiControl, Text, NoSuchCtrl, x\n",
+        "g_err := ErrorLevel\n",
+        "Menu, M1, Add, I1, Lbl\n",
+        "Menu, M2, Add, I2, Lbl\n",
+        "ErrorLevel := 77\n",
+        "Menu, M1, UseErrorLevel\n",
+        "m_uel := ErrorLevel\n",
+        "Menu, M1, Check, NoSuchItem\n",
+        "m1 := ErrorLevel\n",
+        "Menu, M1, Check, I1\n",
+        "m2 := ErrorLevel\n",
+        "Menu, M2, Check, NoSuch2\n",
+        "m3 := ErrorLevel\n",
+        "Menu, M1, UseErrorLevel, Off\n",
+        "m_off := ErrorLevel\n",
+        "MsgBox\n",
+        "MsgBox, 4, T\n",
+        "MsgBox, A, B\n",
+        "InputBox, ib, MyTitle, MyPrompt, HIDE, 200, 150, 10, 20, , 0.5, DefVal\n",
+        "ib_el := ErrorLevel\n",
+        "ErrorLevel := 88\n",
+        "ToolTip, HelloTip\n",
+        "tt_el := ErrorLevel\n",
+        "TrayTip, MyTT, MyBody, 5, 1\n",
+        "tr_el := ErrorLevel\n",
+        "Edit\n",
+        "ed_el := ErrorLevel\n",
+        "ll0 := A_ListLines\n",
+        "ListLines, Off\n",
+        "ll1 := A_ListLines\n",
+        "ll_el := ErrorLevel\n",
+        "ListLines, bogus\n",
+        "ll2 := A_ListLines\n",
+        "ListLines, 1\n",
+        "ll3 := A_ListLines\n",
+        "StatusBarGetText, sb1, 1, MySBWin\n",
+        "sb1_el := ErrorLevel\n",
+        "StatusBarGetText, sb2, 1, MissingSBWin\n",
+        "sb2_el := ErrorLevel\n",
+        "StatusBarWait, UpdatedSB, 0.01, , MySBWin\n",
+        "sbw0 := ErrorLevel\n",
+        "StatusBarWait, NotThere, 0.01, 1, MySBWin\n",
+        "sbw1 := ErrorLevel\n",
+        "StatusBarWait, needle, 0.01, , MissingSBWin\n",
+        "sbw2 := ErrorLevel\n",
+        "SplashTextOn, 220, 110, MySpT, MySpB\n",
+        "SplashTextOff\n",
+        "Progress, 50, SubT, MainT, MyProgT\n",
+        "Progress, Off\n",
+        "FileAppend, % g_ok \"|\" g_err \"|\" m_uel \":\" m1 \":\" m2 \":\" m3 \":\" m_off \"|\" ib \":\" ib_el \"|\" tt_el \":\" tr_el \":\" ed_el \"|\" ll0 \":\" ll1 \":\" ll2 \":\" ll3 \":\" ll_el \"|\" sb1 \"(\" sb1_el \"):\" sb2 \"(\" sb2_el \")|\" sbw0 \":\" sbw1 \":\" sbw2, *\n",
+        "ExitApp\n",
+        "Lbl:\n",
+        "return\n",
+    );
+    let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect::v1())
+        .with_script_path("C:\\temp\\sample.ahk")
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec![
+            "Press OK to continue.".to_string(),
+            "".to_string(),
+            "A, B".to_string(),
+            "0|1|77:1:0:1:0|typed:DefVal:2|88:88:88|1:0:0:1:88|UpdatedSB(0):(1)|0:1:2".to_string(),
+        ]
+    );
+    assert!(desktop.log.contains(&"msgbox:0::Press OK to continue.:None".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"msgbox:4:T::None".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"msgbox:0::A, B:None".to_string()), "{:?}", desktop.log);
+    assert!(
+        desktop.log.contains(&"inputbox:MyTitle:MyPrompt:true:Some(200):Some(150):Some(10):Some(20):Some(0.5):DefVal".to_string()),
+        "{:?}", desktop.log
+    );
+    assert!(desktop.log.contains(&"tooltip:HelloTip:321:654".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"notify:MyTT:MyBody".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"edit_file:C:\\temp\\sample.ahk".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"v1_place:__ahk_v1_splash__:Some(220):Some(110)".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"v1_destroy:__ahk_v1_splash__".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"v1_open:__ahk_v1_progress__:MyProgT".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"v1_destroy:__ahk_v1_progress__".to_string()), "{:?}", desktop.log);
+}
+
+#[test]
+fn v1_wave3b1_track4_window_commands_fixes() {
+    use ahk::desktop::{TitleMatch, WindowGeometry, WindowInfo};
+
+    #[derive(Default)]
+    struct Wave3B1Fake {
+        log: Vec<String>,
+        windows_list: Vec<WindowInfo>,
+    }
+    impl Desktop for Wave3B1Fake {}
+    impl Clipboard for Wave3B1Fake {}
+    impl Timers for Wave3B1Fake {}
+    impl Dialogs for Wave3B1Fake {}
+    impl Windows for Wave3B1Fake {}
+    impl WindowsRead for Wave3B1Fake {
+        fn windows(&mut self) -> Result<Vec<WindowInfo>, String> {
+            Ok(self.windows_list.clone())
+        }
+        fn window_geometry(&mut self, id: &str, _mode: TitleMatch) -> Result<Option<WindowGeometry>, String> {
+            self.log.push(format!("geom:{id}"));
+            Ok(Some(WindowGeometry { x: 10, y: 20, width: 300, height: 200 }))
+        }
+        fn window_transparent(&mut self, id: &str) -> Result<Option<i64>, String> {
+            self.log.push(format!("get_trans:{id}"));
+            Ok(Some(200))
+        }
+        fn window_style(&mut self, id: &str, extended: bool) -> Result<i64, String> {
+            self.log.push(format!("get_style:{id}:{extended}"));
+            Ok(if extended { 0x100 } else { 0x84CA0000u32 as i64 })
+        }
+    }
+    impl WindowsChange for Wave3B1Fake {
+        fn set_window_state(&mut self, window: &WindowInfo, state: &str) -> Result<bool, String> {
+            self.log.push(format!("state:{}:{state}", window.id));
+            if state == "close" || state == "kill" {
+                self.windows_list.retain(|w| w.id != window.id);
+            }
+            Ok(true)
+        }
+        fn move_window(&mut self, window: &WindowInfo, x: i64, y: i64, w: i64, h: i64) -> Result<(), String> {
+            self.log.push(format!("move:{}:{x}:{y}:{w}:{h}", window.id));
+            Ok(())
+        }
+        fn set_window_alpha(&mut self, window: &WindowInfo, alpha: i64) -> Result<(), String> {
+            self.log.push(format!("alpha:{}:{alpha}", window.id));
+            Ok(())
+        }
+        fn activate_window(&mut self, window: &WindowInfo) -> Result<(), String> {
+            self.log.push(format!("activate:{}", window.id));
+            Ok(())
+        }
+        fn minimize_all_windows(&mut self, undo: bool) -> Result<(), String> {
+            self.log.push(format!("minall:{undo}"));
+            Ok(())
+        }
+        fn window_menu_select(&mut self, hwnd: u64, items: &[String]) -> Result<(), String> {
+            self.log.push(format!("menusel:{hwnd}:{}", items.join(">")));
+            if items.first().map(|s| s.as_str()) == Some("Missing") {
+                Err("not found".into())
+            } else {
+                Ok(())
+            }
+        }
+    }
+    impl Hotkeys for Wave3B1Fake {}
+    impl Native for Wave3B1Fake {}
+    impl Com for Wave3B1Fake {}
+    impl Files for Wave3B1Fake {}
+    impl Machine for Wave3B1Fake {}
+    impl Network for Wave3B1Fake {}
+    impl Keyboard for Wave3B1Fake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> { Ok(String::new()) }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> { Ok(String::new()) }
+    }
+    impl Pointer for Wave3B1Fake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> { Ok(String::new()) }
+    }
+    impl Processes for Wave3B1Fake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> { Ok((0, String::new(), String::new())) }
+    }
+    impl Screen for Wave3B1Fake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> { Ok(String::new()) }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> { Ok("#000000".into()) }
+    }
+    impl Sound for Wave3B1Fake {}
+    impl Pictures for Wave3B1Fake {}
+
+    let _guard = THE_TURN.lock().unwrap_or_else(|p| p.into_inner());
+    let mut desktop = Wave3B1Fake {
+        windows_list: vec![
+            WindowInfo {
+                id: 101,
+                title: "PairWin".into(),
+                class: "AutoHotkeyGUI".into(),
+                active: true,
+                text: "toptext".into(),
+                ..Default::default()
+            },
+            WindowInfo {
+                id: 202,
+                title: "PairWin".into(),
+                class: "AutoHotkeyGUI".into(),
+                active: false,
+                text: "bottext".into(),
+                ..Default::default()
+            },
+            WindowInfo {
+                id: 303,
+                title: "ExcludedWin".into(),
+                class: "AutoHotkeyGUI".into(),
+                active: false,
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    };
+    let script = concat!(
+        "wa0 := WinActive(\"__no_win__\")\n",
+        "wa1 := WinActive(\"PairWin\")\n",
+        "wa2 := WinActive()\n",
+        "wa3 := WinActive(\"A\")\n",
+        "ErrorLevel := 99\n",
+        "WinActivateBottom, PairWin\n",
+        "WinActivate\n",
+        "WinGet, st, Style\n",
+        "WinGet, exs, ExStyle\n",
+        "WinGet, tr, Transparent\n",
+        "WinGet, st_ex, Style, ExcludedWin, , ExcludedWin\n",
+        "WinHide\n",
+        "WinShow\n",
+        "WinMinimize\n",
+        "WinMaximize\n",
+        "WinRestore\n",
+        "WinMove, 80, 90\n",
+        "WinMove, , , 85, 95\n",
+        "WinSet, Top\n",
+        "WinSet, Bottom\n",
+        "WinSet, Redraw\n",
+        "WinSet, Transparent, 180\n",
+        "el_win := ErrorLevel\n",
+        "WinMenuSelectItem, , , File, Open\n",
+        "el_m1 := ErrorLevel\n",
+        "WinMenuSelectItem, , , Missing\n",
+        "el_m2 := ErrorLevel\n",
+        "ErrorLevel := 99\n",
+        "WinMinimizeAll\n",
+        "WinMinimizeAllUndo\n",
+        "WinClose, ahk_id 202, , 0.05\n",
+        "WinKill, ahk_id 303, , 0.05\n",
+        "el_end := ErrorLevel\n",
+        "FileAppend, % wa0 \"|\" wa1 \"|\" wa2 \"|\" wa3 \"|\" st \"|\" exs \"|\" tr \"|[\" st_ex \"]|\" el_win \":\" el_m1 \":\" el_m2 \":\" el_end, *\n",
+    );
+    let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect::v1())
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec!["0x0|0x65|0x65|0x65|0x84CA0000|0x00000100|200|[]|99:0:1:99".to_string()]
+    );
+    assert!(desktop.log.contains(&"activate:202".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:hide".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:show".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:minimize".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:maximize".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:restore".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"move:202:80:90:300:200".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"move:202:85:95:300:200".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:top".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:bottom".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:redraw".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"alpha:202:180".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"menusel:202:File>Open".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"minall:false".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"minall:true".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:202:close".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"state:303:kill".to_string()), "{:?}", desktop.log);
+}
+
+#[test]
+fn v1_wave3b2_track4_controls_and_messages_fixes() {
+    use ahk::desktop::{ControlAnswer, ControlEdit, WindowInfo};
+
+    #[derive(Default)]
+    struct Wave3B2Fake {
+        log: Vec<String>,
+        edit_text: String,
+    }
+    impl Desktop for Wave3B2Fake {}
+    impl Clipboard for Wave3B2Fake {}
+    impl Timers for Wave3B2Fake {}
+    impl Dialogs for Wave3B2Fake {}
+    impl Windows for Wave3B2Fake {}
+    impl WindowsRead for Wave3B2Fake {
+        fn windows(&mut self) -> Result<Vec<WindowInfo>, String> {
+            Ok(vec![WindowInfo {
+                id: 500,
+                title: "CtrlWin".into(),
+                class: "AutoHotkeyGUI".into(),
+                ..Default::default()
+            }])
+        }
+        fn resolve_control_hwnd(
+            &mut self,
+            _window_hwnd: u64,
+            control: &str,
+        ) -> Result<Option<u64>, String> {
+            Ok(match control {
+                "Edit1" => Some(501),
+                "Button1" => Some(502),
+                "ComboBox1" => Some(503),
+                _ => None,
+            })
+        }
+        fn control_text(&mut self, control: &str, title: &str) -> Result<ControlAnswer, String> {
+            self.log.push(format!("cget_text:{control}:{title}"));
+            if title == "ahk_id 500" && control == "Edit1" {
+                Ok(ControlAnswer::Found(self.edit_text.clone()))
+            } else {
+                Ok(ControlAnswer::NoSuchControl)
+            }
+        }
+        fn window_control_pos(
+            &mut self,
+            window_hwnd: u64,
+            control_hwnd: u64,
+        ) -> Result<(i64, i64, i64, i64), String> {
+            self.log.push(format!("cpos:{window_hwnd}:{control_hwnd}"));
+            Ok((15, 25, 110, 28))
+        }
+        fn window_focused_control(&mut self, window_hwnd: u64) -> Result<Option<String>, String> {
+            self.log.push(format!("cfocus_get:{window_hwnd}"));
+            Ok(Some("Edit1".to_string()))
+        }
+    }
+    impl WindowsChange for Wave3B2Fake {
+        fn control_set_text(
+            &mut self,
+            control: &str,
+            title: &str,
+            text: &str,
+        ) -> Result<ControlEdit, String> {
+            self.log.push(format!("cset_text:{control}:{title}:{text}"));
+            if title == "ahk_id 500" && control == "Edit1" {
+                self.edit_text = text.to_string();
+                Ok(ControlEdit::Done)
+            } else {
+                Ok(ControlEdit::NoSuchControl)
+            }
+        }
+        fn control_click(&mut self, control: &str, title: &str) -> Result<ControlEdit, String> {
+            self.log.push(format!("cclick:{control}:{title}"));
+            Ok(ControlEdit::Done)
+        }
+        fn control_focus(&mut self, control: &str, title: &str) -> Result<ControlEdit, String> {
+            self.log.push(format!("cfocus:{control}:{title}"));
+            Ok(if control == "Edit1" {
+                ControlEdit::Done
+            } else {
+                ControlEdit::NoSuchControl
+            })
+        }
+        fn control_command_hwnd(
+            &mut self,
+            control_hwnd: u64,
+            sub_command: &str,
+            value: &str,
+        ) -> Result<(), String> {
+            self.log.push(format!("ctrl:{control_hwnd}:{sub_command}:{value}"));
+            Ok(())
+        }
+        fn control_move_hwnd(
+            &mut self,
+            window_hwnd: u64,
+            control_hwnd: u64,
+            x: Option<i64>,
+            y: Option<i64>,
+            w: Option<i64>,
+            h: Option<i64>,
+        ) -> Result<(), String> {
+            self.log.push(format!("cmove:{window_hwnd}:{control_hwnd}:{x:?}:{y:?}:{w:?}:{h:?}"));
+            Ok(())
+        }
+        fn control_click_pos(
+            &mut self,
+            window_hwnd: u64,
+            x: i64,
+            y: i64,
+            button: &str,
+            count: u32,
+        ) -> Result<(), String> {
+            self.log.push(format!("cclick_pos:{window_hwnd}:{x}:{y}:{button}:{count}"));
+            Ok(())
+        }
+        fn control_send_text_hwnd(&mut self, control_hwnd: u64, text: &str) -> Result<(), String> {
+            self.log.push(format!("csend_txt:{control_hwnd}:{text}"));
+            if control_hwnd == 501 {
+                self.edit_text.push_str(text);
+            }
+            Ok(())
+        }
+        fn control_post_key_hwnd(
+            &mut self,
+            control_hwnd: u64,
+            vk: u16,
+            down: bool,
+            up: bool,
+        ) -> Result<(), String> {
+            self.log.push(format!("csend_key:{control_hwnd}:{vk:#x}:{down}:{up}"));
+            Ok(())
+        }
+        fn post_a_message(
+            &mut self,
+            window: i64,
+            message: i64,
+            wparam: i64,
+            lparam: i64,
+        ) -> Result<(), String> {
+            self.log.push(format!("post:{window}:{message:#x}:{wparam}:{lparam}"));
+            Ok(())
+        }
+        fn send_a_message(
+            &mut self,
+            window: i64,
+            message: i64,
+            wparam: i64,
+            lparam: i64,
+        ) -> Result<i64, String> {
+            self.log.push(format!("send:{window}:{message:#x}:{wparam}:{lparam}"));
+            Ok(42)
+        }
+    }
+    impl Hotkeys for Wave3B2Fake {}
+    impl Native for Wave3B2Fake {}
+    impl Com for Wave3B2Fake {}
+    impl Files for Wave3B2Fake {}
+    impl Machine for Wave3B2Fake {}
+    impl Network for Wave3B2Fake {}
+    impl Keyboard for Wave3B2Fake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> { Ok(String::new()) }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> { Ok(String::new()) }
+    }
+    impl Pointer for Wave3B2Fake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> { Ok(String::new()) }
+    }
+    impl Processes for Wave3B2Fake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> { Ok((0, String::new(), String::new())) }
+    }
+    impl Screen for Wave3B2Fake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> { Ok(String::new()) }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> { Ok("#000000".into()) }
+    }
+    impl Sound for Wave3B2Fake {}
+    impl Pictures for Wave3B2Fake {}
+
+    let _guard = THE_TURN.lock().unwrap_or_else(|p| p.into_inner());
+    let mut desktop = Wave3B2Fake {
+        edit_text: "Init".into(),
+        ..Default::default()
+    };
+    let script = concat!(
+        "WinExist(\"CtrlWin\")\n",
+        "Control, Enable, , Edit1\n",
+        "el_c_ok := ErrorLevel\n",
+        "Control, Choose, 2, ComboBox1\n",
+        "Control, Add, Four, ComboBox1\n",
+        "Control, EditPaste, ZZZ, Edit1\n",
+        "Control, Enable, , NoSuch99\n",
+        "el_c_bad := ErrorLevel\n",
+        "ControlClick, x15 y15, , , , , NA\n",
+        "el_cc := ErrorLevel\n",
+        "ControlFocus, Edit1\n",
+        "el_cf := ErrorLevel\n",
+        "ControlGetFocus, gf\n",
+        "ControlGetPos, px, py, pw, ph, Edit1\n",
+        "ControlGetText, gt1, Edit1\n",
+        "ControlMove, Edit1, 15, 25, 110, 28\n",
+        "el_cm := ErrorLevel\n",
+        "ControlSend, Edit1, {Space}^a{BS}c\n",
+        "el_cs := ErrorLevel\n",
+        "ControlSendRaw, Edit1, {Enter}\n",
+        "el_csr := ErrorLevel\n",
+        "ControlGetText, gt2, Edit1\n",
+        "ControlSetText, Edit1, Replaced\n",
+        "ControlGetText, gt3, Edit1\n",
+        "PostMessage, 0x100, 1, 2, Edit1\n",
+        "el_pm := ErrorLevel\n",
+        "SendMessage, 0x000E, 0, 0, Edit1\n",
+        "el_sm := ErrorLevel\n",
+        "SendMessage, 0x000E, 0, 0, Edit1, NoSuchWin\n",
+        "el_sm_fail := ErrorLevel\n",
+        "FileAppend, % el_c_ok \":\" el_c_bad \"|\" el_cc \":\" el_cf \":\" gf \"|\" px \":\" py \":\" pw \":\" ph \"|\" gt1 \"|\" el_cm \":\" el_cs \":\" el_csr \"|\" gt2 \"|\" gt3 \"|\" el_pm \":\" el_sm \":\" el_sm_fail, *\n",
+    );
+    let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect::v1())
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.output,
+        vec!["0:1|0:0:Edit1|15:25:110:28|Init|0:0:0|Init c{Enter}|Replaced|0:42:FAIL".to_string()]
+    );
+    assert!(desktop.log.contains(&"ctrl:501:enable:".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"ctrl:503:choose:2".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"ctrl:503:add:Four".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"ctrl:501:editpaste:ZZZ".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"cclick_pos:500:15:15:Left:1".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"cmove:500:501:Some(15):Some(25):Some(110):Some(28)".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"csend_key:501:0x11:true:false".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"csend_key:501:0x41:true:true".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"csend_key:501:0x8:true:true".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"post:501:0x100:1:2".to_string()), "{:?}", desktop.log);
+    assert!(desktop.log.contains(&"send:501:0xe:0:0".to_string()), "{:?}", desktop.log);
+}
+
+#[test]
+fn qpv_wave1_menu_args_critical_deferral_and_empty_ro_str_dllcall() {
+    #[derive(Default)]
+    struct Wave1Fake {
+        queued: std::cell::RefCell<Vec<Vec<String>>>,
+        menu_items: std::cell::RefCell<Vec<(u64, usize, String, String)>>,
+    }
+    impl Clipboard for Wave1Fake {}
+    impl Com for Wave1Fake {}
+    impl Dialogs for Wave1Fake {}
+    impl Files for Wave1Fake {}
+    impl Hotkeys for Wave1Fake {}
+    impl Keyboard for Wave1Fake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Machine for Wave1Fake {}
+    impl Network for Wave1Fake {}
+    impl Pictures for Wave1Fake {}
+    impl Pointer for Wave1Fake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Processes for Wave1Fake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Screen for Wave1Fake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Sound for Wave1Fake {}
+    impl Timers for Wave1Fake {}
+    impl Windows for Wave1Fake {}
+    impl Native for Wave1Fake {
+        fn call_native(&mut self, call: &mut NativeCall) -> Result<NativeResult, NativeFailure> {
+            if call.function == "writes_str" {
+                for argument in call.arguments.iter_mut() {
+                    if argument.address && argument.kind.is_text() {
+                        argument.value = NativeValue::Bytes(encode("written", argument.kind));
+                    }
+                }
+            }
+            Ok(NativeResult {
+                kind: call.returns,
+                value: NativeValue::Integer(1),
+            })
+        }
+    }
+    impl WindowsRead for Wave1Fake {
+        fn gui_events(&mut self) -> Result<Vec<String>, String> {
+            let mut q = self.queued.borrow_mut();
+            if q.is_empty() {
+                Ok(Vec::new())
+            } else {
+                Ok(q.remove(0))
+            }
+        }
+    }
+    impl WindowsChange for Wave1Fake {
+        fn menu_create(&mut self) -> Result<u64, String> {
+            Ok(1)
+        }
+        fn menu_add(&mut self, menu: u64, name: &str, callback: &str) -> Result<(), String> {
+            let mut items = self.menu_items.borrow_mut();
+            let pos = items.len() + 1;
+            items.push((menu, pos, name.to_string(), callback.to_string()));
+            Ok(())
+        }
+        fn menu_show(&mut self, menu: u64) -> Result<Option<String>, String> {
+            self.queued
+                .borrow_mut()
+                .push(vec!["v1menu:AfterRecent\x1f&2. second\x1f2\x1f1".to_string()]);
+            let item = self.menu_items.borrow().first().cloned();
+            Ok(item.map(|(_, pos, label, cb)| format!("{cb}\x1f{label}\x1f{pos}\x1f{menu}")))
+        }
+    }
+    impl Desktop for Wave1Fake {}
+
+    // 1. Read-only empty `"Str"` variable in v1 DllCall succeeds cleanly.
+    let mut ro_fake = Wave1Fake::default();
+    let ro_stmts = ahk::parse_with(
+        "emptyVar := \"\"\nr := DllCall(\"qpvmain.dll\\thumbsPoolSubmit\", \"Str\", emptyVar, \"Int\")\n",
+        dialect::v1(),
+    )
+    .expect("parses");
+    let ro_report = Runtime::new(&mut ro_fake, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&ro_stmts);
+    assert!(ro_report.ok, "{:?}", ro_report.error);
+
+    // 2. Writing into unallocated empty `"Str"` still fails with VarSetCapacity error.
+    let mut wr_fake = Wave1Fake::default();
+    let wr_stmts = ahk::parse_with(
+        "DllCall(\"f\\writes_str\", \"Str\", OutBuf)\n",
+        dialect::v1(),
+    )
+    .expect("parses");
+    let wr_report = Runtime::new(&mut wr_fake, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&wr_stmts);
+    assert!(!wr_report.ok);
+    assert_eq!(
+        wr_report.error.as_deref(),
+        Some("This DllCall requires a prior VarSetCapacity.")
+    );
+
+    // 3. Menu callback receives (ItemName, ItemPos, MenuName) and sets A_ThisMenu*,
+    //    and `Critical, on` in an event handler defers queued events without leaking to root.
+    let mut menu_fake = Wave1Fake::default();
+    let menu_script = concat!(
+        "log := \"\"\n",
+        "Menu, PVopenF, Add, &1. C:\\a.png, OpenRecentEntry\n",
+        "Menu, PVopenF, Add, &2. second, AfterRecent\n",
+        "Menu, PVopenF, Show\n",
+        "Sleep, 1\n",
+        "Critical, on\n",
+        "ExitApp\n",
+        "OpenRecentEntry(menuItem, modus:=0) {\n",
+        "    global log\n",
+        "    Critical, on\n",
+        "    log .= menuItem \"|\" modus \"|\" A_ThisMenu \":\" A_ThisMenuItem \":\" A_ThisMenuItemPos \";\"\n",
+        "    Sleep, 1\n",
+        "    log .= \"done;\"\n",
+        "}\n",
+        "AfterRecent(item, pos, menuName) {\n",
+        "    global log\n",
+        "    log .= item \"@\" pos \"@\" menuName\n",
+        "}\n",
+    );
+    let menu_stmts = ahk::parse_with(menu_script, dialect::v1()).expect("parses");
+    let menu_report = Runtime::new(&mut menu_fake, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&menu_stmts);
+    assert!(menu_report.ok, "{:?}", menu_report.error);
+    let log = menu_report.variables.get("log").map(|v| v.to_text());
+    assert_eq!(
+        log.as_deref(),
+        Some("&1. C:\\a.png|1|PVopenF:&1. C:\\a.png:1;done;&2. second@2@PVopenF")
+    );
+    assert!(
+        menu_report
+            .variables
+            .get("a_thismenu")
+            .map(|v| v.to_text())
+            .unwrap_or_default()
+            .is_empty(),
+        "A_ThisMenu must not leak after menu thread exits"
+    );
+}
+
+#[test]
+fn qpv_wave2_perf_menu_delete_all_bounded_mem_and_regex_suffix() {
+    use core::cell::RefCell;
+
+    #[derive(Default)]
+    struct Wave2Fake {
+        delete_calls: RefCell<Vec<String>>,
+        delete_all_calls: RefCell<Vec<u64>>,
+        menu_bar_updates: RefCell<Vec<(String, bool)>>,
+        dll_calls: RefCell<Vec<(String, String)>>,
+    }
+
+    impl Clipboard for Wave2Fake {}
+    impl Com for Wave2Fake {}
+    impl Dialogs for Wave2Fake {}
+    impl Files for Wave2Fake {}
+    impl Hotkeys for Wave2Fake {}
+    impl Keyboard for Wave2Fake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Machine for Wave2Fake {}
+    impl Network for Wave2Fake {}
+    impl Pictures for Wave2Fake {}
+    impl Pointer for Wave2Fake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Processes for Wave2Fake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Screen for Wave2Fake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Sound for Wave2Fake {}
+    impl Timers for Wave2Fake {}
+    impl Windows for Wave2Fake {}
+    impl Native for Wave2Fake {
+        fn call_native(&mut self, call: &mut NativeCall) -> Result<NativeResult, NativeFailure> {
+            self.dll_calls
+                .borrow_mut()
+                .push((call.library.clone(), call.function.clone()));
+            Ok(NativeResult {
+                kind: call.returns,
+                value: NativeValue::Integer(1),
+            })
+        }
+    }
+    impl WindowsRead for Wave2Fake {}
+    impl WindowsChange for Wave2Fake {
+        fn menu_create(&mut self) -> Result<u64, String> {
+            Ok(1)
+        }
+        fn menu_add(&mut self, _menu: u64, _name: &str, _callback: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn menu_delete(&mut self, _menu: u64, name: &str) -> Result<(), String> {
+            self.delete_calls.borrow_mut().push(name.to_string());
+            Ok(())
+        }
+        fn menu_delete_all(&mut self, menu: u64) -> Result<(), String> {
+            self.delete_all_calls.borrow_mut().push(menu);
+            Ok(())
+        }
+        fn v1_gui_uses_menu_bar(&self, name: &str) -> bool {
+            name.eq_ignore_ascii_case("UsedBar")
+        }
+        fn v1_gui_menu_bar_is_updated(
+            &mut self,
+            name: &str,
+            _json: &str,
+            _menu: u64,
+        ) -> Result<(), String> {
+            self.menu_bar_updates
+                .borrow_mut()
+                .push((name.to_string(), false));
+            Ok(())
+        }
+        fn v1_gui_submenu_bar_is_updated(
+            &mut self,
+            name: &str,
+            _json: &str,
+            _menu: u64,
+        ) -> Result<(), String> {
+            self.menu_bar_updates
+                .borrow_mut()
+                .push((name.to_string(), true));
+            Ok(())
+        }
+    }
+    impl Desktop for Wave2Fake {}
+
+    // 1. `Menu, M, DeleteAll` uses bulk `menu_delete_all` on custom menus without standard items,
+    //    `Tray` still deletes custom items while keeping standard items, and visual-only changes
+    //    like `Check` only update the target menu bar (when attached) without cascading.
+    let mut fake = Wave2Fake::default();
+    let script = concat!(
+        "Menu, UsedBar, Add, ItemA, Handler\n",
+        "Menu, Sub, Add, S1, Handler\n",
+        "Menu, Sub, Add, S2, Handler\n",
+        "Menu, UsedBar, Add, SubMenu, :Sub\n",
+        "Menu, Unused, Add, U1, Handler\n",
+        "Menu, Unused, Check, U1\n",
+        "Menu, Sub, DeleteAll\n",
+        "Menu, Tray, Add, CustomTray, Handler\n",
+        "Menu, Tray, DeleteAll\n",
+        // 2. Large VarSetCapacity buffer StrPut/NumPut/NumGet/StrGet + integer pointer DllCall on empty var
+        "VarSetCapacity(buf, 65536, 0)\n",
+        "StrPut(\"hello-qpv\", &buf + 32, \"UTF-16\")\n",
+        "NumPut(0x12345678, buf, 128, \"UInt\")\n",
+        "gotStr := StrGet(&buf + 32, \"UTF-16\")\n",
+        "gotStrLen := StrGet(&buf + 32, 5, \"UTF-16\")\n",
+        "gotNum := NumGet(buf, 128, \"UInt\")\n",
+        "DllCall(\"fake\\noop\", \"Ptr\", &buf)\n",
+        // 3. QPV-style $-anchored extension regex
+        "p := \"i)(.*\\.(DNG|JPG|JPEG|PNG|WEBP|GIF|BMP|TIF|TIFF))$\"\n",
+        "r1 := RegExMatch(\"C:\\photos\\img_01.webp\", p, m1)\n",
+        "r2 := RegExMatch(\"C:\\photos\\img_01.webp`r`n\", p, m2)\n",
+        "r3 := RegExMatch(\"C:\\photos\\notes.txt\", p, m3)\n",
+        "r4 := RegExMatch(\"C:\\photos\\jpg_without_dot\", p, m4)\n",
+        "r5 := RegExMatch(\"C:\\photos\\img_01.webp`n\", p, m5)\n",
+        "ExitApp\n",
+        "Handler:\n",
+        "return\n",
+    );
+    let stmts = ahk::parse_with(script, dialect::v1()).expect("parses");
+    let report = Runtime::new(&mut fake, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+
+    assert_eq!(fake.delete_all_calls.borrow().as_slice(), &[1]);
+    assert_eq!(fake.delete_calls.borrow().as_slice(), &["CustomTray"]);
+    assert!(
+        !fake
+            .menu_bar_updates
+            .borrow()
+            .iter()
+            .any(|(n, _)| n.eq_ignore_ascii_case("Unused")),
+        "unattached menu must not trigger GUI menu bar updates"
+    );
+
+    assert_eq!(
+        report.variables.get("gotstr").map(|v| v.to_text()),
+        Some("hello-qpv".to_string())
+    );
+    assert_eq!(
+        report.variables.get("gotstrlen").map(|v| v.to_text()),
+        Some("hello".to_string())
+    );
+    assert_eq!(
+        report.variables.get("gotnum").map(|v| v.to_text()),
+        Some(0x12345678u32.to_string())
+    );
+    assert_eq!(report.variables.get("buf").map(|v| v.to_text()), Some(String::new()));
+
+    assert_eq!(report.variables.get("r1").map(|v| v.to_text()), Some("1".to_string()));
+    assert_eq!(
+        report.variables.get("m11").map(|v| v.to_text()),
+        Some("C:\\photos\\img_01.webp".to_string())
+    );
+    assert_eq!(report.variables.get("m12").map(|v| v.to_text()), Some("webp".to_string()));
+    assert_eq!(report.variables.get("r2").map(|v| v.to_text()), Some("1".to_string()));
+    assert_eq!(report.variables.get("r3").map(|v| v.to_text()), Some("0".to_string()));
+    assert_eq!(report.variables.get("r4").map(|v| v.to_text()), Some("0".to_string()));
+    assert_eq!(report.variables.get("r5").map(|v| v.to_text()), Some("0".to_string()));
 }

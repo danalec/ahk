@@ -779,6 +779,11 @@ pub fn launch(command: &str, working_dir: &str) -> Result<u32, String> {
 /// used to hand it to `cmd /c`, which started a console on the desktop of the
 /// person and answered the pid of that console as if it were the program.
 pub fn launch_shown(command: &str, working_dir: &str, options: &str) -> Result<u32, String> {
+    if let Some((user, password, domain)) = current_run_as() {
+        let dir = (!working_dir.is_empty()).then_some(working_dir);
+        let (pid, _) = run_with_logon(&user, &password, &domain, command, dir, false)?;
+        return Ok(pid);
+    }
     match the_program_is_started(command, working_dir, options, false)? {
         TheStarted::Child(child) => {
             let id = child.id();
@@ -811,6 +816,11 @@ pub fn run_and_wait_shown(
     working_dir: &str,
     options: &str,
 ) -> Result<(u32, i32, String, String), String> {
+    if let Some((user, password, domain)) = current_run_as() {
+        let dir = (!working_dir.is_empty()).then_some(working_dir);
+        let (pid, code) = run_with_logon(&user, &password, &domain, command, dir, true)?;
+        return Ok((pid, code, String::new(), String::new()));
+    }
     match the_program_is_started(command, working_dir, options, true)? {
         TheStarted::Child(child) => {
             let id = child.id();

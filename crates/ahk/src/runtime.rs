@@ -696,11 +696,14 @@ pub fn accepts(kind: TypeName, value: &Value) -> bool {
         // of MonitorGet requires a VarRef, but received an Integer.".
         TypeName::VarRef => matches!(value, Value::Reference(_)),
         // The values of the COM are the objects of the class `ComValue` (and its
-        // subclass `ComObjArray`), and nothing else is one.
+        // subclasses `ComObjArray` and `ComValueRef`), and nothing else is one.
         TypeName::ComValue => matches!(
             value,
             Value::Object(object)
-                if matches!(object.borrow().class.as_str(), "comvalue" | "comobjarray")
+                if matches!(
+                    object.borrow().class.as_str(),
+                    "comvalue" | "comobjarray" | "comvalueref"
+                )
         ),
         _ => true,
     }
@@ -3008,7 +3011,15 @@ impl std::error::Error for Timeout {}
 ///
 /// The four numbers are the number of the message, of its wParam, of its
 /// lParam and of the window that it came to.
-type TheMessage = (i64, i64, i64, i64, Vec<(Value, Vec<Value>)>);
+type TheMessage = (
+    i64,
+    i64,
+    i64,
+    i64,
+    String,
+    String,
+    Vec<(Value, Vec<Value>)>,
+);
 
 /// The clock the runtime measures itself with, and waits on.
 ///
@@ -3885,6 +3896,8 @@ pub struct Runtime<'a> {
     /// innermost frame, and the label of the subroutine when no frame of a
     /// function runs.
     the_labels_that_run: Vec<TheLabelThatRuns>,
+    pub(crate) hotstring_end_chars: String,
+    pub(crate) hotstring_mouse_reset: bool,
     /// The globals the script shares with its worker threads, live.
     ///
     /// The main thread and the workers read and write the same table, so a
@@ -4134,6 +4147,7 @@ pub struct Runtime<'a> {
     /// nothing at all -- the command is not a failure and the
     /// `ErrorLevel` stays at zero.
     splash_of_the_script: Option<u64>,
+    pub(crate) menu_use_error_level: bool,
     /// The menu of the tray icon, made the first time a script asks for it.
     ///
     /// Measured on the binary of v2.0.19: `A_TrayMenu` answers
@@ -4156,6 +4170,9 @@ pub struct Runtime<'a> {
     /// the scope that runs whether it holds the label, and the name of a
     /// label does not know its case.
     label_scopes: Vec<Rc<Vec<String>>>,
+    /// Cached lowercased label names of `the_statements_of_the_script`,
+    /// invalidated whenever `the_statements_of_the_script` changes.
+    script_labels_cache: RefCell<Option<BTreeSet<String>>>,
     /// Whether the runtime is running the body of a hotkey of the v1.
     ///
     /// Measured on the binary of AutoHotkey v1.1.37.02: the
@@ -4826,6 +4843,8 @@ impl<'a> Runtime<'a> {
             the_blank_of_the_line: TheBlankOfTheLine::No,
             the_holes_of_the_arguments: Vec::new(),
             the_labels_that_run: Vec::new(),
+            hotstring_end_chars: "-()[]{}:;'\"/\\,.?!\n \t".to_string(),
+            hotstring_mouse_reset: true,
             #[cfg(feature = "std")]
             shared_globals: None,
             h_posted: RefCell::new(Default::default()),
@@ -4872,6 +4891,7 @@ impl<'a> Runtime<'a> {
             scratch_numbers: Vec::new(),
             gui_controls: Vec::new(),
             splash_of_the_script: None,
+            menu_use_error_level: false,
             tray_menu: None,
             statics: BTreeMap::new(),
             statics_run: BTreeMap::new(),
@@ -4880,6 +4900,7 @@ impl<'a> Runtime<'a> {
             scopes: Vec::new(),
             scope_pool: Vec::new(),
             label_scopes: Vec::new(),
+            script_labels_cache: RefCell::new(None),
             in_the_body_of_a_hotkey: false,
             declarations: Vec::new(),
             super_globals: BTreeSet::new(),
@@ -4996,6 +5017,7 @@ impl<'a> Runtime<'a> {
             scratch_numbers: Vec::new(),
             gui_controls: Vec::new(),
             splash_of_the_script: None,
+            menu_use_error_level: false,
             tray_menu: None,
             desktop: desktop as *mut (dyn Desktop + 'a),
             _desktop: core::marker::PhantomData,
@@ -5031,6 +5053,8 @@ impl<'a> Runtime<'a> {
             the_blank_of_the_line: TheBlankOfTheLine::No,
             the_holes_of_the_arguments: Vec::new(),
             the_labels_that_run: Vec::new(),
+            hotstring_end_chars: "-()[]{}:;'\"/\\,.?!\n \t".to_string(),
+            hotstring_mouse_reset: true,
             #[cfg(feature = "std")]
             shared_globals: None,
             h_posted: RefCell::new(Default::default()),
@@ -5052,6 +5076,7 @@ impl<'a> Runtime<'a> {
             scopes: Vec::new(),
             scope_pool: Vec::new(),
             label_scopes: Vec::new(),
+            script_labels_cache: RefCell::new(None),
             in_the_body_of_a_hotkey: false,
             declarations: Vec::new(),
             super_globals: BTreeSet::new(),
@@ -5468,6 +5493,13 @@ impl<'a> Runtime<'a> {
         previous
     }
 
+    pub(crate) fn the_current_label(&self) -> &str {
+        self.the_labels_that_run
+            .last()
+            .map(|label| label.name.as_str())
+            .unwrap_or("")
+    }
+
     /// Whether the thread of the run is critical.
     ///
     /// The v1: the `Critical, On` of the v1 sets the flag, and the thread
@@ -5611,6 +5643,14 @@ impl<'a> Runtime<'a> {
             "A_GuiWidth",
             "A_GuiHeight",
             "A_Gui",
+            "A_GuiControl",
+            "A_GuiEvent",
+            "A_GuiControlEvent",
+            "A_GuiX",
+            "A_GuiY",
+            "A_ThisMenu",
+            "A_ThisMenuItem",
+            "A_ThisMenuItemPos",
             "A_EventInfo",
             "ErrorLevel",
         ];
@@ -5969,7 +6009,12 @@ impl<'a> Runtime<'a> {
                 // them in.
                 if name.eq_ignore_ascii_case("hotif") {
                     match the_condition_of_a_hotif(argument, self.dialect) {
-                        Ok(condition) => self.hotif_condition = condition,
+                        Ok(condition) => {
+                            if let Some(ref c) = condition {
+                                crate::hotkeys::record_known_hotif(self, c);
+                            }
+                            self.hotif_condition = condition;
+                        }
                         Err(()) => {
                             return Err(RuntimeError {
                                 message: "The condition of #HotIf is not one valid expression.".to_string(),
@@ -6020,6 +6065,7 @@ impl<'a> Runtime<'a> {
         // inside the turn of the script.
         self.dialect.the_defaults_of_the_settings();
         self.the_statements_of_the_script = Rc::new(statements.to_vec());
+        *self.script_labels_cache.borrow_mut() = None;
         self.collect_functions(statements);
         self.collect_the_super_globals(statements);
         self.label_scopes.push(Rc::new(the_labels_of(statements)));
@@ -6070,10 +6116,14 @@ impl<'a> Runtime<'a> {
         let mut outcome = self.run_the_script_rc(statements.clone());
         // The script asked to live after its statements, or the caller
         // asked for it: the run goes on with the events of the machine.
-        if (self.resident || self.persistent) && !the_run_failed(&outcome)
-            && let Err(failure) = self.stay_alive(&statements) {
+        if (self.resident || self.persistent) && !the_run_failed(&outcome) {
+            if let Some(frame) = self.thread_frames.first_mut() {
+                frame.state.critical = 0;
+            }
+            if let Err(failure) = self.stay_alive(&statements) {
                 outcome = Err(failure);
             }
+        }
         self.finish_the_run(&statements, outcome)
     }
 
@@ -6141,6 +6191,7 @@ impl<'a> Runtime<'a> {
             self.the_hotkeys_that_fired_run(statements)?;
             // The wait of the machine.
             self.the_machine_is_waited();
+            crate::hotkeys::answer_pending_hotif(self);
         }
     }
 
@@ -6206,6 +6257,7 @@ impl<'a> Runtime<'a> {
         // timers of the script do not run while the thread is critical
         // either -- the first tick of a timer of fifty milliseconds comes
         // after the critical ends.
+        crate::hotkeys::answer_pending_hotif(self);
         if !self.the_thread_is_critical() {
             self.run_timers(statements)?;
             self.run_posted_callbacks()?;
@@ -6236,7 +6288,7 @@ impl<'a> Runtime<'a> {
     /// has no block for the jump, and the jump ends the run with the
     /// reason of the tree.
     fn the_hotkeys_that_fired_run(&mut self, statements: &[Node]) -> Result<(), RuntimeFailure> {
-        if self.hotkeys_are_not_watched {
+        if self.hotkeys_are_not_watched || self.a_hotkey_is_being_dispatched {
             return Ok(());
         }
         self.a_hotkey_is_being_dispatched = true;
@@ -6262,28 +6314,29 @@ impl<'a> Runtime<'a> {
                 };
                 Err(failure)
             }
-            // Measured on the binary of v2.0.19: a hotkey
-            // is registered when the script loads, and the script runs --
-            // there is no failure of a run for a keyboard the machine
-            // cannot watch. The tree says so in a note and stops asking,
-            // and the rest of the script runs.
             Err(failure) => {
                 if self.dialect.the_hotkeys_are_of_the_v2() {
                     let message = match &failure {
                         RuntimeFailure::Error(error) => error.message.clone(),
                         RuntimeFailure::Detailed(error, _) => error.message.clone(),
                         RuntimeFailure::Fatal(error) => error.message.clone(),
-                        _ => "the keyboard cannot be watched".to_string(),
+                        _ => "hotkey callback failed".to_string(),
                     };
-                    self.hotkeys_are_not_watched = true;
-                    self.note(format!(
-                        "the hotkeys of this script are not watched on this desktop: {message}"
-                    ));
+                    self.note(format!("hotkey runtime error: {message}"));
                     Ok(())
                 } else {
                     Err(failure)
                 }
             }
+        }
+    }
+
+    pub(crate) fn mark_hotkeys_not_watched(&mut self, reason: &str) {
+        if !self.hotkeys_are_not_watched {
+            self.hotkeys_are_not_watched = true;
+            self.note(format!(
+                "the hotkeys of this script are not watched on this desktop: {reason}"
+            ));
         }
     }
 
@@ -6805,6 +6858,7 @@ impl<'a> Runtime<'a> {
         // The statements are kept: a callback of the v1 that names a label
         // runs the body of it, and the body is found among these.
         self.the_statements_of_the_script = effective_statements.clone();
+        *self.script_labels_cache.borrow_mut() = None;
         let statements = effective_statements.as_slice();
         // The two directives of the targets are read before the first
         // statement runs, the way the fork reads them when it loads the
@@ -7846,12 +7900,18 @@ impl<'a> Runtime<'a> {
     /// written inside a function is a label of the script too: the v1
     /// accepts it as the callback of an item of a menu.
     pub fn has_the_target_of_a_menu(&self, name: &str) -> bool {
-        if self.functions.contains_key(&name.to_lowercase()) {
+        let key = name.to_lowercase();
+        if self.functions.contains_key(&key) {
             return true;
         }
-        the_labels_of_the_script(&self.the_statements_of_the_script)
-            .iter()
-            .any(|label| label.eq_ignore_ascii_case(name))
+        let mut cache = self.script_labels_cache.borrow_mut();
+        let labels = cache.get_or_insert_with(|| {
+            the_labels_of_the_script(&self.the_statements_of_the_script)
+                .into_iter()
+                .map(|label| label.to_lowercase())
+                .collect()
+        });
+        labels.contains(&key)
     }
 
     /// Whether the scope that runs holds the label.
@@ -8104,6 +8164,17 @@ impl<'a> Runtime<'a> {
         // binary of v2.0.33 (the headless build): the timer interrupts a
         // thread that is busy, with and without a window.
         if self.dialect.is_the_v1() {
+            let state = self.the_thread_state();
+            if state.uninterruptible_ms <= 0
+                && state.uninterruptible_lines <= 0
+                && self.the_callback_of_a_menu_that_is_waiting.is_none()
+                && self.the_events_that_wait.is_empty()
+                && self.posted_callbacks.is_empty()
+                && self.steps_taken > 16
+                && (self.steps_taken & 15) != 0
+            {
+                return Ok(());
+            }
             if !self.the_thread_is_interruptible() {
                 return Ok(());
             }
@@ -8121,6 +8192,7 @@ impl<'a> Runtime<'a> {
         &mut self,
         statements: &[Node],
     ) -> Result<(), RuntimeFailure> {
+        crate::hotkeys::answer_pending_hotif(self);
         // The timers of the script run between its statements.
         //
         // Measured on the binary of AutoHotkey v1.1.37.02: the thread that
@@ -8163,7 +8235,10 @@ impl<'a> Runtime<'a> {
         //
         // Measured on the binary of v2.0.33 (the headless build): the
         // hotkeys wait for the thread that is critical to end as well.
-        if self.the_thread_is_critical() || self.hotkeys_are_not_watched {
+        if self.the_thread_is_critical()
+            || self.hotkeys_are_not_watched
+            || self.a_hotkey_is_being_dispatched
+        {
             return Ok(());
         }
         self.a_hotkey_is_being_dispatched = true;
@@ -8194,29 +8269,66 @@ impl<'a> Runtime<'a> {
                 }
                 Ok(())
             }
-            // Measured on the binary of v2.0.19: a
-            // hotkey is registered when the script loads, and the
-            // script runs -- there is no failure of a run for a
-            // keyboard the machine cannot watch. The tree says so
-            // in a note and stops asking, and the rest of the
-            // script runs.
             Err(failure) => {
                 if self.dialect.the_hotkeys_are_of_the_v2() {
                     let message = match &failure {
                         RuntimeFailure::Error(error) => error.message.clone(),
                         RuntimeFailure::Detailed(error, _) => error.message.clone(),
                         RuntimeFailure::Fatal(error) => error.message.clone(),
-                        _ => "the keyboard cannot be watched".to_string(),
+                        _ => "hotkey callback failed".to_string(),
                     };
-                    self.hotkeys_are_not_watched = true;
-                    self.note(format!(
-                        "the hotkeys of this script are not watched on this desktop: {message}"
-                    ));
+                    self.note(format!("hotkey runtime error: {message}"));
                     Ok(())
                 } else {
                     Err(failure)
                 }
             }
+        }
+    }
+
+    /// Execute the body of a declarative v2/v2.1 hotkey in its own function-like
+    /// frame so `static` variables persist across firings and `ThisHotkey` is bound.
+    pub(crate) fn run_the_v2_body_of_a_hotkey(
+        &mut self,
+        hotkey_name: &str,
+        line: u32,
+        body: &[Node],
+    ) -> Result<(), RuntimeFailure> {
+        let was_in_the_body = self.in_the_body_of_a_hotkey;
+        self.in_the_body_of_a_hotkey = true;
+        let saved_scopes = core::mem::take(&mut self.scopes);
+        let scope_cell = self.take_scope();
+        scope_cell
+            .borrow_mut()
+            .push_unique(the_lower_text("ThisHotkey"), Value::Text(hotkey_name.into()));
+        self.scopes.push(scope_cell);
+        let declarations = crate::parser::the_declarations_of_a_body(body, self.dialect)
+            .unwrap_or_default();
+        let frame_key = Text::from_str_slice(&format!("__hotkey_{line}_{}", hotkey_name.to_lowercase()));
+        self.frames.push(Frame {
+            name: frame_key.clone(),
+            static_key: frame_key,
+            line,
+            closed_frames: None,
+            closure_depth: 0,
+            own_scope: Some(0),
+            closed_declarations: Vec::new(),
+            parameters: Rc::new(BTreeSet::from(["thishotkey".to_string()])),
+            names_of_the_body: Rc::new(the_names_of_the_body_of_the_v1(body)),
+            force_local: false,
+        });
+        self.declarations.push(Rc::new(declarations));
+        self.label_scopes.push(Rc::new(the_labels_of(body)));
+        let answer = self.run_block(body);
+        self.label_scopes.pop();
+        self.frames.pop();
+        self.declarations.pop();
+        self.pop_and_recycle_scope();
+        self.scopes = saved_scopes;
+        self.in_the_body_of_a_hotkey = was_in_the_body;
+        match answer {
+            Err(RuntimeFailure::Flow(Flow::Return(_))) => Ok(()),
+            other => other,
         }
     }
 
@@ -9087,28 +9199,70 @@ impl<'a> Runtime<'a> {
     /// `return` ends it.
     pub(crate) fn run_the_callback_of_the_v1_menu(
         &mut self,
-        name: &str,
+        raw: &str,
         statements: &[Node],
         line: u32,
     ) -> Result<(), RuntimeFailure> {
+        let (name, meta) = if let Some((cb, rest)) = raw.split_once('\x1f') {
+            let mut parts = rest.splitn(3, '\x1f');
+            let item_name = parts.next().unwrap_or("").to_string();
+            let item_pos: i64 = parts.next().unwrap_or("0").parse().unwrap_or(0);
+            let machine_id: u64 = parts.next().unwrap_or("0").parse().unwrap_or(0);
+            (cb, Some((item_name, item_pos, machine_id)))
+        } else {
+            (raw, None)
+        };
         // The standard items of the menu of the tray are not the labels of
         // the script: what choosing them does is the action that the tree
         // knows them by.
         if let Some(action) = crate::v1::menus::the_action_of_a_standard_item(name) {
-            return self.the_action_of_a_standard_item_is_run(action, line);
+            self.a_thread_starts(0);
+            let answer = self.the_action_of_a_standard_item_is_run(action, line);
+            self.a_thread_ends();
+            return answer;
         }
-        if self.functions.contains_key(&name.to_lowercase()) {
-            return self.call_named(name, &[], line, Route::Written).map(|_| ());
-        }
-        if let Some(place) = the_place_of_the_label(statements, name) {
+        let saved = self.the_built_ins_of_the_event_are_saved();
+        self.a_thread_starts(0);
+        let menu_name = if let Some((ref item_name, item_pos, machine_id)) = meta {
+            let menu_name =
+                crate::v1::menus::menu_name_for_machine(self, machine_id).unwrap_or_default();
+            self.set_global("A_ThisMenu", Value::Text(menu_name.clone().into()));
+            self.set_global("A_ThisMenuItem", Value::Text(item_name.clone().into()));
+            self.set_global("A_ThisMenuItemPos", Value::Int(item_pos));
+            menu_name
+        } else {
+            String::new()
+        };
+        let answer = if let Some(func) = self.functions.get(&name.to_lowercase()).cloned() {
+            if let Some((item_name, item_pos, _)) = meta {
+                let menu_args = [
+                    Value::Text(item_name.into()),
+                    Value::Int(item_pos),
+                    Value::Text(menu_name.into()),
+                ];
+                let is_variadic = func.parameters.last().is_some_and(|p| p.variadic);
+                let take = if is_variadic {
+                    menu_args.len()
+                } else {
+                    menu_args.len().min(func.parameters.len())
+                };
+                self.call_named(name, &menu_args[..take], line, Route::Written)
+                    .map(|_| ())
+            } else {
+                self.call_named(name, &[], line, Route::Written).map(|_| ())
+            }
+        } else if let Some(place) = the_place_of_the_label(statements, name) {
             let body = the_body_of_a_label(statements, place);
-            return self.run_the_body_of_a_hotkey(&body);
-        }
-        Err(RuntimeFailure::Error(RuntimeError {
-            message: format!("Call to nonexistent function.
-     Specifically: {name}"),
-            line,
-        }))
+            self.run_the_body_of_a_hotkey(&body)
+        } else {
+            Err(RuntimeFailure::Error(RuntimeError {
+                message: format!("Call to nonexistent function.\n     Specifically: {name}"),
+                line,
+            }))
+        };
+        self.a_thread_ends();
+        self.the_built_ins_of_the_event_are_given_back(saved);
+        answer
     }
 
     /// Stop the script with this code.
@@ -9209,6 +9363,7 @@ impl<'a> Runtime<'a> {
         let mut statements: Vec<Node> = self.the_statements_of_the_script.as_ref().clone();
         statements.extend(lines.iter().cloned());
         self.the_statements_of_the_script = Rc::new(statements);
+        *self.script_labels_cache.borrow_mut() = None;
         self.collect_functions(lines);
         let added = the_labels_of(lines);
         if !added.is_empty() {
@@ -11329,22 +11484,30 @@ impl<'a> Runtime<'a> {
                     || name.as_str() == CLASS_NAME
                     || name.as_str() == "prototype"
                     || name.as_str() == "array state"
+                    || name.starts_with('\u{1}')
                     // Measured on the binary of v1.1.37.02: the `for k, v in o`
                     // of the v1 over the object of the `O)` mode has no turn.
                     || name.as_str() == crate::classes::regexmatchinfo::THE_STATE_OF_THE_V1
                 {
                     continue;
                 }
-                // A property whose name is a whole number is a numeric
-                // property: the v1 walks it before the text ones.
-                match name.parse::<i64>() {
-                    Ok(number) => {
-                        numeric.insert(number, property.value.clone());
-                    }
-                    Err(_) => text.push((
+                if let Some(rest) = name.strip_prefix("\u{2}int:")
+                    && let Ok(number) = rest.parse::<i64>()
+                {
+                    numeric.insert(number, property.value.clone());
+                    continue;
+                }
+                // A property whose name is a whole number (in non-v1 or raw string keys)
+                // walks before text properties unless kept distinct under v1.
+                if !self.dialect.the_item_of_an_object_is_its_property()
+                    && let Ok(number) = name.parse::<i64>()
+                {
+                    numeric.insert(number, property.value.clone());
+                } else {
+                    text.push((
                         Value::Text(property.name.clone().into()),
                         property.value.clone(),
-                    )),
+                    ));
                 }
             }
         }
@@ -12188,8 +12351,21 @@ impl<'a> Runtime<'a> {
         // Measured on the binary of v2.0.19: the own
         // properties of the class value of the `Map` are "Call" and
         // "Prototype".
-        if name == "ownprops" && self.class_name_of(target).is_some() {
-            return self.base_object(target, name, arguments, line);
+        if name == "ownprops" {
+            if self.class_name_of(target).is_some() {
+                return self.base_object(target, name, arguments, line);
+            }
+            if self.the_class_of_the_prototype(target).is_some() {
+                let mut pairs: Vec<(Value, Value)> = Vec::new();
+                for prop in self.the_own_properties_of_a_prototype(target) {
+                    let value = self.the_value_of_an_own_property_of_a_prototype(target, &prop);
+                    pairs.push((Value::Text(prop.into()), value));
+                }
+                return Ok(crate::classes::enumerator::make(
+                    pairs,
+                    crate::classes::enumerator::Alone::TheKey,
+                ));
+            }
         }
         let class = object.borrow().class.clone();
         match crate::classes::call(&class, name, target, arguments, self, line) {
@@ -12722,13 +12898,24 @@ impl<'a> Runtime<'a> {
             return value.clone();
         }
         let (max, is_variadic) = if self.dialect.is_the_v1() {
-            (self.dialect.the_maximum_of_the_parameters(raw_max as u8), false)
+            let max = match key.as_str() {
+                "sb_setparts" => 255,
+                "objbindmethod" => 10001,
+                _ => self.dialect.the_maximum_of_the_parameters(raw_max as u8),
+            };
+            (max, false)
         } else if raw_max == 255 {
             (min as u32, true)
         } else {
             (raw_max, false)
         };
-        let value = builtin_value(name, min, max, is_variadic);
+        let value = builtin_value(
+            name,
+            min,
+            max,
+            is_variadic,
+            self.dialect.the_struct_keyword_is_known(),
+        );
         kept.insert(key, value.clone());
         value
     }
@@ -13840,14 +14027,30 @@ impl<'a> Runtime<'a> {
             return;
         };
         let reference = self.reference_from_memory_key(&key);
-        let Some(bytes) = self.the_bytes_of_variable_memory(&reference) else {
-            return;
-        };
         let length = self
             .read_reference(&reference)
             .map(|value| value.to_text().chars().count())
             .unwrap_or(0);
-        let text = crate::dll::decode(&bytes, crate::dll::NativeType::WStr);
+        if length == 0 {
+            return;
+        }
+        let reference = self.the_variable_of_the_reference(&reference);
+        let resolved_key = Self::the_variable_memory_key(&reference);
+        let needed_bytes = length.saturating_mul(2).saturating_add(2);
+        let cell = self
+            .variable_memory
+            .borrow()
+            .get(&resolved_key)
+            .cloned()
+            .or_else(|| self.owned_memory.borrow().get(&resolved_key).cloned());
+        let Some(buffer) = cell else {
+            return;
+        };
+        let text = {
+            let block = buffer.borrow();
+            let bytes = &block[..needed_bytes.min(block.len())];
+            crate::dll::decode(bytes, crate::dll::NativeType::WStr)
+        };
         let text: String = text.chars().take(length).collect();
         self.write_reference(&Value::Reference(Box::new(reference)), Value::Text(text.into()));
     }
@@ -13952,6 +14155,96 @@ impl<'a> Runtime<'a> {
         // on, the way one inside the memory of a variable does.
         if let Some((buffer, at)) = self.the_buffer_at_an_address(address) {
             return crate::classes::buffer::raw_bytes_from(&buffer, at, 0).ok();
+        }
+        None
+    }
+
+    /// Bounded read of up to `max_len` bytes at `address` inside script-managed memory.
+    pub(crate) fn the_bytes_at_an_address_bounded(
+        &self,
+        address: i64,
+        max_len: usize,
+    ) -> Option<Vec<u8>> {
+        if let Some((key, at)) = self.the_key_and_the_place_at_an_address(address) {
+            if let Some(buffer) = self.variable_memory.borrow().get(&key) {
+                let block = buffer.borrow();
+                let end = at.saturating_add(max_len).min(block.len());
+                return Some(block[at..end].to_vec());
+            }
+            if let Some(buffer) = self.owned_memory.borrow().get(&key) {
+                let block = buffer.borrow();
+                let end = at.saturating_add(max_len).min(block.len());
+                return Some(block[at..end].to_vec());
+            }
+            return None;
+        }
+        let buffers = self.string_buffers.borrow();
+        for block in buffers.iter().flatten() {
+            let start = block.as_ptr() as i64;
+            let size = block.len() as i64 * 2;
+            if address >= start && address - start < size {
+                let at = (address - start) as usize;
+                let end = at.saturating_add(max_len).min(size as usize);
+                return Some(slice_u16_window(block, at, end));
+            }
+        }
+        if let Some((buffer, at)) = self.the_buffer_at_an_address(address) {
+            if let Some(cell) = crate::classes::buffer::live_cell(&buffer) {
+                let block = cell.borrow();
+                let end = at.saturating_add(max_len).min(block.len());
+                return Some(block.get(at..end).unwrap_or(&[]).to_vec());
+            }
+            let mut full = crate::classes::buffer::raw_bytes_from(&buffer, at, 0).ok()?;
+            full.truncate(max_len);
+            return Some(full);
+        }
+        None
+    }
+
+    /// Bounded C-string read at `address` inside script-managed memory, stopping
+    /// cleanly at the first NUL unit (or `max_bytes`) without cloning the tail of
+    /// large buffers.
+    pub(crate) fn the_cstr_bytes_at_an_address(
+        &self,
+        address: i64,
+        unit_size: usize,
+        max_bytes: usize,
+    ) -> Option<Vec<u8>> {
+        if let Some((key, at)) = self.the_key_and_the_place_at_an_address(address) {
+            if let Some(buffer) = self.variable_memory.borrow().get(&key) {
+                let block = buffer.borrow();
+                let len = cstr_prefix_len(&block[at..], unit_size, max_bytes);
+                return Some(block[at..at + len].to_vec());
+            }
+            if let Some(buffer) = self.owned_memory.borrow().get(&key) {
+                let block = buffer.borrow();
+                let len = cstr_prefix_len(&block[at..], unit_size, max_bytes);
+                return Some(block[at..at + len].to_vec());
+            }
+            return None;
+        }
+        let buffers = self.string_buffers.borrow();
+        for block in buffers.iter().flatten() {
+            let start = block.as_ptr() as i64;
+            let size = block.len() as i64 * 2;
+            if address >= start && address - start < size {
+                let at = (address - start) as usize;
+                let end = at.saturating_add(max_bytes).min(size as usize);
+                let window = slice_u16_window(block, at, end);
+                let len = cstr_prefix_len(&window, unit_size, max_bytes);
+                return Some(window[..len].to_vec());
+            }
+        }
+        if let Some((buffer, at)) = self.the_buffer_at_an_address(address) {
+            if let Some(cell) = crate::classes::buffer::live_cell(&buffer) {
+                let block = cell.borrow();
+                let slice = block.get(at..).unwrap_or(&[]);
+                let len = cstr_prefix_len(slice, unit_size, max_bytes);
+                return Some(slice[..len].to_vec());
+            }
+            let full = crate::classes::buffer::raw_bytes_from(&buffer, at, 0).ok()?;
+            let len = cstr_prefix_len(&full, unit_size, max_bytes);
+            return Some(full[..len].to_vec());
         }
         None
     }
@@ -14626,7 +14919,7 @@ impl<'a> Runtime<'a> {
     ///
     /// A static method belongs to the class and not to its instances, and
     /// the prototype of a class carries the methods of the class.
-    fn find_method_on(&self, target: &Value, name: &str) -> Option<(Text, Rc<CompiledMethod>)> {
+    pub(crate) fn find_method_on(&self, target: &Value, name: &str) -> Option<(Text, Rc<CompiledMethod>)> {
         if self.classes.is_empty() {
             return None;
         }
@@ -15170,16 +15463,25 @@ impl<'a> Runtime<'a> {
                 let ptr_class = format!("{class}.ptr");
                 Some(self.construct_with_values(&ptr_class, arguments, line))
             }
-            "array" if class == "struct" => {
-                let element = arguments
-                    .first()
-                    .and_then(|value| self.class_name_of(value).map(|name| name.to_string()))
-                    .unwrap_or_default();
-                let count = arguments
-                    .get(1)
-                    .map(|value| value.to_number().unwrap_or(0.0) as usize)
-                    .unwrap_or(0);
-                Some(self.the_struct_array_class(&element, count, line))
+            "array" => {
+                if arguments.is_empty() {
+                    Some(Ok(self.the_object_of_a_class("struct.array")))
+                } else if class == "struct" && arguments.len() == 2 {
+                    let element = arguments
+                        .first()
+                        .and_then(|value| self.class_name_of(value).map(|name| name.to_string()))
+                        .unwrap_or_default();
+                    let count = arguments
+                        .get(1)
+                        .map(|value| value.to_number().unwrap_or(0.0) as usize)
+                        .unwrap_or(0);
+                    Some(self.the_struct_array_class(&element, count, line))
+                } else {
+                    Some(Err(RuntimeFailure::Error(RuntimeError {
+                        message: "Invalid number of parameters.".to_string(),
+                        line,
+                    })))
+                }
             }
             _ => None,
         }
@@ -15904,7 +16206,12 @@ impl<'a> Runtime<'a> {
         if self.dialect.the_struct_keyword_is_known()
             && let Some((elem, count)) = Self::parse_struct_array_spec(class)
         {
-            let _ = self.evaluate_all(arguments)?;
+            if !arguments.is_empty() {
+                return Err(RuntimeFailure::Error(RuntimeError {
+                    message: "Invalid number of parameters.".to_string(),
+                    line,
+                }));
+            }
             let elem = elem.to_string();
             return self.the_struct_array(&elem, count, line);
         }
@@ -16190,6 +16497,12 @@ impl<'a> Runtime<'a> {
         if self.dialect.the_struct_keyword_is_known()
             && let Some((elem, count)) = Self::parse_struct_array_spec(class)
         {
+            if !values.is_empty() {
+                return Err(RuntimeFailure::Error(RuntimeError {
+                    message: "Invalid number of parameters.".to_string(),
+                    line,
+                }));
+            }
             let elem = elem.to_string();
             return self.the_struct_array(&elem, count, line);
         }
@@ -17077,6 +17390,14 @@ impl<'a> Runtime<'a> {
             && let Some(answer) = self.the_haskey_of_the_v1(target, arguments, line)? {
                 return Ok(answer);
             }
+        if self.dialect.the_item_of_an_object_is_its_property()
+            && (name.eq_ignore_ascii_case("delete") || name.eq_ignore_ascii_case("remove"))
+            && let Value::Object(object) = target
+            && !object.borrow().properties.contains_key("array state")
+            && let Some(answer) = self.the_delete_of_the_v1(target, arguments, line)?
+        {
+            return Ok(answer);
+        }
         // Measured on the binary of v1.1.37.02: every argument of a call
         // that goes through a value runs -- the `g.Call((), F())` runs `F()`
         // -- and the call is not made when one of them poisons the line: the
@@ -17114,7 +17435,13 @@ impl<'a> Runtime<'a> {
         // The number of the arguments is checked here: v2 checks it when
         // the script writes the call, and the failure carries the name of
         // the method.
-        if let Some((min, max)) = crate::classes::the_arity_of(&class, name) {
+        if let Some((min, mut max)) = crate::classes::the_arity_of(&class, name) {
+            if class.eq_ignore_ascii_case("array")
+                && name.eq_ignore_ascii_case("delete")
+                && self.dialect.the_array_has_the_methods_of_the_v1()
+            {
+                max = 2;
+            }
             let count = values.len() as i64;
             if count < min || (max >= 0 && count > max) {
                 let message = if count < min {
@@ -17881,6 +18208,13 @@ impl<'a> Runtime<'a> {
                 .unwrap_or_else(|| "object".to_string());
             return Some(base.to_lowercase());
         }
+        if self.dialect.the_struct_keyword_is_known()
+            && (crate::structs::numeric(&name).is_some()
+                || name == "struct.array"
+                || name.ends_with(".ptr"))
+        {
+            return Some("struct".to_string());
+        }
         crate::classes::the_base_class_of_a_class(&name).map(|base| base.to_string())
     }
 
@@ -17969,6 +18303,12 @@ impl<'a> Runtime<'a> {
             && let Some((defining, method)) = self.find_the_static_method_in(&class, &lower) {
                 return Ok(self.static_method_reference(&defining, &method));
             }
+        if lower == "at"
+            && let Some(class) = self.class_name_of(target)
+            && self.is_struct_class_key(&class.to_lowercase())
+        {
+            return Ok(self.struct_at_method_reference());
+        }
         if !crate::classes::the_static_methods_of_a_class().contains(&lower.as_str()) {
             if self.the_v2_1_mode_is_carried() {
                 return Ok(Value::Unset);
@@ -18008,6 +18348,29 @@ impl<'a> Runtime<'a> {
         ))
     }
 
+    fn is_struct_class_key(&self, class: &str) -> bool {
+        self.dialect.the_struct_keyword_is_known()
+            && (class == "struct"
+                || crate::structs::numeric(class).is_some()
+                || self.classes.get(class).is_some_and(|d| d.is_struct))
+    }
+
+    fn struct_at_method_reference(&self) -> Value {
+        let mut properties = BTreeMap::new();
+        put(&mut properties, "name", Value::Text("Struct.At".into()));
+        put(&mut properties, "minparams", Value::Int(2));
+        put(&mut properties, "maxparams", Value::Int(2));
+        put(&mut properties, "isbuiltin", Value::Int(1));
+        put(&mut properties, "isvariadic", Value::Int(0));
+        put(&mut properties, METHOD_CLASS, Value::Text("struct".into()));
+        put(&mut properties, METHOD_NAME, Value::Text("at".into()));
+        put(&mut properties, METHOD_IS_STATIC, Value::Int(1));
+        Value::Object(SharedCell::new(Object {
+            class: "func".to_string(),
+            properties,
+        }))
+    }
+
     /// The static methods of a class value.
     ///
     /// Measured on the binary of v2.0.19: a class has the
@@ -18019,6 +18382,12 @@ impl<'a> Runtime<'a> {
             .iter()
             .map(|name| name.to_string())
             .collect();
+        if let Some(cls) = self.class_name_of(target)
+            && self.is_struct_class_key(&cls.to_lowercase())
+            && !names.iter().any(|n| n == "at")
+        {
+            names.push("at".to_string());
+        }
         for name in self.the_static_methods_declared_by_a_class(target) {
             if !names.contains(&name) {
                 names.push(name);
@@ -18140,7 +18509,7 @@ impl<'a> Runtime<'a> {
     /// prototype of a class answers for them.
     fn the_class_has_the_method(&self, class: &str, name: &str) -> bool {
         let lower = name.to_lowercase();
-        if crate::classes::the_base_object_has_the_method(&lower) {
+        if class.eq_ignore_ascii_case("object") && crate::classes::the_base_object_has_the_method(&lower) {
             return false;
         }
         if self.classes.contains_key(class) {
@@ -18230,15 +18599,52 @@ impl<'a> Runtime<'a> {
             }
             // A class of the runtime: the members of the class type.
             None => {
+                let v2_1 = self.dialect.the_struct_keyword_is_known();
+                let is_gui = class == "gui" || crate::classes::gui::the_nested(&class).is_some();
                 for name in crate::classes::the_members_of_the_prototype(&class) {
+                    if !v2_1
+                        && is_gui
+                        && (name.eq_ignore_ascii_case("onmessage")
+                            || name.eq_ignore_ascii_case("setcue")
+                            || name.eq_ignore_ascii_case("fonthandle"))
+                    {
+                        continue;
+                    }
                     names.push((*name).to_string());
+                }
+                if v2_1 {
+                    match class.as_str() {
+                        "any" => names.push("Props".to_string()),
+                        "comvalueref" => names.push("__Value".to_string()),
+                        "error" => names.push("Show".to_string()),
+                        "gui" => {
+                            names.push("FontHandle".to_string());
+                            names.push("OnMessage".to_string());
+                        }
+                        "gui.control" => names.push("OnMessage".to_string()),
+                        "gui.edit" | "gui.combobox" => names.push("SetCue".to_string()),
+                        "object" => names.push("__Ref".to_string()),
+                        "module" => names.push("__Ref".to_string()),
+                        "propref" => names.push("__Value".to_string()),
+                        "struct" => {
+                            names.push("__New".to_string());
+                            names.push("__Ref".to_string());
+                            names.push("Ptr".to_string());
+                            names.push("Size".to_string());
+                        }
+                        "varref" => names.push("__Value".to_string()),
+                        c if crate::structs::numeric(c).is_some() => {
+                            names.push("__Value".to_string());
+                        }
+                        _ => {}
+                    }
                 }
             }
         }
         // The names are in the order of v2, and the case of them does not
         // count.
         names.sort_by_key(|name| name.to_lowercase());
-        names.dedup();
+        names.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
         names
     }
 
@@ -18333,6 +18739,18 @@ impl<'a> Runtime<'a> {
             None => {
                 if crate::classes::the_class_owns_the_call(&class) {
                     names.push("Call".to_string());
+                }
+                if self.dialect.the_struct_keyword_is_known() {
+                    if class == "struct" {
+                        names.push("At".to_string());
+                        names.push("Array".to_string());
+                        names.push("Ptr".to_string());
+                        names.push("__Item".to_string());
+                        names.push("Call".to_string());
+                    } else if crate::structs::numeric(&class).is_some() || class == "struct.array"
+                    {
+                        names.push("Call".to_string());
+                    }
                 }
                 // The classes of the controls of a window are nested
                 // classes of the class `Gui`, and the class value of the
@@ -18622,7 +19040,7 @@ impl<'a> Runtime<'a> {
         target: &Value,
         name: &str,
         arguments: &[Value],
-        _line: u32,
+        line: u32,
     ) -> Option<Result<Value, RuntimeFailure>> {
         match name.to_lowercase().as_str() {
             "count" => Some(Ok(Value::Int(self.the_members_of_the_v1(target) as i64))),
@@ -18637,6 +19055,140 @@ impl<'a> Runtime<'a> {
                     .last()
                     .copied(),
             ))),
+            "clone" => Some(Ok(self.clone_of_an_object(target))),
+            "delete" | "remove" => {
+                let Value::Object(object) = target else {
+                    return Some(Ok(Value::Text("".into())));
+                };
+                if arguments.is_empty() {
+                    return Some(Ok(Value::Text("".into())));
+                }
+                if arguments.len() >= 2 {
+                    let Some(first) = arguments[0].to_text().trim().parse::<i64>().ok() else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    let Some(last) = arguments[1].to_text().trim().parse::<i64>().ok() else {
+                        return Some(Ok(Value::Int(0)));
+                    };
+                    if first > last {
+                        return Some(Ok(Value::Int(0)));
+                    }
+                    let mut borrowed = object.borrow_mut();
+                    let to_remove: Vec<String> = borrowed
+                        .properties
+                        .keys()
+                        .filter(|k| {
+                            if let Some(rest) = k.strip_prefix("\u{2}int:")
+                                && let Ok(n) = rest.parse::<i64>()
+                            {
+                                return n >= first && n <= last;
+                            }
+                            false
+                        })
+                        .cloned()
+                        .collect();
+                    let count = to_remove.len() as i64;
+                    for k in to_remove {
+                        borrowed.properties.remove(&k);
+                    }
+                    return Some(Ok(Value::Int(count)));
+                }
+                let key = &arguments[0];
+                let prop_key = match key {
+                    Value::Int(n) => format!("\u{2}int:{n}"),
+                    other => other.to_text().to_lowercase(),
+                };
+                let removed = object
+                    .borrow_mut()
+                    .properties
+                    .remove(&prop_key)
+                    .map(|prop| prop.value)
+                    .unwrap_or_else(|| Value::Text("".into()));
+                Some(Ok(removed))
+            }
+            "setcapacity" => {
+                let Value::Object(object) = target else {
+                    return Some(Ok(Value::Text("".into())));
+                };
+                if arguments.len() >= 2 {
+                    let key_name = arguments[0].to_text().to_lowercase();
+                    let size = arguments[1]
+                        .to_number()
+                        .map(|n| n as i64)
+                        .unwrap_or(0)
+                        .max(0);
+                    let buf = match crate::classes::buffer::construct(
+                        &[Value::Int(size), Value::Int(0)],
+                        self,
+                        line,
+                    ) {
+                        Ok(b) => b,
+                        Err(e) => return Some(Err(e)),
+                    };
+                    put(
+                        &mut object.borrow_mut().properties,
+                        &format!("\u{1}v1_key_buf:{key_name}"),
+                        buf,
+                    );
+                    return Some(Ok(Value::Int(size)));
+                }
+                let cap = arguments
+                    .first()
+                    .and_then(|v| v.to_number())
+                    .map(|n| n as i64)
+                    .unwrap_or(0)
+                    .max(0);
+                put(
+                    &mut object.borrow_mut().properties,
+                    "\u{1}v1_cap",
+                    Value::Int(cap),
+                );
+                Some(Ok(Value::Int(cap)))
+            }
+            "getcapacity" => {
+                let Value::Object(object) = target else {
+                    return Some(Ok(Value::Text("".into())));
+                };
+                if let Some(key) = arguments.first() {
+                    let key_name = key.to_text().to_lowercase();
+                    let buf_key = format!("\u{1}v1_key_buf:{key_name}");
+                    if let Some(buf) = object.borrow().value_of(&buf_key) {
+                        return Some(Ok(Value::Int(
+                            crate::classes::buffer::try_ptr_or_size(&buf, "size").unwrap_or(0),
+                        )));
+                    }
+                    let text_len = match key {
+                        Value::Int(n) => object
+                            .borrow()
+                            .properties
+                            .get(&format!("\u{2}int:{n}"))
+                            .map(|p| p.value.to_text()),
+                        _ => object.borrow().value_of(&key_name).map(|v| v.to_text()),
+                    };
+                    return Some(Ok(match text_len {
+                        Some(s) => Value::Int((s.encode_utf16().count() * 2) as i64),
+                        None => Value::Text("".into()),
+                    }));
+                }
+                if let Some(cap) = object.borrow().value_of("\u{1}v1_cap") {
+                    return Some(Ok(cap));
+                }
+                Some(Ok(Value::Int(self.the_members_of_the_v1(target) as i64)))
+            }
+            "getaddress" => {
+                let Value::Object(object) = target else {
+                    return Some(Ok(Value::Text("".into())));
+                };
+                let Some(key) = arguments.first() else {
+                    return Some(Ok(Value::Text("".into())));
+                };
+                let key_name = key.to_text().to_lowercase();
+                let buf_key = format!("\u{1}v1_key_buf:{key_name}");
+                if let Some(buf) = object.borrow().value_of(&buf_key) {
+                    return Some(crate::classes::buffer::ptr_of(&buf, line).map(Value::Int));
+                }
+                Some(Ok(Value::Text("".into())))
+            }
             "haskey" => {
                 // The `HasKey` of the v1: the answer is 1 when the object has
                 // the key, and 0 when it has not.
@@ -18689,6 +19241,10 @@ impl<'a> Runtime<'a> {
             // The number of the v1 is the text of it, and the key of an
             // array is a number.
             Node::Literal {
+                value: LiteralValue::Integer(number),
+                ..
+            } => TheKeyOfTheV1::TheNumber(*number),
+            Node::Literal {
                 value: LiteralValue::Number(text),
                 ..
             } => match text.trim().parse::<i64>() {
@@ -18716,18 +19272,58 @@ impl<'a> Runtime<'a> {
                     .contains_key(&text.to_lowercase()),
             }
         } else {
-            // The object of the v1 has one table for the properties, and
-            // the name of them does not know its case.
-            let name = match key {
-                TheKeyOfTheV1::TheNumber(number) => number.to_string(),
-                TheKeyOfTheV1::TheText(text) => text,
-            };
-            object
-                .borrow()
-                .properties
-                .contains_key(&name.to_lowercase())
+            // Non-array v1 objects keep unquoted integer keys separate from quoted text keys.
+            match key {
+                TheKeyOfTheV1::TheNumber(number) => object
+                    .borrow()
+                    .properties
+                    .contains_key(&format!("\u{2}int:{number}")),
+                TheKeyOfTheV1::TheText(text) => object
+                    .borrow()
+                    .properties
+                    .contains_key(&text.to_lowercase()),
+            }
         };
         Ok(Some(Value::Int(answer as i64)))
+    }
+
+    fn the_delete_of_the_v1(
+        &mut self,
+        target: &Value,
+        arguments: &[Node],
+        line: u32,
+    ) -> Result<Option<Value>, RuntimeFailure> {
+        let mut values = Vec::with_capacity(arguments.len());
+        for arg in arguments {
+            match arg {
+                Node::Literal {
+                    value: LiteralValue::Integer(n),
+                    ..
+                } => values.push(Value::Int(*n)),
+                Node::Literal {
+                    value: LiteralValue::Number(text),
+                    ..
+                } => {
+                    let trimmed = text.trim();
+                    if !trimmed.contains('.')
+                        && !trimmed.contains('e')
+                        && !trimmed.contains('E')
+                        && let Some(Value::Int(n)) = crate::v1::the_number_of_a_text(
+                            &crate::v1::the_text_of_the_number_that_fits(trimmed),
+                        )
+                    {
+                        values.push(Value::Int(n));
+                    } else {
+                        values.push(self.evaluate(arg)?);
+                    }
+                }
+                other => values.push(self.evaluate(other)?),
+            }
+        }
+        Ok(match self.the_method_of_the_v1(target, "delete", &values, line) {
+            Some(res) => Some(res?),
+            None => None,
+        })
     }
 
     /// Whether the object of the v1 has the key.
@@ -18772,6 +19368,12 @@ impl<'a> Runtime<'a> {
         //
         // The key is read the way the write of the property reads it: the
         // number and the text of it are the same name.
+        if let Value::Int(number) = key {
+            return object
+                .borrow()
+                .properties
+                .contains_key(&format!("\u{2}int:{number}"));
+        }
         let name = key.to_text();
         object
             .borrow()
@@ -18839,6 +19441,7 @@ impl<'a> Runtime<'a> {
                 || name.as_str() == CLASS_NAME
                 || name.as_str() == "prototype"
                 || name.as_str() == "array state"
+                || name.starts_with('\u{1}')
             {
                 continue;
             }
@@ -18866,6 +19469,166 @@ impl<'a> Runtime<'a> {
         arguments: &[Value],
         line: u32,
     ) -> Option<Result<Value, RuntimeFailure>> {
+        if matches!(
+            target,
+            Value::Int(_) | Value::Float(_) | Value::Text(_) | Value::Reference(_)
+        ) {
+            if !self.dialect.the_object_has_the_methods_of_the_base_object() {
+                return None;
+            }
+            let prim_class = match target {
+                Value::Int(_) => "integer",
+                Value::Float(_) => "float",
+                Value::Text(_) => "string",
+                Value::Reference(_) => "varref",
+                _ => unreachable!(),
+            };
+            let v2_1 = self.dialect.the_struct_keyword_is_known();
+            let method = name.to_string();
+            let missing = || {
+                RuntimeFailure::Error(RuntimeError {
+                    message: format!("{method} needs a name."),
+                    line,
+                })
+            };
+            return match name.to_lowercase().as_str() {
+                "hasprop" => {
+                    let Some(prop_name) = arguments.first().map(|v| v.to_text()) else {
+                        return Some(Err(missing()));
+                    };
+                    if prop_name.eq_ignore_ascii_case("__class")
+                        || prop_name.eq_ignore_ascii_case("base")
+                        || prop_name.eq_ignore_ascii_case("__init")
+                    {
+                        return Some(Ok(Value::Int(1)));
+                    }
+                    let lower_prop = prop_name.to_lowercase();
+                    let mut found = false;
+                    let mut cur = Some(prim_class.to_string());
+                    for _ in 0..16 {
+                        let Some(c) = cur else { break };
+                        if let Some(proto_val) = self.the_prototype_of(&c) {
+                            if self
+                                .the_own_properties_of_a_prototype(&proto_val)
+                                .iter()
+                                .any(|member| member.eq_ignore_ascii_case(&prop_name))
+                            {
+                                found = true;
+                                break;
+                            }
+                            if let Value::Object(proto_obj) = &proto_val
+                                && proto_obj.borrow().value_of(&lower_prop).is_some()
+                                && lower_prop != CLASS_NAME
+                                && lower_prop != BASE
+                            {
+                                found = true;
+                                break;
+                            }
+                        }
+                        cur = self.the_base_of_the_class_name(&c);
+                    }
+                    Some(Ok(Value::Int(found as i64)))
+                }
+                "hasmethod" => {
+                    let method_name = match arguments.first() {
+                        None | Some(Value::Unset | Value::Skipped) => "Call".to_string(),
+                        Some(v) => v.to_text(),
+                    };
+                    let lower_m = method_name.to_lowercase();
+                    let mut found = matches!(
+                        lower_m.as_str(),
+                        "hasprop" | "hasmethod" | "hasbase" | "getmethod" | "__init"
+                    ) || (v2_1 && lower_m == "props");
+                    if !found {
+                        let mut cur = Some(prim_class.to_string());
+                        for _ in 0..16 {
+                            let Some(c) = cur else { break };
+                            if let Some(proto_val) = self.the_prototype_of(&c)
+                                && self.has_callable_descriptor_on(&proto_val, &method_name)
+                            {
+                                found = true;
+                                break;
+                            }
+                            cur = self.the_base_of_the_class_name(&c);
+                        }
+                    }
+                    Some(Ok(Value::Int(found as i64)))
+                }
+                "hasbase" => {
+                    let Some(base) = arguments.first() else {
+                        return Some(Err(missing()));
+                    };
+                    if !matches!(base, Value::Object(_)) {
+                        return Some(Err(RuntimeFailure::Error(RuntimeError {
+                            message: format!("Expected an object but got {}.", the_kind_of(base)),
+                            line,
+                        })));
+                    }
+                    let target_proto = self.the_class_of_the_prototype(base);
+                    let mut matched = false;
+                    if let Some(target_cls) = target_proto.as_deref() {
+                        let mut cur = Some(prim_class.to_string());
+                        for _ in 0..16 {
+                            let Some(c) = cur else { break };
+                            if c == target_cls {
+                                matched = true;
+                                break;
+                            }
+                            cur = self.the_base_of_the_class_name(&c);
+                        }
+                    }
+                    Some(Ok(Value::Int(matched as i64)))
+                }
+                "getmethod" => {
+                    let method_name = match arguments.first() {
+                        None | Some(Value::Unset | Value::Skipped) => "Call".to_string(),
+                        Some(v) => v.to_text(),
+                    };
+                    let lower_m = method_name.to_lowercase();
+                    if matches!(
+                        lower_m.as_str(),
+                        "hasprop" | "hasmethod" | "hasbase" | "getmethod"
+                    ) {
+                        let spelled =
+                            crate::classes::the_name_of_a_method_of_the_base_object(&lower_m);
+                        let (min, max) =
+                            crate::classes::the_arity_of("object", &lower_m).unwrap_or((0, 0));
+                        return Some(Ok(self.method_reference_of_the_base_object_with(
+                            &spelled,
+                            &lower_m,
+                            min + 1,
+                            max + 1,
+                            false,
+                        )));
+                    }
+                    if v2_1 && lower_m == "props" {
+                        return Some(Ok(self.method_reference_of_the_base_object_with(
+                            "Props", "props", 1, 1, false,
+                        )));
+                    }
+                    let mut cur = Some(prim_class.to_string());
+                    for _ in 0..16 {
+                        let Some(c) = cur else { break };
+                        if let Some(proto_val) = self.the_prototype_of(&c)
+                            && let Some(callable) =
+                                self.the_call_of_the_descriptor(&proto_val, &method_name)
+                        {
+                            return Some(Ok(callable));
+                        }
+                        cur = self.the_base_of_the_class_name(&c);
+                    }
+                    if self.the_v2_1_mode_is_carried() {
+                        Some(Ok(Value::Unset))
+                    } else {
+                        Some(Err(crate::classes::named(
+                            self.no_method(target, &method_name, line),
+                            "GetMethod",
+                        )))
+                    }
+                }
+                _ => None,
+            };
+        }
         let Value::Object(object) = target else {
             return None;
         };
@@ -19012,9 +19775,30 @@ impl<'a> Runtime<'a> {
                     // `C.Prototype.HasProp("value")` answers 0 when `value`
                     // is a variable of the class.
                     let v2_1 = self.dialect.the_struct_keyword_is_known();
-                    crate::classes::the_members_of_the_prototype_and_its_base(&class)
-                        .iter()
-                        .any(|member| member.to_lowercase() == name.to_lowercase())
+                    let mut in_proto_chain = false;
+                    let mut cur = Some(class.clone());
+                    for _ in 0..16 {
+                        let Some(c) = cur else { break };
+                        if let Some(proto_val) = self.the_prototype_of(&c)
+                            && self
+                                .the_own_properties_of_a_prototype(&proto_val)
+                                .iter()
+                                .any(|member| member.eq_ignore_ascii_case(&name))
+                        {
+                            in_proto_chain = true;
+                            break;
+                        }
+                        cur = self.the_base_of_the_class_name(&c);
+                    }
+                    in_proto_chain
+                        || crate::classes::the_members_of_the_prototype_and_its_base(&class)
+                            .iter()
+                            .any(|member| {
+                                member.eq_ignore_ascii_case(&name)
+                                    && (v2_1
+                                        || !(name.eq_ignore_ascii_case("onmessage")
+                                            || name.eq_ignore_ascii_case("setcue")))
+                            })
                         || self.find_the_instance_method_in(&class, &name).is_some()
                         // The properties that have a getter are the members
                         // of the prototype.
@@ -19036,9 +19820,22 @@ impl<'a> Runtime<'a> {
                     // Measured on the binary of v2.0.19:
                     // `C.HasProp("__Init")` answers 1, and the initialiser
                     // is an own property of the class value.
-                    self.the_own_properties_of_a_class_value(target)
-                        .iter()
-                        .any(|own| own.to_lowercase() == name.to_lowercase())
+                    let mut in_class_chain = false;
+                    let mut cur = self.class_name_of(target);
+                    for _ in 0..16 {
+                        let Some(c) = cur else { break };
+                        if let Some(cls_val) = self.class_value_of(&c)
+                            && self
+                                .the_own_properties_of_a_class_value(&cls_val)
+                                .iter()
+                                .any(|own| own.eq_ignore_ascii_case(&name))
+                        {
+                            in_class_chain = true;
+                            break;
+                        }
+                        cur = self.the_base_of_the_class_name(&c);
+                    }
+                    in_class_chain
                         || object
                             .borrow()
                             .properties
@@ -19095,7 +19892,11 @@ impl<'a> Runtime<'a> {
                         || (crate::classes::the_methods_of_the_prototype_and_its_base(&class)
                             .iter()
                             .any(|method| method.to_lowercase() == name.to_lowercase())
-                            && (v2_1 || !(name.eq_ignore_ascii_case("onmessage") && (class == "gui" || crate::classes::gui::the_nested(&class).is_some()))))
+                            && (v2_1
+                                || !((name.eq_ignore_ascii_case("onmessage")
+                                    || name.eq_ignore_ascii_case("setcue"))
+                                    && (class == "gui"
+                                        || crate::classes::gui::the_nested(&class).is_some()))))
                         || (!crate::classes::the_prototype_is_not_one(&class)
                             && crate::classes::the_method_of_in_dialect(&class, &name, v2_1)
                                 .is_some())
@@ -20156,7 +20957,7 @@ impl<'a> Runtime<'a> {
     }
 
     /// Whether a value is a function of the script.
-    fn is_a_function(&self, value: &Value) -> bool {
+    pub(crate) fn is_a_function(&self, value: &Value) -> bool {
         let Value::Object(object) = value else {
             return false;
         };
@@ -20437,7 +21238,11 @@ impl<'a> Runtime<'a> {
         put(&mut properties, "minparams", Value::Int(0));
         put(&mut properties, "maxparams", Value::Int(0));
         put(&mut properties, "isbuiltin", Value::Int(0));
-        put(&mut properties, "isvariadic", Value::Int(0));
+        put(
+            &mut properties,
+            "isvariadic",
+            Value::Int(self.dialect.the_object_has_the_methods_of_the_base_object() as i64),
+        );
         // The object and the target: the call of the value calls them.
         put(&mut properties, BOUND, object);
         put(&mut properties, BOUND_TARGET, target);
@@ -20668,6 +21473,33 @@ impl<'a> Runtime<'a> {
         arguments: &[Value],
         line: u32,
     ) -> Result<Value, RuntimeFailure> {
+        if self.dialect.the_struct_keyword_is_known()
+            && class.eq_ignore_ascii_case("struct")
+            && method.eq_ignore_ascii_case("at")
+        {
+            if arguments.len() != 2 {
+                let message = if arguments.len() < 2 {
+                    "Too few parameters passed to function."
+                } else {
+                    "Too many parameters passed to function."
+                };
+                return Err(RuntimeFailure::Detailed(
+                    RuntimeError {
+                        message: message.to_string(),
+                        line,
+                    },
+                    Detail {
+                        what: "Struct.At".to_string(),
+                        extra: String::new(),
+                    },
+                ));
+            }
+            let target_cls = self
+                .class_name_of(&arguments[0])
+                .unwrap_or_else(|| "struct".to_string());
+            let address = arguments[1].to_number().unwrap_or(0.0) as i64;
+            return self.the_struct_at(&target_cls, address, line);
+        }
         // A method of a class type of the runtime is answered by the
         // class that owns it, and not by the runtime.
         if crate::classes::is_type(class) {
@@ -20774,6 +21606,25 @@ impl<'a> Runtime<'a> {
     ///
     /// The method is looked for when the call runs: the `ObjBindMethod` does
     /// not check the name of it when it makes the value.
+    /// Walks an object and its `base` chain for a stored non-descriptor property value.
+    fn own_or_base_property_value(&self, target: &Value, name: &str) -> Option<Value> {
+        let key = name.to_lowercase();
+        let mut current = target.clone();
+        for _ in 0..32 {
+            let Value::Object(object) = current else {
+                return None;
+            };
+            let borrowed = object.borrow();
+            if let Some(value) = borrowed.value_of(&key) {
+                return Some(value);
+            }
+            let next = borrowed.value_of("base")?;
+            current = next;
+        }
+        None
+    }
+
+    /// Calls `method` on `target`, keeping `target` as implicit `this` for script/bound functions.
     pub(crate) fn call_a_method_of_an_object(
         &mut self,
         target: &Value,
@@ -20800,6 +21651,13 @@ impl<'a> Runtime<'a> {
             && self.is_a_function(&value)
         {
             return self.call_the_function(&value, target, arguments, line);
+        }
+        // Own or base-inherited regular property storing a callable Func/BoundFunc
+        // object (e.g., `o := {v: 10, m: Func("fn")}; ObjBindMethod(o, "m", 5)`).
+        if let Some(prop_val) = self.own_or_base_property_value(target, method)
+            && self.is_a_function(&prop_val)
+        {
+            return self.call_the_function(&prop_val, target, arguments, line);
         }
         // The DynaCall of the AHK_H: the name of the method is the type of
         // the answer of the call under the h1, and the first argument of
@@ -20923,10 +21781,28 @@ impl<'a> Runtime<'a> {
         // A virtual reference answers the value of the place it names. The
         // read goes through the same property path so an indexed reference
         // carries its arguments.
-        if self.dialect.the_struct_keyword_is_known() && name.eq_ignore_ascii_case("__value")
-            && let Some(value) = crate::classes::propref::read_value(target, self, line) {
+        if self.dialect.the_struct_keyword_is_known() && name.eq_ignore_ascii_case("__value") {
+            if let Some(value) = crate::classes::propref::read_value(target, self, line) {
                 return value.map(|value| (value, false));
             }
+            if let Value::Reference(reference) = target {
+                if let Some(val) = self.read_reference(reference)
+                    && !matches!(val, Value::Unset)
+                {
+                    return Ok((val, false));
+                }
+                return Err(RuntimeFailure::Detailed(
+                    RuntimeError {
+                        message: "No value was returned.".to_string(),
+                        line,
+                    },
+                    Detail {
+                        what: "VarRef.Prototype.__Value.Get".to_string(),
+                        extra: String::new(),
+                    },
+                ));
+            }
+        }
         // Fast path for `Buffer.Ptr` and `Buffer.Size` on live Buffer instances:
         // skips allocating property name strings and scanning class tables.
         if params.is_empty() {
@@ -21005,10 +21881,11 @@ impl<'a> Runtime<'a> {
                     }
                 }
             }
-        if name == "array" && self.dialect.the_struct_keyword_is_known()
+        if name == "array"
+            && self.dialect.the_struct_keyword_is_known()
             && let Some(class) = self.class_name_of(target)
-                && class.eq_ignore_ascii_case("struct")
-                && let Some(class_val) = self.class_value_of("struct.array")
+            && self.is_struct_class_key(&class.to_lowercase())
+            && let Some(class_val) = self.class_value_of("struct.array")
         {
             return Ok((class_val, false));
         }
@@ -21051,6 +21928,20 @@ impl<'a> Runtime<'a> {
             // that is not an object is the kind of it.
             if name == "__class" {
                 return Ok((Value::Text(self.the_class_of_the_value(target).into()), false));
+            }
+            if name == "base" && self.dialect.every_value_carries_its_class() {
+                let prim_class = match target {
+                    Value::Int(_) => Some("integer"),
+                    Value::Float(_) => Some("float"),
+                    Value::Text(_) => Some("string"),
+                    Value::Reference(_) => Some("varref"),
+                    _ => None,
+                };
+                if let Some(cls) = prim_class
+                    && let Some(proto) = self.the_prototype_of(cls)
+                {
+                    return Ok((proto, false));
+                }
             }
             // Walk prototype chain for properties defined onto primitive prototypes
             // (e.g. `DefineProp(String.Prototype, "Length", ...)`).
@@ -21534,10 +22425,17 @@ impl<'a> Runtime<'a> {
         }
         // A write through `__Value` of a virtual reference goes to the place
         // the reference names, and not to a property of the reference.
-        if self.dialect.the_struct_keyword_is_known() && name.eq_ignore_ascii_case("__value")
-            && let Some(result) = crate::classes::propref::write_value(target, value.clone(), self, line) {
+        if self.dialect.the_struct_keyword_is_known() && name.eq_ignore_ascii_case("__value") {
+            if let Some(result) =
+                crate::classes::propref::write_value(target, value.clone(), self, line)
+            {
                 return result.map(|_| ());
             }
+            if matches!(target, Value::Reference(_)) {
+                self.write_reference(target, value);
+                return Ok(());
+            }
+        }
         // Fast path for overwriting an existing plain scalar property on a
         // plain `Object` or accessor-free user class instance with zero
         // string allocations.
@@ -22243,7 +23141,24 @@ impl<'a> Runtime<'a> {
             // Measured on the binary of v2.0.19: `#Hotstring`,
             // `#Hotstring X`, `#Hotstring X0`, `#Hotstring *` and
             // `#Hotstring EndChars -` are all accepted at the load.
-            "hotstring" => Ok("the options of the hotstrings are read when the script is read".into()),
+            "hotstring" => {
+                let trimmed = argument.trim();
+                let lower = trimmed.to_ascii_lowercase();
+                if lower == "nomouse" {
+                    self.hotstring_mouse_reset = false;
+                } else if let Some(rest) = lower.strip_prefix("endchars")
+                    && rest.starts_with([' ', '\t'])
+                {
+                    let raw = trimmed["endchars".len()..].trim_start();
+                    let unescaped = raw
+                        .replace("`n", "\n")
+                        .replace("`r", "\r")
+                        .replace("`t", "\t")
+                        .replace("`s", " ");
+                    self.hotstring_end_chars = unescaped;
+                }
+                Ok("the options of the hotstrings are read when the script is read".into())
+            }
             // Measured on the binary of v2.0.19: `#HotIf` takes
             // an expression, and the hotkeys that follow it carry it. The
             // forms this runtime carries are the four window questions with a
@@ -22251,6 +23166,9 @@ impl<'a> Runtime<'a> {
             // else is refused rather than registered without its condition.
             "hotif" => match the_condition_of_a_hotif(argument, self.dialect) {
                 Ok(condition) => {
+                    if let Some(ref c) = condition {
+                        crate::hotkeys::record_known_hotif(self, c);
+                    }
                     self.hotif_condition = condition;
                     Ok("the condition of the hotkeys that follow is set".into())
                 }
@@ -22264,6 +23182,9 @@ impl<'a> Runtime<'a> {
             // when the script loaded; here the condition is kept as well.
             "if" | "ifwinactive" => match the_condition_of_a_v1_if(name, argument, self.dialect) {
                 Ok(condition) => {
+                    if let Some(ref c) = condition {
+                        crate::hotkeys::record_known_hotif(self, c);
+                    }
                     self.hotif_condition = condition;
                     Ok("the condition of the hotkeys that follow is set".into())
                 }
@@ -22476,11 +23397,31 @@ impl<'a> Runtime<'a> {
             // or one: the `#MaxThreadsBuffer 5` is refused with
             // "Parameter #1 invalid.".
             "inputlevel" => {
-                the_number_of_a_directive(argument, "#InputLevel", line)?;
+                if self.dialect.is_the_v1() {
+                    let trimmed = argument.trim();
+                    let arg = trimmed.strip_prefix(',').unwrap_or(trimmed).trim();
+                    let level = if arg.is_empty() {
+                        0
+                    } else {
+                        the_leading_number_of(arg).unwrap_or(0)
+                    };
+                    if !(0..=100).contains(&level) {
+                        return Err(RuntimeFailure::Error(RuntimeError {
+                            message: format!(
+                                "Parameter #1 invalid.\n     Specifically: #InputLevel {arg}"
+                            ),
+                            line,
+                        }));
+                    }
+                } else {
+                    the_number_of_a_directive(argument, "#InputLevel", line)?;
+                }
                 Ok("the level of the keyboard is the one of the box".into())
             }
             "clipboardtimeout" => {
-                the_number_of_a_directive(argument, "#ClipboardTimeout", line)?;
+                if !self.dialect.is_the_v1() {
+                    the_number_of_a_directive(argument, "#ClipboardTimeout", line)?;
+                }
                 Ok("the timeout of the clipboard is the one of the box".into())
             }
             "winactivateforce" => {
@@ -22520,9 +23461,31 @@ impl<'a> Runtime<'a> {
             // the tree already watches the keyboard and the mouse with
             // the hook, and it does not limit the rate of the hotkeys.
             // They are accepted as the adjustment that they are.
-            "installkeybdhook" => Ok("the keyboard is watched with the hook of the tree".into()),
-            "installmousehook" => Ok("the mouse is watched with the hook of the tree".into()),
-            "menumaskkey" => Ok("the mask key is the one of the tree".into()),
+            "installkeybdhook" => {
+                let _ = self.desktop().install_keybd_hook(true, false);
+                Ok("the keyboard is watched with the hook of the tree".into())
+            }
+            "installmousehook" => {
+                let _ = self.desktop().install_mouse_hook(true, false);
+                Ok("the mouse is watched with the hook of the tree".into())
+            }
+            "menumaskkey" => {
+                let trimmed = argument.trim();
+                let arg = trimmed.strip_prefix(',').unwrap_or(trimmed).trim();
+                if !arg.is_empty()
+                    && !arg.eq_ignore_ascii_case("undetermined")
+                    && let Some(Err(_)) =
+                        crate::settings::write_of("menumaskkey", &Value::Text(arg.into()))
+                {
+                    return Err(RuntimeFailure::Error(RuntimeError {
+                        message: format!(
+                            "Parameter #1 invalid.\n     Specifically: #MenuMaskKey {arg}"
+                        ),
+                        line,
+                    }));
+                }
+                Ok("the mask key is the one of the tree".into())
+            }
             "keyhistory" => Ok("the history of the keys is not kept by this runtime".into()),
             "maxhotkeysperinterval" | "hotkeyinterval" | "hotkeymodifiertimeout" => {
                 Ok("the hotkeys are not rate-limited by this runtime".into())
@@ -22530,22 +23493,24 @@ impl<'a> Runtime<'a> {
             "iftimeout" => Ok("the condition of a hotkey answers at once".into()),
             "usehook" => Ok("the hook of the keyboard is the one of the box".into()),
             "maxthreads" => {
-                the_number_of_a_directive(argument, "#MaxThreads", line)?;
+                if !self.dialect.is_the_v1() {
+                    the_number_of_a_directive(argument, "#MaxThreads", line)?;
+                }
                 Ok("the runtime is one thread".into())
             }
             "maxthreadsperhotkey" => {
-                the_number_of_a_directive(argument, "#MaxThreadsPerHotkey", line)?;
+                if !self.dialect.is_the_v1() {
+                    the_number_of_a_directive(argument, "#MaxThreadsPerHotkey", line)?;
+                }
                 Ok("the runtime is one thread".into())
             }
             "maxthreadsbuffer" => {
-                // The v1 writes the comma and the "On"/"Off": the
-                // `#MaxThreadsBuffer, Off`. The argument that is not
-                // written is the zero.
                 let arg = argument.trim();
                 let arg = arg.strip_prefix(',').unwrap_or(arg).trim();
                 let value = match arg.to_ascii_lowercase().as_str() {
                     "" | "0" | "off" => 0.0,
                     "1" | "on" => 1.0,
+                    _ if self.dialect.is_the_v1() => 0.0,
                     _ => {
                         return Err(RuntimeFailure::Error(RuntimeError {
                             message: "Parameter #1 of #MaxThreadsBuffer is invalid.".into(),
@@ -23498,12 +24463,38 @@ impl<'a> Runtime<'a> {
         index: &Node,
         also: &[Node],
     ) -> Result<IndexKeys, RuntimeFailure> {
+        let evaluate_index_node = |rt: &mut Self, node: &Node| -> Result<Value, RuntimeFailure> {
+            if !rt.dialect.is_the_v1() && the_node_is_unset(node) {
+                return Ok(Value::Unset);
+            }
+            if rt.dialect.the_item_of_an_object_is_its_property() {
+                match node {
+                    Node::Literal {
+                        value: LiteralValue::Integer(n),
+                        ..
+                    } => return Ok(Value::Int(*n)),
+                    Node::Literal {
+                        value: LiteralValue::Number(text),
+                        ..
+                    } => {
+                        let trimmed = text.trim();
+                        if !trimmed.contains('.')
+                            && !trimmed.contains('e')
+                            && !trimmed.contains('E')
+                            && let Some(Value::Int(n)) = crate::v1::the_number_of_a_text(
+                                &crate::v1::the_text_of_the_number_that_fits(trimmed),
+                            )
+                        {
+                            return Ok(Value::Int(n));
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            rt.evaluate(node)
+        };
         if also.is_empty() && !matches!(index, Node::Spread { .. }) {
-            let key = if !self.dialect.is_the_v1() && the_node_is_unset(index) {
-                Value::Unset
-            } else {
-                self.evaluate(index)?
-            };
+            let key = evaluate_index_node(self, index)?;
             return Ok(IndexKeys::One([key]));
         }
         let mut keys = Vec::with_capacity(1 + also.len());
@@ -23521,10 +24512,8 @@ impl<'a> Runtime<'a> {
                         elem
                     });
                 }
-            } else if !self.dialect.is_the_v1() && the_node_is_unset(item) {
-                keys.push(Value::Unset);
             } else {
-                keys.push(self.evaluate(item)?);
+                keys.push(evaluate_index_node(self, item)?);
             }
         }
         Ok(IndexKeys::Many(keys))
@@ -25339,11 +26328,18 @@ impl<'a> Runtime<'a> {
                     })));
                     continue;
                 }
-            if wants_the_name == Some(index)
-                && let Node::Var { name, .. } = argument {
+            if wants_the_name == Some(index) {
+                if let Node::Var { name, .. } = argument {
                     values.push(Value::Text(name.clone().into()));
                     continue;
                 }
+                if builtin.name.eq_ignore_ascii_case("isset") {
+                    return Err(RuntimeFailure::Error(RuntimeError {
+                        message: "Parameter #1 invalid.".to_string(),
+                        line,
+                    }));
+                }
+            }
             // The output of the v1: the variable of the call is the one the
             // handler writes, and the reference is the one of the commands
             // of the legacy dialect.
@@ -26682,10 +27678,12 @@ impl<'a> Runtime<'a> {
                 }
                 None => String::new(),
             };
-            let on = word.is_empty()
-                || word.eq_ignore_ascii_case("on")
-                || the_leading_number_of(&word).is_some_and(|number| number != 0);
-            self.set_the_critical_flag(if on { 16 } else { 0 });
+            let flag = if word.is_empty() || word.eq_ignore_ascii_case("on") {
+                16
+            } else {
+                the_leading_number_of(&word).unwrap_or(0)
+            };
+            self.set_the_critical_flag(flag);
             return Ok(Value::Int(0));
         }
         let Some(builtin) =
@@ -31074,7 +32072,7 @@ impl<'a> Runtime<'a> {
 
     /// Invoke a registered callback target (function, closure, boundfunc, or
     /// custom callable object implementing `Call`).
-    fn call_callback_target(
+    pub(crate) fn call_callback_target(
         &mut self,
         target: &Value,
         values: &[Value],
@@ -31632,13 +32630,92 @@ impl<'a> Runtime<'a> {
                                 // v1.1.37.02: the key of the v1
                                 // is the value of the expression that is
                                 // written until the colon: the `{1 + 1: 1}`
-                                // has the property "2", and the `{a.b: 1}`
-                                // has the property of the value of `a.b`.
-                                let key = self.evaluate(key)?;
+                                // has the integer key `2`, `{1: "int"}`
+                                // keeps integer `1` separate from `{"1": "str"}`.
+                                let key_is_quoted_text = matches!(
+                                    key,
+                                    Node::Literal {
+                                        value: LiteralValue::Text(_),
+                                        ..
+                                    }
+                                );
+                                let int_key = if !key_is_quoted_text {
+                                    match key {
+                                        Node::Literal {
+                                            value: LiteralValue::Integer(n),
+                                            ..
+                                        } => Some(*n),
+                                        Node::Literal {
+                                            value: LiteralValue::Number(text),
+                                            ..
+                                        } => {
+                                            let trimmed = text.trim();
+                                            if !trimmed.contains('.')
+                                                && !trimmed.contains('e')
+                                                && !trimmed.contains('E')
+                                            {
+                                                if let Some(Value::Int(n)) =
+                                                    crate::v1::the_number_of_a_text(
+                                                        &crate::v1::the_text_of_the_number_that_fits(
+                                                            trimmed,
+                                                        ),
+                                                    )
+                                                {
+                                                    Some(n)
+                                                } else {
+                                                    None
+                                                }
+                                            } else {
+                                                None
+                                            }
+                                        }
+                                        _ => None,
+                                    }
+                                } else {
+                                    None
+                                };
+                                let key_val = self.evaluate(key)?;
                                 let the_value = self.evaluate(value)?;
                                 let the_value =
                                     self.the_value_of_a_literal_in_a_container(value, the_value);
-                                put(&mut cell.borrow_mut().properties, &key.to_text(), the_value);
+                                let effective_int = if key_is_quoted_text {
+                                    None
+                                } else {
+                                    int_key.or_else(|| match &key_val {
+                                        Value::Int(n) => Some(*n),
+                                        Value::Text(t) => {
+                                            let trimmed = t.trim();
+                                            if !trimmed.is_empty()
+                                                && !trimmed.contains('.')
+                                                && !trimmed.contains('e')
+                                                && !trimmed.contains('E')
+                                            {
+                                                trimmed.parse::<i64>().ok()
+                                            } else {
+                                                None
+                                            }
+                                        }
+                                        _ => None,
+                                    })
+                                };
+                                if let Some(n) = effective_int
+                                    && self.dialect.the_item_of_an_object_is_its_property()
+                                {
+                                    cell.borrow_mut().properties.insert(
+                                        format!("\u{2}int:{n}"),
+                                        Property {
+                                            name: n.to_string(),
+                                            value: the_value,
+                                            enumerable: true,
+                                            sequence: THE_WRITES.fetch_add(
+                                                1,
+                                                core::sync::atomic::Ordering::Relaxed,
+                                            ),
+                                        },
+                                    );
+                                } else {
+                                    put(&mut cell.borrow_mut().properties, &key_val.to_text(), the_value);
+                                }
                             }
                             ObjectItem::Value(value) => {
                                 // Measured on the binary of AutoHotkey
@@ -32034,6 +33111,15 @@ impl<'a> Runtime<'a> {
                             match self.the_value_of_a_variable_of_the_runtime(name) {
                                 Some(value) => Ok(value),
                                 None => {
+                                    if self.dialect.percent_looks_at_the_environment()
+                                        && !self.no_env
+                                        && let Ok(Some(value)) = self.desktop().env_get(name)
+                                    {
+                                        self.warn_about_the_environment_that_is_accessed(
+                                            name, *line,
+                                        );
+                                        return Ok(Value::Text(value.into()));
+                                    }
                                     // Measured on the binary of AutoHotkey v2.0.19 the warning of the variable that
                                     // is read and never written is given before
                                     // the failure of the run.
@@ -33758,6 +34844,21 @@ impl<'a> Runtime<'a> {
         // Compound operators were already applied above, so plain `:=` does
         // not invoke `__Get` before writing.
         if self.dialect.the_item_of_an_object_is_its_property() {
+            if let Value::Int(n) = key
+                && self.find_method_in(&class, "__set").is_none()
+                && !self.classes.contains_key(&class)
+            {
+                object.borrow_mut().properties.insert(
+                    format!("\u{2}int:{n}"),
+                    Property {
+                        name: n.to_string(),
+                        value: value.clone(),
+                        enumerable: true,
+                        sequence: THE_WRITES.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
+                    },
+                );
+                return Ok(value);
+            }
             let name = key.to_text();
             self.write_property(target, &name, value.clone(), line)?;
             return Ok(value);
@@ -33967,6 +35068,12 @@ impl<'a> Runtime<'a> {
         // Measured on the binary of AutoHotkey v1.1.37.02: the
         // item of an object of the v1 is the property of that name.
         if self.dialect.the_item_of_an_object_is_its_property() {
+            if let Value::Int(n) = key
+                && let Value::Object(object) = target
+                && let Some(prop) = object.borrow().properties.get(&format!("\u{2}int:{n}"))
+            {
+                return Ok(prop.value.clone());
+            }
             let name = key.to_text();
             return self.read_property(target, &name, line);
         }
@@ -34128,8 +35235,7 @@ impl<'a> Runtime<'a> {
         line: u32,
     ) -> Result<Value, RuntimeFailure> {
         let allow_blank = self.dialect.is_the_v1();
-        if self.dialect.carries_the_native_calls()
-            && self.dialect.is_the_v1()
+        if self.dialect.is_the_v1()
             && pieces.len() == 1
             && let DynamicPiece::Value(piece) = &pieces[0]
         {
@@ -35173,6 +36279,117 @@ impl<'a> Runtime<'a> {
         Some((function.name.as_str(), required))
     }
 
+    /// Collect registered `OnMessage` handlers (legacy, per-window, global) for
+    /// `(number, hwnd)` along with arity-adjusted argument slices.
+    fn collect_message_handlers(
+        &self,
+        number: i64,
+        wparam: i64,
+        lparam: i64,
+        hwnd: i64,
+    ) -> Vec<(Value, Vec<Value>)> {
+        let arguments = [
+            Value::Int(wparam),
+            Value::Int(lparam),
+            Value::Int(number),
+            Value::Int(hwnd),
+        ];
+        let mut handlers: Vec<(Value, Vec<Value>)> = Vec::new();
+        if let Some(legacy) = self.the_legacy_message_handler(number) {
+            let handler = Value::Text(legacy.to_string().into());
+            let args = self.the_arguments_of_the_handler(&handler, &arguments);
+            handlers.push((handler, args));
+        }
+        if let Some(function) = self.the_message_handler_of_a_window(number, hwnd).cloned() {
+            let args = self.the_arguments_of_the_handler(&function, &arguments);
+            handlers.push((function, args));
+        }
+        if let Some(function) = self.the_message_handler(number).cloned() {
+            let args = self.the_arguments_of_the_handler(&function, &arguments);
+            handlers.push((function, args));
+        }
+        handlers
+    }
+
+    /// Execute `OnMessage` handlers in order inside a dedicated event thread
+    /// frame, returning the first non-empty result if any handler suppressed.
+    #[allow(clippy::too_many_arguments)]
+    fn run_on_message_chain(
+        &mut self,
+        hwnd: i64,
+        number: i64,
+        wparam: i64,
+        lparam: i64,
+        handlers: Vec<(Value, Vec<Value>)>,
+        gui_name: &str,
+        ctrl_name: &str,
+        line: u32,
+    ) -> Result<Option<Value>, RuntimeError> {
+        crate::trace::gui_message(hwnd, number, wparam, lparam);
+        let saved = self.the_built_ins_of_the_event_are_saved();
+        self.a_thread_starts(0);
+        if !gui_name.is_empty() {
+            self.set_global("A_Gui", Value::Text(gui_name.to_string().into()));
+        }
+        if !ctrl_name.is_empty() {
+            self.set_global("A_GuiControl", Value::Text(ctrl_name.to_string().into()));
+        }
+        let mut suppressed: Option<Value> = None;
+        let mut fatal: Option<RuntimeError> = None;
+        for (handler, arguments) in handlers {
+            let answer = match self.the_message_handler_runs(&handler, &arguments, line) {
+                Ok(answer) => answer,
+                Err(failure) => match the_failure_of_a_handler(failure, line) {
+                    Some(error) => {
+                        fatal = Some(error);
+                        break;
+                    }
+                    None => continue,
+                },
+            };
+            let Some(answer) = answer else { continue };
+            if !answer.to_text().is_empty() {
+                suppressed = Some(answer);
+                break;
+            }
+        }
+        self.a_thread_ends();
+        self.the_built_ins_of_the_event_are_given_back(saved);
+        if let Some(error) = fatal {
+            return Err(error);
+        }
+        Ok(suppressed)
+    }
+
+    /// Synchronously invoke `OnMessage` handlers (legacy + per-window + global)
+    /// unless deferred by an active callback or `Critical`.
+    pub fn the_on_message_runs(
+        &mut self,
+        msg: i64,
+        wparam: i64,
+        lparam: i64,
+        hwnd: i64,
+        gui_name: &str,
+        ctrl_name: &str,
+    ) -> Option<Option<i64>> {
+        if self.callbacks_running > 0 || self.the_thread_is_critical() {
+            return None;
+        }
+        let handlers = self.collect_message_handlers(msg, wparam, lparam, hwnd);
+        if handlers.is_empty() {
+            return Some(None);
+        }
+        self.callbacks_running += 1;
+        let outcome = self.run_on_message_chain(
+            hwnd, msg, wparam, lparam, handlers, gui_name, ctrl_name, 0,
+        );
+        self.callbacks_running -= 1;
+        match outcome {
+            Ok(Some(value)) => Some(Some(value.to_number().unwrap_or(0.0) as i64)),
+            Ok(None) | Err(_) => Some(None),
+        }
+    }
+
     /// A message of the machine arrived at a window of the script while a
     /// modal dialog pumps the messages of the thread: the handler that
     /// `OnMessage` registered runs now, with (wParam, lParam, msg, hwnd) --
@@ -35275,9 +36492,12 @@ impl<'a> Runtime<'a> {
         &self.guis
     }
 
+    /// First address minted for script object pointers (`>= 65536` per v2 rules).
+    pub const OBJECT_POINTER_BASE: i64 = 0x10000;
+
     /// The object that a number names, if the number is one of them.
     pub fn the_object_of(&self, number: i64) -> Option<Value> {
-        let index = number - 0x1000;
+        let index = number - Self::OBJECT_POINTER_BASE;
         if index < 0 {
             return None;
         }
@@ -35299,13 +36519,46 @@ impl<'a> Runtime<'a> {
         let index = match found {
             Some(index) => index,
             None => {
-                self.pointers.push((value.clone(), 0));
+                self.pointers.push((value.clone(), 1));
                 self.pointers.len() - 1
             }
         };
-        // An address-shaped number, so that a script that prints it sees something
-        // that looks like what v2 prints. It is an identity, not an address.
-        0x1000 + index as i64
+        // An address-shaped number (`>= 65536`), so scripts see a pointer-like integer.
+        Self::OBJECT_POINTER_BASE + index as i64
+    }
+
+    /// `ObjPtrAddRef`: mints (or reuses) the object pointer and increments its refcount.
+    pub fn the_pointer_of_add_ref(&mut self, value: &Value) -> i64 {
+        let ptr = self.the_pointer_of(value);
+        let index = (ptr - Self::OBJECT_POINTER_BASE) as usize;
+        if let Some(entry) = self.pointers.get_mut(index) {
+            entry.1 = entry.1.saturating_add(1);
+        }
+        ptr
+    }
+
+    /// Increments the refcount of a registered script object pointer, if known.
+    pub fn add_ref_object_pointer(&mut self, number: i64) -> Option<i64> {
+        if number < Self::OBJECT_POINTER_BASE {
+            return None;
+        }
+        let entry = self
+            .pointers
+            .get_mut((number - Self::OBJECT_POINTER_BASE) as usize)?;
+        entry.1 = entry.1.saturating_add(1);
+        Some(entry.1)
+    }
+
+    /// Decrements the refcount of a registered script object pointer, if known.
+    pub fn release_object_pointer(&mut self, number: i64) -> Option<i64> {
+        if number < Self::OBJECT_POINTER_BASE {
+            return None;
+        }
+        let entry = self
+            .pointers
+            .get_mut((number - Self::OBJECT_POINTER_BASE) as usize)?;
+        entry.1 = (entry.1 - 1).max(0);
+        Some(entry.1)
     }
 
     /// The events of the windows of the script that the machine gives.
@@ -35378,6 +36631,15 @@ impl<'a> Runtime<'a> {
             #[cfg(feature = "std")]
             if std::env::var_os("AHK_DEBUG_CALLBACK").is_some() {
                 eprintln!("the pump of the machine is skipped: a callback of the machine runs");
+            }
+            return Ok(());
+        }
+        // While `Critical` is active, still drain Win32/OS messages into
+        // `the_events_that_wait` so windows stay responsive without re-entering
+        // AHK callbacks until criticality ends.
+        if self.the_thread_is_critical() {
+            if let Ok(mut events) = self.the_events_of_the_machine_are_taken() {
+                self.the_events_that_wait.append(&mut events);
             }
             return Ok(());
         }
@@ -35478,11 +36740,8 @@ impl<'a> Runtime<'a> {
                 if callback.is_empty() {
                     continue;
                 }
-                let prev_gui = self.lookup("A_Gui");
-                let prev_ctrl = self.lookup("A_GuiControl");
-                let prev_event = self.lookup("A_GuiEvent");
-                let prev_ctrl_event = self.lookup("A_GuiControlEvent");
-                let prev_info = self.lookup("A_EventInfo");
+                let saved = self.the_built_ins_of_the_event_are_saved();
+                self.a_thread_starts(0);
                 self.set_global("A_Gui", Value::Text(gui_name.into()));
                 self.set_global("A_GuiControl", Value::Text(ctrl_name.into()));
                 self.set_global("A_GuiEvent", Value::Text(event_name.clone().into()));
@@ -35512,21 +36771,8 @@ impl<'a> Runtime<'a> {
                 } else {
                     Ok(())
                 };
-                if let Some(v) = prev_gui {
-                    self.set_global("A_Gui", v);
-                }
-                if let Some(v) = prev_ctrl {
-                    self.set_global("A_GuiControl", v);
-                }
-                if let Some(v) = prev_event {
-                    self.set_global("A_GuiEvent", v);
-                }
-                if let Some(v) = prev_ctrl_event {
-                    self.set_global("A_GuiControlEvent", v);
-                }
-                if let Some(v) = prev_info {
-                    self.set_global("A_EventInfo", v);
-                }
+                self.a_thread_ends();
+                self.the_built_ins_of_the_event_are_given_back(saved);
                 if let Err(failure) = result
                     && let Some(error) = the_failure_of_a_handler(failure, line) {
                         #[cfg(feature = "std")]
@@ -35561,10 +36807,8 @@ impl<'a> Runtime<'a> {
                 let is_label = the_place_of_the_label(statements, &target_label).is_some();
                 let func = self.functions.get(&target_label.to_lowercase()).cloned();
                 if is_label || func.is_some() {
-                    let prev_gui = self.lookup("A_Gui");
-                    let prev_event = self.lookup("A_GuiEvent");
-                    let prev_x = self.lookup("A_GuiX");
-                    let prev_y = self.lookup("A_GuiY");
+                    let saved = self.the_built_ins_of_the_event_are_saved();
+                    self.a_thread_starts(0);
                     self.set_global("A_Gui", Value::Text(gui_name.into()));
                     self.set_global(
                         "A_GuiEvent",
@@ -35594,18 +36838,8 @@ impl<'a> Runtime<'a> {
                     } else {
                         Ok(())
                     };
-                    if let Some(v) = prev_gui {
-                        self.set_global("A_Gui", v);
-                    }
-                    if let Some(v) = prev_event {
-                        self.set_global("A_GuiEvent", v);
-                    }
-                    if let Some(v) = prev_x {
-                        self.set_global("A_GuiX", v);
-                    }
-                    if let Some(v) = prev_y {
-                        self.set_global("A_GuiY", v);
-                    }
+                    self.a_thread_ends();
+                    self.the_built_ins_of_the_event_are_given_back(saved);
                     if let Err(failure) = result
                         && let Some(error) = the_failure_of_a_handler(failure, line)
                     {
@@ -35638,13 +36872,13 @@ impl<'a> Runtime<'a> {
                 let has_handler = self.functions.contains_key(&target_label.to_lowercase())
                     || the_place_of_the_label(statements, &target_label).is_some();
                 if has_handler {
-                    let prev_gui = self.lookup("A_Gui");
+                    let saved = self.the_built_ins_of_the_event_are_saved();
+                    self.a_thread_starts(0);
                     self.set_global("A_Gui", Value::Text(gui_name.into()));
                     let result =
                         self.run_the_callback_of_the_v1_menu(&target_label, statements, line);
-                    if let Some(v) = prev_gui {
-                        self.set_global("A_Gui", v);
-                    }
+                    self.a_thread_ends();
+                    self.the_built_ins_of_the_event_are_given_back(saved);
                     if let Err(failure) = result
                         && let Some(error) = the_failure_of_a_handler(failure, line) {
                             #[cfg(feature = "std")]
@@ -35678,13 +36912,13 @@ impl<'a> Runtime<'a> {
                 let has_handler = self.functions.contains_key(&target_label.to_lowercase())
                     || the_place_of_the_label(statements, &target_label).is_some();
                 if has_handler {
-                    let prev_gui = self.lookup("A_Gui");
+                    let saved = self.the_built_ins_of_the_event_are_saved();
+                    self.a_thread_starts(0);
                     self.set_global("A_Gui", Value::Text(gui_name.into()));
                     let result =
                         self.run_the_callback_of_the_v1_menu(&target_label, statements, line);
-                    if let Some(v) = prev_gui {
-                        self.set_global("A_Gui", v);
-                    }
+                    self.a_thread_ends();
+                    self.the_built_ins_of_the_event_are_given_back(saved);
                     if let Err(failure) = result
                         && let Some(error) = the_failure_of_a_handler(failure, line)
                     {
@@ -35762,6 +36996,7 @@ impl<'a> Runtime<'a> {
                 // client area, `A_EventInfo` and `ErrorLevel` with the kind
                 // of the change, and `A_Gui` with the name of the window.
                 let saved = self.the_built_ins_of_the_event_are_saved();
+                self.a_thread_starts(0);
                 self.set_global("A_GuiWidth", Value::Int(width));
                 self.set_global("A_GuiHeight", Value::Int(height));
                 self.set_global("A_EventInfo", Value::Int(kind));
@@ -35779,13 +37014,14 @@ impl<'a> Runtime<'a> {
                     // The label of the script runs as the body of a hotkey:
                     // it runs with the scope of the script, and the `return`
                     // of it ends the label and not the script.
-                    let before = self.lookup("A_ThisLabel");
-                    self.set_global("A_ThisLabel", Value::Text(label.clone().into()));
+                    self.the_labels_that_run.push(TheLabelThatRuns {
+                        name: label.clone(),
+                        frames: self.frames.len(),
+                        a_thread_of_its_own: false,
+                    });
                     let answer =
                         self.run_the_body_of_a_label(&label, script.as_slice(), line);
-                    if let Some(value) = before {
-                        self.set_global("A_ThisLabel", value);
-                    }
+                    self.the_labels_that_run.pop();
                     answer
                 } else if let Some(func) = self.functions.get(&label.to_lowercase()).cloned() {
                     // The function of the event: the v1 calls it with up to the
@@ -35807,6 +37043,7 @@ impl<'a> Runtime<'a> {
                 };
                 // The thread of the event gives the built-in variables back
                 // to the script.
+                self.a_thread_ends();
                 self.the_built_ins_of_the_event_are_given_back(saved);
                 let error = match outcome {
                     Ok(()) => None,
@@ -35829,41 +37066,20 @@ impl<'a> Runtime<'a> {
             // order is the order of the registration.
             if name == "message" {
                 let Some(item) = &number else { continue };
-                let mut parts = item.split(':');
+                let mut parts = item.splitn(6, ':');
                 let Ok(number) = parts.next().unwrap_or("").parse::<i64>() else {
                     continue;
                 };
                 let wparam = parts.next().and_then(|p| p.parse::<i64>().ok()).unwrap_or(0);
                 let lparam = parts.next().and_then(|p| p.parse::<i64>().ok()).unwrap_or(0);
                 let hwnd = parts.next().and_then(|p| p.parse::<i64>().ok()).unwrap_or(0);
-                let arguments = vec![
-                    Value::Int(wparam),
-                    Value::Int(lparam),
-                    Value::Int(number),
-                    Value::Int(hwnd),
-                ];
-                let mut handlers: Vec<(Value, Vec<Value>)> = Vec::new();
-                if let Some(legacy) = self.the_legacy_message_handler(number) {
-                    let handler = Value::Text(legacy.to_string().into());
-                    // The handler takes only the parameters it declares:
-                    // the v1 does not refuse a handler that takes fewer
-                    // than the four of them.
-                    let arguments = self.the_arguments_of_the_handler(&handler, &arguments);
-                    handlers.push((handler, arguments));
-                }
-                if let Some(function) = self.the_message_handler_of_a_window(number, hwnd).cloned()
-                {
-                    let arguments = self.the_arguments_of_the_handler(&function, &arguments);
-                    handlers.push((function, arguments));
-                }
-                if let Some(function) = self.the_message_handler(number).cloned() {
-                    let arguments = self.the_arguments_of_the_handler(&function, &arguments);
-                    handlers.push((function, arguments));
-                }
+                let gui_name = parts.next().unwrap_or("").to_string();
+                let ctrl_name = parts.next().unwrap_or("").to_string();
+                let handlers = self.collect_message_handlers(number, wparam, lparam, hwnd);
                 if handlers.is_empty() {
                     continue;
                 }
-                messages.push((hwnd, number, wparam, lparam, handlers));
+                messages.push((hwnd, number, wparam, lparam, gui_name, ctrl_name, handlers));
                 continue;
             }
             // A click on the icon of the tray is the item by default of the
@@ -36066,21 +37282,19 @@ impl<'a> Runtime<'a> {
             // A handler that is a value is called as a value: a closure has
             // no name in v2, and only the value of it can be called. A
             // handler that is a name is called by it.
-            match &function {
-                Value::Object(_) => {
-                    if let Some(Err(failure)) =
-                        crate::classes::func::call_the_value(&function, &arguments, self, line)
-                        && let Some(error) = the_failure_of_a_handler(failure, line) {
-                            return Err(error);
-                        }
-                }
-                _ => {
-                    if let Err(failure) = self
-                        .call_function_by_name_with(&function.to_text(), &arguments, line)
-                        && let Some(error) = the_failure_of_a_handler(failure, line) {
-                            return Err(error);
-                        }
-                }
+            self.a_thread_starts(0);
+            let outcome = match &function {
+                Value::Object(_) => crate::classes::func::call_the_value(&function, &arguments, self, line),
+                _ => Some(
+                    self.call_function_by_name_with(&function.to_text(), &arguments, line)
+                        .map(|()| Value::Text("".into())),
+                ),
+            };
+            self.a_thread_ends();
+            if let Some(Err(failure)) = outcome
+                && let Some(error) = the_failure_of_a_handler(failure, line)
+            {
+                return Err(error);
             }
         }
         // The handlers of a message run one by one, and the chain stops at
@@ -36092,26 +37306,10 @@ impl<'a> Runtime<'a> {
         // the handlers of a message in the order of the registration, and a
         // handler that answers nothing leaves the message to the procedure
         // of the window.
-        for (hwnd, message, wparam, lparam, handlers) in messages {
-            // The trace of the message: the script has a handler for it,
-            // and the handler is about to be called.
-            crate::trace::gui_message(hwnd, message, wparam, lparam);
-            for (handler, arguments) in handlers {
-                let answer = match self.the_message_handler_runs(&handler, &arguments, line) {
-                    Ok(answer) => answer,
-                    Err(failure) => match the_failure_of_a_handler(failure, line) {
-                        Some(error) => return Err(error),
-                        // The `return` of a handler ends the handler and not
-                        // the run: the handler runs in the stack of the
-                        // statement that pumped the machine.
-                        None => continue,
-                    },
-                };
-                let Some(answer) = answer else { continue };
-                if !answer.to_text().is_empty() {
-                    break;
-                }
-            }
+        for (hwnd, message, wparam, lparam, gui_name, ctrl_name, handlers) in messages {
+            self.run_on_message_chain(
+                hwnd, message, wparam, lparam, handlers, &gui_name, &ctrl_name, line,
+            )?;
         }
         Ok(())
     }
@@ -36575,7 +37773,7 @@ fn the_intrinsic_member_of_a_function(name: &str) -> bool {
 /// The most parameters that it takes is the one of the dialect: the v1
 /// counts ten thousand for a built-in that takes a variable number of
 /// arguments.
-fn builtin_value(name: &str, min: u8, max: u32, is_variadic: bool) -> Value {
+fn builtin_value(name: &str, min: u8, max: u32, is_variadic: bool, v2_1: bool) -> Value {
     let mut properties: BTreeMap<String, Property> = BTreeMap::new();
     put(&mut properties, "name", Value::Text(name.to_string().into()));
     put(&mut properties, "minparams", Value::Int(min as i64));
@@ -36585,6 +37783,11 @@ fn builtin_value(name: &str, min: u8, max: u32, is_variadic: bool) -> Value {
         &mut properties,
         "isvariadic",
         Value::Int(is_variadic as i64),
+    );
+    put(
+        &mut properties,
+        PARAMETERS,
+        Value::List(crate::builtins::builtin_param_flags(name, min, max, v2_1)),
     );
     Value::Object(SharedCell::new(Object {
         class: "func".to_string(),
@@ -37641,6 +38844,14 @@ const THE_BUILT_INS_OF_THE_EVENT: &[&str] = &[
     "a_guiwidth",
     "a_guiheight",
     "a_gui",
+    "a_guicontrol",
+    "a_guievent",
+    "a_guicontrolevent",
+    "a_guix",
+    "a_guiy",
+    "a_thismenu",
+    "a_thismenuitem",
+    "a_thismenuitempos",
     "a_eventinfo",
 ];
 
@@ -37653,6 +38864,53 @@ fn the_labels_of(body: &[Node]) -> Vec<String> {
     let mut labels = Vec::new();
     collect_the_labels(body, &mut labels);
     labels
+}
+
+fn slice_u16_window(block: &[u16], at: usize, end: usize) -> Vec<u8> {
+    if at >= end {
+        return Vec::new();
+    }
+    let first_unit = at / 2;
+    let last_unit = end.div_ceil(2).min(block.len());
+    let mut bytes = Vec::with_capacity((last_unit - first_unit) * 2);
+    for unit in &block[first_unit..last_unit] {
+        bytes.extend_from_slice(&unit.to_le_bytes());
+    }
+    let skip = at - first_unit * 2;
+    let take = (end - at).min(bytes.len().saturating_sub(skip));
+    bytes[skip..skip + take].to_vec()
+}
+
+fn cstr_prefix_len(slice: &[u8], unit_size: usize, max_bytes: usize) -> usize {
+    let limit = max_bytes.min(slice.len());
+    match unit_size {
+        0 | 1 => slice[..limit]
+            .iter()
+            .position(|&b| b == 0)
+            .map(|p| (p + 1).min(limit))
+            .unwrap_or(limit),
+        2 => {
+            let mut i = 0;
+            while i + 1 < limit {
+                if slice[i] == 0 && slice[i + 1] == 0 {
+                    return i + 2;
+                }
+                i += 2;
+            }
+            limit
+        }
+        4 => {
+            let mut i = 0;
+            while i + 3 < limit {
+                if slice[i..i + 4] == [0, 0, 0, 0] {
+                    return i + 4;
+                }
+                i += 4;
+            }
+            limit
+        }
+        _ => limit,
+    }
 }
 
 /// The labels of the script, the ones of the functions too.
@@ -38731,7 +39989,7 @@ fn the_leading_number_of(text: &str) -> Option<i64> {
 
 /// The first address of a list of images.
 ///
-/// The addresses of the objects are minted from `0x1000`, the ones of the
+/// The addresses of the objects are minted from `0x10000`, the ones of the
 /// texts from `0x2000_0000`, and the ones of the lists of images from here,
 /// so that the three never name the same thing.
 const IMAGE_LIST_ADDRESS_BASE: i64 = 0x3000_0000;

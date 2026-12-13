@@ -278,6 +278,14 @@ pub(crate) fn the_action_of_a_standard_item(callback: &str) -> Option<&str> {
         .filter(|action| !action.is_empty())
 }
 
+/// Resolve the script menu name that corresponds to a machine menu handle ID.
+pub(crate) fn menu_name_for_machine(rt: &mut Runtime<'_>, machine_id: u64) -> Option<String> {
+    the_menus(rt)
+        .iter()
+        .find(|menu| menu.machine == Some(machine_id))
+        .map(|menu| menu.name.clone())
+}
+
 /// The menu of this name, when the script has one.
 fn the_menu_that_is_there<'a>(rt: &'a mut Runtime<'_>, name: &str) -> Option<&'a mut TheMenu> {
     let wanted = name.to_lowercase();
@@ -702,8 +710,9 @@ pub(crate) fn delete_all(
     menu.items
         .retain(|item| item.callback.starts_with(THE_ACTION_OF_A_STANDARD_ITEM));
     menu.default = None;
+    let has_standard = menu.standard_items && !menu.items.is_empty();
     if let Some(machine) = machine {
-        if gone.is_empty() {
+        if !has_standard {
             let _ = rt.desktop().menu_delete_all(machine);
         } else {
             for item in gone {

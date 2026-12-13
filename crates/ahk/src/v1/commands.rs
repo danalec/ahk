@@ -29,6 +29,7 @@
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::builtins::{self, BuiltinHandler};
@@ -96,13 +97,58 @@ fn the_function_of_the_v2(
 /// key that is not there is not something that the v1 says: the text of
 /// the caller stays empty, the `ErrorLevel` is one, and the script goes
 /// on.
+fn is_v1_root_key(text: &str) -> bool {
+    let trimmed = text.trim();
+    let bare = if let Some((_, hive)) = trimmed.split_once(':') {
+        hive
+    } else {
+        trimmed
+    };
+    !bare.contains(['\\', '/'])
+        && matches!(
+            bare.to_ascii_uppercase().as_str(),
+            "HKEY_LOCAL_MACHINE"
+                | "HKLM"
+                | "HKEY_USERS"
+                | "HKU"
+                | "HKEY_CURRENT_USER"
+                | "HKCU"
+                | "HKEY_CLASSES_ROOT"
+                | "HKCR"
+                | "HKEY_CURRENT_CONFIG"
+                | "HKCC"
+        )
+}
+
+fn join_v1_reg_key(root: &str, sub: &str) -> String {
+    let root = root.trim();
+    let sub = sub.trim();
+    if sub.is_empty() {
+        root.to_string()
+    } else if root.ends_with('\\') || sub.starts_with('\\') {
+        format!("{}{}", root.trim_end_matches('\\'), sub)
+    } else {
+        format!("{root}\\{sub}")
+    }
+}
+
 pub(crate) fn reg_read(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::reg_read(rt, values.get(1..).unwrap_or(&[]), line, 0);
+    let args: Vec<Value> = if values.len() >= 3 && is_v1_root_key(&values[1].to_text()) {
+        let key = join_v1_reg_key(&values[1].to_text(), &values[2].to_text());
+        let mut v = vec![Value::Text(key.into())];
+        if let Some(val_name) = values.get(3) {
+            v.push(val_name.clone());
+        }
+        v
+    } else {
+        values.get(1..).unwrap_or(&[]).to_vec()
+    };
+    let answer = builtins::reg_read(rt, &args, line, 0);
     match answer {
         Ok(value) => {
             write_the_answer(rt, "RegRead", values, 0, value.clone(), line)?;
@@ -131,21 +177,17 @@ pub(crate) fn reg_write(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // 4-arg v1: `RegWrite, ValueType, KeyName [, ValueName, Value]`
-    // 5-arg legacy v1: `RegWrite, ValueType, RootKey, SubKey [, ValueName, Value]`
+    // Legacy v1: `RegWrite, ValueType, RootKey, SubKey [, ValueName, Value]`
+    // New v1: `RegWrite, ValueType, KeyName [, ValueName, Value]`
     // v2: `RegWrite(Value, ValueType, KeyName, ValueName)`.
     let mut reordered: Vec<Value> = Vec::with_capacity(4);
-    if values.len() >= 5 {
+    if values.len() >= 5
+        || (values.len() >= 3 && is_v1_root_key(&values[1].to_text()))
+    {
         let root = values.get(1).map(Value::to_text).unwrap_or_default();
         let sub = values.get(2).map(Value::to_text).unwrap_or_default();
-        let key = if sub.is_empty() {
-            root
-        } else if root.ends_with('\\') || sub.starts_with('\\') {
-            format!("{}{}", root.trim_end_matches('\\'), sub)
-        } else {
-            format!("{root}\\{sub}")
-        };
-        reordered.push(values[4].clone());
+        let key = join_v1_reg_key(&root, &sub);
+        reordered.push(values.get(4).cloned().unwrap_or_else(|| Value::Text("".into())));
         reordered.push(values.first().cloned().unwrap_or(Value::Int(0)));
         reordered.push(Value::Text(key.into()));
         reordered.push(values.get(3).cloned().unwrap_or_else(|| Value::Text("".into())));
@@ -188,19 +230,46 @@ pub(crate) fn reg_delete(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let name = values
-        .get(1)
-        .map(|value| value.to_text())
-        .unwrap_or_default()
-        .trim()
-        .to_string();
+    let legacy = values.len() >= 2
+        && values.first().is_some_and(|v| is_v1_root_key(&v.to_text()));
+    let (key_str, name) = if legacy {
+        let key = join_v1_reg_key(&values[0].to_text(), &values[1].to_text());
+        let name = values
+            .get(2)
+            .map(Value::to_text)
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        (Some(key), name)
+    } else {
+        let name = values
+            .get(1)
+            .map(Value::to_text)
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        (None, name)
+    };
     let answer = if name.is_empty() {
-        // The key itself, and not a value of it.
-        let key = builtins::the_key_of(values, 0, "RegDelete", line)?;
+        let key = match key_str {
+            Some(k) => builtins::the_key_of(&[Value::Text(k.into())], 0, "RegDelete", line)?,
+            None => builtins::the_key_of(values, 0, "RegDelete", line)?,
+        };
         rt.desktop()
             .registry_delete_key(&key)
             .map_err(|reason| builtins::desktop_failure(reason, line))
             .map(|_| Value::Text("".into()))
+    } else if name.eq_ignore_ascii_case("ahk_default") {
+        let key = match key_str {
+            Some(k) => builtins::the_key_of(&[Value::Text(k.into())], 0, "RegDelete", line)?,
+            None => builtins::the_key_of(values, 0, "RegDelete", line)?,
+        };
+        rt.desktop()
+            .registry_delete(&key, "")
+            .map_err(|reason| builtins::desktop_failure(reason, line))
+            .map(|_| Value::Text("".into()))
+    } else if let Some(k) = key_str {
+        builtins::reg_delete(rt, &[Value::Text(k.into()), Value::Text(name.into())], line, 0)
     } else {
         builtins::reg_delete(rt, values, line, 0)
     };
@@ -342,54 +411,162 @@ fn the_answer_of_the_sub_command(
 
 // -- the controls ----------------------------------------------------------------
 
-/// `ControlGetText, OutputVar, Control, WinTitle, ...`: the text of a
-/// control of a window.
-///
-/// The `ErrorLevel` is one when the control is not there: measured on the
-/// binary of v1.1.37.02.
+fn parse_control_click_coords(spec: &str) -> Option<(i64, i64)> {
+    let mut x = None;
+    let mut y = None;
+    for tok in spec.split_whitespace() {
+        if let Some(rest) = tok.strip_prefix('x').or_else(|| tok.strip_prefix('X'))
+            && let Ok(val) = rest.parse::<i64>()
+        {
+            x = Some(val);
+            continue;
+        }
+        if let Some(rest) = tok.strip_prefix('y').or_else(|| tok.strip_prefix('Y'))
+            && let Ok(val) = rest.parse::<i64>()
+        {
+            y = Some(val);
+            continue;
+        }
+        return None;
+    }
+    Some((x?, y?))
+}
+
+fn resolve_v1_window_from(
+    rt: &mut Runtime<'_>,
+    wanted: &crate::desktop::TheWindowWanted,
+    line: u32,
+) -> Result<Option<i64>, RuntimeError> {
+    if rt.desktop().windows().is_ok() {
+        let win = crate::v1::windows::resolve_v1_window(rt, wanted, false, line)?
+            .ok_or_else(|| RuntimeError {
+                message: builtins::TARGET_WINDOW.to_string(),
+                line,
+            })?;
+        return Ok(Some(win.id));
+    }
+    Ok(None)
+}
+
+fn resolve_v1_control_pair(
+    rt: &mut Runtime<'_>,
+    control: &str,
+    wanted: &crate::desktop::TheWindowWanted,
+    allow_ahk_parent: bool,
+    line: u32,
+) -> Result<Option<(i64, u64)>, RuntimeError> {
+    let Some(win_id) = resolve_v1_window_from(rt, wanted, line)? else {
+        return Ok(None);
+    };
+    let trimmed = control.trim();
+    let ctrl_hwnd = if trimmed.is_empty()
+        || (allow_ahk_parent && trimmed.eq_ignore_ascii_case("ahk_parent"))
+    {
+        win_id as u64
+    } else {
+        rt.desktop()
+            .resolve_control_hwnd(win_id as u64, trimmed)
+            .map_err(|reason| builtins::desktop_failure(reason, line))?
+            .ok_or_else(|| RuntimeError {
+                message: builtins::TARGET_CONTROL.to_string(),
+                line,
+            })?
+    };
+    Ok(Some((win_id, ctrl_hwnd)))
+}
+
+/// `ControlGetText, OutputVar, Control, WinTitle, WinText, ExcludeTitle, ExcludeText`.
 pub(crate) fn control_get_text(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_get_text(rt, values.get(1..).unwrap_or(&[]), line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let wanted = crate::desktop::TheWindowWanted::of(values, 2);
+        if let Some(win_id) = resolve_v1_window_from(rt, &wanted, line)? {
+            let control = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+            let target = format!("ahk_id {win_id}");
+            return match rt
+                .desktop()
+                .control_text(&control, &target)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?
+            {
+                crate::desktop::ControlAnswer::Found(text) => Ok(Value::Text(text.into())),
+                crate::desktop::ControlAnswer::NoSuchWindow => Err(RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                }),
+                crate::desktop::ControlAnswer::NoSuchControl => Err(RuntimeError {
+                    message: builtins::TARGET_CONTROL.to_string(),
+                    line,
+                }),
+            };
+        }
+        builtins::control_get_text(rt, values.get(1..).unwrap_or(&[]), line, 0)
+    })();
     the_answer_that_goes_on(rt, "ControlGetText", values, line, answer, true)
 }
 
-/// `ControlGetFocus, OutputVar, WinTitle, ...`: the control that has the
-/// focus.
-///
-/// The `ErrorLevel` is one when there is no such control: measured on the
-/// binary of v1.1.37.02.
+/// `ControlGetFocus, OutputVar [, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_get_focus(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_get_focus(rt, values.get(1..).unwrap_or(&[]), line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let wanted = crate::desktop::TheWindowWanted::of(values, 1);
+        if let Some(win_id) = resolve_v1_window_from(rt, &wanted, line)? {
+            let focused = rt
+                .desktop()
+                .window_focused_control(win_id as u64)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?;
+            match focused {
+                Some(name) if !name.is_empty() => Ok(Value::Text(name.into())),
+                _ => Err(RuntimeError {
+                    message: builtins::TARGET_CONTROL.to_string(),
+                    line,
+                }),
+            }
+        } else {
+            builtins::control_get_focus(rt, values.get(1..).unwrap_or(&[]), line, 0)
+        }
+    })();
     the_answer_that_goes_on(rt, "ControlGetFocus", values, line, answer, true)
 }
 
-/// `ControlGetPos, OutX, OutY, OutWidth, OutHeight, Control, ...`: the place
-/// of a control of a window.
-///
-/// The `ErrorLevel` stays at zero when the control is not there, and the
-/// four variables of the caller are empty: measured on the binary of
-/// v1.1.37.02.
+/// `ControlGetPos [, OutX, OutY, OutWidth, OutHeight, Control, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_get_pos(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v2 writes into the four references of the caller, and the v1
-    // gives it the four names of the variables of the caller as the four
-    // references: the shape of the two is the same.
-    let answer = builtins::control_get_pos(rt, values, line, 0);
+    let control = values.get(4).map(|v| v.to_text()).unwrap_or_default();
+    let wanted = crate::desktop::TheWindowWanted::of(values, 5);
+    let answer = (|| -> Result<(i64, i64, i64, i64), RuntimeError> {
+        if let Some((win_id, ctrl_hwnd)) = resolve_v1_control_pair(rt, &control, &wanted, false, line)? {
+            rt.desktop()
+                .window_control_pos(win_id as u64, ctrl_hwnd)
+                .map_err(|reason| builtins::desktop_failure(reason, line))
+        } else {
+            builtins::control_get_pos(rt, values, line, 0)?;
+            Ok((0, 0, 0, 0))
+        }
+    })();
     match answer {
-        Ok(value) => Ok(value),
+        Ok((x, y, w, h)) => {
+            if rt.desktop().windows().is_ok() {
+                let coords = [x, y, w, h];
+                for (index, val) in coords.iter().enumerate() {
+                    if values.get(index).is_some() {
+                        write_the_answer(rt, "ControlGetPos", values, index, Value::Int(*val), line)?;
+                    }
+                }
+            }
+            Ok(Value::Text("".into()))
+        }
         Err(failure) => {
             for index in 0..4 {
                 if values.get(index).is_some() {
@@ -412,77 +589,242 @@ pub(crate) fn control_get_pos(
     }
 }
 
-/// `ControlClick, Control, WinTitle, ...`: click a control of a window.
+/// `ControlClick [, Control-or-Pos, WinTitle, WinText, WhichButton, ClickCount, Options, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_click(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_act(rt, values, line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let ctrl_spec = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let title = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+        let text = values.get(2).map(|v| v.to_text()).unwrap_or_default();
+        let button = values.get(3).map(|v| v.to_text()).unwrap_or_default();
+        let count_raw = values.get(4).map(|v| v.to_text()).unwrap_or_default();
+        let options = values.get(5).map(|v| v.to_text()).unwrap_or_default();
+        let ex_title = values.get(6).map(|v| v.to_text()).unwrap_or_default();
+        let ex_text = values.get(7).map(|v| v.to_text()).unwrap_or_default();
+        let count = count_raw.trim().parse::<u32>().ok().filter(|&c| c > 0).unwrap_or(1);
+        let button_name = if button.trim().is_empty() { "Left" } else { button.trim() };
+        let wanted = crate::desktop::TheWindowWanted {
+            asked: !title.is_empty(),
+            title,
+            text,
+            exclude_titles: if ex_title.is_empty() { Vec::new() } else { vec![ex_title] },
+            exclude_texts: if ex_text.is_empty() { Vec::new() } else { vec![ex_text] },
+        };
+        if let Some(win_id) = resolve_v1_window_from(rt, &wanted, line)? {
+            if let Some((x, y)) = parse_control_click_coords(&ctrl_spec)
+                .or_else(|| parse_control_click_coords(&options))
+            {
+                rt.desktop()
+                    .control_click_pos(win_id as u64, x, y, button_name, count)
+                    .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                return Ok(Value::Text("".into()));
+            }
+            let target = format!("ahk_id {win_id}");
+            let edit = rt
+                .desktop()
+                .control_click(&ctrl_spec, &target)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?;
+            return match edit {
+                crate::desktop::ControlEdit::Done => Ok(Value::Text("".into())),
+                crate::desktop::ControlEdit::NoSuchWindow => Err(RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                }),
+                crate::desktop::ControlEdit::NoSuchControl => Err(RuntimeError {
+                    message: builtins::TARGET_CONTROL.to_string(),
+                    line,
+                }),
+            };
+        }
+        builtins::control_act(rt, values, line, 0)
+    })();
     the_answer_of_an_act(rt, "ControlClick", answer)
 }
 
-/// `ControlFocus, Control, WinTitle, ...`: give the focus to a control of
-/// a window.
+/// `ControlFocus [, Control, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_focus(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_act(rt, values, line, 1);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let wanted = crate::desktop::TheWindowWanted::of(values, 1);
+        if let Some(win_id) = resolve_v1_window_from(rt, &wanted, line)? {
+            let control = values.first().map(|v| v.to_text()).unwrap_or_default();
+            let target = format!("ahk_id {win_id}");
+            let edit = rt
+                .desktop()
+                .control_focus(&control, &target)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?;
+            return match edit {
+                crate::desktop::ControlEdit::Done => Ok(Value::Text("".into())),
+                crate::desktop::ControlEdit::NoSuchWindow => Err(RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                }),
+                crate::desktop::ControlEdit::NoSuchControl => Err(RuntimeError {
+                    message: builtins::TARGET_CONTROL.to_string(),
+                    line,
+                }),
+            };
+        }
+        builtins::control_act(rt, values, line, 1)
+    })();
     the_answer_of_an_act(rt, "ControlFocus", answer)
 }
 
-/// `ControlMove, Control, X, Y, Width, Height, ...`: move a control of a
-/// window.
+/// `ControlMove, Control, X, Y, Width, Height [, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_move(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_move(rt, values, line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let control = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let opt_i64 = |idx: usize| -> Option<i64> {
+            let s = values.get(idx)?.to_text();
+            let trimmed = s.trim();
+            if trimmed.is_empty() {
+                None
+            } else {
+                trimmed.parse::<i64>().ok()
+            }
+        };
+        let wanted = crate::desktop::TheWindowWanted::of(values, 5);
+        if let Some((win_id, ctrl_hwnd)) = resolve_v1_control_pair(rt, &control, &wanted, false, line)? {
+            rt.desktop()
+                .control_move_hwnd(
+                    win_id as u64,
+                    ctrl_hwnd,
+                    opt_i64(1),
+                    opt_i64(2),
+                    opt_i64(3),
+                    opt_i64(4),
+                )
+                .map_err(|reason| builtins::desktop_failure(reason, line))?;
+            return Ok(Value::Text("".into()));
+        }
+        builtins::control_move(rt, values, line, 0)
+    })();
     the_answer_of_an_act(rt, "ControlMove", answer)
 }
 
-/// `ControlSend, Control, Keys, WinTitle, ...`: type into a control of a
-/// window.
-///
-/// Measured on the binary of AutoHotkey v1.1.37.02: the v1 writes the
-/// control before the keys, and the built-in of the v2 takes the text
-/// first: the two are swapped here.
+/// `ControlSend [, Control, Keys, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_send(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_send(rt, &the_text_first(values), line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let control = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let keys = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+        let wanted = crate::desktop::TheWindowWanted::of(values, 2);
+        let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, &control, &wanted, true, line)? else {
+            return builtins::control_send(rt, &the_text_first(values), line, 0);
+        };
+        let mod_vk = |m: &str| -> Option<u16> {
+            match m.to_ascii_lowercase().as_str() {
+                "ctrl" | "lctrl" | "control" => Some(0x11),
+                "rctrl" => Some(0xA3),
+                "shift" | "lshift" => Some(0x10),
+                "rshift" => Some(0xA1),
+                "alt" | "lalt" => Some(0x12),
+                "ralt" => Some(0xA5),
+                "lwin" | "win" => Some(0x5B),
+                "rwin" => Some(0x5C),
+                _ => None,
+            }
+        };
+        for part in builtins::split_send(&keys, false) {
+            match part {
+                builtins::SendPart::Text(t) | builtins::SendPart::Characters(t) => {
+                    rt.desktop()
+                        .control_send_text_hwnd(ctrl_hwnd, &t)
+                        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                }
+                builtins::SendPart::Key { name, modifiers } => {
+                    if modifiers.is_empty() && name.eq_ignore_ascii_case("space") {
+                        rt.desktop()
+                            .control_send_text_hwnd(ctrl_hwnd, " ")
+                            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    } else if modifiers.is_empty() && name.eq_ignore_ascii_case("enter") {
+                        rt.desktop()
+                            .control_send_text_hwnd(ctrl_hwnd, "\r")
+                            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    } else if modifiers.is_empty() && name.eq_ignore_ascii_case("tab") {
+                        rt.desktop()
+                            .control_send_text_hwnd(ctrl_hwnd, "\t")
+                            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    } else {
+                        let vk = crate::settings::key_code(&name) as u16;
+                        if vk == 0 {
+                            return Err(RuntimeError {
+                                message: format!("the key {name} is not known."),
+                                line,
+                            });
+                        }
+                        let mod_vks: Vec<u16> = modifiers.iter().filter_map(|m| mod_vk(m)).collect();
+                        for &mv in &mod_vks {
+                            let _ = rt.desktop().control_post_key_hwnd(ctrl_hwnd, mv, true, false);
+                        }
+                        rt.desktop()
+                            .control_post_key_hwnd(ctrl_hwnd, vk, true, true)
+                            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                        for &mv in mod_vks.iter().rev() {
+                            let _ = rt.desktop().control_post_key_hwnd(ctrl_hwnd, mv, false, true);
+                        }
+                    }
+                }
+                builtins::SendPart::Down(ref name) | builtins::SendPart::Up(ref name) => {
+                    let is_down = matches!(part, builtins::SendPart::Down(_));
+                    let vk = crate::settings::key_code(name) as u16;
+                    if vk != 0 {
+                        rt.desktop()
+                            .control_post_key_hwnd(ctrl_hwnd, vk, is_down, !is_down)
+                            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    }
+                }
+                builtins::SendPart::Sleep(ms) => {
+                    rt.sleep_ms(ms);
+                }
+                builtins::SendPart::Click { .. } => {}
+            }
+        }
+        Ok(Value::Text("".into()))
+    })();
     the_answer_of_an_act(rt, "ControlSend", answer)
 }
 
-/// `ControlSendRaw, Control, Text, WinTitle, ...`: write text into a control
-/// of a window.
-///
-/// Measured on the binary of AutoHotkey v1.1.37.02: the v1 writes the text
-/// as it is, without the keys of it being simulated: the `{Enter}` of the
-/// text is not an enter keystroke.
+/// `ControlSendRaw [, Control, Keys, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_send_raw(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_send_text(rt, &the_text_first(values), line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let control = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let keys = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+        let wanted = crate::desktop::TheWindowWanted::of(values, 2);
+        if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, &control, &wanted, true, line)? {
+            rt.desktop()
+                .control_send_text_hwnd(ctrl_hwnd, &keys)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?;
+            return Ok(Value::Text("".into()));
+        }
+        builtins::control_send_text(rt, &the_text_first(values), line, 0)
+    })();
     the_answer_of_an_act(rt, "ControlSendRaw", answer)
 }
 
 /// The values of a command of the v1 with the first two of them swapped.
-///
-/// The v1 writes the control before the text that goes into it, and the
-/// built-ins of the v2 take the text first.
 fn the_text_first(values: &[Value]) -> Vec<Value> {
     let mut ordered = values.to_vec();
     if ordered.len() > 1 {
@@ -491,15 +833,37 @@ fn the_text_first(values: &[Value]) -> Vec<Value> {
     ordered
 }
 
-/// `ControlSetText, Control, NewText, WinTitle, ...`: write the text of a
-/// control of a window.
+/// `ControlSetText [, Control, NewText, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn control_set_text(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::control_set_text(rt, values, line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let control = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let new_text = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+        let wanted = crate::desktop::TheWindowWanted::of(values, 2);
+        if let Some(win_id) = resolve_v1_window_from(rt, &wanted, line)? {
+            let target = format!("ahk_id {win_id}");
+            return match rt
+                .desktop()
+                .control_set_text(&control, &target, &new_text)
+                .map_err(|reason| builtins::desktop_failure(reason, line))?
+            {
+                crate::desktop::ControlEdit::Done => Ok(Value::Text("".into())),
+                crate::desktop::ControlEdit::NoSuchWindow => Err(RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                }),
+                crate::desktop::ControlEdit::NoSuchControl => Err(RuntimeError {
+                    message: builtins::TARGET_CONTROL.to_string(),
+                    line,
+                }),
+            };
+        }
+        builtins::control_set_text(rt, &the_text_first(values), line, 0)
+    })();
     the_answer_of_an_act(rt, "ControlSetText", answer)
 }
 
@@ -555,9 +919,19 @@ pub(crate) fn control_get(
     // `ControlGet, Style, , , ahk_id %hButton%` of a button of a GUI of
     // the script answers the style of the button, and the
     // `ControlGetText, , ahk_id %hButton%` answers the text of it.
+    let value_arg = values.get(2).map(|value| value.to_text()).unwrap_or_default();
     let control = values.get(3).map(|value| value.to_text()).unwrap_or_default();
     let title = values.get(4).map(|value| value.to_text()).unwrap_or_default();
-    let answer = the_answer_of_the_control(rt, &sub_command, &control, &title, line);
+    let wanted = crate::desktop::TheWindowWanted::of(values, 4);
+    let answer = the_answer_of_the_control(
+        rt,
+        &sub_command,
+        &value_arg,
+        &control,
+        &title,
+        &wanted,
+        line,
+    );
     the_answer_that_goes_on(rt, "ControlGet", values, line, answer, true)
 }
 
@@ -582,12 +956,48 @@ fn the_answer_of_the_flag(
     }
 }
 
+fn resolve_v1_control_handle(
+    rt: &mut Runtime<'_>,
+    control: &str,
+    title: &str,
+    line: u32,
+) -> Result<i64, RuntimeError> {
+    let trimmed_ctrl = control.trim();
+    if !trimmed_ctrl.is_empty() {
+        if let Some(n) = crate::v1::the_number_of_a_text(trimmed_ctrl)
+            .and_then(|v| v.to_number())
+            .filter(|&n| n != 0.0)
+        {
+            return Ok(n as i64);
+        }
+        return rt
+            .desktop()
+            .gui_number_named(trimmed_ctrl)
+            .map_err(|reason| builtins::desktop_failure(reason, line));
+    }
+    let trimmed_title = title.trim();
+    if let Some((_, rest)) = trimmed_title.split_once(' ')
+        && trimmed_title
+            .get(..6)
+            .is_some_and(|p| p.eq_ignore_ascii_case("ahk_id"))
+        && let Some(n) =
+            crate::v1::the_number_of_a_text(rest.trim()).and_then(|v| v.to_number())
+    {
+        return Ok(n as i64);
+    }
+    rt.desktop()
+        .gui_number_named(trimmed_title)
+        .map_err(|reason| builtins::desktop_failure(reason, line))
+}
+
 /// The answer of the sub-command of the `ControlGet` of the v1.
 fn the_answer_of_the_control(
     rt: &mut Runtime<'_>,
     sub_command: &str,
+    value_arg: &str,
     control: &str,
     title: &str,
+    wanted: &crate::desktop::TheWindowWanted,
     line: u32,
 ) -> Result<Value, RuntimeError> {
     match sub_command.to_ascii_lowercase().as_str() {
@@ -605,12 +1015,124 @@ fn the_answer_of_the_control(
                 .map_err(|reason| builtins::desktop_failure(reason, line))?;
             the_answer_of_the_flag(flag, line)
         }
-        // The style of a control is a text of eight hexadecimal digits
-        // with the `0x` in front: the CHM of v1.1.37.02 says "Style:
-        // Retrieves an 8-digit hexadecimal number representing the style
-        // of the control", and the binary answers "0x50012000" for a
-        // button of a GUI of the script (measured on the binary of
-        // v1.1.37.02).
+        "checked" => {
+            if let Ok(hwnd) = resolve_v1_control_handle(rt, control, title, line)
+                && let Ok(val) = rt.desktop().gui_checked(hwnd as u64, None)
+            {
+                return Ok(Value::Int(val));
+            }
+            if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, control, wanted, true, line)? {
+                return rt
+                    .desktop()
+                    .control_checked_hwnd(ctrl_hwnd)
+                    .map(Value::Int)
+                    .map_err(|reason| builtins::desktop_failure(reason, line));
+            }
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)? as u64;
+            rt.desktop()
+                .gui_checked(hwnd, None)
+                .map(Value::Int)
+                .map_err(|reason| builtins::desktop_failure(reason, line))
+        }
+        "tab" => {
+            if let Ok(hwnd) = resolve_v1_control_handle(rt, control, title, line)
+                && let Ok((idx, _)) = rt.desktop().gui_combo_choice(hwnd as u64)
+            {
+                return Ok(Value::Int(idx));
+            }
+            if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, control, wanted, true, line)? {
+                let (idx, _) = rt
+                    .desktop()
+                    .control_choice_hwnd(ctrl_hwnd)
+                    .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                return Ok(Value::Int(idx));
+            }
+            builtins::control_get_index(
+                rt,
+                &[Value::Text(control.to_string().into()), Value::Text(title.to_string().into())],
+                line,
+                0,
+            )
+        }
+        "choice" => {
+            if let Ok(hwnd) = resolve_v1_control_handle(rt, control, title, line)
+                && let Ok((_, text)) = rt.desktop().gui_combo_choice(hwnd as u64)
+            {
+                return Ok(Value::Text(text.into()));
+            }
+            if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, control, wanted, true, line)? {
+                let (_, text) = rt
+                    .desktop()
+                    .control_choice_hwnd(ctrl_hwnd)
+                    .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                return Ok(Value::Text(text.into()));
+            }
+            builtins::control_get_choice(
+                rt,
+                &[Value::Text(control.to_string().into()), Value::Text(title.to_string().into())],
+                line,
+                0,
+            )
+        }
+        "findstring" => {
+            if let Ok(hwnd) = resolve_v1_control_handle(rt, control, title, line) {
+                let index = rt
+                    .desktop()
+                    .gui_combo_find(hwnd as u64, value_arg)
+                    .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                if index == 0 {
+                    return Err(RuntimeError {
+                        message: "Failed".to_string(),
+                        line,
+                    });
+                }
+                return Ok(Value::Int(index));
+            }
+            if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, control, wanted, true, line)? {
+                let index = rt
+                    .desktop()
+                    .control_find_string_hwnd(ctrl_hwnd, value_arg)
+                    .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                if index == 0 {
+                    return Err(RuntimeError {
+                        message: "Failed".to_string(),
+                        line,
+                    });
+                }
+                return Ok(Value::Int(index));
+            }
+            builtins::control_find_item(
+                rt,
+                &[
+                    Value::Text(value_arg.to_string().into()),
+                    Value::Text(control.to_string().into()),
+                    Value::Text(title.to_string().into()),
+                ],
+                line,
+                0,
+            )
+        }
+        "linecount" => {
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)?;
+            builtins::edit_get_line_count(rt, &[Value::Int(hwnd)], line, 0)
+        }
+        "currentline" => {
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)?;
+            builtins::edit_get_current_line(rt, &[Value::Int(hwnd)], line, 0)
+        }
+        "currentcol" => {
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)?;
+            builtins::edit_get_current_col(rt, &[Value::Int(hwnd)], line, 0)
+        }
+        "selected" => {
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)?;
+            builtins::edit_get_selected_text(rt, &[Value::Int(hwnd)], line, 0)
+        }
+        "line" => {
+            let hwnd = resolve_v1_control_handle(rt, control, title, line)?;
+            let n = value_arg.trim().parse::<i64>().unwrap_or(1);
+            builtins::edit_get_line(rt, &[Value::Int(n), Value::Int(hwnd)], line, 0)
+        }
         "style" => rt
             .desktop()
             .control_style(control, title, false)
@@ -621,11 +1143,18 @@ fn the_answer_of_the_control(
             .control_style(control, title, true)
             .map(|style| Value::Text((format!("0x{:08X}", style as u32)).into()))
             .map_err(|reason| builtins::desktop_failure(reason, line)),
-        "hwnd" => rt
-            .desktop()
-            .gui_number_named(control)
-            .map(Value::Int)
-            .map_err(|reason| builtins::desktop_failure(reason, line)),
+        "hwnd" => {
+            if let Ok(hwnd) = rt.desktop().gui_number_named(control) {
+                return Ok(Value::Int(hwnd));
+            }
+            if let Some((_, ctrl_hwnd)) = resolve_v1_control_pair(rt, control, wanted, true, line)? {
+                return Ok(Value::Int(ctrl_hwnd as i64));
+            }
+            rt.desktop()
+                .gui_number_named(control)
+                .map(Value::Int)
+                .map_err(|reason| builtins::desktop_failure(reason, line))
+        }
         "list" => {
             let joined = rt
                 .desktop()
@@ -917,15 +1446,47 @@ pub(crate) fn sound_get(
 }
 
 /// `SoundSet, NewSetting, ComponentType, ...`: a number of the sound.
+fn resolve_v1_sound_level(
+    rt: &mut Runtime<'_>,
+    component: &str,
+    control: &str,
+    setting: &str,
+    device: &str,
+    line: u32,
+) -> Result<f64, RuntimeError> {
+    let trimmed = setting.trim();
+    if trimmed.starts_with('+') || trimmed.starts_with('-') {
+        let current = rt
+            .desktop()
+            .sound_control(component, control, device)
+            .map_err(|failure| RuntimeError {
+                message: failure.the_words_of_the_v1().to_string(),
+                line,
+            })?;
+        match current {
+            crate::desktop::SoundControl::Switch(on) => {
+                Ok(if on { 0.0 } else { 1.0 })
+            }
+            crate::desktop::SoundControl::Volume(vol) => {
+                let delta = crate::v1::the_number_at_the_start_of_a_text(trimmed)
+                    .and_then(|value| value.to_number())
+                    .unwrap_or(0.0);
+                Ok((vol + delta).clamp(0.0, 100.0))
+            }
+        }
+    } else {
+        Ok(crate::v1::the_number_at_the_start_of_a_text(trimmed)
+            .and_then(|value| value.to_number())
+            .unwrap_or(0.0))
+    }
+}
+
 pub(crate) fn sound_set(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The v1: `SoundSet, NewSetting, ComponentType, ControlType, DeviceNumber`.
-    // The setting is the first parameter, the component is the second, the
-    // control is the third and the device is the fourth.
     let setting = values.first().map(|value| value.to_text()).unwrap_or_default();
     let component = values
         .get(1)
@@ -936,24 +1497,14 @@ pub(crate) fn sound_set(
         .map(|value| value.to_text())
         .unwrap_or_default();
     let device = values.get(3).map(|value| value.to_text()).unwrap_or_default();
-    // The setting is a number of percent, and the mute of the v1 is the
-    // word "On" or the number that is not zero.
-    //
-    // Measured on the binary of v1.1.37.02: the v1 reads the
-    // setting with the `ATOF`, and so the word "On" is the zero -- the
-    // `SoundSet, On, Master, Mute` leaves the mute off, and the
-    // `SoundSet, 1, Master, Mute` turns the mute on. And the `+` and the `-` in
-    // front of the setting make the setting relative: the `+` turns on the mute that
-    // was off, and the mute that is on becomes off.
-    let number = crate::v1::the_number_at_the_start_of_a_text(&setting)
-        .and_then(|value| value.to_number())
-        .unwrap_or(0.0);
-    let answer = rt
-        .desktop()
-        .sound_control_is_set(&component, &control, number, &device)
-        .map_err(|failure| RuntimeError {
-            message: failure.the_words_of_the_v1().to_string(),
-            line,
+    let answer = resolve_v1_sound_level(rt, &component, &control, &setting, &device, line)
+        .and_then(|number| {
+            rt.desktop()
+                .sound_control_is_set(&component, &control, number, &device)
+                .map_err(|failure| RuntimeError {
+                    message: failure.the_words_of_the_v1().to_string(),
+                    line,
+                })
         });
     match answer {
         Ok(()) => {
@@ -1048,15 +1599,14 @@ pub(crate) fn sound_set_wave_volume(
     // that has no wave is "Can't Open Specified Mixer".
     let percent = values.first().map(|value| value.to_text()).unwrap_or_default();
     let device = values.get(1).map(|value| value.to_text()).unwrap_or_default();
-    let number = crate::v1::the_number_at_the_start_of_a_text(&percent)
-        .and_then(|value| value.to_number())
-        .unwrap_or(0.0);
-    let answer = rt
-        .desktop()
-        .sound_control_is_set("wave", "volume", number, &device)
-        .map_err(|failure| RuntimeError {
-            message: failure.the_words_of_the_v1().to_string(),
-            line,
+    let answer = resolve_v1_sound_level(rt, "wave", "volume", &percent, &device, line)
+        .and_then(|number| {
+            rt.desktop()
+                .sound_control_is_set("wave", "volume", number, &device)
+                .map_err(|failure| RuntimeError {
+                    message: failure.the_words_of_the_v1().to_string(),
+                    line,
+                })
         });
     match answer {
         Ok(()) => {
@@ -1095,6 +1645,19 @@ pub(crate) fn drive_get(
         "type" => builtins::drive_get_type(rt, &[Value::Text(drive.into())], line, 0),
         "capacity" => builtins::drive_get_capacity(rt, &[Value::Text(drive.into())], line, 0),
         "filesystem" => builtins::drive_get_filesystem(rt, &[Value::Text(drive.into())], line, 0),
+        "status" => rt
+            .desktop()
+            .drive_status(&drive)
+            .map(|status| {
+                let text = status.unwrap_or_default();
+                if text.is_empty() {
+                    Value::Text("Invalid".into())
+                } else {
+                    Value::Text(text.into())
+                }
+            })
+            .map_err(|reason| builtins::desktop_failure(reason, line)),
+        "statuscd" => builtins::drive_get_status_cd(rt, &[Value::Text(drive.into())], line, 0),
         "list" => {
             if drive.is_empty() {
                 builtins::drive_get_list(rt, &[], line, 0)
@@ -1107,7 +1670,7 @@ pub(crate) fn drive_get(
             line,
         }),
     };
-    the_answer_that_goes_on(rt, "DriveGet", values, line, answer, false)
+    the_answer_that_goes_on(rt, "DriveGet", values, line, answer, true)
 }
 
 /// `DriveSpaceFree, OutputVar, Path`: the space of a drive that is free.
@@ -1118,7 +1681,7 @@ pub(crate) fn drive_space_free(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let answer = builtins::drive_get_space_free(rt, values.get(1..).unwrap_or(&[]), line, 0);
-    the_answer_that_goes_on(rt, "DriveSpaceFree", values, line, answer, false)
+    the_answer_that_goes_on(rt, "DriveSpaceFree", values, line, answer, true)
 }
 
 // -- the processes ---------------------------------------------------------------
@@ -1137,17 +1700,12 @@ pub(crate) fn process(
         .map(|value| value.to_text())
         .unwrap_or_default();
     let which = values.get(1).map(|value| value.to_text()).unwrap_or_default();
+    let query_which = (!which.trim().is_empty()).then_some(which.as_str());
     let answer = match sub_command.to_ascii_lowercase().as_str() {
         "exist" => rt
             .desktop()
-            .process_exist(Some(&which))
-            .map(|pid| {
-                if pid == 0 {
-                    Value::Int(0)
-                } else {
-                    Value::Int(pid as i64)
-                }
-            })
+            .process_exist(query_which)
+            .map(|pid| Value::Int(pid as i64))
             .map_err(|reason| builtins::desktop_failure(reason, line)),
         "close" => rt
             .desktop()
@@ -1157,7 +1715,7 @@ pub(crate) fn process(
         "priority" => {
             let level = values.get(2).map(|value| value.to_text()).unwrap_or_default();
             rt.desktop()
-                .process_set_priority(&level, Some(&which))
+                .process_set_priority(&level, query_which)
                 .map(|pid| match pid {
                     Some(pid) => Value::Int(pid as i64),
                     None => Value::Int(0),
@@ -1187,11 +1745,11 @@ pub(crate) fn process(
     };
     match answer {
         Ok(value) => {
-            rt.set_the_error_level(Value::Int(0));
+            rt.set_the_error_level(value.clone());
             Ok(value)
         }
         Err(failure) => {
-            rt.set_the_error_level(Value::Int(1));
+            rt.set_the_error_level(Value::Int(0));
             rt.note(format!(
                 "the command Process did not do the thing: {}",
                 failure.message
@@ -1216,7 +1774,13 @@ pub(crate) fn com_obj_active(
 ) -> Result<Value, RuntimeError> {
     match builtins::com_obj_active(rt, values, line, 0) {
         Ok(value) => Ok(value),
-        Err(_) => Ok(Value::Text("".into())),
+        Err(err) => {
+            if crate::settings::com_obj_error() {
+                Err(err)
+            } else {
+                Ok(Value::Text("".into()))
+            }
+        }
     }
 }
 
@@ -1227,7 +1791,22 @@ pub(crate) fn com_obj_connect(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_function_of_the_v2(rt, builtins::com_obj_connect, values, line)
+    let call_values: &[Value] =
+        if values.len() >= 2 && values[1].to_text().is_empty() {
+            &values[..1]
+        } else {
+            values
+        };
+    match builtins::com_obj_connect(rt, call_values, line, 0) {
+        Ok(value) => Ok(value),
+        Err(err) => {
+            if crate::settings::com_obj_error() {
+                Err(err)
+            } else {
+                Ok(Value::Text("".into()))
+            }
+        }
+    }
 }
 
 /// `ComObjFlags(ComObject, NewFlags, Mask)`: the flags of a COM object.
@@ -1247,7 +1826,16 @@ pub(crate) fn com_obj_get(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_function_of_the_v2(rt, builtins::com_obj_get, values, line)
+    match builtins::com_obj_get(rt, values, line, 0) {
+        Ok(value) => Ok(value),
+        Err(err) => {
+            if crate::settings::com_obj_error() {
+                Err(err)
+            } else {
+                Ok(Value::Text("".into()))
+            }
+        }
+    }
 }
 
 /// `ComObjQuery(ComObject, SID, IID)`: the interface of a COM object.
@@ -1319,19 +1907,127 @@ pub(crate) fn block_input(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::block_input(rt, values, line, 0);
-    the_answer_of_an_act(rt, "BlockInput", answer)
+    if let Err(failure) = builtins::block_input(rt, values, line, 0) {
+        rt.note(format!(
+            "the command BlockInput did not do the thing: {}",
+            failure.message
+        ));
+    }
+    Ok(Value::Text("".into()))
 }
 
-/// `Edit`: open the script in an editor.
-pub(crate) fn edit(
+/// `SendMode, Mode`: set the sending mode in v1 (`Input`, `Event`, `Play`, `InputThenPlay`).
+/// `ImageSearch, OutputVarX, OutputVarY, X1, Y1, X2, Y2, ImageFile`: sets `ErrorLevel`
+/// (`0` = found, `1` = not found, `2` = error/unloadable) without throwing.
+pub(crate) fn image_search(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::edit(rt, values, line, 0);
-    the_answer_of_an_act(rt, "Edit", answer)
+    match crate::pictures::image_search(rt, values, line, 0) {
+        Ok(Value::Int(1)) => {
+            rt.set_the_error_level(Value::Int(0));
+        }
+        Ok(_) => {
+            rt.set_the_error_level(Value::Int(1));
+        }
+        Err(err) => {
+            write_the_answer(rt, "ImageSearch", values, 0, Value::Text("".into()), line)?;
+            write_the_answer(rt, "ImageSearch", values, 1, Value::Text("".into()), line)?;
+            rt.set_the_error_level(Value::Int(2));
+            rt.note(format!("the command ImageSearch did not do the thing: {}", err.message));
+        }
+    }
+    Ok(Value::Text("".into()))
+}
+
+/// `PixelSearch, OutputVarX, OutputVarY, X1, Y1, X2, Y2, ColorID [, Variation, Mode]`:
+/// sets `ErrorLevel` (`0` = found, `1` = not found, `2` = error).
+pub(crate) fn pixel_search(
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+    _variant: u8,
+) -> Result<Value, RuntimeError> {
+    let x1 = values.get(2).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let y1 = values.get(3).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let x2 = values.get(4).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let y2 = values.get(5).and_then(|v| v.to_number()).unwrap_or(0.0) as i64;
+    let mode = values
+        .get(8)
+        .map(Value::to_text)
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let is_rgb = mode.contains("rgb");
+    let color_num = values.get(6).and_then(|v| match v {
+        Value::Int(n) => Some(*n as u32),
+        Value::Float(n) => Some(*n as i64 as u32),
+        Value::Text(s) => crate::v1::the_number_of_a_text(s.trim())
+            .and_then(|n| n.to_number())
+            .map(|n| n as i64 as u32),
+        _ => None,
+    });
+    let Some(c) = color_num else {
+        write_the_answer(rt, "PixelSearch", values, 0, Value::Text("".into()), line)?;
+        write_the_answer(rt, "PixelSearch", values, 1, Value::Text("".into()), line)?;
+        rt.set_the_error_level(Value::Int(2));
+        return Ok(Value::Text("".into()));
+    };
+    let (r, g, b) = if is_rgb {
+        ((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF)
+    } else {
+        (c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF)
+    };
+    let hex_rgb = format!("#{r:02x}{g:02x}{b:02x}");
+    match rt.desktop().pixel_search(x1, y1, x2, y2, &hex_rgb) {
+        Ok(Some((fx, fy))) => {
+            write_the_answer(rt, "PixelSearch", values, 0, Value::Int(fx), line)?;
+            write_the_answer(rt, "PixelSearch", values, 1, Value::Int(fy), line)?;
+            rt.set_the_error_level(Value::Int(0));
+        }
+        Ok(None) => {
+            write_the_answer(rt, "PixelSearch", values, 0, Value::Text("".into()), line)?;
+            write_the_answer(rt, "PixelSearch", values, 1, Value::Text("".into()), line)?;
+            rt.set_the_error_level(Value::Int(1));
+        }
+        Err(reason) => {
+            write_the_answer(rt, "PixelSearch", values, 0, Value::Text("".into()), line)?;
+            write_the_answer(rt, "PixelSearch", values, 1, Value::Text("".into()), line)?;
+            rt.set_the_error_level(Value::Int(2));
+            rt.note(format!("the command PixelSearch did not do the thing: {reason}"));
+        }
+    }
+    Ok(Value::Text("".into()))
+}
+
+pub(crate) fn send_mode(
+    _rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+    _variant: u8,
+) -> Result<Value, RuntimeError> {
+    let mode = values.first().map(Value::to_text).unwrap_or_default();
+    crate::settings::set_send_mode(&mode)
+        .map(|s| Value::Text(s.into()))
+        .map_err(|message| RuntimeError { message, line })
+}
+
+/// `Edit`: open the script in an editor (without changing `ErrorLevel`).
+pub(crate) fn edit(
+    rt: &mut Runtime<'_>,
+    _values: &[Value],
+    _line: u32,
+    _variant: u8,
+) -> Result<Value, RuntimeError> {
+    if let Some(path) = rt.script_path().map(str::to_string) {
+        if let Err(err) = rt.desktop().edit_with_the_default_editor(&path) {
+            rt.note(format!("the command Edit did not do the thing: {err}"));
+        }
+    } else {
+        rt.note("the script of this runtime is read from the standard input, so it has no file for an editor to open");
+    }
+    Ok(Value::Text("".into()))
 }
 
 /// `URLDownloadToFile, Url, File`: fetch a file of the network.
@@ -1374,34 +2070,46 @@ pub(crate) fn key_wait(
 
 pub(crate) fn key_history(
     rt: &mut Runtime<'_>,
-    values: &[Value],
-    line: u32,
+    _values: &[Value],
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = crate::hotkeys::key_history(rt, values, line, 0);
-    the_answer_of_an_act(rt, "KeyHistory", answer)
+    rt.note("the command KeyHistory has no window in headless mode");
+    Ok(Value::Text("".into()))
 }
 
 /// `ListHotkeys`: the hotkeys of the script.
 pub(crate) fn list_hotkeys(
     rt: &mut Runtime<'_>,
-    values: &[Value],
-    line: u32,
+    _values: &[Value],
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = crate::hotkeys::list_hotkeys(rt, values, line, 0);
-    the_answer_of_an_act(rt, "ListHotkeys", answer)
+    rt.note("the command ListHotkeys has no window in headless mode");
+    Ok(Value::Text("".into()))
 }
 
-/// `ListLines, OnOff`: the lines of the script, listed.
+/// `ListLines [, OnOff]` (leaves `ErrorLevel` untouched).
 pub(crate) fn list_lines(
     rt: &mut Runtime<'_>,
     values: &[Value],
-    line: u32,
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::list_lines(rt, values, line, 0);
-    the_answer_of_an_act(rt, "ListLines", answer)
+    let Some(first) = values.first() else {
+        rt.note("the command ListLines has no window in headless mode");
+        return Ok(Value::Text("".into()));
+    };
+    let text = first.to_text();
+    let trimmed = text.trim();
+    if trimmed.eq_ignore_ascii_case("on") {
+        let _ = crate::settings::write_of("listlines", &Value::Int(1));
+    } else if trimmed.eq_ignore_ascii_case("off") {
+        let _ = crate::settings::write_of("listlines", &Value::Int(0));
+    } else if let Ok(num) = trimmed.parse::<f64>() {
+        let _ = crate::settings::write_of("listlines", &Value::Int((num != 0.0) as i64));
+    }
+    Ok(Value::Text("".into()))
 }
 
 /// `ListVars`: the variables of the script, listed.
@@ -1546,8 +2254,8 @@ pub(crate) fn output_debug(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::output_debug(rt, values, line, 0);
-    the_answer_of_an_act(rt, "OutputDebug", answer)
+    let _ = builtins::output_debug(rt, values, line, 0);
+    Ok(Value::Text("".into()))
 }
 
 /// `Pause, OnOffToggle`: the script, paused.
@@ -1557,7 +2265,19 @@ pub(crate) fn pause(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::pause(rt, values, line, 0);
+    let answer = match values.first() {
+        None | Some(Value::Unset) => Ok(Value::Int(-1)),
+        Some(value) => match value.to_text().trim().to_ascii_lowercase().as_str() {
+            "" | "toggle" | "-1" => Ok(Value::Int(-1)),
+            "on" | "1" => Ok(Value::Int(1)),
+            "off" | "0" => Ok(Value::Int(0)),
+            _ => Err(RuntimeError {
+                message: "Parameter #1 invalid.".to_string(),
+                line,
+            }),
+        },
+    }
+    .and_then(|normalized| builtins::pause(rt, &[normalized], line, 0));
     the_answer_of_an_act(rt, "Pause", answer)
 }
 
@@ -1566,34 +2286,94 @@ pub(crate) fn pause(
 ///
 /// The v1 writes the control before the title, and the built-in reads
 /// the title in the fourth place: the parameters are put in the order
-/// of the built-in. A control that is a number is the handle of the
-/// target itself; a control that is a name is left out for now, and the
-/// message goes to the window.
+fn resolve_v1_message_order(
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+) -> Result<Vec<Value>, RuntimeError> {
+    let mut ordered: Vec<Value> = values.iter().take(3).cloned().collect();
+    while ordered.len() < 3 {
+        ordered.push(Value::Unset);
+    }
+    let ctrl_val = values.get(3);
+    let ctrl_text = ctrl_val.map(|v| v.to_text()).unwrap_or_default();
+    let wanted = crate::desktop::TheWindowWanted::of(values, 4);
+    let criteria_empty = wanted.title.is_empty()
+        && wanted.text.is_empty()
+        && wanted.exclude_titles.is_empty()
+        && wanted.exclude_texts.is_empty();
+
+    let parse_num = |s: &str| -> Option<i64> {
+        let t = s.trim();
+        let inner = t
+            .strip_prefix("ahk_id ")
+            .or_else(|| t.strip_prefix("AHK_ID "))
+            .unwrap_or(t)
+            .trim();
+        if let Some(hex) = inner.strip_prefix("0x").or_else(|| inner.strip_prefix("0X")) {
+            i64::from_str_radix(hex, 16).ok()
+        } else {
+            inner.parse::<i64>().ok()
+        }
+    };
+
+    if criteria_empty {
+        match ctrl_val {
+            Some(Value::Int(n)) => {
+                ordered.push(Value::Int(*n));
+                return Ok(ordered);
+            }
+            Some(Value::Float(n)) => {
+                ordered.push(Value::Int(*n as i64));
+                return Ok(ordered);
+            }
+            _ => {
+                if let Some(n) = parse_num(&ctrl_text) {
+                    ordered.push(Value::Int(n));
+                    return Ok(ordered);
+                }
+            }
+        }
+    }
+
+    if let Some((_, ctrl_hwnd)) =
+        resolve_v1_control_pair(rt, &ctrl_text, &wanted, false, line)?
+    {
+        ordered.push(Value::Int(ctrl_hwnd as i64));
+        return Ok(ordered);
+    }
+
+    ordered.push(values.get(3).cloned().unwrap_or(Value::Unset));
+    ordered.push(values.get(4).cloned().unwrap_or(Value::Unset));
+    Ok(ordered)
+}
+
+/// `PostMessage, Msg [, wParam, lParam, Control, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn post_message(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let ordered = the_order_of_a_message(values);
-    let answer = builtins::post_message(rt, &ordered, line, 0);
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let ordered = resolve_v1_message_order(rt, values, line)?;
+        builtins::post_message(rt, &ordered, line, 0)
+    })();
     the_answer_of_an_act(rt, "PostMessage", answer)
 }
 
-/// `SendMessage, Msg, wParam, lParam, Control, WinTitle, ...`: a message
-/// to a window, and the answer of it.
-///
-/// Measured on the binary of v1.1.37.02: the `ErrorLevel` carries the
-/// answer of the message, and the text "FAIL" when the target is not
-/// there.
+/// `SendMessage, Msg [, wParam, lParam, Control, WinTitle, WinText, ExcludeTitle, ExcludeText, Timeout]`.
 pub(crate) fn send_message(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let ordered = the_order_of_a_message(values);
-    match builtins::send_message(rt, &ordered, line, 0) {
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let ordered = resolve_v1_message_order(rt, values, line)?;
+        builtins::send_message(rt, &ordered, line, 0)
+    })();
+    match answer {
         Ok(answer) => {
             rt.set_the_error_level(answer.clone());
             Ok(answer)
@@ -1607,20 +2387,6 @@ pub(crate) fn send_message(
             Ok(Value::Text("".into()))
         }
     }
-}
-
-/// The parameters of a message command in the order the built-in reads
-/// them: the message, its two parameters, and the target. The control of
-/// the v1 is the fourth parameter and the title the fifth; a control that
-/// is a number is the handle of the target.
-fn the_order_of_a_message(values: &[Value]) -> Vec<Value> {
-    let mut ordered: Vec<Value> = values.iter().take(3).cloned().collect();
-    while ordered.len() < 3 {
-        ordered.push(Value::Unset);
-    }
-    ordered.push(values.get(3).cloned().unwrap_or(Value::Unset));
-    ordered.push(values.get(4).cloned().unwrap_or(Value::Unset));
-    ordered
 }
 
 /// `Reload`: the script, run again.
@@ -1641,8 +2407,8 @@ pub(crate) fn run_as(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::run_as(rt, values, line, 0);
-    the_answer_of_an_act(rt, "RunAs", answer)
+    let _ = builtins::run_as(rt, values, line, 0);
+    Ok(Value::Text("".into()))
 }
 
 /// `Shutdown, Flag`: the machine, shut down.
@@ -1663,7 +2429,19 @@ pub(crate) fn suspend(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::suspend(rt, values, line, 0);
+    let answer = match values.first() {
+        None | Some(Value::Unset) => builtins::suspend(rt, &[Value::Int(-1)], line, 0),
+        Some(value) => match value.to_text().trim().to_ascii_lowercase().as_str() {
+            "" | "toggle" | "-1" => builtins::suspend(rt, &[Value::Int(-1)], line, 0),
+            "on" | "1" => builtins::suspend(rt, &[Value::Int(1)], line, 0),
+            "off" | "0" => builtins::suspend(rt, &[Value::Int(0)], line, 0),
+            "permit" => Ok(Value::Text("".into())),
+            _ => Err(RuntimeError {
+                message: "Parameter #1 invalid.".to_string(),
+                line,
+            }),
+        },
+    };
     the_answer_of_an_act(rt, "Suspend", answer)
 }
 
@@ -1683,9 +2461,32 @@ pub(crate) fn thread(
     let answer = match sub_command.to_ascii_lowercase().as_str() {
         // The three settings of the thread are the ones of the v2: the
         // priority, the interrupt (the milliseconds and the lines) and
-        // the NoTimers. The sub-command and its values go as they are.
-        "priority" | "interrupt" | "notimers" => {
-            builtins::thread_command(rt, values, line, 0)
+        // the NoTimers.
+        "priority" | "interrupt" => builtins::thread_command(rt, values, line, 0),
+        "notimers" => {
+            let mut normalized = values.to_vec();
+            let flag = match values.get(1) {
+                None | Some(Value::Unset) => Some(1),
+                Some(v) => {
+                    let s = v.to_text();
+                    let t = s.trim();
+                    if t.is_empty() || t.eq_ignore_ascii_case("true") {
+                        Some(1)
+                    } else if t.eq_ignore_ascii_case("false") {
+                        Some(0)
+                    } else {
+                        v.to_number().map(|n| if n == 0.0 { 0 } else { 1 })
+                    }
+                }
+            };
+            if let Some(f) = flag {
+                if normalized.len() < 2 {
+                    normalized.resize(2, Value::Int(f));
+                } else {
+                    normalized[1] = Value::Int(f);
+                }
+            }
+            builtins::thread_command(rt, &normalized, line, 0)
         }
         _ => Err(RuntimeError {
             message: "Parameter #1 invalid.".to_string(),
@@ -1708,48 +2509,242 @@ pub(crate) fn thread(
     }
 }
 
-/// `ToolTip, Text, X, Y, WhichToolTip`: the tip of the mouse.
+/// `ToolTip [, Text, X, Y, WhichToolTip]` (leaves `ErrorLevel` untouched).
 pub(crate) fn tool_tip(
     rt: &mut Runtime<'_>,
     values: &[Value],
-    line: u32,
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::tooltip(rt, values, line, 0);
-    the_answer_of_an_act(rt, "ToolTip", answer)
+    let text = values.first().map(|v| v.to_text()).unwrap_or_default();
+    if text.is_empty() {
+        if let Err(err) = rt.desktop().tooltip_show("", 0, 0) {
+            rt.note(format!("the command ToolTip did not do the thing: {err}"));
+        }
+        return Ok(Value::Text("".into()));
+    }
+    let x_str = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    let y_str = values.get(2).map(|v| v.to_text()).unwrap_or_default();
+    let cursor = if x_str.trim().is_empty() || y_str.trim().is_empty() {
+        rt.desktop().mouse_position().unwrap_or((0, 0))
+    } else {
+        (0, 0)
+    };
+    let x = if x_str.trim().is_empty() {
+        cursor.0
+    } else {
+        builtins::text_to_double(&x_str) as i64
+    };
+    let y = if y_str.trim().is_empty() {
+        cursor.1
+    } else {
+        builtins::text_to_double(&y_str) as i64
+    };
+    if let Err(err) = rt.desktop().tooltip_show(&text, x, y) {
+        rt.note(format!("the command ToolTip did not do the thing: {err}"));
+    }
+    Ok(Value::Text("".into()))
 }
 
-/// `TrayTip, Title, Text, Timeout, Options`: the tip of the tray.
+/// `TrayTip [, Title, Text, Seconds, Options]` (leaves `ErrorLevel` untouched).
 pub(crate) fn tray_tip(
     rt: &mut Runtime<'_>,
     values: &[Value],
-    line: u32,
+    _line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = crate::dialogs::tray_tip(rt, values, line, 0);
-    the_answer_of_an_act(rt, "TrayTip", answer)
+    let title = values.first().map(|v| v.to_text()).unwrap_or_default();
+    let text = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    if let Err(err) = rt.desktop().notify(&title, &text) {
+        rt.note(format!("the command TrayTip did not do the thing: {err}"));
+    }
+    Ok(Value::Text("".into()))
 }
 
-/// `StatusBarGetText, OutputVar, Part#, ...`: the text of a status bar.
+fn resolve_v1_statusbar_text(
+    rt: &mut Runtime<'_>,
+    part: i64,
+    title: &str,
+    text: &str,
+    exclude_title: &str,
+    exclude_text: &str,
+    line: u32,
+) -> Result<String, RuntimeError> {
+    let hwnd = if title.is_empty()
+        && text.is_empty()
+        && exclude_title.is_empty()
+        && exclude_text.is_empty()
+    {
+        let last = rt.the_last_window_of_the_v1().ok_or_else(|| RuntimeError {
+            message: builtins::TARGET_WINDOW.to_string(),
+            line,
+        })?;
+        last.trim().parse::<u64>().unwrap_or(0)
+    } else if let Ok(listing) = rt.desktop().windows() {
+        if crate::desktop::criteria::the_title_is_the_active_window(title) {
+            listing
+                .iter()
+                .find(|w| w.active)
+                .map(|w| w.id as u64)
+                .ok_or_else(|| RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                })?
+        } else {
+            let wanted = crate::desktop::TheWindowWanted {
+                asked: !title.is_empty(),
+                title: title.to_string(),
+                text: text.to_string(),
+                exclude_titles: if exclude_title.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![exclude_title.to_string()]
+                },
+                exclude_texts: if exclude_text.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![exclude_text.to_string()]
+                },
+            };
+            let matched = builtins::the_windows_of_the_listing(rt, &listing, &wanted);
+            matched
+                .first()
+                .map(|w| w.id as u64)
+                .ok_or_else(|| RuntimeError {
+                    message: builtins::TARGET_WINDOW.to_string(),
+                    line,
+                })?
+        }
+    } else {
+        let mode = crate::settings::title_match_mode();
+        let matched = rt
+            .desktop()
+            .matching_windows(title, mode)
+            .map_err(|reason| builtins::desktop_failure(reason, line))?;
+        let first = matched.first().ok_or_else(|| RuntimeError {
+            message: builtins::TARGET_WINDOW.to_string(),
+            line,
+        })?;
+        first.id.trim().parse::<u64>().unwrap_or(0)
+    };
+    rt.desktop()
+        .window_status_bar_text(hwnd, part)
+        .map_err(|reason| builtins::desktop_failure(reason, line))
+}
+
+/// `StatusBarGetText, OutputVar [, Part#, WinTitle, WinText, ExcludeTitle, ExcludeText]`.
 pub(crate) fn status_bar_get_text(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::status_bar_get_text(rt, values.get(1..).unwrap_or(&[]), line, 0);
-    the_answer_that_goes_on(rt, "StatusBarGetText", values, line, answer, false)
+    let part_raw = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    let part = if part_raw.trim().is_empty() {
+        1
+    } else {
+        part_raw.trim().parse::<i64>().unwrap_or(1)
+    };
+    let title = values.get(2).map(|v| v.to_text()).unwrap_or_default();
+    let text = values.get(3).map(|v| v.to_text()).unwrap_or_default();
+    let ex_title = values.get(4).map(|v| v.to_text()).unwrap_or_default();
+    let ex_text = values.get(5).map(|v| v.to_text()).unwrap_or_default();
+    let answer =
+        resolve_v1_statusbar_text(rt, part, &title, &text, &ex_title, &ex_text, line)
+            .map(|s| Value::Text(s.into()));
+    the_answer_that_goes_on(rt, "StatusBarGetText", values, line, answer, true)
 }
 
-/// `StatusBarWait, BarText, Timeout, Part#, ...`: wait for a status bar.
+/// `StatusBarWait [, BarText, Timeout, Part#, WinTitle, WinText, Interval, ExcludeTitle, ExcludeText]`.
 pub(crate) fn status_bar_wait(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let answer = builtins::status_bar_wait(rt, values, line, 0);
-    the_answer_of_an_act(rt, "StatusBarWait", answer)
+    let bar_text = values.first().map(|v| v.to_text()).unwrap_or_default();
+    let seconds_raw = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    let part_raw = values.get(2).map(|v| v.to_text()).unwrap_or_default();
+    let part = if part_raw.trim().is_empty() {
+        1
+    } else {
+        match part_raw.trim().parse::<i64>() {
+            Ok(p) if p >= 1 => p,
+            _ => {
+                rt.set_the_error_level(Value::Int(2));
+                rt.note(format!(
+                    "the command StatusBarWait did not do the thing (line {line}): Parameter #3 invalid."
+                ));
+                return Ok(Value::Text("".into()));
+            }
+        }
+    };
+    let title = values.get(3).map(|v| v.to_text()).unwrap_or_default();
+    let text = values.get(4).map(|v| v.to_text()).unwrap_or_default();
+    let interval_raw = values.get(5).map(|v| v.to_text()).unwrap_or_default();
+    let interval_ms = interval_raw
+        .trim()
+        .parse::<u64>()
+        .unwrap_or(50)
+        .clamp(1, 500);
+    let ex_title = values.get(6).map(|v| v.to_text()).unwrap_or_default();
+    let ex_text = values.get(7).map(|v| v.to_text()).unwrap_or_default();
+
+    let limit = if seconds_raw.trim().is_empty() {
+        None
+    } else {
+        Some(builtins::text_to_double(seconds_raw.trim()).max(0.0) * 1000.0)
+    };
+    let started = rt.now_ms();
+    loop {
+        let current = match resolve_v1_statusbar_text(
+            rt,
+            part,
+            &title,
+            &text,
+            &ex_title,
+            &ex_text,
+            line,
+        ) {
+            Ok(s) => s,
+            Err(err) => {
+                rt.set_the_error_level(Value::Int(2));
+                rt.note(format!(
+                    "the command StatusBarWait did not do the thing (line {}): {}",
+                    err.line, err.message
+                ));
+                return Ok(Value::Text("".into()));
+            }
+        };
+        let matched = if bar_text.is_empty() {
+            current.is_empty()
+        } else {
+            current.contains(&bar_text)
+        };
+        if matched {
+            rt.set_the_error_level(Value::Int(0));
+            return Ok(Value::Text("".into()));
+        }
+        let waited = rt.now_ms().saturating_sub(started) as f64;
+        let left = match limit {
+            Some(limit) => {
+                if waited >= limit {
+                    rt.set_the_error_level(Value::Int(1));
+                    return Ok(Value::Text("".into()));
+                }
+                limit - waited
+            }
+            None => {
+                let left = rt.remaining_ms();
+                if left == 0 {
+                    rt.set_the_error_level(Value::Int(1));
+                    return Ok(Value::Text("".into()));
+                }
+                left as f64
+            }
+        };
+        rt.sleep_ms((left as u64).clamp(1, interval_ms));
+    }
 }
 
 /// `SetCapsLockState, On`: the state of the caps lock of the keyboard.

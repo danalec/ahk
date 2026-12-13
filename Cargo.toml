@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/ahk", "crates/ahk-box", "crates/ahk-cli", "crates/ahk-dll"]
 
 [workspace.package]
-version = "0.9.2"
+version = "0.9.3"
 edition = "2024"
 # The floor of the toolchain is the version the code builds with: the
 # options of the window of the `Run` (`Min`, `Max`, `Hide`) ask for
@@ -19,8 +19,8 @@ repository = "https://github.com/danalec/ahk"
 # another names the version as well as the path: `cargo publish` drops the
 # path and keeps the version, and a crate that can only be built from the
 # folder beside it is a crate nobody else can use.
-ahk = { path = "crates/ahk", version = "0.9.2" }
-ahk-box = { path = "crates/ahk-box", version = "0.9.2" }
+ahk = { path = "crates/ahk", version = "0.9.3" }
+ahk-box = { path = "crates/ahk-box", version = "0.9.3" }
 
 [profile.release]
 # The LTO joins the code into one file: it is what ties the functions

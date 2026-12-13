@@ -708,13 +708,7 @@ fn known_value(name: &str, rt: &Runtime) -> Value {
         // number is the criticality that the `Critical` of the v2 writes:
         // sixteen while the thread is critical (`Critical()`), one after a
         // `Critical(true)` and zero after a `Critical(false)`.
-        "iscritical" => {
-            if rt.dialect().is_the_v1() {
-                Value::Int(if rt.is_critical() { 16 } else { 0 })
-            } else {
-                Value::Int(rt.the_critical_flag())
-            }
-        }
+        "iscritical" => Value::Int(rt.the_critical_flag()),
         // Measured on the binary of v2.0.19: `A_IsSuspended` is
         // the state that `Suspend` set, one after `Suspend 1` and zero after
         // `Suspend 0`. `A_IsPaused` is the pause of the *previous* thread in

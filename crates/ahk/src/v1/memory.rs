@@ -165,7 +165,7 @@ pub(crate) fn num_get(
     // address that is not there answers the empty text, and the binary
     // does not crash. The tree read the memory without asking, and the
     // process died with it.
-    let mut bytes = match rt.the_bytes_at_an_address(at) {
+    let mut bytes = match rt.the_bytes_at_an_address_bounded(at, width) {
         Some(bytes) => bytes,
         None => match rt.desktop().read_memory(at, width as i64) {
             Ok(bytes) => bytes,
@@ -428,22 +428,25 @@ pub(crate) fn str_get(
         return Ok(Value::Text("".into()));
     };
     // The bytes of the memory of the script, or the bytes of the memory of
-    // the machine.
-    let bytes = match rt.the_bytes_at_an_address(address) {
+    // the machine, bounded to the requested length (or the first NUL unit).
+    let unit = the_size_of_the_unit(encoding);
+    let wanted = match length {
+        Some(length) => length
+            .checked_mul(unit)
+            .unwrap_or(THE_LIMIT_OF_A_READ)
+            .min(THE_LIMIT_OF_A_READ),
+        None => THE_LIMIT_OF_A_READ,
+    };
+    let script_bytes = match length {
+        Some(_) => rt.the_bytes_at_an_address_bounded(address, wanted),
+        None => rt.the_cstr_bytes_at_an_address(address, unit, wanted),
+    };
+    let bytes = match script_bytes {
         Some(bytes) => bytes,
-        None => {
-            let wanted = match length {
-                Some(length) => length
-                    .checked_mul(the_size_of_the_unit(encoding))
-                    .unwrap_or(THE_LIMIT_OF_A_READ)
-                    .min(THE_LIMIT_OF_A_READ),
-                None => THE_LIMIT_OF_A_READ,
-            };
-            match rt.desktop().the_bytes_of_the_memory(address as u64, wanted) {
-                Some(bytes) => bytes,
-                None => return Ok(Value::Text("".into())),
-            }
-        }
+        None => match rt.desktop().the_bytes_of_the_memory(address as u64, wanted) {
+            Some(bytes) => bytes,
+            None => return Ok(Value::Text("".into())),
+        },
     };
     let _ = line;
     Ok(Value::Text(the_text_of(&bytes, encoding, length).into()))

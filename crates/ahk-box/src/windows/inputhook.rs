@@ -175,6 +175,18 @@ pub struct TheState {
     pub foreground_of_the_hotstrings: usize,
     /// Registered keyboard-hook keybindings (`*a`, `~^c`, `$a`, `^a up`, `a & b`, `<^a`, `>^a`).
     pub hook_hotkeys: crate::hotkeys::HookHotkeyMatcher,
+    /// Physical down state per VK tracked by `WH_KEYBOARD_LL` / `WH_MOUSE_LL`.
+    pub physical_down: [bool; 256],
+    /// Immediately prior physical key name (`A_PriorKey`).
+    pub prior_key: String,
+    /// Most recent physical key name observed by hooks (shifts into `prior_key`).
+    pub last_event_key: String,
+    /// Explicit hook installation requested via `InstallKeybdHook` / `#InstallKeybdHook`.
+    pub explicit_kb: bool,
+    /// Explicit hook installation requested via `InstallMouseHook` / `#InstallMouseHook`.
+    pub explicit_mouse: bool,
+    /// Lock enforcement from `SetCapsLockState`/`SetNumLockState`/`SetScrollLockState` (`AlwaysOn`/`AlwaysOff`).
+    pub always_locks: [Option<bool>; 3],
     /// The reason of the failure of the last install, when it failed.
     pub failure: Option<String>,
 }
@@ -196,6 +208,12 @@ impl Default for TheState {
             hotstrings: crate::hotkeys::HotstringMatcher::new(),
             foreground_of_the_hotstrings: 0,
             hook_hotkeys: crate::hotkeys::HookHotkeyMatcher::new(),
+            physical_down: [false; 256],
+            prior_key: String::new(),
+            last_event_key: String::new(),
+            explicit_kb: false,
+            explicit_mouse: false,
+            always_locks: [None; 3],
             failure: None,
         }
     }
@@ -394,6 +412,44 @@ fn the_character_of_a_key(vk: u16, scan: u16, keys: &[u8; 256]) -> Option<char> 
     char::from_u32(buffer[0] as u32)
 }
 
+fn lock_slot_of(vk: u16) -> Option<usize> {
+    match vk {
+        0x14 => Some(0), // CapsLock
+        0x90 => Some(1), // NumLock
+        0x91 => Some(2), // ScrollLock
+        _ => None,
+    }
+}
+
+fn dispatch_hook_hotkey_candidates(
+    state: &mut MutexGuard<'_, TheState>,
+    key_name: &str,
+    vk: u16,
+    is_down: bool,
+) -> (Vec<String>, Vec<String>, bool, bool) {
+    if state.hook_hotkeys.is_empty() {
+        return (Vec::new(), Vec::new(), false, false);
+    }
+    let (candidates, orphan_up) = state.hook_hotkeys.feed_key_candidates(key_name, vk, is_down);
+    let any_hotif = candidates.iter().any(|(_, has_hotif, _)| *has_hotif);
+    if any_hotif {
+        let names: Vec<String> = candidates.into_iter().map(|(n, _, _)| n).collect();
+        return (Vec::new(), names, false, orphan_up);
+    }
+    let mut fired = Vec::with_capacity(candidates.len());
+    let mut suppress = false;
+    for (name, _, tilde) in candidates {
+        fired.push(name);
+        if !tilde {
+            suppress = true;
+        }
+    }
+    if is_down && suppress {
+        state.hook_hotkeys.mark_suppressed_down(key_name);
+    }
+    (fired, Vec::new(), suppress, orphan_up)
+}
+
 /// The event of a key, put in the queue of the hook.
 ///
 /// The state of the key is kept, the modifiers are followed, and the
@@ -403,6 +459,7 @@ fn the_event_of_a_key(
     scan: u16,
     is_down: bool,
     extended: bool,
+    is_physical: bool,
 ) -> (Option<InputHookEvent>, bool) {
     let hook = the_hook();
     let Ok(mut state) = hook.state.lock() else {
@@ -412,6 +469,22 @@ fn the_event_of_a_key(
         state.keys[vk as usize] = 0x80;
     } else {
         state.keys[vk as usize] = 0;
+    }
+    let is_repeat = is_down && is_physical && state.physical_down[vk as usize];
+    if is_physical {
+        state.physical_down[vk as usize] = is_down;
+        match vk {
+            0xA0 | 0xA1 => {
+                state.physical_down[0x10] = state.physical_down[0xA0] || state.physical_down[0xA1];
+            }
+            0xA2 | 0xA3 => {
+                state.physical_down[0x11] = state.physical_down[0xA2] || state.physical_down[0xA3];
+            }
+            0xA4 | 0xA5 => {
+                state.physical_down[0x12] = state.physical_down[0xA4] || state.physical_down[0xA5];
+            }
+            _ => {}
+        }
     }
     match vk {
         0xA2 => state.modifiers.left_ctrl = is_down,
@@ -451,23 +524,29 @@ fn the_event_of_a_key(
     } else {
         None
     };
+    let key_name = the_name_of_a_key_with(vk, scan, extended);
+    if is_physical && !is_repeat {
+        state.prior_key = core::mem::replace(&mut state.last_event_key, key_name.clone());
+    }
     let event = InputHookEvent {
         vk,
         sc: scan,
-        key_name: the_name_of_a_key_with(vk, scan, extended),
+        key_name: key_name.clone(),
         ch: character,
         is_down,
         modifiers: state.modifiers.the_prefix(),
     };
-    let (fired_hook_hotkeys, suppress_hotkey) = if !state.hook_hotkeys.is_empty() {
-        state.hook_hotkeys.feed_key(&event.key_name, is_down)
-    } else {
-        (Vec::new(), false)
-    };
+    let (fired_hook_hotkeys, hotif_candidates, suppress_direct, orphan_up) =
+        dispatch_hook_hotkey_candidates(&mut state, &event.key_name, vk, is_down);
+    let always_suppress_lock = lock_slot_of(vk).is_some_and(|i| state.always_locks[i].is_some());
     // The key that fires a hotstring is taken away from the window when the
     // hotstring wants it so: the answer is made while the state is held.
-    let mut key_is_taken = suppress_hotkey;
-    let fired_hotstring = if is_down && !state.hotstrings.is_empty() && !suppress_hotkey {
+    let mut key_is_taken = suppress_direct || orphan_up || always_suppress_lock;
+    let fired_hotstring = if is_down
+        && !state.hotstrings.is_empty()
+        && !suppress_direct
+        && hotif_candidates.is_empty()
+    {
         let fired = the_hotstring_sees_the_key(&mut state, vk, character);
         if fired.is_some() {
             key_is_taken = state.hotstrings.takes_the_final_key();
@@ -481,6 +560,17 @@ fn the_event_of_a_key(
         state.events.push(event.clone());
     }
     drop(state);
+    if !hotif_candidates.is_empty()
+        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 500)
+    {
+        if is_down && suppress_hotif
+            && let Ok(mut guard) = hook.state.lock()
+        {
+            guard.hook_hotkeys.mark_suppressed_down(&key_name);
+        }
+        key_is_taken |= suppress_hotif;
+        super::hotkeys::push_fired(matched);
+    }
     if let Some(fired) = fired_hotstring {
         super::hotkeys::push_fired(fired);
     }
@@ -546,16 +636,21 @@ fn the_hotstring_sees_the_key(
 /// The names are the names of the v1 and of the v2: "LButton",
 /// "RButton", "MButton", "XButton1" and "XButton2" -- the same names that
 /// the hook of the box gives.
-fn the_event_of_a_button(vk: u16, name: &str, is_down: bool) -> bool {
+fn the_event_of_a_button(vk: u16, name: &str, is_down: bool, is_physical: bool) -> bool {
     let hook = the_hook();
     let Ok(mut state) = hook.state.lock() else {
         return false;
     };
-    let (fired_hook_hotkeys, suppress_hotkey) = if !state.hook_hotkeys.is_empty() {
-        state.hook_hotkeys.feed_key(name, is_down)
-    } else {
-        (Vec::new(), false)
-    };
+    let wheel = crate::hotkeys::is_wheel_key(&name.to_ascii_lowercase());
+    if is_physical && (vk as usize) < state.physical_down.len() {
+        if !wheel {
+            state.physical_down[vk as usize] = is_down;
+        }
+        state.prior_key = core::mem::replace(&mut state.last_event_key, name.to_string());
+    }
+    let (fired_hook_hotkeys, hotif_candidates, suppress_direct, orphan_up) =
+        dispatch_hook_hotkey_candidates(&mut state, name, vk, is_down);
+    let mut suppress_hotkey = suppress_direct || orphan_up;
     let notify_mouse = state.input_hook_mouse;
     if notify_mouse {
         let event = InputHookEvent {
@@ -569,6 +664,17 @@ fn the_event_of_a_button(vk: u16, name: &str, is_down: bool) -> bool {
         state.events.push(event);
     }
     drop(state);
+    if !hotif_candidates.is_empty()
+        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 500)
+    {
+        if is_down && suppress_hotif && !wheel
+            && let Ok(mut guard) = hook.state.lock()
+        {
+            guard.hook_hotkeys.mark_suppressed_down(name);
+        }
+        suppress_hotkey |= suppress_hotif;
+        super::hotkeys::push_fired(matched);
+    }
     for matched in fired_hook_hotkeys {
         super::hotkeys::push_fired(matched);
     }
@@ -683,12 +789,14 @@ unsafe extern "system" fn the_hook_of_the_keyboard(
             // sends. The tree ignored every artificial event before.
             let ignored = structure.flags & LLKHF_INJECTED != 0
                 && super::keyboard::the_mark_is_ignored(structure.dwExtraInfo);
+            let is_physical = (structure.flags & LLKHF_INJECTED) == 0;
                 if !ignored {
                     let (event, key_is_taken) = the_event_of_a_key(
                         structure.vkCode as u16,
                         structure.scanCode as u16,
                         is_down,
                         structure.flags & LLKHF_EXTENDED != 0,
+                        is_physical,
                     );
                     if key_is_taken {
                         return 1;
@@ -767,7 +875,8 @@ unsafe extern "system" fn the_hook_of_the_mouse(
             // seen, and the ones that another program injects are seen.
             let ignored = structure.flags & LLMHF_INJECTED != 0
                 && super::keyboard::the_mark_is_ignored(structure.dwExtraInfo);
-            if !ignored && the_event_of_a_button(vk, name, is_down) {
+            let is_physical = (structure.flags & LLMHF_INJECTED) == 0;
+            if !ignored && the_event_of_a_button(vk, name, is_down, is_physical) {
                 return 1;
             }
         }
@@ -919,7 +1028,9 @@ pub fn unregister_hotstring(
             && state.hotstrings.is_empty()
             && state.hook_hotkeys.is_empty()
             && !state.input_hook_keyboard
-            && !state.input_hook_mouse;
+            && !state.input_hook_mouse
+            && !state.explicit_kb
+            && !state.explicit_mouse;
         (removed, should_unhook)
     };
     if !removed {
@@ -934,6 +1045,15 @@ pub fn unregister_hotstring(
 /// Register a keyboard-hook keybinding on Windows (`*a`, `~^c`, `$a`, `^a up`,
 /// `a & b`, `<^a`, `>^a`) using the shared `WH_KEYBOARD_LL` hook.
 pub fn register_hook_hotkey(shared: &super::hotkeys::TheShared, name: &str) -> Result<String, String> {
+    register_hook_hotkey_ex(shared, name, false)
+}
+
+/// Register a keyboard-hook keybinding on Windows with explicit `#HotIf` flag.
+pub fn register_hook_hotkey_ex(
+    shared: &super::hotkeys::TheShared,
+    name: &str,
+    has_hotif: bool,
+) -> Result<String, String> {
     let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
     let needs_mouse = crate::hotkeys::HookHotkeyMatcher::needs_mouse_hook(name);
     let wanted: WPARAM = if needs_mouse { 3 } else { 1 };
@@ -948,8 +1068,88 @@ pub fn register_hook_hotkey(shared: &super::hotkeys::TheShared, name: &str) -> R
         .state
         .lock()
         .map_err(|_| "the machine is busy.".to_string())?;
-    state.hook_hotkeys.register(name)?;
+    state.hook_hotkeys.register_with_hotif(name, has_hotif)?;
     Ok(name.to_string())
+}
+
+/// Explicitly install or uninstall `WH_KEYBOARD_LL` / `WH_MOUSE_LL` (`InstallKeybdHook` / `InstallMouseHook`).
+pub fn install_explicit_hook(
+    shared: &super::hotkeys::TheShared,
+    keyboard: bool,
+    install: bool,
+    force: bool,
+) -> Result<(), String> {
+    let window = super::hotkeys::the_window_of_the_hotkeys(shared)?;
+    if install {
+        if let Ok(mut state) = the_hook().state.lock() {
+            if keyboard {
+                state.explicit_kb = true;
+                if force && let Some(handle) = state.keyboard.take() {
+                    unsafe { dyn_unhook_windows_hook_ex(handle as HHOOK) };
+                }
+            } else {
+                state.explicit_mouse = true;
+                if force && let Some(handle) = state.mouse.take() {
+                    unsafe { dyn_unhook_windows_hook_ex(handle as HHOOK) };
+                }
+            }
+        }
+        let wanted: WPARAM = if keyboard { 1 } else { 2 };
+        let answer =
+            unsafe { SendMessageW(window, super::hotkeys::THE_INSTALL_OF_A_HOOK, wanted, 0) };
+        if answer != 0 {
+            let reason = the_failure();
+            return Err(reason.unwrap_or_else(|| "the machine did not give the hook.".to_string()));
+        }
+    } else {
+        if let Ok(mut state) = the_hook().state.lock() {
+            if keyboard {
+                state.explicit_kb = false;
+            } else {
+                state.explicit_mouse = false;
+            }
+        }
+        unsafe {
+            SendMessageW(window, super::hotkeys::THE_GIVE_BACK_OF_A_HOOK, 0, 0);
+        }
+    }
+    Ok(())
+}
+
+/// Return hook-tracked physical key-down state for `vk` if the relevant hook is active.
+pub fn physical_key_down(vk: u16) -> Option<bool> {
+    if (vk as usize) >= 256 {
+        return None;
+    }
+    let hook = the_hook();
+    let state = hook.state.lock().ok()?;
+    let is_mouse = matches!(vk, 0x01 | 0x02 | 0x04 | 0x05 | 0x06);
+    if is_mouse {
+        state.mouse.as_ref()?;
+    } else {
+        state.keyboard.as_ref()?;
+    }
+    Some(state.physical_down[vk as usize])
+}
+
+/// Name of the physical key pressed immediately prior (`A_PriorKey`).
+pub fn prior_key_name() -> Option<String> {
+    let hook = the_hook();
+    let state = hook.state.lock().ok()?;
+    Some(state.prior_key.clone())
+}
+
+/// Set or clear lock key permanent enforcement (`AlwaysOn` / `AlwaysOff`).
+pub fn set_lock_always(lock: &str, mode: Option<bool>) {
+    let idx = match lock.trim().to_ascii_lowercase().as_str() {
+        "capslock" | "caps" => 0,
+        "numlock" | "num" => 1,
+        "scrolllock" | "scroll" => 2,
+        _ => return,
+    };
+    if let Ok(mut state) = the_hook().state.lock() {
+        state.always_locks[idx] = mode;
+    }
 }
 
 /// Unregister a keyboard-hook keybinding on Windows and release the hook if
@@ -968,7 +1168,9 @@ pub fn unregister_hook_hotkey(
             && state.hotstrings.is_empty()
             && state.hook_hotkeys.is_empty()
             && !state.input_hook_keyboard
-            && !state.input_hook_mouse;
+            && !state.input_hook_mouse
+            && !state.explicit_kb
+            && !state.explicit_mouse;
         (removed, should_unhook)
     };
     if !removed {
@@ -1025,7 +1227,8 @@ pub fn the_hook_is_given_back() {
     };
     state.input_hook_keyboard = false;
     state.input_hook_mouse = false;
-    if state.hotstrings.is_empty()
+    if !state.explicit_kb
+        && state.hotstrings.is_empty()
         && state.hook_hotkeys.is_empty()
         && let Some(handle) = state.keyboard.take()
     {
@@ -1038,7 +1241,8 @@ pub fn the_hook_is_given_back() {
         .list()
         .iter()
         .any(|h| crate::hotkeys::HookHotkeyMatcher::needs_mouse_hook(h));
-    if !has_mouse_hotkeys
+    if !state.explicit_mouse
+        && !has_mouse_hotkeys
         && let Some(handle) = state.mouse.take()
     {
         unsafe {
@@ -1048,6 +1252,9 @@ pub fn the_hook_is_given_back() {
     state.events.clear();
     if state.keyboard.is_none() {
         state.keys = [0; 256];
+        state.physical_down = [false; 256];
+        state.prior_key.clear();
+        state.last_event_key.clear();
         state.modifiers = TheModifiers::default();
         state.hook_hotkeys.reset();
     }
@@ -1060,10 +1267,7 @@ pub fn the_hook_is_installed_now() -> (bool, bool) {
     let Ok(state) = hook.state.lock() else {
         return (false, false);
     };
-    (
-        state.keyboard.is_some() && state.input_hook_keyboard,
-        state.mouse.is_some() && state.input_hook_mouse,
-    )
+    (state.keyboard.is_some(), state.mouse.is_some())
 }
 
 /// The events of the hook that the script did not read yet.

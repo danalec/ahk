@@ -54,6 +54,8 @@ enum TheValue {
     /// Measured on the binary of v1.1.37.02: the name was
     /// "WIN32_NT", and it is a type of Windows.
     TheOsType,
+    /// The value of `A_IconNumber`: the script icon number or blank text in v1.
+    TheIconNumber,
     /// The name is carried and the runtime refuses it: the reason is here.
     ///
     /// No built-in variable of the v1 refuses any more (the `A_OSType` and
@@ -95,11 +97,15 @@ const THE_VARIABLES: &[(&str, TheValue)] = &[
     // Measured: "On". The command `AutoTrim` turns the trim off, and the
     // value of the name follows it.
     ("A_AutoTrim", TheValue::TheTrim),
-    // Measured: "10ms".
-    ("A_BatchLines", TheValue::Text("10ms")),
+    // Measured: "10ms", updated live by `SetBatchLines`.
+    ("A_BatchLines", TheValue::TheBatchLines),
     // The caret of the control that has the focus: the tree has none.
     ("A_CaretX", TheValue::Text("")),
     ("A_CaretY", TheValue::Text("")),
+    // Measured on v1.1.37.02: default `A_IconNumber`, `A_IconTip`, `A_IsCompiled` are `""`.
+    ("A_IconNumber", TheValue::TheIconNumber),
+    ("A_IconTip", TheValue::Text("")),
+    ("A_IsCompiled", TheValue::Text("")),
     // Measured: "1".
     ("A_DefaultGui", TheValue::Number(1)),
     // The list view and the tree view of the default: the tree has none.
@@ -137,6 +143,10 @@ const THE_VARIABLES: &[(&str, TheValue)] = &[
     // The address of the first adapter of the machine: the desktop of the
     // machine says it.
     ("A_IPAddress1", TheValue::TheFirstAddress),
+    // Measured on v1.1.37.02: default `A_IconNumber`, `A_IconTip`, `A_IsCompiled` are `""`.
+    ("A_IconNumber", TheValue::TheIconNumber),
+    ("A_IconTip", TheValue::Text("")),
+    ("A_IsCompiled", TheValue::Text("")),
     // Measured: "1".
     ("A_IsUnicode", TheValue::Number(1)),
     // Measured: the empty text. The v1 has no key that closes a menu, and
@@ -322,6 +332,31 @@ pub fn refusal_of(name: &str) -> Option<&'static str> {
 /// script.
 pub fn lookup(name: &str, rt: &mut Runtime) -> Option<Result<Value, RuntimeError>> {
     let wanted = name.to_lowercase();
+    match wanted.as_str() {
+        "clipboard" => {
+            return crate::variables::lookup("A_Clipboard", rt);
+        }
+        "comspec" => {
+            return Some(Ok(Value::Text(
+                rt.desktop().shell().unwrap_or_default().into(),
+            )));
+        }
+        "programfiles" => {
+            return Some(Ok(Value::Text(
+                rt.desktop().program_files().unwrap_or_default().into(),
+            )));
+        }
+        "a_timesincethishotkey" | "a_timesincepriorhotkey" => {
+            return crate::variables::lookup(&wanted, rt).map(|res| match res {
+                Ok(Value::Text(ref t)) if t.is_empty() => Ok(Value::Int(-1)),
+                other => other,
+            });
+        }
+        "a_thislabel" => {
+            return Some(Ok(Value::Text(rt.the_current_label().to_string().into())));
+        }
+        _ => {}
+    }
     for (carried, value) in THE_VARIABLES {
         if carried.to_lowercase() != wanted {
             continue;
@@ -381,6 +416,11 @@ pub fn lookup(name: &str, rt: &mut Runtime) -> Option<Result<Value, RuntimeError
                     message: reason,
                     line: 0,
                 }),
+            // Measured on v1.1.37.02: `A_IconNumber` is empty text until TraySetIcon is called.
+            TheValue::TheIconNumber => Ok(match rt.the_icon_of_the_script() {
+                Some((_, number)) => Value::Int(*number),
+                None => Value::Text("".into()),
+            }),
             TheValue::Refused(reason) => Err(RuntimeError {
                 message: (*reason).to_string(),
                 line: 0,
@@ -403,12 +443,15 @@ pub fn lookup(name: &str, rt: &mut Runtime) -> Option<Result<Value, RuntimeError
 /// asks it before it writes anything.
 pub fn write(
     name: &str,
-    _op: AssignOp,
-    _value: &Value,
+    op: AssignOp,
+    value: &Value,
     line: u32,
-    _rt: &mut Runtime,
+    rt: &mut Runtime,
 ) -> Option<Result<Value, RuntimeError>> {
     let wanted = name.to_lowercase();
+    if wanted == "clipboard" {
+        return crate::variables::write("A_Clipboard", op, value, line, rt);
+    }
     // The arguments of the script are the ones the script writes, and the
     // runtime keeps them in the table of the script.
     if wanted == "a_args" {

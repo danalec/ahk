@@ -13,9 +13,9 @@
 //! of the state of the key.
 
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetKeyboardState, INPUT, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
-    KEYEVENTF_UNICODE, MapVirtualKeyW, MAPVK_VSC_TO_VK, SendInput, VK_CAPITAL, VK_NUMLOCK,
-    VK_SCROLL,
+    GetAsyncKeyState, GetKeyState, GetKeyboardState, INPUT, INPUT_KEYBOARD, KEYBDINPUT,
+    KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MapVirtualKeyW, MAPVK_VSC_TO_VK, SendInput, VK_CAPITAL,
+    VK_NUMLOCK, VK_SCROLL,
 };
 
 use super::sys::Wide;
@@ -37,16 +37,28 @@ const THE_VIRTUAL_KEYS: &[(&str, u16)] = &[
     ("enter", 0x0D),
     ("return", 0x0D),
     ("shift", 0x10),
+    ("lshift", 0xA0),
+    ("rshift", 0xA1),
     ("ctrl", 0x11),
     ("control", 0x11),
+    ("lctrl", 0xA2),
+    ("lcontrol", 0xA2),
+    ("rctrl", 0xA3),
+    ("rcontrol", 0xA3),
     ("alt", 0x12),
     ("menu", 0x12),
+    ("lalt", 0xA4),
+    ("lmenu", 0xA4),
+    ("ralt", 0xA5),
+    ("rmenu", 0xA5),
     ("pause", 0x13),
     ("capslock", 0x14),
+    ("caps", 0x14),
     ("esc", 0x1B),
     ("escape", 0x1B),
     ("space", 0x20),
     ("pgup", 0x21),
+    ("pageup", 0x21),
     ("pagedown", 0x22),
     ("pgdn", 0x22),
     ("end", 0x23),
@@ -67,7 +79,9 @@ const THE_VIRTUAL_KEYS: &[(&str, u16)] = &[
     ("numpaddel", 0x2E),
     ("help", 0x2F),
     ("win", 0x5B),
+    ("lwin", 0x5B),
     ("winleft", 0x5B),
+    ("rwin", 0x5C),
     ("winright", 0x5C),
     ("apps", 0x5D),
     ("appskey", 0x5D),
@@ -92,20 +106,64 @@ const THE_VIRTUAL_KEYS: &[(&str, u16)] = &[
     ("numpad7", 0x67),
     ("numpad8", 0x68),
     ("numpad9", 0x69),
+    ("numpadclear", 0x0C),
+    ("numpadup", 0x26),
+    ("numpaddown", 0x28),
+    ("numpadleft", 0x25),
+    ("numpadright", 0x27),
+    ("numpadhome", 0x24),
+    ("numpadend", 0x23),
+    ("numpadpgup", 0x21),
+    ("numpadpgdn", 0x22),
     ("numpadenter", 0x0D),
     ("multiply", 0x6A),
     ("numpadmult", 0x6A),
+    ("numpadmultiply", 0x6A),
     ("add", 0x6B),
     ("numpadadd", 0x6B),
     ("separator", 0x6C),
     ("subtract", 0x6D),
     ("numpadsub", 0x6D),
+    ("numpadsubtract", 0x6D),
     ("decimal", 0x6E),
     ("numpaddecimal", 0x6E),
+    ("numpaddot", 0x6E),
     ("divide", 0x6F),
     ("numpaddiv", 0x6F),
+    ("numpaddivide", 0x6F),
     ("numlock", 0x90),
+    ("num", 0x90),
     ("scrolllock", 0x91),
+    ("scroll", 0x91),
+    ("browser_back", 0xA6),
+    ("browser_forward", 0xA7),
+    ("browser_refresh", 0xA8),
+    ("browser_stop", 0xA9),
+    ("browser_search", 0xAA),
+    ("browser_favorites", 0xAB),
+    ("browser_home", 0xAC),
+    ("volume_mute", 0xAD),
+    ("volume_down", 0xAE),
+    ("volume_up", 0xAF),
+    ("media_next", 0xB0),
+    ("media_prev", 0xB1),
+    ("media_stop", 0xB2),
+    ("media_play_pause", 0xB3),
+    ("launch_mail", 0xB4),
+    ("launch_media", 0xB5),
+    ("launch_app1", 0xB6),
+    ("launch_app2", 0xB7),
+    (";", 0xBA),
+    ("=", 0xBB),
+    (",", 0xBC),
+    ("-", 0xBD),
+    (".", 0xBE),
+    ("/", 0xBF),
+    ("`", 0xC0),
+    ("[", 0xDB),
+    ("\\", 0xDC),
+    ("]", 0xDD),
+    ("'", 0xDE),
     ("f1", 0x70),
     ("f2", 0x71),
     ("f3", 0x72),
@@ -173,11 +231,14 @@ pub(crate) fn the_key_of(name: &str) -> Option<u16> {
     // in hex (`sc01e`), and a joystick button (`Joy1`). The machine reads
     // the state of the first two; the joystick is accepted so the name is
     // not refused.
-    if let Some(hex) = lowered.strip_prefix("vk")
-        && let Ok(code) = u16::from_str_radix(hex, 16)
-            && code <= 0xFF {
-                return Some(code);
-            }
+    if let Some(hex) = lowered.strip_prefix("vk") {
+        let vk_part = hex.split("sc").next().unwrap_or(hex);
+        if let Ok(code) = u16::from_str_radix(vk_part, 16)
+            && code <= 0xFF
+        {
+            return Some(code);
+        }
+    }
     if let Some(hex) = lowered.strip_prefix("sc")
         && let Ok(scan) = u32::from_str_radix(hex, 16) {
             let vk = unsafe { MapVirtualKeyW(scan, MAPVK_VSC_TO_VK) };
@@ -405,7 +466,7 @@ pub fn type_keys(text: &str) -> Result<String, String> {
     // The reference turns the CapsLock off before it sends any key, because
     // a letter would come out in the other case, and turns it back on after
     // (`SendKeys`, `prior_capslock_state`).
-    let caps_lock_was_on = unsafe { GetAsyncKeyState(VK_CAPITAL as i32) } as u16 & 1 != 0;
+    let caps_lock_was_on = unsafe { GetKeyState(VK_CAPITAL as i32) } as u16 & 1 != 0;
     if caps_lock_was_on {
         events.push(the_event_of(VK_CAPITAL, false));
         events.push(the_event_of(VK_CAPITAL, true));
@@ -544,6 +605,18 @@ pub fn key_is_down(name: &str) -> Result<bool, String> {
     Ok((state as u16 & 0x8000) != 0)
 }
 
+/// Whether a key is physically down (consulting hook physical state first).
+pub fn key_is_down_physical(name: &str) -> Result<bool, String> {
+    let Some(key) = the_key_of(name) else {
+        return Err(format!("the machine has no key named {name}."));
+    };
+    if let Some(down) = super::inputhook::physical_key_down(key) {
+        return Ok(down);
+    }
+    let state = unsafe { GetAsyncKeyState(key as i32) };
+    Ok((state as u16 & 0x8000) != 0)
+}
+
 /// The keys of the machine that are down right now.
 ///
 /// The state of the keyboard of the session is one number for every
@@ -584,7 +657,7 @@ pub fn lock_is_on(name: &str) -> Result<bool, String> {
     let Some(code) = the_lock_of(name) else {
         return Err(format!("the machine has no lock named {name}."));
     };
-    let state = unsafe { GetAsyncKeyState(code as i32) };
+    let state = unsafe { GetKeyState(code as i32) };
     Ok((state as u16 & 1) != 0)
 }
 
@@ -1528,5 +1601,19 @@ mod tests {
         assert_eq!(xinput_dpad_pov(0x0001 | 0x0008), 4500);
         assert_eq!(xinput_dpad_pov(0x0002), 18000);
         assert_eq!(xinput_dpad_pov(0x0004), 27000);
+    }
+
+    #[test]
+    fn wave3_vk_sc_and_modifier_key_resolution() {
+        assert_eq!(the_key_of("vkE8sc000"), Some(0xE8));
+        assert_eq!(the_key_of("vkC0sc029"), Some(0xC0));
+        assert_eq!(the_key_of("LWin"), Some(0x5B));
+        assert_eq!(the_key_of("RWin"), Some(0x5C));
+        assert_eq!(the_key_of("LAlt"), Some(0xA4));
+        assert_eq!(the_key_of("RAlt"), Some(0xA5));
+        assert_eq!(the_key_of("PageUp"), Some(0x21));
+        assert_eq!(the_key_of("`"), Some(0xC0));
+        assert_eq!(the_key_of("["), Some(0xDB));
+        assert_eq!(the_key_of("]"), Some(0xDD));
     }
 }

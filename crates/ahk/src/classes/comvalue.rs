@@ -15,6 +15,7 @@
 //! The COM is a thing of Windows: the desktop is the one that makes the
 //! object, and a desktop that has no COM says what it does not have.
 
+use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -50,6 +51,8 @@ pub(crate) const THE_UNKNOWN: i64 = 13;
 pub(crate) const THE_I8: i64 = 20;
 /// The `VT_ARRAY` flag for COM safe arrays (`ComObjArray`).
 pub(crate) const THE_ARRAY: i64 = 0x2000;
+/// The `VT_BYREF` flag for COM typed references (`ComValueRef`).
+pub(crate) const THE_BYREF: i64 = 0x4000;
 /// `F_OWNVALUE` flag set on owned `ComObjArray` instances in official AutoHotkey.
 pub(crate) const F_OWNVALUE: i64 = 1;
 
@@ -59,11 +62,20 @@ pub(crate) fn construct(
     rt: &mut Runtime,
     line: u32,
 ) -> Result<Value, RuntimeFailure> {
-    let kind = the_kind_of(arguments, line)?;
-    let flags = match arguments.get(2) {
-        Some(flags) => flags.to_number().unwrap_or(0.0) as i64,
-        None => 0,
-    };
+    let kind = the_kind_of(arguments, CONSTRUCTOR, line)?;
+    let flags = arguments
+        .get(2)
+        .and_then(|v| v.to_number())
+        .map(|n| n as i64)
+        .unwrap_or(0);
+    if kind & THE_BYREF != 0 {
+        let pointer = arguments
+            .get(1)
+            .and_then(|v| v.to_number())
+            .map(|n| n as i64 as u64)
+            .unwrap_or(0);
+        return Ok(the_value(pointer, kind, flags));
+    }
     let number = rt
         .desktop()
         .com_value_is_made(kind, the_value_of(kind, arguments.get(1)))
@@ -72,6 +84,27 @@ pub(crate) fn construct(
             line,
         })?;
     Ok(the_value(number.pointer, kind, flags))
+}
+
+/// Construct a `ComValueRef(VarType, Ptr [, Flags])`.
+pub(crate) fn construct_ref(
+    arguments: &[Value],
+    _rt: &mut Runtime,
+    line: u32,
+) -> Result<Value, RuntimeFailure> {
+    let vt = the_kind_of(arguments, "ComValueRef.Call", line)?;
+    let kind = vt | THE_BYREF;
+    let pointer = arguments
+        .get(1)
+        .and_then(|v| v.to_number())
+        .map(|n| n as i64 as u64)
+        .unwrap_or(0);
+    let flags = arguments
+        .get(2)
+        .and_then(|v| v.to_number())
+        .map(|n| n as i64)
+        .unwrap_or(0);
+    Ok(the_value(pointer, kind, flags))
 }
 
 /// The object of a class of the machine, that the class `ComObject` makes.
@@ -100,16 +133,16 @@ pub(crate) fn construct_the_object(
 /// The number is the `VARTYPE` of v2, and a value that is not a number
 /// is the refusal of v2: "Parameter #1 of ComValue.Call requires a
 /// Number, but received a ...".
-fn the_kind_of(arguments: &[Value], line: u32) -> Result<i64, RuntimeFailure> {
+fn the_kind_of(arguments: &[Value], who: &str, line: u32) -> Result<i64, RuntimeFailure> {
     match arguments.first() {
         Some(Value::Int(number)) => Ok(*number),
         Some(Value::Float(number)) => Ok(*number as i64),
         Some(other) => Err(RuntimeFailure::Error(RuntimeError {
-            message: crate::runtime::requires(1, CONSTRUCTOR, TypeName::Number, other),
+            message: crate::runtime::requires(1, who, TypeName::Number, other),
             line,
         })),
         None => Err(RuntimeFailure::Error(RuntimeError {
-            message: "ComValue.Call wants the kind of the value.".into(),
+            message: format!("{who} wants the kind of the value."),
             line,
         })),
     }
@@ -146,7 +179,12 @@ pub(crate) fn the_value(pointer: u64, kind: i64, flags: i64) -> Value {
             ("flags", Value::Int(flags)),
         ],
     );
-    object_with("comvalue", vec![(STATE, state)])
+    let class = if kind & THE_BYREF != 0 {
+        "comvalueref"
+    } else {
+        "comvalue"
+    };
+    object_with(class, vec![(STATE, state)])
 }
 
 /// The state of the value of the COM, if the script carries one.
@@ -437,7 +475,10 @@ pub(crate) fn the_com_value_of(value: &Value) -> TheValue {
     match value {
         Value::Text(text) => TheValue::Text(text.clone().into()),
         Value::Object(object)
-            if matches!(object.borrow().class.as_str(), "comvalue" | "comobjarray") =>
+            if matches!(
+                object.borrow().class.as_str(),
+                "comvalue" | "comobjarray" | "comvalueref"
+            ) =>
         {
             TheValue::Pointer(the_number_of(value).unwrap_or(0) as u64)
         }
@@ -843,6 +884,142 @@ pub(crate) fn call_array(
         }
         _ => None,
     }
+}
+
+/// Map the base `VARTYPE` of a `ComValueRef` (`VT_BYREF`) to a `NativeType`.
+fn byref_number_kind(vt: i64) -> Option<crate::dll::NativeType> {
+    use crate::dll::NativeType;
+    match vt & 0x0FFF {
+        2 | 11 => Some(NativeType::Short),
+        3 | 22 => Some(NativeType::Int),
+        4 => Some(NativeType::Float),
+        5 => Some(NativeType::Double),
+        9 | 13 => Some(NativeType::Ptr),
+        16 => Some(NativeType::Char),
+        17 => Some(NativeType::UChar),
+        18 => Some(NativeType::UShort),
+        19 | 23 => Some(NativeType::UInt),
+        20 => Some(NativeType::Int64),
+        21 => Some(NativeType::UInt64),
+        _ => None,
+    }
+}
+
+/// Read the pointed-to value of a `ComValueRef` (`ref[]` / `ref.__Value`).
+pub(crate) fn ref_read(
+    this: &Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Result<Value, RuntimeFailure> {
+    let pointer = the_number_of(this).unwrap_or(0);
+    let vt = the_kind_of_the_value(this).unwrap_or(THE_EMPTY);
+    let Some(kind) = byref_number_kind(vt) else {
+        return Err(RuntimeFailure::Error(RuntimeError {
+            message: "Invalid usage.".into(),
+            line,
+        }));
+    };
+    if let Some(res) = crate::classes::buffer::read_number_at_address(pointer, 0, kind, line) {
+        return res;
+    }
+    crate::classes::buffer::read_number_in_the_process(rt, pointer, 0, kind, line)
+}
+
+/// Write through a `ComValueRef` (`ref[] := v` / `ref.__Value := v`).
+pub(crate) fn ref_write(
+    this: &Value,
+    value: Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Result<(), RuntimeFailure> {
+    let pointer = the_number_of(this).unwrap_or(0);
+    let vt = the_kind_of_the_value(this).unwrap_or(THE_EMPTY);
+    let Some(kind) = byref_number_kind(vt) else {
+        return Err(RuntimeFailure::Error(RuntimeError {
+            message: "Invalid usage.".into(),
+            line,
+        }));
+    };
+    if let Some((owner, offset)) = crate::classes::buffer::the_buffer_at(pointer, line) {
+        crate::classes::buffer::write_numbers(&owner, offset, &[(kind, value)], line)?;
+        return Ok(());
+    }
+    let mut bytes = [0u8; 8];
+    let len = crate::classes::buffer::number_bytes_into(&value, kind, &mut bytes);
+    if rt.desktop().the_memory_is_written(pointer as u64, &bytes[..len]) {
+        return Ok(());
+    }
+    Err(RuntimeFailure::Error(RuntimeError {
+        message: "this runtime does not write to the memory of an address.".into(),
+        line,
+    }))
+}
+
+/// Property reads on a `ComValueRef` (`Ptr`, `__Value`).
+pub(crate) fn property_ref(
+    name: &str,
+    this: &Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Option<Result<Value, RuntimeFailure>> {
+    if name.eq_ignore_ascii_case("ptr") {
+        return property(name, this, rt, line);
+    }
+    if name.eq_ignore_ascii_case("__value") {
+        return Some(ref_read(this, rt, line));
+    }
+    None
+}
+
+/// Property writes on a `ComValueRef` (`Ptr`, `__Value`).
+pub(crate) fn set_property_ref(
+    name: &str,
+    this: &Value,
+    value: Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Option<Result<(), RuntimeFailure>> {
+    if name.eq_ignore_ascii_case("ptr") {
+        the_number_is_written(this, value.to_number().unwrap_or(0.0) as i64);
+        return Some(Ok(()));
+    }
+    if name.eq_ignore_ascii_case("__value") {
+        return Some(ref_write(this, value, rt, line));
+    }
+    None
+}
+
+/// Item reads on a `ComValueRef` (`ref[]`).
+pub(crate) fn ref_item(
+    key: &Value,
+    this: &Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Option<Result<Value, RuntimeFailure>> {
+    if !matches!(key, Value::Unset) {
+        return Some(Err(RuntimeFailure::Error(RuntimeError {
+            message: "Too many parameters passed to function.".into(),
+            line,
+        })));
+    }
+    Some(ref_read(this, rt, line))
+}
+
+/// Item writes on a `ComValueRef` (`ref[] := v`).
+pub(crate) fn set_ref_item(
+    key: &Value,
+    this: &Value,
+    value: Value,
+    rt: &mut Runtime,
+    line: u32,
+) -> Option<Result<(), RuntimeFailure>> {
+    if !matches!(key, Value::Unset) {
+        return Some(Err(RuntimeFailure::Error(RuntimeError {
+            message: "Too many parameters passed to function.".into(),
+            line,
+        })));
+    }
+    Some(ref_write(this, value, rt, line))
 }
 
 /// Property reads on a `ComObjArray` (`Ptr`, inherited from `ComValue`).

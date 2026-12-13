@@ -505,6 +505,56 @@ fn the_options_of_the_file_select(options: &str, line: u32) -> Result<FileOption
     Ok(read)
 }
 
+/// V1 `FileSelectFile` helper: accepts v1 option combinations (`M`/`S` + flags,
+/// no `D`), returns `(output_text_with_newlines_for_multi, cancelled_or_empty)`.
+pub(crate) fn file_select_for_v1(
+    rt: &mut Runtime<'_>,
+    options: &str,
+    root: &str,
+    title: &str,
+    filter: &str,
+    line: u32,
+) -> Result<(String, bool), RuntimeError> {
+    let mut parsed = FileOptions::default();
+    let trimmed = options.trim();
+    if !trimmed.is_empty() {
+        let mut digits = String::new();
+        for ch in trimmed.chars() {
+            match ch.to_ascii_lowercase() {
+                'm' => parsed.multiple = true,
+                's' => parsed.save = true,
+                '0'..='9' | '-' | '+' => digits.push(ch),
+                c if c.is_ascii_whitespace() => {}
+                _ => return Err(invalid_file_option(line)),
+            }
+        }
+        if !digits.is_empty() {
+            parsed.flags = digits.parse::<i64>().map_err(|_| invalid_file_option(line))?;
+        }
+    }
+    if the_dialogs_answer_themselves() {
+        return Ok((String::new(), true));
+    }
+    let answer = rt
+        .desktop()
+        .file_select(&parsed, root, title, filter)
+        .map_err(|reason| RuntimeError {
+            message: reason,
+            line,
+        })?;
+    Ok(match answer {
+        FileAnswer::One(path) => {
+            let empty = path.is_empty();
+            (path, empty)
+        }
+        FileAnswer::Many(paths) => {
+            let joined = paths.join("\n");
+            let empty = joined.is_empty();
+            (joined, empty)
+        }
+    })
+}
+
 /// The refusal of an option of an input box that v2 does not know.
 ///
 /// The option that was not known is in the `Extra` of the failure, and

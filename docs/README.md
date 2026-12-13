@@ -57,11 +57,12 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 
 ### Contribute to the tree
 
-1. **[pending.md](pending.md)** & **[ahk-gaps-report.md](ahk-gaps-report.md)** — live status dashboard and gap tracking.
-2. **[desktop-backend.md](design/desktop-backend.md)** & **[platforms.md](platforms.md)** — 16 modular desktop traits and 5-host capability matrix.
-3. **[windows-backend.md](windows-backend.md)** & **[windows-legacy.md](windows-legacy.md)** — Windows 11/10 native backend and Windows XP/7 floors.
-4. **[ahk-v1-dialect.md](dialects/ahk-v1-dialect.md)**, **[ahk-v2.1-dialect.md](dialects/ahk-v2.1-dialect.md)**, **[ahk-h-dialect.md](dialects/ahk-h-dialect.md)** — dialect specifications and phase logs.
-5. **[../scripts/README.md](../scripts/README.md)** — verification, measurement, and doc-generation scripts.
+1. **[architecture.md](architecture.md)** — workspace overview, script lifecycle, lexer, parser, AST, dialect layer, tree-walking runtime, and `Desktop` boundary with diagrams.
+2. **[pending.md](pending.md)** & **[ahk-gaps-report.md](ahk-gaps-report.md)** — live status dashboard and gap tracking.
+3. **[desktop-backend.md](design/desktop-backend.md)** & **[platforms.md](platforms.md)** — 16 modular desktop traits and 5-host capability matrix.
+4. **[windows-backend.md](windows-backend.md)** & **[windows-legacy.md](windows-legacy.md)** — Windows 11/10 native backend and Windows XP/7 floors.
+5. **[ahk-v1-dialect.md](dialects/ahk-v1-dialect.md)**, **[ahk-v2.1-dialect.md](dialects/ahk-v2.1-dialect.md)**, **[ahk-h-dialect.md](dialects/ahk-h-dialect.md)** — dialect specifications and phase logs.
+6. **[../scripts/README.md](../scripts/README.md)** — verification, measurement, and doc-generation scripts.
 
 ---
 
@@ -132,6 +133,7 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 
 | Document | Scope |
 |---|---|
+| [architecture.md](architecture.md) | End-to-end architecture with Mermaid diagrams: 4-crate layout, script loader, lexer, parser, AST, dialect trait, runtime, and `Desktop` boundary |
 | [ahk2exe-design.md](design/ahk2exe-design.md) | Mainline `ahk2exe` direct Rust AOT design (`crates/ahk-exe`), `;@Ahk2Exe-*`, `FileInstall`, and PE `.rsrc` / Unix bundle packing |
 | [simd.md](design/simd.md) | Which workloads benefit from SIMD builds (`x86-64-v2/v3/v4`, ARM baselines) and CI/package flags |
 | [performance.md](performance.md) | Benchmarks against official AutoHotkey binaries, hot-path costs, and optimization levers |
@@ -157,11 +159,8 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 
 | Document | Scope |
 |---|---|
+| [v0.9.3-changes.md](changes/v0.9.3-changes.md) | Release 0.9.3: `v1.1.37.02` & `v2.1-alpha.40` parity sweeps, Quick Picto Viewer stability & perf fixes, `tapkey.ahk` hooks, and release automation |
 | [v0.9.2-changes.md](changes/v0.9.2-changes.md) | Release 0.9.2: runtime/parser/regex/platform performance waves, 67-bug 4-crate audit hardening, and `tanukijson` 0.3.1 migration in `ahk-cli` |
-| [v0.9.1-changes.md](changes/v0.9.1-changes.md) | Release 0.9.1: `jtanukison` 0.2.0 upgrade for `ahk-cli`, cross-platform `SplitPath` `VarRef` test fix, and dynamic `kernel32` job/memory loading for Windows XP compatibility |
-| [v0.9.0-changes.md](changes/v0.9.0-changes.md) | Release 0.9.0: 0/2537 v2.0/v2.1 context-matrix parity (`v2.1-alpha.40`), AI/MCP workflows (`--mcp-config`, `artifact_query`, `prompts`, `resources`), Security 3-Lite & hardened `--serve`, cross-platform headless GUI & faster startup, Rust 2024 & `jtanukison` |
-| [v0.8.1-changes.md](changes/v0.8.1-changes.md) | Release 0.8.1: Window Spy GUI (Windows UIA & Linux GTK/AT-SPI2), DBGp debugger & MCP structured trace, `AHK_REFERENCE_MCP`, parser parity Waves 1–7, QPV/v1 GUI & menu fixes, full 4-crate hardening |
-| [v0.8.0-changes.md](changes/v0.8.0-changes.md) | Release 0.8.0: AHK_H gates (`h1`/`h2`) at 0 pending, `ahk2exe` E0, v1.1.37.02 divergences closed, `ahk-dll`, Linux `.deb`/`.rpm` & Windows ARM64 assets |
 | [v2.0.33-changes.md](changes/v2.0.33-changes.md) | Alignment with upstream AutoHotkey v2.0.33 |
 
 

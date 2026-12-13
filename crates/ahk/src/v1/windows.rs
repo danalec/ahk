@@ -23,6 +23,7 @@
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+use alloc::vec;
 
 use crate::builtins::{self, BuiltinHandler};
 use crate::runtime::{Runtime, RuntimeError, Value};
@@ -221,6 +222,61 @@ pub(crate) fn win_get_active_stats(
         }
     }
     Ok(Value::Text("".into()))
+}
+
+pub(crate) fn win_active(
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+    _variant: u8,
+) -> Result<Value, RuntimeError> {
+    let wanted = crate::desktop::TheWindowWanted::of(values, 0);
+    if let Ok(all) = rt.desktop().windows() {
+        let Some(active) = all.into_iter().find(|w| w.active) else {
+            return Ok(Value::Text("0x0".into()));
+        };
+        if wanted.title.is_empty()
+            && wanted.text.is_empty()
+            && wanted.exclude_titles.is_empty()
+            && wanted.exclude_texts.is_empty()
+        {
+            if let Some(last) = rt.the_last_window_of_the_v1()
+                && active.id.to_string() == last
+            {
+                return Ok(Value::Text(the_identifier_of_the_v1(last).into()));
+            }
+            return Ok(Value::Text("0x0".into()));
+        }
+        let matched = if crate::desktop::criteria::the_title_is_the_active_window(&wanted.title) {
+            let filtered = crate::desktop::TheWindowWanted {
+                asked: false,
+                title: String::new(),
+                text: wanted.text.clone(),
+                exclude_titles: wanted.exclude_titles.clone(),
+                exclude_texts: wanted.exclude_texts.clone(),
+            };
+            !builtins::the_windows_of_the_listing(rt, core::slice::from_ref(&active), &filtered)
+                .is_empty()
+        } else {
+            !builtins::the_windows_of_the_listing(rt, core::slice::from_ref(&active), &wanted)
+                .is_empty()
+        };
+        if matched {
+            let id = active.id.to_string();
+            rt.remember_the_last_window_of_the_v1(&id);
+            return Ok(Value::Text(the_identifier_of_the_v1(&id).into()));
+        }
+        return Ok(Value::Text("0x0".into()));
+    }
+    let mode = crate::settings::title_match_mode();
+    let answer = rt
+        .desktop()
+        .window_active(&wanted.title, mode)
+        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+    Ok(match answer {
+        crate::desktop::WindowAnswer::Active => Value::Text("0x1".into()),
+        _ => Value::Text("0x0".into()),
+    })
 }
 
 /// `WinExist(WinTitle, ...)`: the identifier of the window that is there.
@@ -502,78 +558,100 @@ fn the_answer_of_the_sub_command(
             let windows = the_windows_that_answer(rt, wanted, line)?;
             Ok(Value::Int(windows.len() as i64))
         }
-        "minmax" => {
-            let state = rt
-                .desktop()
-                .window_min_max(title, mode)
-                .map_err(|reason| builtins::desktop_failure(reason, line))?;
-            match state {
-                Some(state) => Ok(Value::Int(state)),
-                None => Err(RuntimeError {
-                    message: builtins::TARGET_WINDOW.to_string(),
-                    line,
-                }),
-            }
-        }
-        "pid" => {
-            let pid = rt
-                .desktop()
-                .window_pid(title)
-                .map_err(|reason| builtins::desktop_failure(reason, line))?;
-            match pid {
-                Some(pid) => Ok(Value::Int(pid)),
-                None => Err(RuntimeError {
-                    message: builtins::TARGET_WINDOW.to_string(),
-                    line,
-                }),
-            }
-        }
-        "processname" | "processpath" => {
-            let pid = rt
-                .desktop()
-                .window_pid(title)
-                .map_err(|reason| builtins::desktop_failure(reason, line))?;
-            let Some(pid) = pid else {
-                return Err(RuntimeError {
-                    message: builtins::TARGET_WINDOW.to_string(),
-                    line,
-                });
-            };
-            let name = if sub_command.eq_ignore_ascii_case("processname") {
-                rt.desktop().process_name(Some(&pid.to_string()))
+        "minmax" | "pid" | "processname" | "processpath" | "transparent" | "transcolor" | "style"
+        | "exstyle" => {
+            let resolved_target = if rt.desktop().windows().is_ok() {
+                let Some(window) = resolve_v1_window(rt, wanted, false, line)? else {
+                    return Err(RuntimeError {
+                        message: builtins::TARGET_WINDOW.to_string(),
+                        line,
+                    });
+                };
+                format!("ahk_id {}", window.id)
             } else {
-                rt.desktop().process_path(Some(&pid.to_string()))
+                title.to_string()
             };
-            match name
-                .map_err(|reason| builtins::desktop_failure(reason, line))?
-            {
-                Some(name) => Ok(Value::Text(name.into())),
-                None => Err(RuntimeError {
-                    message: builtins::TARGET_WINDOW.to_string(),
-                    line,
-                }),
+            let target = resolved_target.as_str();
+            match sub_command.to_ascii_lowercase().as_str() {
+                "minmax" => {
+                    let state = rt
+                        .desktop()
+                        .window_min_max(target, mode)
+                        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    match state {
+                        Some(state) => Ok(Value::Int(state)),
+                        None => Err(RuntimeError {
+                            message: builtins::TARGET_WINDOW.to_string(),
+                            line,
+                        }),
+                    }
+                }
+                "pid" => {
+                    let pid = rt
+                        .desktop()
+                        .window_pid(target)
+                        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    match pid {
+                        Some(pid) => Ok(Value::Int(pid)),
+                        None => Err(RuntimeError {
+                            message: builtins::TARGET_WINDOW.to_string(),
+                            line,
+                        }),
+                    }
+                }
+                "processname" | "processpath" => {
+                    let pid = rt
+                        .desktop()
+                        .window_pid(target)
+                        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+                    let Some(pid) = pid else {
+                        return Err(RuntimeError {
+                            message: builtins::TARGET_WINDOW.to_string(),
+                            line,
+                        });
+                    };
+                    let name = if sub_command.eq_ignore_ascii_case("processname") {
+                        rt.desktop().process_name(Some(&pid.to_string()))
+                    } else {
+                        rt.desktop().process_path(Some(&pid.to_string()))
+                    };
+                    match name.map_err(|reason| builtins::desktop_failure(reason, line))? {
+                        Some(name) => Ok(Value::Text(name.into())),
+                        None => Err(RuntimeError {
+                            message: builtins::TARGET_WINDOW.to_string(),
+                            line,
+                        }),
+                    }
+                }
+                "transparent" => {
+                    let raw_id = target.strip_prefix("ahk_id ").unwrap_or(target);
+                    match rt
+                        .desktop()
+                        .window_transparent(raw_id)
+                        .map_err(|reason| builtins::desktop_failure(reason, line))?
+                    {
+                        Some(alpha) => Ok(Value::Int(alpha)),
+                        None => Ok(Value::Text("".into())),
+                    }
+                }
+                "transcolor" => rt
+                    .desktop()
+                    .window_trans_color(target)
+                    .map(Value::text)
+                    .map_err(|reason| builtins::desktop_failure(reason, line)),
+                "style" => rt
+                    .desktop()
+                    .window_style(target, false)
+                    .map(|style| Value::Text(format!("0x{:08X}", style as u32).into()))
+                    .map_err(|reason| builtins::desktop_failure(reason, line)),
+                "exstyle" => rt
+                    .desktop()
+                    .window_style(target, true)
+                    .map(|style| Value::Text(format!("0x{:08X}", style as u32).into()))
+                    .map_err(|reason| builtins::desktop_failure(reason, line)),
+                _ => unreachable!(),
             }
         }
-        "transparent" => rt
-            .desktop()
-            .window_trans_color(title)
-            .map(Value::text)
-            .map_err(|reason| builtins::desktop_failure(reason, line)),
-        "transcolor" => rt
-            .desktop()
-            .window_trans_color(title)
-            .map(Value::text)
-            .map_err(|reason| builtins::desktop_failure(reason, line)),
-        "style" => rt
-            .desktop()
-            .window_style(title, false)
-            .map(Value::Int)
-            .map_err(|reason| builtins::desktop_failure(reason, line)),
-        "exstyle" => rt
-            .desktop()
-            .window_style(title, true)
-            .map(Value::Int)
-            .map_err(|reason| builtins::desktop_failure(reason, line)),
         // The controls of a window are the ones of the window that the
         // target names, and not the ones of the window of the script:
         // measured on the binary of v1.1.37.02, the `WinGet, out,
@@ -764,6 +842,52 @@ fn the_values_of_a_wait(values: &[Value]) -> Vec<Value> {
 ///
 /// Measured on the binary of v1.1.37.02: the `WinHide` and
 /// the `WinShow` of a window that is not there say nothing.
+fn resolve_v1_windows(
+    rt: &mut Runtime<'_>,
+    wanted: &crate::desktop::TheWindowWanted,
+    line: u32,
+) -> Result<Vec<crate::desktop::WindowInfo>, RuntimeError> {
+    if wanted.title.is_empty()
+        && wanted.text.is_empty()
+        && wanted.exclude_titles.is_empty()
+        && wanted.exclude_texts.is_empty()
+    {
+        return Ok(the_last_window(rt, line)?.into_iter().collect());
+    }
+    if crate::desktop::criteria::the_title_is_the_active_window(&wanted.title) {
+        let Some(active) = the_window_with_the_focus(rt, line)? else {
+            return Ok(Vec::new());
+        };
+        let filtered = crate::desktop::TheWindowWanted {
+            asked: false,
+            title: String::new(),
+            text: wanted.text.clone(),
+            exclude_titles: wanted.exclude_titles.clone(),
+            exclude_texts: wanted.exclude_texts.clone(),
+        };
+        return Ok(builtins::the_windows_of_the_listing(
+            rt,
+            core::slice::from_ref(&active),
+            &filtered,
+        ));
+    }
+    the_windows_that_answer(rt, wanted, line)
+}
+
+pub(crate) fn resolve_v1_window(
+    rt: &mut Runtime<'_>,
+    wanted: &crate::desktop::TheWindowWanted,
+    bottom: bool,
+    line: u32,
+) -> Result<Option<crate::desktop::WindowInfo>, RuntimeError> {
+    let windows = resolve_v1_windows(rt, wanted, line)?;
+    Ok(if bottom {
+        windows.into_iter().last()
+    } else {
+        windows.into_iter().next()
+    })
+}
+
 fn the_act_on_a_window(
     rt: &mut Runtime<'_>,
     _name: &str,
@@ -771,18 +895,48 @@ fn the_act_on_a_window(
     line: u32,
     handler: BuiltinHandler,
 ) -> Result<Value, RuntimeError> {
-    let answer = handler(rt, values, line, 0);
-    match answer {
-        Ok(value) => {
-            rt.set_the_error_level(Value::Int(0));
-            Ok(value)
-        }
+    match handler(rt, values, line, 0) {
+        Ok(value) => Ok(value),
         Err(_) => {
             // The v1 says nothing: the window that is not there is not a
-            // failure of the script.
+            // failure of the script, and ErrorLevel stays untouched.
             Ok(Value::Text("".into()))
         }
     }
+}
+
+fn act_on_v1_window_state(
+    rt: &mut Runtime<'_>,
+    name: &str,
+    values: &[Value],
+    state: &str,
+    fallback_handler: BuiltinHandler,
+    line: u32,
+) -> Result<Value, RuntimeError> {
+    let wanted = crate::desktop::TheWindowWanted::of(values, 0);
+    if rt.desktop().windows().is_ok() {
+        let windows = resolve_v1_windows(rt, &wanted, line)?;
+        if windows.is_empty() {
+            return Ok(Value::Text("".into()));
+        }
+        let all = builtins::the_command_acts_on_every_window_of_the_group(rt, &wanted.title);
+        let limit = if all { windows.len() } else { 1 };
+        let mut handled_all = true;
+        for window in windows.iter().take(limit) {
+            match rt.desktop().set_window_state(window, state) {
+                Ok(true) => {}
+                Ok(false) => {
+                    handled_all = false;
+                    break;
+                }
+                Err(_) => {}
+            }
+        }
+        if handled_all {
+            return Ok(Value::Text("".into()));
+        }
+    }
+    the_act_on_a_window(rt, name, values, line, fallback_handler)
 }
 
 /// The window of the machine that has the focus, when it has one.
@@ -849,13 +1003,12 @@ pub(crate) fn win_activate(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let title = values.first().map(|value| value.to_text()).unwrap_or_default();
-    let Some(window) = the_window_named(rt, &title, line)? else {
+    let wanted = crate::desktop::TheWindowWanted::of(values, 0);
+    let Some(window) = resolve_v1_window(rt, &wanted, false, line)? else {
         return Ok(Value::Text("".into()));
     };
-    rt.desktop()
-        .activate_window(&window)
-        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+    rt.remember_the_last_window_of_the_v1(&window.id.to_string());
+    let _ = rt.desktop().activate_window(&window);
     Ok(Value::Text("".into()))
 }
 
@@ -867,13 +1020,13 @@ pub(crate) fn win_activate_bottom(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(
-        rt,
-        "WinActivateBottom",
-        values,
-        line,
-        builtins::win_activate_bottom,
-    )
+    let wanted = crate::desktop::TheWindowWanted::of(values, 0);
+    let Some(window) = resolve_v1_window(rt, &wanted, true, line)? else {
+        return Ok(Value::Text("".into()));
+    };
+    rt.remember_the_last_window_of_the_v1(&window.id.to_string());
+    let _ = rt.desktop().activate_window(&window);
+    Ok(Value::Text("".into()))
 }
 
 /// `WinHide, WinTitle, ...`: take a window off the screen.
@@ -883,7 +1036,7 @@ pub(crate) fn win_hide(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinHide", values, line, builtins::win_hide)
+    act_on_v1_window_state(rt, "WinHide", values, "hide", builtins::win_hide, line)
 }
 
 /// `WinShow, WinTitle, ...`: put a window back on the screen.
@@ -893,7 +1046,7 @@ pub(crate) fn win_show(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinShow", values, line, builtins::win_show)
+    act_on_v1_window_state(rt, "WinShow", values, "show", builtins::win_show, line)
 }
 
 /// `WinMinimize, WinTitle, ...`: minimize a window.
@@ -903,7 +1056,14 @@ pub(crate) fn win_minimize(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinMinimize", values, line, builtins::win_minimize)
+    act_on_v1_window_state(
+        rt,
+        "WinMinimize",
+        values,
+        "minimize",
+        builtins::win_minimize,
+        line,
+    )
 }
 
 /// `WinMaximize, WinTitle, ...`: maximize a window.
@@ -913,7 +1073,14 @@ pub(crate) fn win_maximize(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinMaximize", values, line, builtins::win_maximize)
+    act_on_v1_window_state(
+        rt,
+        "WinMaximize",
+        values,
+        "maximize",
+        builtins::win_maximize,
+        line,
+    )
 }
 
 /// `WinRestore, WinTitle, ...`: put a window back to its size.
@@ -923,41 +1090,66 @@ pub(crate) fn win_restore(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinRestore", values, line, builtins::win_restore)
+    act_on_v1_window_state(
+        rt,
+        "WinRestore",
+        values,
+        "restore",
+        builtins::win_restore,
+        line,
+    )
 }
 
 /// `WinMove, WinTitle, WinText, X, Y, Width, Height, ...`: move a window.
-///
-/// The v1: the title of the window comes first, and the place and the
-/// size come after it. The CHM of the v1.1.37.02 says of the command:
-/// "WinMove , WinTitle, WinText, X, Y, Width, Height, ExcludeTitle,
-/// ExcludeText".
-///
-/// The value that is left out, and the word "Default", keep the place or
-/// the size that the window has.
-///
-/// The window that is not there is not a failure that the v1 says: the
-/// command is silent and the script goes on.
 pub(crate) fn win_move(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let title = values.first().map(|value| value.to_text()).unwrap_or_default();
-    let x = values.get(2).map(|value| value.to_text()).unwrap_or_default();
-    let y = values.get(3).map(|value| value.to_text()).unwrap_or_default();
-    let width = values.get(4).map(|value| value.to_text()).unwrap_or_default();
-    let height = values.get(5).map(|value| value.to_text()).unwrap_or_default();
-    let Some(window) = the_window_named(rt, &title, line)? else {
+    let (wanted, x, y, width, height) = if values.len() <= 2 {
+        (
+            crate::desktop::TheWindowWanted::default(),
+            values.first().map(|v| v.to_text()).unwrap_or_default(),
+            values.get(1).map(|v| v.to_text()).unwrap_or_default(),
+            String::new(),
+            String::new(),
+        )
+    } else {
+        let title = values.first().map(|v| v.to_text()).unwrap_or_default();
+        let text = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+        let ex_title = values.get(6).map(|v| v.to_text()).unwrap_or_default();
+        let ex_text = values.get(7).map(|v| v.to_text()).unwrap_or_default();
+        (
+            crate::desktop::TheWindowWanted {
+                asked: !title.is_empty(),
+                title,
+                text,
+                exclude_titles: if ex_title.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![ex_title]
+                },
+                exclude_texts: if ex_text.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![ex_text]
+                },
+            },
+            values.get(2).map(|v| v.to_text()).unwrap_or_default(),
+            values.get(3).map(|v| v.to_text()).unwrap_or_default(),
+            values.get(4).map(|v| v.to_text()).unwrap_or_default(),
+            values.get(5).map(|v| v.to_text()).unwrap_or_default(),
+        )
+    };
+    let Some(window) = resolve_v1_window(rt, &wanted, false, line)? else {
         return Ok(Value::Text("".into()));
     };
-    // The place and the size that the window has now: the value that is
-    // left out keeps them.
     let mode = crate::settings::title_match_mode();
+    let target = format!("ahk_id {}", window.id);
     let geometry = rt
         .desktop()
-        .window_geometry(&title, mode)
+        .window_geometry(&target, mode)
         .map_err(|reason| builtins::desktop_failure(reason, line))?;
     let (current_x, current_y, current_width, current_height) = match geometry {
         Some(geometry) => (geometry.x, geometry.y, geometry.width, geometry.height),
@@ -1049,56 +1241,130 @@ fn the_last_window(
         .find(|window| window.id.to_string() == id))
 }
 
-/// `WinClose, WinTitle, ...`: close a window.
+fn close_or_kill_v1_window(
+    rt: &mut Runtime<'_>,
+    name: &str,
+    values: &[Value],
+    state: &str,
+    fallback_handler: BuiltinHandler,
+    line: u32,
+) -> Result<Value, RuntimeError> {
+    let title = values.first().map(|v| v.to_text()).unwrap_or_default();
+    let text = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    let seconds_raw = values.get(2).map(|v| v.to_text()).unwrap_or_default();
+    let ex_title = values.get(3).map(|v| v.to_text()).unwrap_or_default();
+    let ex_text = values.get(4).map(|v| v.to_text()).unwrap_or_default();
+    let wanted = crate::desktop::TheWindowWanted {
+        asked: !title.is_empty(),
+        title,
+        text,
+        exclude_titles: if ex_title.is_empty() {
+            Vec::new()
+        } else {
+            vec![ex_title]
+        },
+        exclude_texts: if ex_text.is_empty() {
+            Vec::new()
+        } else {
+            vec![ex_text]
+        },
+    };
+    if rt.desktop().windows().is_ok() {
+        let windows = resolve_v1_windows(rt, &wanted, line)?;
+        if windows.is_empty() {
+            return Ok(Value::Text("".into()));
+        }
+        let all = builtins::the_command_acts_on_every_window_of_the_group(rt, &wanted.title);
+        let limit = if all { windows.len() } else { 1 };
+        let mut target_ids: Vec<i64> = Vec::new();
+        let mut handled_all = true;
+        for window in windows.iter().take(limit) {
+            match rt.desktop().set_window_state(window, state) {
+                Ok(true) => target_ids.push(window.id),
+                Ok(false) => {
+                    handled_all = false;
+                    break;
+                }
+                Err(_) => {}
+            }
+        }
+        if handled_all {
+            let secs = builtins::text_to_double(seconds_raw.trim());
+            if secs > 0.0 && !target_ids.is_empty() {
+                let limit_ms = secs * 1000.0;
+                let started = rt.now_ms();
+                loop {
+                    let still_there = rt
+                        .desktop()
+                        .windows()
+                        .map(|list| list.iter().any(|w| target_ids.contains(&w.id)))
+                        .unwrap_or(false);
+                    if !still_there {
+                        break;
+                    }
+                    let waited = rt.now_ms().saturating_sub(started) as f64;
+                    if waited >= limit_ms {
+                        break;
+                    }
+                    rt.sleep_ms(((limit_ms - waited) as u64).clamp(1, 20));
+                }
+            }
+            return Ok(Value::Text("".into()));
+        }
+    }
+    let clean_values = [
+        Value::Text(wanted.title.into()),
+        Value::Text(wanted.text.into()),
+        Value::Text(wanted.exclude_titles.first().cloned().unwrap_or_default().into()),
+        Value::Text(wanted.exclude_texts.first().cloned().unwrap_or_default().into()),
+    ];
+    the_act_on_a_window(rt, name, &clean_values, line, fallback_handler)
+}
+
+/// `WinClose, WinTitle, WinText, SecondsToWait, ExcludeTitle, ExcludeText`.
 pub(crate) fn win_close(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinClose", values, line, builtins::win_close)
+    close_or_kill_v1_window(rt, "WinClose", values, "close", builtins::win_close, line)
 }
 
-/// `WinKill, WinTitle, ...`: close a window without asking it.
+/// `WinKill, WinTitle, WinText, SecondsToWait, ExcludeTitle, ExcludeText`.
 pub(crate) fn win_kill(
     rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(rt, "WinKill", values, line, builtins::win_kill)
+    close_or_kill_v1_window(rt, "WinKill", values, "kill", builtins::win_kill, line)
 }
 
 /// `WinMinimizeAll`: minimize every window of the session.
 pub(crate) fn win_minimize_all(
     rt: &mut Runtime<'_>,
-    values: &[Value],
+    _values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(
-        rt,
-        "WinMinimizeAll",
-        values,
-        line,
-        builtins::win_minimize_all,
-    )
+    rt.desktop()
+        .minimize_all_windows(false)
+        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+    Ok(Value::Text("".into()))
 }
 
 /// `WinMinimizeAllUndo`: put the minimized windows back.
 pub(crate) fn win_minimize_all_undo(
     rt: &mut Runtime<'_>,
-    values: &[Value],
+    _values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    the_act_on_a_window(
-        rt,
-        "WinMinimizeAllUndo",
-        values,
-        line,
-        builtins::win_minimize_all_undo,
-    )
+    rt.desktop()
+        .minimize_all_windows(true)
+        .map_err(|reason| builtins::desktop_failure(reason, line))?;
+    Ok(Value::Text("".into()))
 }
 
 /// `WinSet, SubCommand, Value, WinTitle, ...`: a change to the state of a
@@ -1126,12 +1392,12 @@ pub(crate) fn win_set(
         .map(|value| value.to_text())
         .unwrap_or_default();
     let value = values.get(1).map(|value| value.to_text()).unwrap_or_default();
-    let title = values.get(2).map(|value| value.to_text()).unwrap_or_default();
+    let wanted = crate::desktop::TheWindowWanted::of(values, 2);
     let lower = sub_command.to_ascii_lowercase();
     // The v1: only the "Style", the "ExStyle" and the "Region" leave the
     // `ErrorLevel` at one when they do not do their thing.
     let uses_the_error_level = matches!(lower.as_str(), "style" | "exstyle" | "region");
-    match the_change_of_the_sub_command(rt, &lower, &value, &title, line) {
+    match the_change_of_the_sub_command(rt, &lower, &value, &wanted, line) {
         TheChange::Done(value) => {
             if uses_the_error_level {
                 rt.set_the_error_level(Value::Int(0));
@@ -1174,14 +1440,16 @@ fn the_change_of_the_sub_command(
     rt: &mut Runtime<'_>,
     sub_command: &str,
     value: &str,
-    title: &str,
+    wanted: &crate::desktop::TheWindowWanted,
     line: u32,
 ) -> TheChange {
-    let window = match the_window_named(rt, title, line) {
+    let window = match resolve_v1_window(rt, wanted, false, line) {
         Ok(Some(window)) => window,
         Ok(None) => return TheChange::NoWindow,
         Err(failure) => return TheChange::Refused(failure),
     };
+    let target_buf = format!("ahk_id {}", window.id);
+    let target = target_buf.as_str();
     match sub_command {
         "alwaysontop" | "topmost" => {
             // The v1: the value that is left out turns the state of the
@@ -1201,6 +1469,12 @@ fn the_change_of_the_sub_command(
                 Err(reason) => TheChange::Refused(builtins::desktop_failure(reason, line)),
             }
         }
+        "top" | "bottom" | "redraw" => {
+            match rt.desktop().set_window_state(&window, sub_command) {
+                Ok(_) => TheChange::Done(Value::Text("".into())),
+                Err(reason) => TheChange::Refused(builtins::desktop_failure(reason, line)),
+            }
+        }
         "style" | "exstyle" => {
             // The v1: the value that is left out is an error, and the
             // prefix of the value says what to do with the style that is
@@ -1213,12 +1487,12 @@ fn the_change_of_the_sub_command(
                     line,
                 });
             };
-            let current = match rt.desktop().window_style(title, extended) {
+            let current = match rt.desktop().window_style(target, extended) {
                 Ok(style) => style as u32,
                 Err(reason) => return TheChange::Refused(builtins::desktop_failure(reason, line)),
             };
             let wanted = change.the_style_of(current) as i64;
-            match rt.desktop().window_set_style(title, wanted, extended) {
+            match rt.desktop().window_set_style(target, wanted, extended) {
                 Ok(()) => TheChange::Done(Value::Text("".into())),
                 Err(reason) => TheChange::Refused(builtins::desktop_failure(reason, line)),
             }
@@ -1251,7 +1525,7 @@ fn the_change_of_the_sub_command(
                     line,
                 });
             }
-            match rt.desktop().window_set_trans_color(title, value.trim()) {
+            match rt.desktop().window_set_trans_color(target, value.trim()) {
                 Ok(()) => TheChange::Done(Value::Text("".into())),
                 Err(reason) => TheChange::Refused(builtins::desktop_failure(reason, line)),
             }
@@ -1408,30 +1682,47 @@ fn the_number_of_the_option(text: &str) -> Option<(i64, &str)> {
     Some((number, &text[end..]))
 }
 
-/// `WinMenuSelectItem, WinTitle, ..., Item1, Item2, ...`: choose an item
-/// of the menu of a window.
-///
-/// The menu of another program is not read by this runtime, and the menu
-/// of the window of the script is: the refusal says so.
+/// `WinMenuSelectItem, WinTitle, WinText, Menu [, SubMenu1..6, ExcludeTitle, ExcludeText]`.
 pub(crate) fn win_menu_select_item(
     rt: &mut Runtime<'_>,
-    _values: &[Value],
+    values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    // The menu of the window of the script is drawn by the helper, and the
-    // items of it are the ones of the helper.
-    //
-    // Measured on the binary of v1.1.37.02: the failure of the command
-    // is the `ErrorLevel` and not the end of the script: the
-    // `WinMenuSelectItem` of a window that is not there goes on, and the
-    // `ErrorLevel` is one.
-    let answer = match rt.desktop().gui_menu_bar("{}") {
-        Ok(()) => Err(RuntimeError {
-            message: "the menu of another program is not read by this runtime, and the menu of the window of the script is not read either.".to_string(),
-            line,
-        }),
-        Err(reason) => Err(builtins::desktop_failure(reason, line)),
+    let title = values.first().map(|v| v.to_text()).unwrap_or_default();
+    let text = values.get(1).map(|v| v.to_text()).unwrap_or_default();
+    let items: Vec<String> = (2..=8)
+        .filter_map(|i| values.get(i).map(|v| v.to_text()))
+        .filter(|s| !s.trim().is_empty())
+        .collect();
+    let ex_title = values.get(9).map(|v| v.to_text()).unwrap_or_default();
+    let ex_text = values.get(10).map(|v| v.to_text()).unwrap_or_default();
+    let wanted = crate::desktop::TheWindowWanted {
+        asked: !title.is_empty(),
+        title,
+        text,
+        exclude_titles: if ex_title.is_empty() {
+            Vec::new()
+        } else {
+            vec![ex_title]
+        },
+        exclude_texts: if ex_text.is_empty() {
+            Vec::new()
+        } else {
+            vec![ex_text]
+        },
     };
+    let answer = (|| -> Result<Value, RuntimeError> {
+        let Some(window) = resolve_v1_window(rt, &wanted, false, line)? else {
+            return Err(RuntimeError {
+                message: builtins::TARGET_WINDOW.to_string(),
+                line,
+            });
+        };
+        rt.desktop()
+            .window_menu_select(window.id as u64, &items)
+            .map(|_| Value::Text("".into()))
+            .map_err(|reason| builtins::desktop_failure(reason, line))
+    })();
     super::commands::the_answer_of_an_act(rt, "WinMenuSelectItem", answer)
 }

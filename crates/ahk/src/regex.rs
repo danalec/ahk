@@ -604,6 +604,49 @@ pub struct Regex {
     first_char: Option<TheFirstChar>,
     /// Whether the pattern asks for `(*NO_START_OPT)`.
     no_start_opt: bool,
+    /// Mandatory `$`-anchored literal suffix alternatives at EOF, if statically provable.
+    required_end_alts: Option<RequiredEndAlts>,
+}
+
+#[derive(Debug, Clone)]
+struct RequiredEndAlts {
+    branches: Vec<Vec<char>>,
+    caseless: bool,
+    allow_trailing_nl: bool,
+}
+
+impl RequiredEndAlts {
+    fn any_branch_matches(&self, prefix: &[char]) -> bool {
+        self.branches.iter().any(|suffix| {
+            let Some(start) = prefix.len().checked_sub(suffix.len()) else {
+                return false;
+            };
+            prefix[start..].iter().zip(suffix.iter()).all(|(&actual, &pat)| {
+                actual == pat || (self.caseless && the_pattern_character_holds(pat, actual))
+            })
+        })
+    }
+
+    fn matches_haystack(&self, chars: &[char], options: Options) -> bool {
+        if self.any_branch_matches(chars) {
+            return true;
+        }
+        if self.allow_trailing_nl {
+            if let Some(pos) = chars.len().checked_sub(1)
+                && options.newline.the_last_newline_starts_at(chars, pos)
+                && self.any_branch_matches(&chars[..pos])
+            {
+                return true;
+            }
+            if let Some(pos) = chars.len().checked_sub(2)
+                && options.newline.the_last_newline_starts_at(chars, pos)
+                && self.any_branch_matches(&chars[..pos])
+            {
+                return true;
+            }
+        }
+        false
+    }
 }
 
 /// The first character that every match of a pattern starts with.
@@ -628,6 +671,196 @@ impl TheFirstChar {
         actual == self.character
             || (self.caseless && the_pattern_character_holds(self.character, actual))
     }
+}
+
+fn extract_required_end_alts(
+    program: &[Inst],
+    options: Options,
+    no_start_opt: bool,
+) -> Option<RequiredEndAlts> {
+    if options.multiline || no_start_opt {
+        return None;
+    }
+    if program.iter().any(|inst| {
+        matches!(
+            inst,
+            Inst::Accept
+                | Inst::Prune
+                | Inst::Commit
+                | Inst::Then { .. }
+                | Inst::Fail
+                | Inst::Call(_)
+                | Inst::CallNamed(_)
+                | Inst::SetOptions(_)
+        )
+    }) {
+        return None;
+    }
+    let mut anchor_idx = program.len().checked_sub(1)?;
+    if !matches!(program.get(anchor_idx), Some(Inst::Match)) {
+        return None;
+    }
+    while anchor_idx > 0 && matches!(program.get(anchor_idx - 1), Some(Inst::Save(_))) {
+        anchor_idx -= 1;
+    }
+    anchor_idx = anchor_idx.checked_sub(1)?;
+    let allow_trailing_nl = match program.get(anchor_idx) {
+        Some(Inst::AssertEnd) => !options.dollar_endonly,
+        Some(Inst::AssertEndOfText) => false,
+        _ => return None,
+    };
+
+    let mut tail_end = anchor_idx;
+    while tail_end > 0 && matches!(program.get(tail_end - 1), Some(Inst::Save(_))) {
+        tail_end -= 1;
+    }
+    if tail_end == 0 {
+        return None;
+    }
+
+    // Collect trailing literal characters (right before `tail_end`).
+    let mut suffix_tail: Vec<char> = Vec::new();
+    let mut cur = tail_end;
+    while cur > 0 {
+        match program.get(cur - 1) {
+            Some(Inst::Char(c)) => {
+                suffix_tail.push(*c);
+                cur -= 1;
+            }
+            _ => break,
+        }
+    }
+    suffix_tail.reverse();
+
+    // Check if an `Inst::Alt` alternation ends at `cur` (last instruction is `Jmp(cur)`).
+    let (alt_start, mut branches) = if let Some(Inst::Jmp(target)) = cur.checked_sub(1).and_then(|i| program.get(i))
+        && *target == cur
+    {
+        // Locate the first `Inst::Alt { alt: 0, .. }` whose chain lands on `cur - 1`.
+        let mut found_alt: Option<(usize, Vec<Vec<char>>)> = None;
+        for start in 0..cur {
+            let Some(Inst::Alt {
+                group,
+                alt: 0,
+                first,
+                second: Some(second_start),
+            }) = program.get(start)
+            else {
+                continue;
+            };
+            let mut next_alt = *second_start;
+            let mut branch_pcs = vec![*first];
+            let mut valid_chain = true;
+            loop {
+                match program.get(next_alt) {
+                    Some(Inst::Alt {
+                        group: g,
+                        first: f,
+                        second: Some(nxt),
+                        ..
+                    }) if g == group => {
+                        branch_pcs.push(*f);
+                        next_alt = *nxt;
+                    }
+                    Some(Inst::Alt {
+                        group: g,
+                        first: f,
+                        second: None,
+                        ..
+                    }) if g == group => {
+                        branch_pcs.push(*f);
+                        break;
+                    }
+                    _ => {
+                        valid_chain = false;
+                        break;
+                    }
+                }
+            }
+            if !valid_chain || branch_pcs.len() > 512 {
+                continue;
+            }
+            let mut extracted: Vec<Vec<char>> = Vec::with_capacity(branch_pcs.len());
+            let mut ok = true;
+            let mut saw_last_jmp_at_cur = false;
+            for &b_start in &branch_pcs {
+                let mut pc = b_start;
+                let mut chars_branch = Vec::new();
+                loop {
+                    match program.get(pc) {
+                        Some(Inst::Char(c)) => {
+                            chars_branch.push(*c);
+                            pc += 1;
+                        }
+                        Some(Inst::Save(_)) => pc += 1,
+                        Some(Inst::Jmp(tgt)) if *tgt == cur => {
+                            if pc + 1 == cur {
+                                saw_last_jmp_at_cur = true;
+                            }
+                            break;
+                        }
+                        _ => {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if !ok || (chars_branch.is_empty() && suffix_tail.is_empty()) {
+                    ok = false;
+                    break;
+                }
+                chars_branch.extend_from_slice(&suffix_tail);
+                extracted.push(chars_branch);
+            }
+            if ok && saw_last_jmp_at_cur {
+                found_alt = Some((start, extracted));
+                break;
+            }
+        }
+        match found_alt {
+            Some(pair) => pair,
+            None => {
+                if suffix_tail.is_empty() {
+                    return None;
+                }
+                (cur, vec![suffix_tail])
+            }
+        }
+    } else if !suffix_tail.is_empty() {
+        (cur, vec![suffix_tail])
+    } else {
+        return None;
+    };
+
+    // Soundness proof: every execution that can reach `Match` must pass through
+    // `alt_start` (no jump or branch in `0..alt_start` may jump past `alt_start`).
+    let can_bypass = program[..alt_start].iter().any(|inst| match inst {
+        Inst::Jmp(t) | Inst::LoopCheck(t) => *t > alt_start,
+        Inst::Split(a, b) => *a > alt_start || *b > alt_start,
+        Inst::Alt { first, second, .. } => {
+            *first > alt_start || second.is_some_and(|s| s > alt_start)
+        }
+        Inst::BranchOn { yes, no, .. }
+        | Inst::BranchOnNamed { yes, no, .. }
+        | Inst::BranchOnLook { yes, no, .. } => *yes > alt_start || *no > alt_start,
+        _ => false,
+    });
+    if can_bypass {
+        return None;
+    }
+    if branches.is_empty() || branches.iter().any(|b| b.is_empty()) {
+        return None;
+    }
+    Some(RequiredEndAlts {
+        branches: {
+            // Deduplicate identical branches if any.
+            branches.sort();
+            branches.dedup();
+            branches
+        },
+        caseless: options.ignore_case,
+        allow_trailing_nl,
+    })
 }
 
 impl Regex {
@@ -704,6 +937,7 @@ impl Regex {
             _ => None,
         };
         let options = Options { ucp, ..options };
+        let required_end_alts = extract_required_end_alts(&program, options, no_start_opt);
         Ok(Regex {
             program,
             groups,
@@ -712,6 +946,7 @@ impl Regex {
             bodies,
             first_char,
             no_start_opt,
+            required_end_alts,
         })
     }
 
@@ -775,6 +1010,11 @@ impl Regex {
         scratch: &mut MatchScratch,
     ) -> Result<Option<Match>, String> {
         let start = start.min(chars.len());
+        if let Some(ref end_alts) = self.required_end_alts
+            && !end_alts.matches_haystack(chars, self.options)
+        {
+            return Ok(None);
+        }
         let end = if self.options.anchored {
             start
         } else {
@@ -1348,6 +1588,7 @@ impl Regex {
                                 bodies: Vec::new(),
                                 first_char: None,
                                 no_start_opt: false,
+                                required_end_alts: None,
                             };
                             // A call does not give the captures of the
                             // group it calls to the pattern: the answer of
@@ -2227,6 +2468,7 @@ impl Compiler {
                     bodies: Vec::new(),
                     first_char: None,
                     no_start_opt: false,
+                    required_end_alts: None,
                 };
                 atom = vec![Inst::Atomic {
                     sub: Box::new(sub),
@@ -2636,6 +2878,7 @@ impl Compiler {
                         bodies: Vec::new(),
                         first_char: None,
                         no_start_opt: false,
+                        required_end_alts: None,
                     };
                     return Ok(vec![Inst::Atomic {
                         sub: Box::new(sub),
@@ -2677,6 +2920,7 @@ impl Compiler {
                         bodies: Vec::new(),
                         first_char: None,
                         no_start_opt: false,
+                        required_end_alts: None,
                     };
                     return Ok(vec![Inst::LookAround {
                         positive,
@@ -2939,6 +3183,7 @@ impl Compiler {
                 bodies: Vec::new(),
                 first_char: None,
                 no_start_opt: false,
+                required_end_alts: None,
             };
             return Ok(TheCondition::Look {
                 positive,

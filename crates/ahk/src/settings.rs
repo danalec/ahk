@@ -362,6 +362,7 @@ pub fn the_defaults_of_the_v2() {
     state().allow_main_window.store(1, Ordering::Relaxed);
     state().menu_mask_vk.store(MASK_VK, Ordering::Relaxed);
     state().menu_mask_sc.store(MASK_SC, Ordering::Relaxed);
+    state().com_obj_error.store(1, Ordering::Relaxed);
 }
 
 /// The mode of the coordinates of every target.
@@ -1306,7 +1307,12 @@ pub fn send_text(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let text = rt.interpolate(&text_of(values, 0), line)?;
+    let raw = text_of(values, 0);
+    let text = if rt.dialect().is_the_v1() {
+        raw
+    } else {
+        rt.interpolate(&raw, line)?
+    };
     rt.desktop()
         .type_text(&text)
         .map(Value::text)
@@ -1326,6 +1332,9 @@ pub fn send_event(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
+    if rt.dialect().is_the_v1() {
+        return crate::builtins::send_without_play_redirect(rt, values, line);
+    }
     send_keys(rt, values, line)
 }
 
@@ -1339,6 +1348,9 @@ pub fn send_input(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
+    if rt.dialect().is_the_v1() {
+        return crate::builtins::send_without_play_redirect(rt, values, line);
+    }
     send_keys(rt, values, line)
 }
 
@@ -1400,11 +1412,21 @@ pub fn the_end_char_is(character: char) {
 /// artificial event only when the level of the event is above the level
 /// of the hotkey.
 pub fn send_level(
-    _rt: &mut Runtime<'_>,
+    rt: &mut Runtime<'_>,
     values: &[Value],
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
+    if rt.dialect().is_the_v1() {
+        let level = values
+            .first()
+            .and_then(|v| v.to_text().trim().parse::<i32>().ok());
+        let Some(level) = level.filter(|l| (0..=100).contains(l)) else {
+            return Ok(Value::Int(state().send_level.load(Ordering::Relaxed) as i64));
+        };
+        let previous = state().send_level.swap(level, Ordering::Relaxed);
+        return Ok(Value::Int(previous as i64));
+    }
     let level = number_argument(values, 0, "SendLevel", line)?;
     if !(0.0..=100.0).contains(&level) {
         return Err(RuntimeError {
@@ -1452,29 +1474,34 @@ pub fn set_key_delay(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let delay = number_argument(values, 0, "SetKeyDelay", line)? as i64;
-    let mode = text_of(values, 1);
+    let delay = optional_number_argument(values, 0, "SetKeyDelay", line)?.map(|n| n as i32);
+    let duration = optional_number_argument(values, 1, "SetKeyDelay", line)?.map(|n| n as i32);
+    let mode = text_of(values, 2);
     let play = match mode.to_lowercase().as_str() {
         "" => false,
         "play" => true,
         _ => {
             return Err(RuntimeError {
-                message: runtime::invalid_parameter(2, "SetKeyDelay"),
+                message: runtime::invalid_parameter(3, "SetKeyDelay"),
                 line,
             });
         }
     };
-    Ok(Value::Int(key_delay_of(delay, play)))
-}
-
-/// The delay of the keys, and the one that was there before.
-fn key_delay_of(delay: i64, play: bool) -> i64 {
-    let delay = delay as i32;
-    if play {
-        state().key_delay_play.swap(delay, Ordering::Relaxed) as i64
-    } else {
-        state().key_delay.swap(delay, Ordering::Relaxed) as i64
+    if let Some(delay) = delay {
+        if play {
+            state().key_delay_play.store(delay, Ordering::Relaxed);
+        } else {
+            state().key_delay.store(delay, Ordering::Relaxed);
+        }
     }
+    if let Some(duration) = duration {
+        if play {
+            state().key_duration_play.store(duration, Ordering::Relaxed);
+        } else {
+            state().key_duration.store(duration, Ordering::Relaxed);
+        }
+    }
+    Ok(Value::Text("".into()))
 }
 
 /// `FileEncoding`: the encoding the files are opened with.
@@ -1543,6 +1570,26 @@ fn number_argument(
     let value = values.get(index).cloned().unwrap_or(Value::Int(0));
     value.to_number_strict().map_err(|_| RuntimeError {
         message: runtime::requires(index + 1, name, TypeName::Number, &value),
+        line,
+    })
+}
+
+/// Optional numeric parameter: omitted/`unset` leaves the setting unchanged, while
+/// a supplied non-numeric value raises the v2 `TypeError` parameter message.
+fn optional_number_argument(
+    values: &[Value],
+    index: usize,
+    name: &str,
+    line: u32,
+) -> Result<Option<f64>, RuntimeError> {
+    let Some(value) = values.get(index) else {
+        return Ok(None);
+    };
+    if matches!(value, Value::Unset) {
+        return Ok(None);
+    }
+    value.to_number_strict().map(Some).map_err(|_| RuntimeError {
+        message: runtime::requires(index + 1, name, TypeName::Number, value),
         line,
     })
 }

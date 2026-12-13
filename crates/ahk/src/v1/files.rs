@@ -65,7 +65,55 @@ pub(crate) fn the_path_in_the_folder(folder: &str, name: &str) -> String {
     if folder.ends_with('/') || folder.ends_with('\\') {
         return format!("{folder}{name}");
     }
-    format!("{folder}/{name}")
+    let sep = if folder.contains('\\') && !folder.contains('/') {
+        '\\'
+    } else {
+        '/'
+    };
+    format!("{folder}{sep}{name}")
+}
+
+/// Resolve destination path for v1 `FileCopy` and `FileMove`, handling wildcard
+/// destination patterns (e.g. `*.bak`) and existing directories without a trailing slash.
+pub(crate) fn the_destination_of_the_copy(
+    rt: &mut Runtime<'_>,
+    from: &str,
+    file: &str,
+    to: &str,
+) -> String {
+    let name = the_name_of_the_file(file);
+    if is_a_pattern(to) {
+        let (to_dir, to_pat) = match to.rfind(['/', '\\']) {
+            Some(at) => (&to[..at], &to[at + 1..]),
+            None => ("", to),
+        };
+        let renamed = if let Some((pat_stem, pat_ext)) = to_pat.rsplit_once('.') {
+            let (f_stem, f_ext) = match name.rsplit_once('.') {
+                Some((s, e)) => (s, e),
+                None => (name, ""),
+            };
+            let new_stem = pat_stem.replace('*', f_stem);
+            let new_ext = if pat_ext == "*" { f_ext.to_string() } else { pat_ext.replace('*', f_ext) };
+            if new_ext.is_empty() {
+                new_stem
+            } else {
+                format!("{new_stem}.{new_ext}")
+            }
+        } else {
+            to_pat.replace('*', name)
+        };
+        return the_path_in_the_folder(to_dir, &renamed);
+    }
+    if is_a_pattern(from)
+        || to.ends_with('/')
+        || to.ends_with('\\')
+        || rt.desktop()
+            .attributes_of_the_pattern(to, "D")
+            .is_ok_and(|attrs| !attrs.is_empty())
+    {
+        return the_path_in_the_folder(to, name);
+    }
+    to.to_string()
 }
 
 /// `FileOpen(FileName, Mode, Encoding)`: open a file and answer it.
@@ -91,8 +139,18 @@ pub(crate) fn file_open(
     if let Some(mode) = arguments.get(1) {
         match the_access_mode_of_the_v1(&mode.to_text()) {
             Some(access) => arguments[1] = Value::Text(access.into()),
-            // A mode that is not one of them: the v1 answers zero.
-            None => return Ok(Value::Int(0)),
+            // Measured on v1.1.37.02: invalid mode throws inside `try`, answers 0 outside.
+            None => {
+                if rt.in_a_try_block() {
+                    return Err(crate::v1::the_exception_of_a_command(
+                        rt,
+                        "FileOpen",
+                        "Parameter #2 invalid.",
+                        line,
+                    ));
+                }
+                return Ok(Value::Int(0));
+            }
         }
     }
     // The encoding of the v1 is the number of the code page, and the tree

@@ -2006,14 +2006,21 @@ pub(crate) fn the_comment_flags_of_the_source(source: &str, dialect: &dyn crate:
         }
         let lower = trimmed.to_lowercase();
         if let Some(rest) = lower.strip_prefix("#commentflag")
-            && (rest.is_empty() || rest.starts_with([' ', '\t'])) {
-                // The argument is the rest of the line, without the
-                // whitespace around it. An empty argument keeps the flag.
-                let argument = trimmed["#commentflag".len()..].trim();
-                if !argument.is_empty() {
-                    current = argument.to_string();
-                }
+            && (rest.is_empty() || rest.starts_with([' ', '\t', ',']))
+        {
+            // The argument is the rest of the line, without the leading
+            // comma, trailing active comment, or surrounding whitespace.
+            let mut raw = trimmed["#commentflag".len()..].trim();
+            raw = raw.strip_prefix(',').unwrap_or(raw).trim();
+            if let Some(pos) = raw.find(&current)
+                && (pos == 0 || matches!(raw.as_bytes()[pos - 1], b' ' | b'\t'))
+            {
+                raw = raw[..pos].trim();
             }
+            if !raw.is_empty() {
+                current = raw.to_string();
+            }
+        }
     }
     flags
 }
@@ -2787,9 +2794,17 @@ fn tokenize_the_source(
             let mut argument = String::new();
             let argument_at = index;
             let mut previous: Option<char> = None;
+            let escape_of_the_line = the_escape_chars
+                .get((line as usize).saturating_sub(1))
+                .copied()
+                .unwrap_or('`');
+            let comment_flag_of_the_line = the_comment_flags
+                .get((line as usize).saturating_sub(1))
+                .map(|flag| flag.as_str())
+                .unwrap_or(";");
             while index < chars.len() && chars[index] != '\n' {
                 let current = chars[index];
-                if current == '`' {
+                if current == escape_of_the_line {
                     // The escape of the dialect and the character of it.
                     argument.push(current);
                     index += 1;
@@ -2802,7 +2817,12 @@ fn tokenize_the_source(
                     }
                     continue;
                 }
-                if current == ';' && matches!(previous, None | Some(' ') | Some('\t')) {
+                let comment_begins =
+                    matches!(previous, None | Some(' ') | Some('\t'))
+                        && comment_flag_of_the_line.chars().enumerate().all(|(offset, letter)| {
+                            index + offset < chars.len() && chars[index + offset] == letter
+                        });
+                if comment_begins {
                     // The comment begins here: the rest of the line is of
                     // no account, and the argument is over.
                     while index < chars.len() && chars[index] != '\n' {

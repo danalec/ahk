@@ -396,19 +396,28 @@ fn is_hook_modifier_key(key: &str) -> bool {
     )
 }
 
+fn parse_vk_spec(key: &str) -> Option<u16> {
+    let lower = key.trim().to_ascii_lowercase();
+    let hex = lower.strip_prefix("vk")?;
+    let hex = hex.split("sc").next().unwrap_or(hex);
+    u16::from_str_radix(hex, 16).ok().filter(|&v| v <= 0xFF)
+}
+
 #[derive(Clone, Debug)]
 struct HookHotkeyEntry {
     name: String,
     key: String,
+    vk_match: Option<u16>,
     combination_prefix: Option<String>,
     modifiers: Vec<String>,
     up: bool,
     tilde: bool,
     wildcard: bool,
+    has_hotif: bool,
 }
 
 impl HookHotkeyEntry {
-    fn from_name(name: &str) -> Result<Self, String> {
+    fn from_name(name: &str, has_hotif: bool) -> Result<Self, String> {
         let spelling: String = name.chars().filter(|c| *c != '{' && *c != '}').collect();
         let spec = ahk::hotkeys::parse(&spelling, true)?;
         let mut modifiers = Vec::new();
@@ -431,14 +440,18 @@ impl HookHotkeyEntry {
             };
             modifiers.push(mapped);
         }
+        let key = canonical_hook_key(&spec.key);
+        let vk_match = parse_vk_spec(&key);
         Ok(Self {
             name: name.to_string(),
-            key: canonical_hook_key(&spec.key),
+            key,
+            vk_match,
             combination_prefix: spec.combination.as_deref().map(canonical_hook_key),
             modifiers,
             up: spec.up,
             tilde: spec.tilde,
             wildcard: spec.custom,
+            has_hotif,
         })
     }
 
@@ -463,11 +476,11 @@ impl HookHotkeyEntry {
         self.modifiers.iter().any(|m| m == held || m == generic)
     }
 
-    fn matches_event(&self, down: &[String], key: &str, is_down: bool) -> bool {
+    fn matches_event(&self, down: &[String], key: &str, vk: u16, is_down: bool) -> bool {
         if self.up == is_down {
             return false;
         }
-        if self.key != key {
+        if self.key != key && !(vk != 0 && self.vk_match == Some(vk)) {
             return false;
         }
         if let Some(ref prefix) = self.combination_prefix {
@@ -502,6 +515,7 @@ impl HookHotkeyEntry {
 pub struct HookHotkeyMatcher {
     entries: Vec<HookHotkeyEntry>,
     down: Vec<String>,
+    suppressed_down: Vec<String>,
 }
 
 impl HookHotkeyMatcher {
@@ -551,9 +565,18 @@ impl HookHotkeyMatcher {
 
     /// Register (or replace) a keyboard-hook hotkey spelling.
     pub fn register(&mut self, name: &str) -> Result<(), String> {
-        let entry = HookHotkeyEntry::from_name(name)?;
-        self.entries.retain(|existing| existing.name != name);
-        self.entries.push(entry);
+        self.register_with_hotif(name, false)
+    }
+
+    /// Register (or replace) a keyboard-hook hotkey spelling, optionally marking
+    /// it as conditioned (`#HotIf`) for synchronous hook-time evaluation.
+    pub fn register_with_hotif(&mut self, name: &str, has_hotif: bool) -> Result<(), String> {
+        let entry = HookHotkeyEntry::from_name(name, has_hotif)?;
+        if let Some(existing) = self.entries.iter_mut().find(|existing| existing.name == name) {
+            *existing = entry;
+        } else {
+            self.entries.push(entry);
+        }
         Ok(())
     }
 
@@ -577,6 +600,47 @@ impl HookHotkeyMatcher {
     /// Clear held-key state (e.g. when the hook is uninstalled).
     pub fn reset(&mut self) {
         self.down.clear();
+        self.suppressed_down.clear();
+    }
+
+    /// Remember that a suppressed key-down event blocked the physical key, so its
+    /// matching key-up event is also suppressed cleanly.
+    pub fn mark_suppressed_down(&mut self, key_name: &str) {
+        let key = canonical_hook_key(key_name);
+        if !is_wheel_key(&key) && !self.suppressed_down.iter().any(|k| k == &key) {
+            self.suppressed_down.push(key);
+        }
+    }
+
+    /// Feed one key transition with optional VK code and return:
+    /// `(candidates: Vec<(name, has_hotif, tilde)>, suppressed_orphan_up)`.
+    pub fn feed_key_candidates(
+        &mut self,
+        key_name: &str,
+        vk: u16,
+        is_down: bool,
+    ) -> (Vec<(String, bool, bool)>, bool) {
+        let key = canonical_hook_key(key_name);
+        let wheel = is_wheel_key(&key);
+        let mut suppressed_orphan_up = false;
+        if is_down && !wheel {
+            if !self.down.iter().any(|k| k == &key) {
+                self.down.push(key.clone());
+            }
+        } else {
+            self.down.retain(|k| k != &key);
+            if !is_down && let Some(pos) = self.suppressed_down.iter().position(|k| k == &key) {
+                self.suppressed_down.remove(pos);
+                suppressed_orphan_up = true;
+            }
+        }
+        let mut matched = Vec::new();
+        for entry in &self.entries {
+            if entry.matches_event(&self.down, &key, vk, is_down) {
+                matched.push((entry.name.clone(), entry.has_hotif, entry.tilde));
+            }
+        }
+        (matched, suppressed_orphan_up)
     }
 
     /// Feed one key transition and return `(fired_names, should_suppress)`.
@@ -584,23 +648,13 @@ impl HookHotkeyMatcher {
     /// `should_suppress` is `true` when at least one matched hotkey does not
     /// carry the `~` passthrough prefix.
     pub fn feed_key(&mut self, key_name: &str, is_down: bool) -> (Vec<String>, bool) {
-        let key = canonical_hook_key(key_name);
-        let wheel = is_wheel_key(&key);
-        if is_down && !wheel {
-            if !self.down.iter().any(|k| k == &key) {
-                self.down.push(key.clone());
-            }
-        } else {
-            self.down.retain(|k| k != &key);
-        }
+        let (candidates, _) = self.feed_key_candidates(key_name, 0, is_down);
         let mut fired = Vec::new();
         let mut suppress = false;
-        for entry in &self.entries {
-            if entry.matches_event(&self.down, &key, is_down) {
-                fired.push(entry.name.clone());
-                if !entry.tilde {
-                    suppress = true;
-                }
+        for (name, _, tilde) in candidates {
+            fired.push(name);
+            if !tilde {
+                suppress = true;
             }
         }
         (fired, suppress)
@@ -2923,5 +2977,35 @@ B: PROP=0
         assert_eq!(matcher.feed_key("WheelUp", true), (vec!["^WheelUp".to_string()], true));
         assert_eq!(matcher.feed_key("WheelUp", true), (vec!["^WheelUp".to_string()], true));
         matcher.feed_key("LControl", false);
+    }
+
+    #[test]
+    fn hook_matcher_hotif_vk_and_suppressed_orphan_up() {
+        let mut matcher = HookHotkeyMatcher::new();
+        matcher.register("RButton").unwrap();
+        matcher.register("^vkC0").unwrap();
+        matcher.register_with_hotif("F1", true).unwrap();
+
+        // Down-only RButton suppresses both DOWN and its matching UP via `feed_key_candidates`.
+        let (rb_cands, rb_orphan) = matcher.feed_key_candidates("RButton", 0x02, true);
+        assert_eq!(rb_cands, vec![("RButton".to_string(), false, false)]);
+        assert!(!rb_orphan);
+        matcher.mark_suppressed_down("RButton");
+        assert_eq!(
+            matcher.feed_key_candidates("RButton", 0x02, false),
+            (Vec::new(), true)
+        );
+
+        // Ctrl + VK 0xC0 matches even when the hook names the event by scan code ("sc029").
+        let (c0_ctrl, _) = matcher.feed_key_candidates("LControl", 0xA2, true);
+        assert!(c0_ctrl.is_empty());
+        let (cands, orphan) = matcher.feed_key_candidates("sc029", 0xC0, true);
+        assert!(!orphan);
+        assert_eq!(cands, vec![("^vkC0".to_string(), false, false)]);
+        let _ = matcher.feed_key_candidates("LControl", 0xA2, false);
+
+        // #HotIf candidate flags `has_hotif == true` for synchronous evaluation.
+        let (f1_cands, _) = matcher.feed_key_candidates("F1", 0x70, true);
+        assert_eq!(f1_cands, vec![("F1".to_string(), true, false)]);
     }
 }

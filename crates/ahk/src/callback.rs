@@ -180,6 +180,22 @@ pub fn the_message_runs(msg: i64, wparam: i64, lparam: i64, hwnd: i64) -> Option
     with_the_runtime(|rt| rt.the_message_runs(msg, wparam, lparam, hwnd)).flatten()
 }
 
+/// Synchronously run `OnMessage` handlers (legacy + per-window + global) for
+/// `msg` unless events are currently deferred (`callbacks_running > 0` or
+/// `Critical, on`). Returns `None` if deferred, `Some(Some(val))` if a handler
+/// returned a non-empty value, or `Some(None)` if not suppressed.
+pub fn the_on_message_runs(
+    msg: i64,
+    wparam: i64,
+    lparam: i64,
+    hwnd: i64,
+    gui_name: &str,
+    ctrl_name: &str,
+) -> Option<Option<i64>> {
+    with_the_runtime(|rt| rt.the_on_message_runs(msg, wparam, lparam, hwnd, gui_name, ctrl_name))
+        .flatten()
+}
+
 /// Run the function that `Gui.OnMessage` named, on the message of a
 /// window of the script.
 ///

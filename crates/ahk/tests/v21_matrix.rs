@@ -114,6 +114,18 @@ fn the_output(source: &str) -> Vec<String> {
     report.output
 }
 
+/// The output of a script run under v2.0.
+fn the_v20_output(source: &str) -> Vec<String> {
+    let dialect = dialect::v2();
+    let statements = ahk::parse_with(source, dialect).expect("the script loads");
+    let mut desktop = Fake;
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(dialect)
+        .run(&statements);
+    assert!(report.ok, "{source}: {:?}", report.error);
+    report.output
+}
+
 // ---------------------------------------------------------------------------
 // The `unset` operand of an operator: the largest family of the matrix.
 // ---------------------------------------------------------------------------
@@ -1131,5 +1143,558 @@ fn true_v21_mode_array_map_and_object_unset_semantics() {
     assert_eq!(
         the_output(err_source),
         vec!["aget:UnsetError|base:UnsetError|idx:UnsetItemError|mget:UnsetError|mgetm:UnsetError|oob:IndexError|oobget:IndexError|prop:UnsetError|"]
+    );
+}
+
+#[test]
+fn com_value_ref_works_in_v2_and_v21() {
+    for is_v21 in [false, true] {
+        let directive = if is_v21 {
+            "#Requires AutoHotkey >=2.1-alpha\n"
+        } else {
+            "#Requires AutoHotkey v2.0\n"
+        };
+        let source = format!(
+            concat!(
+                "{directive}",
+                "buf := Buffer(4, 0)\n",
+                "NumPut(\"Int\", 42, buf.Ptr)\n",
+                "cv := ComValue(0x4003, buf.Ptr)\n",
+                "out := Type(cv) \"|\" (cv is ComValue) \"|\" (cv is ComValueRef) \"|\" (cv.Ptr == buf.Ptr) \"|\" cv[] \"|\" cv.__Value\n",
+                "cv[] := 99\n",
+                "out .= \"|\" cv.__Value \"|\" NumGet(buf, 0, \"Int\")\n",
+                "cv.__Value := -7\n",
+                "cv2 := ComValueRef(0x4003, buf.Ptr)\n",
+                "out .= \"|\" cv[] \"|\" NumGet(buf, 0, \"Int\") \"|\" Type(cv2) \"|\" cv2[]\n",
+                "MsgBox out\n",
+            ),
+            directive = directive
+        );
+        let out = if is_v21 {
+            the_output(&source)
+        } else {
+            the_v20_output(&source)
+        };
+        assert_eq!(out, vec!["ComValueRef|1|1|1|42|42|99|99|-7|-7|ComValueRef|-7"]);
+    }
+}
+
+#[test]
+fn var_ref_value_property_matches_v21_and_is_absent_in_v20() {
+    let v21 = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "x := 10\n",
+        "r := &x\n",
+        "p := r.HasProp(\"__Value\") \"|\" HasProp(r, \"__Value\") \"|\" r.__Value\n",
+        "r.__Value := 99\n",
+        "p .= \"|\" x \"|\" r.__Value\n",
+        "u := unset\n",
+        "ru := &u\n",
+        "try {\n",
+        "    v := ru.__Value\n",
+        "    p .= \"|no-throw\"\n",
+        "} catch as e {\n",
+        "    p .= \"|\" e.__Class \":\" e.Message\n",
+        "}\n",
+        "MsgBox p\n",
+    );
+    assert_eq!(
+        the_output(v21),
+        vec!["1|1|10|99|99|UnsetError:No value was returned."]
+    );
+
+    let v20 = concat!(
+        "#Requires AutoHotkey v2.0\n",
+        "x := 10\n",
+        "r := &x\n",
+        "p := r.HasProp(\"__Value\") \"|\" HasProp(r, \"__Value\")\n",
+        "try {\n",
+        "    v := r.__Value\n",
+        "    p .= \"|no-throw\"\n",
+        "} catch as e {\n",
+        "    p .= \"|\" e.__Class\n",
+        "}\n",
+        "MsgBox p\n",
+    );
+    assert_eq!(the_v20_output(v20), vec!["0|0|PropertyError"]);
+}
+
+#[test]
+fn struct_array_calling_and_arity_match_v21() {
+    let source = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "a1 := Int32.Array()\n",
+        "a2 := Struct.Array()\n",
+        "a3 := Int32[3]()\n",
+        "a4 := Struct.Array(Int32, 2)()\n",
+        "res := Type(a1) \"|\" Type(a2) \"|\" Type(Int32.Array) \"|\" a3.Length \"|\" a3.Size \"|\" a4.Length \"|\" a4.Size\n",
+        "for name, fn in Map(\n",
+        "    \"i3\", () => Int32.Array(3),\n",
+        "    \"si\", () => Struct.Array(Int32),\n",
+        "    \"ia\", () => Int32[3](1),\n",
+        ") {\n",
+        "    try {\n",
+        "        fn()\n",
+        "        res .= \"|\" name \":ok\"\n",
+        "    } catch as e {\n",
+        "        res .= \"|\" name \":\" e.Message\n",
+        "    }\n",
+        "}\n",
+        "MsgBox res\n",
+    );
+    assert_eq!(
+        the_output(source),
+        vec!["Struct.Array|Struct.Array|Class|3|12|2|8|i3:Invalid number of parameters.|ia:Invalid number of parameters.|si:Invalid number of parameters."]
+    );
+}
+
+#[test]
+fn prototype_and_class_static_reflection_matches_v21_and_v20() {
+    let v21 = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "checks := [\n",
+        "    OSError.Prototype.HasOwnProp(\"__New\"),\n",
+        "    Error.Prototype.HasOwnProp(\"Show\"),\n",
+        "    Error.Prototype.HasMethod(\"Show\"),\n",
+        "    ValueError.Prototype.HasProp(\"Show\"),\n",
+        "    Gui.Prototype.HasProp(\"FontHandle\"),\n",
+        "    Gui.Prototype.HasOwnProp(\"FontHandle\"),\n",
+        "    Gui.Prototype.HasProp(\"OnMessage\"),\n",
+        "    Gui.Prototype.HasMethod(\"OnMessage\"),\n",
+        "    Gui.Control.Prototype.HasOwnProp(\"OnMessage\"),\n",
+        "    Gui.Control.Prototype.HasMethod(\"OnMessage\"),\n",
+        "    Gui.Edit.Prototype.HasOwnProp(\"SetCue\"),\n",
+        "    Gui.Edit.Prototype.HasMethod(\"SetCue\"),\n",
+        "    Gui.ComboBox.Prototype.HasOwnProp(\"SetCue\"),\n",
+        "    Gui.ComboBox.Prototype.HasMethod(\"SetCue\"),\n",
+        "    Object.Prototype.HasOwnProp(\"__Ref\"),\n",
+        "    Object.Prototype.HasMethod(\"__Ref\"),\n",
+        "    Module.Prototype.HasOwnProp(\"__Ref\"),\n",
+        "    Module.Prototype.HasMethod(\"__Ref\"),\n",
+        "    PropRef.Prototype.HasOwnProp(\"__Value\"),\n",
+        "    Struct.Prototype.HasOwnProp(\"Ptr\"),\n",
+        "    Struct.Prototype.HasOwnProp(\"Size\"),\n",
+        "    Struct.Prototype.HasOwnProp(\"__New\"),\n",
+        "    Struct.Prototype.HasOwnProp(\"__Ref\"),\n",
+        "    Int32.Prototype.HasOwnProp(\"__Value\"),\n",
+        "    Int32.Prototype.HasProp(\"Ptr\"),\n",
+        "    Struct.HasOwnProp(\"At\"),\n",
+        "    Struct.HasOwnProp(\"Array\"),\n",
+        "    Struct.HasOwnProp(\"Ptr\"),\n",
+        "    Struct.HasOwnProp(\"__Item\"),\n",
+        "    Int32.HasProp(\"At\"),\n",
+        "    Int32.HasProp(\"Array\"),\n",
+        "    Int32.HasProp(\"Ptr\"),\n",
+        "    Int32.HasProp(\"__Item\"),\n",
+        "    Struct.HasMethod(\"At\"),\n",
+        "    Int32.HasMethod(\"At\"),\n",
+        "]\n",
+        "bits := \"\"\n",
+        "for v in checks\n",
+        "    bits .= v\n",
+        "b := Buffer(4, 0)\n",
+        "NumPut(\"Int\", 123, b.Ptr)\n",
+        "fn := Int32.At\n",
+        "view := fn(Int32, b.Ptr)\n",
+        "MsgBox bits \"|\" Struct.At.Name \"|\" Int32.At.Name \"|\" Struct.GetMethod(\"At\").MinParams \"|\" Int32.GetMethod(\"At\").Name \"|\" view.__Value\n",
+    );
+    assert_eq!(
+        the_output(v21),
+        vec!["11111111111111111111111111111111111|Struct.At|Struct.At|2|Struct.At|123"]
+    );
+
+    let v20 = concat!(
+        "#Requires AutoHotkey v2.0\n",
+        "checks := [\n",
+        "    OSError.Prototype.HasOwnProp(\"__New\"),\n",
+        "    Error.Prototype.HasProp(\"Show\"),\n",
+        "    Gui.Prototype.HasProp(\"FontHandle\"),\n",
+        "    Gui.Prototype.HasProp(\"OnMessage\"),\n",
+        "    Gui.Control.Prototype.HasProp(\"OnMessage\"),\n",
+        "    Gui.Edit.Prototype.HasProp(\"SetCue\"),\n",
+        "    Gui.ComboBox.Prototype.HasProp(\"SetCue\"),\n",
+        "    Object.Prototype.HasProp(\"__Ref\"),\n",
+        "]\n",
+        "bits := \"\"\n",
+        "for v in checks\n",
+        "    bits .= v\n",
+        "MsgBox bits\n",
+    );
+    assert_eq!(the_v20_output(v20), vec!["10000000"]);
+}
+
+#[test]
+fn primitive_methods_and_base_property_match_v20_and_v21() {
+    let body = concat!(
+        "x := 1\n",
+        "MsgBox (1).HasProp(\"__Class\") \"|\" (1).HasProp(\"__Value\") \"|\" (1).HasBase(Integer.Prototype) \"|\" (1).HasBase(Number.Prototype) \"|\" (1).HasBase(Primitive.Prototype) \"|\" (1).HasBase(Any.Prototype) \"|\" (1).HasBase(Object.Prototype)\n",
+        "MsgBox (1.5).HasBase(Float.Prototype) \"|\" (1.5).HasBase(Number.Prototype) \"|\" (\"a\").HasBase(String.Prototype) \"|\" (\"a\").HasBase(Primitive.Prototype) \"|\" (&x).HasBase(VarRef.Prototype) \"|\" (&x).HasBase(Any.Prototype)\n",
+        "MsgBox (\"a\").HasMethod(\"HasProp\") \"|\" (\"a\").HasMethod(\"Nope\") \"|\" HasMethod(1, \"HasProp\") \"|\" HasBase(1, Integer.Prototype) \"|\" (1).GetMethod(\"HasProp\").Name \"|\" GetMethod(1, \"HasBase\").Name\n",
+        "MsgBox (1).base.__Class \"|\" (1.5).base.__Class \"|\" (\"a\").base.__Class \"|\" (&x).base.__Class\n",
+        "MsgBox (1).HasMethod(\"Props\") \"|\" (\"a\").HasProp(\"Props\")\n",
+    );
+    let v20 = format!("#Requires AutoHotkey v2.0\n{body}");
+    assert_eq!(
+        the_v20_output(&v20),
+        vec![
+            "1|0|1|1|1|1|0",
+            "1|1|1|1|1|1",
+            "1|0|1|1|HasProp|HasBase",
+            "Integer|Float|String|VarRef",
+            "0|0",
+        ]
+    );
+
+    let v21 = format!("#Requires AutoHotkey >=2.1-alpha\n{body}");
+    assert_eq!(
+        the_output(&v21),
+        vec![
+            "1|0|1|1|1|1|0",
+            "1|1|1|1|1|1",
+            "1|0|1|1|HasProp|HasBase",
+            "Integer|Float|String|VarRef",
+            "1|1",
+        ]
+    );
+}
+
+#[test]
+fn class_hierarchy_own_props_and_prototype_obj_own_props_match_v20_and_v21() {
+    let body = concat!(
+        "Join(e) {\n",
+        "    s := \"\"\n",
+        "    for k in e\n",
+        "        s .= (s != \"\" ? \",\" : \"\") k\n",
+        "    return s\n",
+        "}\n",
+        "MsgBox ClipboardAll.HasBase(Buffer) \"|\" BoundFunc.HasBase(Func) \"|\" (StrLen.Bind(\"a\") is Func) \"|\" MenuBar.HasBase(Menu) \"|\" (MenuBar() is Menu) \"|\" ComObject.HasBase(ComValue) \"|\" ComValue.HasBase(Any) \"|\" ComValueRef.HasBase(ComValue)\n",
+        "MsgBox Number.HasOwnProp(\"Call\") \"|\" Integer.HasOwnProp(\"Call\") \"|\" Float.HasOwnProp(\"Call\") \"|\" String.HasOwnProp(\"Call\") \"|\" MenuBar.HasOwnProp(\"Call\") \"|\" ComValueRef.HasOwnProp(\"Call\")\n",
+        "MsgBox Join(ObjOwnProps(Any.Prototype)) \"|\" Join(ObjOwnProps(ComValue.Prototype)) \"|\" Join(ObjOwnProps(ComValueRef.Prototype)) \"|\" Join(ObjOwnProps(ComObject.Prototype)) \"|\" Join(ObjOwnProps(ComObjArray.Prototype)) \"|\" Join(ObjOwnProps(VarRef.Prototype))\n",
+        "r := \"\"\n",
+        "for name, fn in Map(\"any\", () => Any.Prototype.OwnProps(), \"map\", () => Map.Prototype.Clone(), \"obj\", () => Object.Prototype.Clone()) {\n",
+        "    try {\n",
+        "        fn()\n",
+        "        r .= name \":ok|\"\n",
+        "    } catch as e {\n",
+        "        r .= name \":\" e.__Class \":\" e.Message \"|\"\n",
+        "    }\n",
+        "}\n",
+        "MsgBox r\n",
+    );
+    let v20 = format!("#Requires AutoHotkey v2.0\n{body}");
+    assert_eq!(
+        the_v20_output(&v20),
+        vec![
+            "1|1|1|1|1|1|1|1",
+            "1|1|1|1|1|0",
+            "__Class,__Init,Base,GetMethod,HasBase,HasMethod,HasProp|__Class,Ptr|__Class,__Item|__Class|__Class,__Enum,__Item,Clone,MaxIndex,MinIndex|__Class",
+            "any:MethodError:This value of type \"Prototype\" has no method named \"OwnProps\".|map:TypeError:Expected a Map but got a Prototype.|obj:TypeError:Type mismatch.|",
+        ]
+    );
+
+    let v21 = format!("#Requires AutoHotkey >=2.1-alpha\n{body}");
+    assert_eq!(
+        the_output(&v21),
+        vec![
+            "1|1|1|1|1|1|1|1",
+            "1|1|1|1|1|0",
+            "__Class,__Init,Base,GetMethod,HasBase,HasMethod,HasProp,Props|__Class,Ptr|__Class,__Item,__Value|__Class|__Class,__Enum,__Item,Clone,MaxIndex,MinIndex|__Class,__Value",
+            "any:MethodError:This value of type \"Prototype\" has no method named \"OwnProps\".|map:TypeError:Expected a Map but got a Prototype.|obj:TypeError:Type mismatch.|",
+        ]
+    );
+}
+
+#[test]
+fn builtin_func_byref_optional_and_boundfunc_variadic_match_v20_and_v21() {
+    let body = concat!(
+        "MsgBox StrLen.IsByRef(1) \"|\" RegExMatch.IsByRef(3) \"|\" RegExMatch.IsOptional(3) \"|\" RegExReplace.IsByRef(4) \"|\" StrReplace.IsByRef(5) \"|\" Run.IsByRef(4) \"|\" RunWait.IsByRef(4) \"|\" ControlGetPos.IsOptional(1) \"|\" ImageSearch.IsByRef(1) \"|\" PixelSearch.IsOptional(2) \"|\" VarSetStrCapacity.IsByRef(1) \"|\" IsSetRef.IsByRef(1)\n",
+        "MsgBox StrLen.Bind(\"abc\").IsVariadic\n",
+    );
+    let v20 = format!("#Requires AutoHotkey v2.0\n{body}");
+    assert_eq!(the_v20_output(&v20), vec!["0|1|1|1|1|1|1|1|1|0|1|1", "1"]);
+
+    let v21 = format!("#Requires AutoHotkey >=2.1-alpha\n{body}");
+    assert_eq!(the_output(&v21), vec!["0|1|1|1|1|1|0|1|1|1|1|1", "1"]);
+}
+
+#[test]
+fn tapkey_wave3_v21_hooks_send_hotif_keywait_boundfunc_and_static_hotkey() {
+    use core::cell::RefCell;
+
+    #[derive(Default)]
+    struct Wave3Desktop {
+        fired: RefCell<Vec<String>>,
+        ready_to_fire: RefCell<bool>,
+        registered: RefCell<Vec<(String, bool)>>,
+        phys_caps_down: RefCell<bool>,
+        log_caps_down: RefCell<bool>,
+        always_capslock: RefCell<Option<bool>>,
+        prior: RefCell<String>,
+        kb_installed: RefCell<bool>,
+        mouse_installed: RefCell<bool>,
+        actions: RefCell<Vec<String>>,
+        wait_checks: RefCell<usize>,
+    }
+
+    impl Desktop for Wave3Desktop {}
+    impl Pictures for Wave3Desktop {}
+    impl Network for Wave3Desktop {}
+    impl Sound for Wave3Desktop {}
+    impl Machine for Wave3Desktop {}
+    impl Dialogs for Wave3Desktop {}
+    impl Files for Wave3Desktop {}
+    impl Clipboard for Wave3Desktop {}
+    impl Timers for Wave3Desktop {}
+    impl Screen for Wave3Desktop {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Windows for Wave3Desktop {}
+    impl WindowsRead for Wave3Desktop {}
+    impl WindowsChange for Wave3Desktop {}
+    impl Processes for Wave3Desktop {
+        fn run(&mut self, _c: &str, _w: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Native for Wave3Desktop {}
+    impl Com for Wave3Desktop {}
+
+    impl Keyboard for Wave3Desktop {
+        fn type_text(&mut self, text: &str) -> Result<String, String> {
+            self.actions.borrow_mut().push(format!("text:{text}"));
+            Ok(String::new())
+        }
+        fn press_key(&mut self, name: &str, modifiers: &[String]) -> Result<String, String> {
+            self.actions
+                .borrow_mut()
+                .push(format!("key:{}:{name}", modifiers.join("+")));
+            Ok(String::new())
+        }
+        fn key_down(&mut self, name: &str) -> Result<String, String> {
+            self.actions.borrow_mut().push(format!("down:{name}"));
+            Ok(String::new())
+        }
+        fn key_up(&mut self, name: &str) -> Result<String, String> {
+            self.actions.borrow_mut().push(format!("up:{name}"));
+            Ok(String::new())
+        }
+        fn key_is_down(&mut self, name: &str) -> Result<bool, String> {
+            if name.eq_ignore_ascii_case("capslock") {
+                Ok(*self.log_caps_down.borrow())
+            } else {
+                Ok(false)
+            }
+        }
+        fn key_is_down_physical(&mut self, name: &str) -> Result<bool, String> {
+            let mut n = self.wait_checks.borrow_mut();
+            *n += 1;
+            if *n >= 2 {
+                *self.phys_caps_down.borrow_mut() = false;
+            }
+            if name.eq_ignore_ascii_case("capslock") {
+                Ok(*self.phys_caps_down.borrow())
+            } else {
+                Ok(false)
+            }
+        }
+        fn lock_light(&mut self, _name: &str) -> Result<Option<bool>, String> {
+            Ok(Some(false))
+        }
+        fn set_lock_light(&mut self, _name: &str, _on: bool) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn set_lock_always(&mut self, lock: &str, mode: Option<bool>) -> Result<(), String> {
+            if lock.eq_ignore_ascii_case("capslock") {
+                *self.always_capslock.borrow_mut() = mode;
+            }
+            Ok(())
+        }
+    }
+
+    impl Pointer for Wave3Desktop {
+        fn click(&mut self, x: i64, y: i64, button: &str, count: u32) -> Result<String, String> {
+            self.actions
+                .borrow_mut()
+                .push(format!("click:{x}:{y}:{button}:{count}"));
+            Ok(String::new())
+        }
+        fn mouse_down(
+            &mut self,
+            _x: Option<i64>,
+            _y: Option<i64>,
+            button: &str,
+        ) -> Result<String, String> {
+            self.actions.borrow_mut().push(format!("mdown:{button}"));
+            Ok(String::new())
+        }
+        fn mouse_up(
+            &mut self,
+            _x: Option<i64>,
+            _y: Option<i64>,
+            button: &str,
+        ) -> Result<String, String> {
+            self.actions.borrow_mut().push(format!("mup:{button}"));
+            *self.ready_to_fire.borrow_mut() = true;
+            Ok(String::new())
+        }
+        fn mouse_wheel(
+            &mut self,
+            _x: Option<i64>,
+            _y: Option<i64>,
+            wheel: &str,
+            count: u32,
+        ) -> Result<String, String> {
+            self.actions
+                .borrow_mut()
+                .push(format!("wheel:{wheel}:{count}"));
+            Ok(String::new())
+        }
+    }
+
+    impl Hotkeys for Wave3Desktop {
+        fn register_hotkey(&mut self, name: &str) -> Result<String, String> {
+            self.registered.borrow_mut().push((name.to_string(), false));
+            Ok(name.to_string())
+        }
+        fn register_hotkey_ex(&mut self, name: &str, force_hook: bool) -> Result<String, String> {
+            self.registered
+                .borrow_mut()
+                .push((name.to_string(), force_hook));
+            Ok(name.to_string())
+        }
+        fn unregister_hotkey(&mut self, name: &str) -> Result<String, String> {
+            Ok(name.to_string())
+        }
+        fn fired_hotkey(&mut self) -> Result<Option<String>, String> {
+            if !*self.ready_to_fire.borrow() {
+                return Ok(None);
+            }
+            let mut q = self.fired.borrow_mut();
+            if q.is_empty() {
+                Ok(None)
+            } else {
+                Ok(Some(q.remove(0)))
+            }
+        }
+        fn install_keybd_hook(&mut self, install: bool, _force: bool) -> Result<(), String> {
+            *self.kb_installed.borrow_mut() = install;
+            Ok(())
+        }
+        fn install_mouse_hook(&mut self, install: bool, _force: bool) -> Result<(), String> {
+            *self.mouse_installed.borrow_mut() = install;
+            Ok(())
+        }
+        fn prior_key(&self) -> Option<String> {
+            Some(self.prior.borrow().clone())
+        }
+    }
+
+    let mut desktop = Wave3Desktop::default();
+    *desktop.phys_caps_down.borrow_mut() = true;
+    *desktop.log_caps_down.borrow_mut() = false;
+    *desktop.prior.borrow_mut() = "CapsLock".to_string();
+    // Queue multiple firings of `F1` (first variant false -> second fires),
+    // `F2` (errors on body without killing hotkeys!), `F3` (static + ThisHotkey twice),
+    // and `a` (BoundFunc).
+    *desktop.fired.borrow_mut() = vec![
+        "F1".into(),
+        "F2".into(),
+        "F3".into(),
+        "F3".into(),
+        "a".into(),
+        "b".into(),
+    ];
+
+    let source = concat!(
+        "#Requires AutoHotkey >=2.1-alpha\n",
+        "InstallKeybdHook\n",
+        "InstallMouseHook\n",
+        "SetCapsLockState(\"AlwaysOff\")\n",
+        "mode := 2\n",
+        "out := \"\"\n",
+        "#HotIf mode == 1\n",
+        "F1::{\n",
+        "    global out\n",
+        "    out .= \"m1;\"\n",
+        "}\n",
+        "#HotIf mode == 2\n",
+        "F1::{\n",
+        "    global out\n",
+        "    out .= \"m2;\"\n",
+        "}\n",
+        "#HotIf\n",
+        "F2::throw Error(\"boom\")\n",
+        "F3::{\n",
+        "    global out\n",
+        "    static count := 0\n",
+        "    count += 1\n",
+        "    out .= ThisHotkey \":\" count \";\"\n",
+        "}\n",
+        "BoundTarget(val) {\n",
+        "    global out\n",
+        "    out .= \"bound:\" val \";\"\n",
+        "}\n",
+        "BoundWithKey(val, hk) {\n",
+        "    global out\n",
+        "    out .= \"hk:\" val \":\" hk \";\"\n",
+        "}\n",
+        "Hotkey(\"a\", BoundTarget.Bind(7))\n",
+        "HotIf(\"mode == 2\")\n",
+        "Hotkey(\"b\", BoundWithKey.Bind(9))\n",
+        "HotIf()\n",
+        "capsP := GetKeyState(\"CapsLock\", \"P\")\n",
+        "kw := KeyWait(\"CapsLock\", \"T0.5\")\n",
+        "prior := A_PriorKey\n",
+        "Send(\"!{WheelUp}+{Insert}{RButton}{Click 2}\")\n",
+        "Sleep(50)\n",
+        "ExitApp()\n",
+    );
+
+    let statements = ahk::parse_with(source, V2_1()).expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(5))
+        .with_dialect(V2_1())
+        .run(&statements);
+    assert!(report.ok, "{:?} at {:?}", report.error, report.error_line);
+
+    assert!(*desktop.kb_installed.borrow());
+    assert!(*desktop.mouse_installed.borrow());
+    assert_eq!(*desktop.always_capslock.borrow(), Some(false));
+    assert_eq!(report.variables.get("capsp").map(|v| v.to_text()), Some("1".into()));
+    assert_eq!(report.variables.get("kw").map(|v| v.to_text()), Some("1".into()));
+    assert_eq!(
+        report.variables.get("prior").map(|v| v.to_text()),
+        Some("CapsLock".into())
+    );
+    assert_eq!(
+        report.variables.get("out").map(|v| v.to_text()),
+        Some("m2;F3:1;F3:2;bound:7;hk:9:b;".into())
+    );
+    assert!(
+        desktop
+            .registered
+            .borrow()
+            .iter()
+            .any(|(n, force)| n == "F1" && *force),
+        "#HotIf hotkey F1 must request hook routing"
+    );
+    assert_eq!(
+        desktop.actions.borrow().as_slice(),
+        &[
+            "down:alt",
+            "wheel:wheelup:1",
+            "up:alt",
+            "key:shift:Insert",
+            "mdown:right",
+            "mup:right",
+            "mdown:left",
+            "mup:left",
+            "mdown:left",
+            "mup:left",
+        ]
     );
 }

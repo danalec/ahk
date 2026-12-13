@@ -11,7 +11,7 @@ Language: Türkçe
 kurulum kılavuzu. Buradaki hiçbir şey bir terminalden fazlasını gerektirmez.
 
 Bu sayfanın her komutu, adını andığı her dağıtımın temiz bir sisteminde,
-0.9.2 sürümünün paketlerine karşı çalıştırıldı. Liste sonda:
+0.9.3 sürümünün paketlerine karşı çalıştırıldı. Liste sonda:
 [nerede ölçüldü](#nerede-ölçüldü).
 
 - [Ne elde edersiniz](#ne-elde-edersiniz)
@@ -74,16 +74,16 @@ ve **Assets** bölümünü açın. Dağıtımınızın istediği dosya şudur:
 
 | Dağıtımınız | `x86_64` | `aarch64` (ARM64) |
 |---|---|---|
-| Debian, Ubuntu, Linux Mint | `ahk-v0.9.2-x86_64-linux-gnu.deb` | `ahk-v0.9.2-aarch64-linux-gnu.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.2-x86_64-linux-gnu.rpm` | `ahk-v0.9.2-aarch64-linux-gnu.rpm` |
+| Debian, Ubuntu, Linux Mint | `ahk-v0.9.3-x86_64-linux-gnu.deb` | `ahk-v0.9.3-aarch64-linux-gnu.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.3-x86_64-linux-gnu.rpm` | `ahk-v0.9.3-aarch64-linux-gnu.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | yok: [Arch bölümüne](#arch-linux-manjaro-ve-endeavouros-aur) bakın | yok: [Arch bölümüne](#arch-linux-manjaro-ve-endeavouros-aur) bakın |
-| diğer her dağıtım | `ahk-v0.9.2-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.2-aarch64-linux-gnu.tar.gz` |
+| diğer her dağıtım | `ahk-v0.9.3-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.3-aarch64-linux-gnu.tar.gz` |
 
 Her dosyanın yanında adı `.sha256` ile biten ikinci bir dosya vardır:
 birincisinin sağlama toplamı; bir indirmenin eksiksiz olduğunu böyle kontrol
 edersiniz.
 
-`0.9.2`, bu sayfanın yazıldığı sürümün numarasıdır. Daha yeni bir sürümde
+`0.9.3`, bu sayfanın yazıldığı sürümün numarasıdır. Daha yeni bir sürümde
 adlar daha yeni numarayı taşır ve aşağıdaki komutlar onunla aynıdır.
 
 ## Debian ve Ubuntu: deb paketi
@@ -95,8 +95,8 @@ kendi bölümü hemen bunun ardından gelir.
    terminalden:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found`, makinede `wget` olmadığı anlamına gelir:
@@ -106,16 +106,16 @@ kendi bölümü hemen bunun ardından gelir.
 2. **İndirmeyi kontrol edin.** İki dosyanın bulunduğu klasörde:
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
-   Yanıt `ahk-v0.9.2-x86_64-linux-gnu.deb: OK` olmalıdır. Başka bir şey,
+   Yanıt `ahk-v0.9.3-x86_64-linux-gnu.deb: OK` olmalıdır. Başka bir şey,
    dosyanın yayımlanan dosya olmadığı anlamına gelir: yeniden indirin.
 
 3. **Kurun:**
 
    ```sh
-   sudo apt install ./ahk-v0.9.2-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
    ```
 
    `sudo` sizden parola ister. Adın önündeki `./`, apt'ye dosyanın diskte
@@ -146,8 +146,8 @@ adında `x86_64` geçendir.
    **Assets** bölümünü açın ve şu iki ada sırayla tıklayın:
 
    ```
-   ahk-v0.9.2-x86_64-linux-gnu.deb
-   ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.3-x86_64-linux-gnu.deb
+   ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    Her tıklama bir dosya kaydeder. İkisi de indirilenler klasörünüze gider;
@@ -170,18 +170,18 @@ adında `x86_64` geçendir.
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    İlk satır iki dosyayı listeler. İkincisi
-   `ahk-v0.9.2-x86_64-linux-gnu.deb: OK` yanıtını vermelidir; başka bir şey,
+   `ahk-v0.9.3-x86_64-linux-gnu.deb: OK` yanıtını vermelidir; başka bir şey,
    indirmenin bitmediği anlamına gelir ve sayfada dosyaya yeniden tıklamak
    bunu düzeltir.
 
 5. **Paketi kurun**:
 
    ```sh
-   sudo apt install ./ahk-v0.9.2-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
    ```
 
    `sudo`nun istediği parola, oturum açtığınız paroladır ve siz yazarken
@@ -233,22 +233,22 @@ AlmaLinux'ın ve CentOS Stream'in paketidir.
 1. **Paketi ve sağlama toplamını indirin**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **İndirmeyi kontrol edin**:
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
-   Yanıt `ahk-v0.9.2-x86_64-linux-gnu.rpm: OK` olmalıdır.
+   Yanıt `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK` olmalıdır.
 
 3. **Kurun**:
 
    ```sh
-   sudo dnf install ./ahk-v0.9.2-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
    ```
 
    `sudo` sizden parola ister ve `dnf` devam edip etmeyeceğinizi sorar: `y`
@@ -272,22 +272,22 @@ paketin önerdiği şey, bir betiğin pencerelerini çizen şeydir.
 1. **Paketi ve sağlama toplamını indirin**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **İndirmeyi kontrol edin**:
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
-   Yanıt `ahk-v0.9.2-x86_64-linux-gnu.rpm: OK` olmalıdır.
+   Yanıt `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK` olmalıdır.
 
 3. **Kurun**:
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.2-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
    ```
 
    `sudo` sizden parola ister ve `zypper` bir özet gösterir -- paket ve geri
@@ -342,21 +342,21 @@ kendi yolları vardır: README bunu söyler.
 1. **Arşivi ve sağlama toplamını indirin**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **İndirmeyi kontrol edin**:
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **Arşivi açın ve komutu bağlayın**:
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.2-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.3-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -426,7 +426,7 @@ bağlantıyı (`rm ~/.local/bin/ahk`) silmektir.
 
 ## Bir şeyler ters gittiğinde
 
-**`E: Unable to locate package ./ahk-v0.9.2-...`** ya da apt paketi bulamıyor.
+**`E: Unable to locate package ./ahk-v0.9.3-...`** ya da apt paketi bulamıyor.
 Dosyanın adının önünde `./` eksik ya da terminal indirmenin klasöründe değil
 (dosya tarayıcıdan geldiyse `cd ~/Downloads`).
 
@@ -453,7 +453,7 @@ paketleriyle düzeltilir:
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.2-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 openSUSE'de komut yeniden kurulumdur: `--recommends` ile Python'un GTK'lı
@@ -496,7 +496,7 @@ konteynerde olmayan masaüstünün tıklamalarıdır.
 
 Arch'ın yolu, AUR'da yayımlanan pakete karşı temiz bir Arch konteynerinde
 ölçüldü: paketin sayfasının `git clone`'u, `makepkg -si` ve kurulum
-`ahk 0.9.2-1` ile yanıt verdi, iki yardımcı ikili dosyanın yanında
+`ahk 0.9.3-1` ile yanıt verdi, iki yardımcı ikili dosyanın yanında
 `/usr/lib/ahk` altında bulundu ve ikili dosya çalıştı. Komutlar
 [AUR wiki](https://wiki.archlinux.org/title/Arch_User_Repository)
 sayfasındakilerdir. AUR'un yardımcısı (`yay -S ahk`) burada çalıştırılmadı ve

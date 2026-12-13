@@ -10,7 +10,7 @@ Language: 繁體中文
 `ahk` 命令的 Linux 逐步安裝指南，依發行版家族編排。這裡的一切都只需要
 一個終端機。
 
-本頁的每個命令都在它所提及的每個發行版的乾淨系統上、對 0.9.2 發行的
+本頁的每個命令都在它所提及的每個發行版的乾淨系統上、對 0.9.3 發行的
 套件執行過。清單在最後：[量測環境](#量測環境)。
 
 - [你會得到什麼](#你會得到什麼)
@@ -70,15 +70,15 @@ https://github.com/danalec/ahk/releases/latest
 
 | 你的發行版 | `x86_64` | `aarch64`（ARM64） |
 |---|---|---|
-| Debian、Ubuntu、Linux Mint | `ahk-v0.9.2-x86_64-linux-gnu.deb` | `ahk-v0.9.2-aarch64-linux-gnu.deb` |
-| Fedora、Red Hat、Rocky Linux、AlmaLinux、CentOS Stream、openSUSE | `ahk-v0.9.2-x86_64-linux-gnu.rpm` | `ahk-v0.9.2-aarch64-linux-gnu.rpm` |
+| Debian、Ubuntu、Linux Mint | `ahk-v0.9.3-x86_64-linux-gnu.deb` | `ahk-v0.9.3-aarch64-linux-gnu.deb` |
+| Fedora、Red Hat、Rocky Linux、AlmaLinux、CentOS Stream、openSUSE | `ahk-v0.9.3-x86_64-linux-gnu.rpm` | `ahk-v0.9.3-aarch64-linux-gnu.rpm` |
 | Arch Linux、Manjaro、EndeavourOS | 無：請見 [Arch 一節](#arch-linux-manjaro-與-endeavouros-的-aur) | 無：請見 [Arch 一節](#arch-linux-manjaro-與-endeavouros-的-aur) |
-| 任何其他發行版 | `ahk-v0.9.2-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.2-aarch64-linux-gnu.tar.gz` |
+| 任何其他發行版 | `ahk-v0.9.3-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.3-aarch64-linux-gnu.tar.gz` |
 
 每個檔案旁邊都有一個名稱以 `.sha256` 結尾的第二個檔案：那是前者的
 校驗和，用來檢查下載是否完整。
 
-`0.9.2` 是撰寫本頁時所依據的發行版本。在較新的發行中，名稱會帶有較新的
+`0.9.3` 是撰寫本頁時所依據的發行版本。在較新的發行中，名稱會帶有較新的
 號碼，而下面的命令只要換成該號碼即可。
 
 ## Debian 與 Ubuntu 的 .deb
@@ -89,8 +89,8 @@ https://github.com/danalec/ahk/releases/latest
 1. **下載套件與它的校驗和**，可從發行頁面，或從終端機：
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found` 表示機器上沒有 `wget`：`sudo apt install wget`
@@ -100,16 +100,16 @@ https://github.com/danalec/ahk/releases/latest
 2. **檢查下載。** 在兩個檔案所在的資料夾中：
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
-   答案必須是 `ahk-v0.9.2-x86_64-linux-gnu.deb: OK`。其他任何結果都表示
+   答案必須是 `ahk-v0.9.3-x86_64-linux-gnu.deb: OK`。其他任何結果都表示
    這個檔案不是當時發佈的那一個：請重新下載。
 
 3. **安裝它：**
 
    ```sh
-   sudo apt install ./ahk-v0.9.2-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
    ```
 
    `sudo` 會要求你的密碼。名稱前面的 `./` 告訴 apt 這個檔案在你的磁碟上，
@@ -136,8 +136,8 @@ Linux Mint 是為 `x86_64` 處理器發佈的，所以在 Mint 上要選名稱�
    展開 **Assets**，然後依序點擊這兩個名稱：
 
    ```
-   ahk-v0.9.2-x86_64-linux-gnu.deb
-   ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.3-x86_64-linux-gnu.deb
+   ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    每次點擊都會儲存一個檔案。兩者都會存到你的下載資料夾，除非你在瀏覽器中
@@ -159,17 +159,17 @@ Linux Mint 是為 `x86_64` 處理器發佈的，所以在 Mint 上要選名稱�
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.deb.sha256
    ```
 
    第一行會列出這兩個檔案。第二行必須回答
-   `ahk-v0.9.2-x86_64-linux-gnu.deb: OK`；其他任何結果都表示下載沒有完成，
+   `ahk-v0.9.3-x86_64-linux-gnu.deb: OK`；其他任何結果都表示下載沒有完成，
    在頁面上再點一次該檔案即可修正。
 
 5. **安裝套件**：
 
    ```sh
-   sudo apt install ./ahk-v0.9.2-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.3-x86_64-linux-gnu.deb
    ```
 
    `sudo` 要求的密碼就是你登入時用的那一個，輸入時螢幕上不會顯示任何
@@ -217,22 +217,22 @@ Linux Mint 是為 `x86_64` 處理器發佈的，所以在 Mint 上要選名稱�
 1. **下載套件與它的校驗和**：
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **檢查下載**：
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
-   答案必須是 `ahk-v0.9.2-x86_64-linux-gnu.rpm: OK`。
+   答案必須是 `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`。
 
 3. **安裝它**：
 
    ```sh
-   sudo dnf install ./ahk-v0.9.2-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.3-x86_64-linux-gnu.rpm
    ```
 
    `sudo` 會要求你的密碼，`dnf` 則會詢問是否繼續：按 `y` 然後按 Enter。
@@ -252,22 +252,22 @@ openSUSE 以 `zypper` 安裝同一個 `.rpm`。第三步的兩個選項替你表
 1. **下載套件與它的校驗和**：
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **檢查下載**：
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.rpm.sha256
    ```
 
-   答案必須是 `ahk-v0.9.2-x86_64-linux-gnu.rpm: OK`。
+   答案必須是 `ahk-v0.9.3-x86_64-linux-gnu.rpm: OK`。
 
 3. **安裝它**：
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.2-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm
    ```
 
    `sudo` 會要求你的密碼，`zypper` 會顯示摘要——套件本身，以及其中繪製
@@ -316,21 +316,21 @@ README 有說明。
 1. **下載封存檔與它的校驗和**：
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.2/ahk-v0.9.2-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.3/ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **檢查下載**：
 
    ```sh
-   sha256sum -c ahk-v0.9.2-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.3-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **解開它，並連結命令**：
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.2-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.3-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -394,7 +394,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 
 ## 發生問題時
 
-**`E: Unable to locate package ./ahk-v0.9.2-...`**，或 apt 找不到套件。
+**`E: Unable to locate package ./ahk-v0.9.3-...`**，或 apt 找不到套件。
 檔案名稱前面少了 `./`，或終端機不在下載所在的資料夾（若檔案來自瀏覽器，
 `cd ~/Downloads`）。
 
@@ -419,7 +419,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.2-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.3-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 在 openSUSE 上，這個命令就是再安裝一次：加上 `--recommends` 會帶來
@@ -458,7 +458,7 @@ GTK，在 Debian 13、Fedora 43、Rocky Linux 10 與 openSUSE 上驗證過）。
 節的點擊是它桌面的點擊，容器並沒有桌面。
 
 Arch 的方式是在乾淨的 Arch 容器上，對發佈到 AUR 的套件量測的：對套件
-頁面 `git clone`、`makepkg -si`，安裝回答 `ahk 0.9.2-1`，兩個輔助程式在
+頁面 `git clone`、`makepkg -si`，安裝回答 `ahk 0.9.3-1`，兩個輔助程式在
 `/usr/lib/ahk` 下的二進位檔旁邊被找到，二進位檔也能執行。命令就是
 [AUR 的 wiki](https://wiki.archlinux.org/title/Arch_User_Repository) 中的
 那些。AUR 的輔助程式（`yay -S ahk`）沒有在這裡執行，而套件所提及的選用

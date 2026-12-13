@@ -11,9 +11,12 @@
 //! for the picture in it.
 
 use ahk::desktop::{Image, ImageOptions, ImageSearch, PictureOptions};
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 
 use windows_sys::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, CreateDIBSection, DIB_RGB_COLORS,
+    BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, CreateDIBSection,
+    DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDIBits, GetObjectW, HBITMAP,
 };
 use windows_sys::Win32::UI::Shell::ExtractIconExW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -378,10 +381,14 @@ fn the_icon_of_the_file(
 ///
 /// The v1: "Menu, MenuName, Icon, MenuItemName, FileName, IconNumber,
 /// IconWidth" (the CHM of the v1.1.37.02, `Menu.htm`).
+type CachedMenuIcon = Option<(i32, i32, Vec<u8>)>;
+type MenuIconCache = HashMap<(String, i64, i32, i32), CachedMenuIcon>;
+static MENU_ICON_CACHE: OnceLock<Mutex<MenuIconCache>> = OnceLock::new();
+
 pub fn the_bitmap_of_the_icon_of_a_file(
     file: &str,
     number: i64,
-) -> Option<windows_sys::Win32::Graphics::Gdi::HBITMAP> {
+) -> Option<HBITMAP> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetSystemMetrics, SM_CXSMICON, SM_CYSMICON,
     };
@@ -405,6 +412,27 @@ pub fn the_bitmap_of_the_icon_of_a_file(
         return icon_to_menu_bitmap(handle, cx, cy);
     }
 
+    let key = (text.to_ascii_lowercase(), number, cx, cy);
+    let cache = MENU_ICON_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(guard) = cache.lock()
+        && let Some(cached) = guard.get(&key).cloned()
+    {
+        drop(guard);
+        return cached.and_then(|(w, h, px)| dib_from_premultiplied_bgra(w, h, &px));
+    }
+
+    let bitmap = the_bitmap_of_the_icon_uncached(text, number, cx, cy);
+    let extracted = bitmap.and_then(extract_dib_bgra_pixels);
+    if let Ok(mut guard) = cache.lock() {
+        if guard.len() >= 512 {
+            guard.clear();
+        }
+        guard.insert(key, extracted);
+    }
+    bitmap
+}
+
+fn the_bitmap_of_the_icon_uncached(text: &str, number: i64, cx: i32, cy: i32) -> Option<HBITMAP> {
     let path = std::path::Path::new(text);
     let extension = path
         .extension()
@@ -479,6 +507,92 @@ pub fn the_bitmap_of_the_icon_of_a_file(
         }
     }
     bitmap
+}
+
+fn extract_dib_bgra_pixels(bitmap: HBITMAP) -> Option<(i32, i32, Vec<u8>)> {
+    if bitmap.is_null() {
+        return None;
+    }
+    unsafe {
+        let mut bm: BITMAP = std::mem::zeroed();
+        if GetObjectW(
+            bitmap,
+            std::mem::size_of::<BITMAP>() as i32,
+            &mut bm as *mut _ as *mut core::ffi::c_void,
+        ) == 0
+        {
+            return None;
+        }
+        let width = bm.bmWidth;
+        let height = bm.bmHeight.abs();
+        if width <= 0 || height <= 0 {
+            return None;
+        }
+        let hdc = CreateCompatibleDC(std::ptr::null_mut());
+        if hdc.is_null() {
+            return None;
+        }
+        let mut info: BITMAPINFO = std::mem::zeroed();
+        info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        info.bmiHeader.biWidth = width;
+        info.bmiHeader.biHeight = -height;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        let mut pixels = vec![0u8; (width as usize) * (height as usize) * 4];
+        let copied = GetDIBits(
+            hdc,
+            bitmap,
+            0,
+            height as u32,
+            pixels.as_mut_ptr() as *mut core::ffi::c_void,
+            &mut info,
+            DIB_RGB_COLORS,
+        );
+        DeleteDC(hdc);
+        if copied == 0 {
+            return None;
+        }
+        Some((width, height, pixels))
+    }
+}
+
+fn dib_from_premultiplied_bgra(width: i32, height: i32, pixels: &[u8]) -> Option<HBITMAP> {
+    let expected = (width as usize).checked_mul(height as usize)?.checked_mul(4)?;
+    if width <= 0 || height <= 0 || pixels.len() != expected {
+        return None;
+    }
+    unsafe {
+        let mut info: BITMAPINFO = std::mem::zeroed();
+        info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        info.bmiHeader.biWidth = width;
+        info.bmiHeader.biHeight = -height;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        let hdc = CreateCompatibleDC(std::ptr::null_mut());
+        if hdc.is_null() {
+            return None;
+        }
+        let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
+        let bitmap = CreateDIBSection(
+            hdc,
+            &info,
+            DIB_RGB_COLORS,
+            &mut bits,
+            std::ptr::null_mut(),
+            0,
+        );
+        DeleteDC(hdc);
+        if bitmap.is_null() || bits.is_null() {
+            if !bitmap.is_null() {
+                DeleteObject(bitmap);
+            }
+            return None;
+        }
+        std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, expected);
+        Some(bitmap)
+    }
 }
 
 /// Convert an `HICON` into a 32-bit top-down premultiplied-alpha DIB section
@@ -829,5 +943,21 @@ pub fn the_colour_of(colour: &str) -> Option<[u8; 3]> {
         "cyan" => Some([0, 255, 255]),
         "magenta" => Some([255, 0, 255]),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menu_icon_cache_returns_distinct_deletable_bitmaps() {
+        let b1 = the_bitmap_of_the_icon_of_a_file("shell32.dll", 1).expect("first icon");
+        let b2 = the_bitmap_of_the_icon_of_a_file("shell32.dll", 1).expect("cached icon");
+        assert_ne!(b1, b2);
+        unsafe {
+            assert_ne!(DeleteObject(b1), 0);
+            assert_ne!(DeleteObject(b2), 0);
+        }
     }
 }

@@ -781,7 +781,7 @@ stub of it for the sixty-four bits). The details are in
 
 ## The release
 
-The project is released (v0.9.2, tag `v0.9.2`). The release workflow
+The project is released (v0.9.3, tag `v0.9.3`). The release workflow
 (`.github/workflows/release.yml`) builds nine assets --
 `x86_64-windows`, `aarch64-windows`, `x86_64-linux-gnu`,
 `aarch64-linux-gnu`, `x86_64-macos`, `aarch64-macos`, `universal2-macos`,

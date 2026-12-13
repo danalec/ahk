@@ -452,22 +452,37 @@ pub(crate) fn set_key_delay_of_the_v1(
     line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
-    let delay = values
+    let delay_val = values
         .first()
         .and_then(|value| value.to_number())
-        .unwrap_or(0.0);
-    let mode = values
-        .get(1)
-        .map(|value| value.to_text())
-        .unwrap_or_default();
-    let mode = if mode.trim().eq_ignore_ascii_case("play") {
-        "Play"
+        .map(Value::Float)
+        .unwrap_or(Value::Unset);
+    let raw_p1 = values.get(1);
+    let raw_p2 = values.get(2);
+    let (duration_val, play) = if raw_p2.is_none()
+        && raw_p1
+            .map(|value| value.to_text().trim().eq_ignore_ascii_case("play"))
+            .unwrap_or(false)
+    {
+        (Value::Unset, "Play")
     } else {
-        ""
+        let duration = raw_p1
+            .and_then(|value| value.to_number())
+            .map(Value::Float)
+            .unwrap_or(Value::Unset);
+        let play_flag = if raw_p2
+            .map(|value| value.to_text().trim().eq_ignore_ascii_case("play"))
+            .unwrap_or(false)
+        {
+            "Play"
+        } else {
+            ""
+        };
+        (duration, play_flag)
     };
     crate::settings::set_key_delay(
         rt,
-        &[Value::Float(delay), Value::Text(mode.to_string().into())],
+        &[delay_val, duration_val, Value::Text(play.to_string().into())],
         line,
         0,
     )
@@ -1415,13 +1430,23 @@ fn transform_html(input: &str, flags: u32) -> String {
 pub(crate) fn is_set(
     rt: &mut Runtime<'_>,
     values: &[Value],
-    _line: u32,
+    line: u32,
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let name = values
         .first()
         .map(|value| value.to_text())
         .unwrap_or_default();
+    if name.is_empty()
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '#' | '@' | '$'))
+    {
+        return Err(RuntimeError {
+            message: "Parameter #1 invalid.".to_string(),
+            line,
+        });
+    }
     let answer = if rt.has_a_value(&name) { 1 } else { 0 };
     Ok(Value::Int(answer))
 }

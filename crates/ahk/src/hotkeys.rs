@@ -151,8 +151,10 @@ pub struct Hotkey {
     pub action_is_a_label: bool,
     /// Optional replacement text for auto-replace hotstrings (`::btw::by the way`).
     pub replacement: Option<String>,
-    /// Options string for hotstrings (e.g. `"B0"`, `"C"`, `"?"`, `"*"`).
+    /// Hotstrings options string (`"B0"`, `"C"`, `"?"`, `"*"`).
     pub hotstring_options: String,
+    /// Optional callable object (`BoundFunc` or user `Call` object) for `Hotkey(...)`.
+    pub callback: Option<Value>,
 }
 
 /// The hotkey that is registered: what the script asked for.
@@ -169,6 +171,8 @@ pub struct Shape {
     pub options: String,
     /// The object of the class, which the callback receives.
     pub object: Option<Value>,
+    /// Optional callable object (`BoundFunc` or user `Call` object).
+    pub callback: Option<Value>,
 }
 
 /// The state the hotkeys of one script share.
@@ -194,6 +198,8 @@ pub struct Shared {
     /// force before it. A condition that is not a function has no object
     /// here, and it is named by the text of it.
     pub condition_value: Option<Value>,
+    /// `#HotIf <expr>` directives parsed in the current script, for `HotIf("expr")`.
+    pub known_hotifs: Vec<(String, Node)>,
 }
 
 /// The condition of a hotkey.
@@ -907,22 +913,33 @@ pub(crate) fn run_fired(rt: &mut Runtime<'_>, statements: &[Node]) -> Result<(),
     let fired = match rt.desktop().fired_hotkey() {
         Ok(Some(name)) => name,
         Ok(None) => return Ok(()),
-        Err(reason) => return Err(fail(&reason, 0)),
+        Err(reason) => {
+            if rt.dialect().the_hotkeys_are_of_the_v2() {
+                rt.mark_hotkeys_not_watched(&reason);
+                return Ok(());
+            }
+            return Err(fail(&reason, 0));
+        }
     };
-    let Some(entry) = rt
+    let candidates: Vec<Hotkey> = rt
         .hotkeys()
         .iter()
-        .find(|entry| entry.matches(&fired))
+        .filter(|entry| entry.matches(&fired))
         .cloned()
-    else {
+        .collect();
+    let mut matched = None;
+    for candidate in candidates {
+        if !candidate.enabled {
+            continue;
+        }
+        if condition_holds(rt, &candidate)? {
+            matched = Some(candidate);
+            break;
+        }
+    }
+    let Some(entry) = matched else {
         return Ok(());
     };
-    if !entry.enabled {
-        return Ok(());
-    }
-    if !condition_holds(rt, &entry)? {
-        return Ok(());
-    }
     // The hotkey that ran last is the one that ran before this one, and
     // the time of it is when it started.
     {
@@ -947,6 +964,7 @@ pub(crate) fn run_fired(rt: &mut Runtime<'_>, statements: &[Node]) -> Result<(),
         } else if !entry.function.is_empty()
             && entry.body.is_none()
             && !entry.action_is_a_label
+            && entry.callback.is_none()
             && !rt.has_a_function(&entry.function)
         {
             return the_replacement_is_sent(rt, &fired, &opts, Some(&entry.function), entry.line);
@@ -955,27 +973,88 @@ pub(crate) fn run_fired(rt: &mut Runtime<'_>, statements: &[Node]) -> Result<(),
     // The action of a hotkey of the v1 is the body that comes with it, and
     // it runs with the scope of the script and not with the scope of a
     // function of it.
-    if let Some(body) = &entry.body {
-        rt.run_the_body_of_a_hotkey(body)?;
-        return Ok(());
+    rt.a_thread_starts(0);
+    let outcome = (|| -> Result<(), RuntimeFailure> {
+        if let Some(body) = &entry.body {
+            if rt.dialect().the_hotkeys_are_of_the_v2() {
+                return rt.run_the_v2_body_of_a_hotkey(&entry.name, entry.line, body);
+            }
+            return rt.run_the_body_of_a_hotkey(body);
+        }
+        // The action of a hotkey of the v1 that the `Hotkey` command
+        // registered is the name of a label of the script, and the name is
+        // resolved now: the label may be written after the command.
+        if entry.action_is_a_label {
+            return run_the_label_of_the_v1(rt, &entry, statements);
+        }
+        if let Some(ref cb) = entry.callback {
+            if entry.takes_name {
+                rt.call_callback_target(cb, &[Value::Text(fired.clone().into())], entry.line)?;
+            } else {
+                rt.call_callback_target(cb, &[], entry.line)?;
+            }
+            return Ok(());
+        }
+        if entry.takes_name {
+            rt.call_named(
+                &entry.function,
+                &[Value::Text(fired.into())],
+                entry.line,
+                Route::Written,
+            )?;
+        } else {
+            rt.call_function_by_name(&entry.function, entry.line)?;
+        }
+        Ok(())
+    })();
+    rt.a_thread_ends();
+    outcome
+}
+
+/// Evaluate pending synchronous `#HotIf` checks requested by an OS input hook.
+pub(crate) fn answer_pending_hotif(rt: &mut Runtime<'_>) {
+    let Some(candidates) = rt.desktop().pending_hotif_check() else {
+        return;
+    };
+    let decision = (|| -> Option<(String, bool)> {
+        let all: Vec<Hotkey> = rt.hotkeys().clone();
+        for entry in all {
+            if !entry.enabled || entry.kind == Kind::State {
+                continue;
+            }
+            let matches_any = candidates
+                .iter()
+                .any(|c| c == &entry.name || entry.matches(c));
+            if !matches_any {
+                continue;
+            }
+            if matches!(condition_holds(rt, &entry), Ok(true)) {
+                let tilde = parse(&entry.name, true)
+                    .map(|spec| spec.tilde)
+                    .unwrap_or_else(|_| entry.name.starts_with('~'));
+                return Some((entry.name.clone(), !tilde));
+            }
+        }
+        None
+    })();
+    rt.desktop().complete_hotif_check(decision);
+}
+
+/// Record a `#HotIf <expr>` condition seen during script loading so runtime
+/// `HotIf("<expr>")` can match it.
+pub(crate) fn record_known_hotif(rt: &mut Runtime<'_>, condition: &Condition) {
+    if let Condition::Expression { text, node } = condition {
+        let shared = shared_of(rt);
+        let mut shared = shared.borrow_mut();
+        let trimmed = text.trim();
+        if !shared
+            .known_hotifs
+            .iter()
+            .any(|(existing, _)| existing.trim().eq_ignore_ascii_case(trimmed))
+        {
+            shared.known_hotifs.push((text.clone(), node.clone()));
+        }
     }
-    // The action of a hotkey of the v1 that the `Hotkey` command
-    // registered is the name of a label of the script, and the name is
-    // resolved now: the label may be written after the command.
-    if entry.action_is_a_label {
-        return run_the_label_of_the_v1(rt, &entry, statements);
-    }
-    if entry.takes_name {
-        rt.call_named(
-            &entry.function,
-            &[Value::Text(fired.into())],
-            entry.line,
-            Route::Written,
-        )?;
-    } else {
-        rt.call_function_by_name(&entry.function, entry.line)?;
-    }
-    Ok(())
 }
 
 /// Run the label that is the action of a hotkey of the v1.
@@ -1028,8 +1107,11 @@ pub(crate) fn register_the_hotkey_of_the_v1(
     // so, and the script is told why: a hotkey that is registered and
     // never fires is a hotkey that does not work.
     rt.desktop()
-        .register_hotkey(name)
+        .register_hotkey_ex(name, condition.is_some())
         .map_err(|reason| fail(&reason, line))?;
+    if let Some(ref cond) = condition {
+        record_known_hotif(rt, cond);
+    }
     let shared = shared_of(rt);
     rt.hotkeys().push(Hotkey {
         name: name.to_string(),
@@ -1046,6 +1128,7 @@ pub(crate) fn register_the_hotkey_of_the_v1(
         action_is_a_label: false,
         replacement: None,
         hotstring_options: String::new(),
+        callback: None,
     });
     Ok(())
 }
@@ -1065,11 +1148,14 @@ pub(crate) fn register_the_hotkey_of_the_v2(
     line: u32,
     condition: Option<Condition>,
 ) -> Result<(), RuntimeFailure> {
-    if let Err(reason) = rt.desktop().register_hotkey(name) {
+    if let Err(reason) = rt.desktop().register_hotkey_ex(name, condition.is_some()) {
         rt.note(format!(
             "the hotkey {name} is not watched on this desktop: {reason}"
         ));
         return Ok(());
+    }
+    if let Some(ref cond) = condition {
+        record_known_hotif(rt, cond);
     }
     let shared = shared_of(rt);
     rt.hotkeys().push(Hotkey {
@@ -1087,6 +1173,7 @@ pub(crate) fn register_the_hotkey_of_the_v2(
         action_is_a_label: false,
         replacement: None,
         hotstring_options: String::new(),
+        callback: None,
     });
     Ok(())
 }
@@ -1120,11 +1207,14 @@ pub(crate) fn register_the_hotstring_of_a_definition(
         .map(|at| text[..at].to_string())
         .unwrap_or_else(|| format!(":{trigger}:"));
     rt.the_script_asked_to_stay(true);
-    if let Err(reason) = rt.desktop().register_hotkey(&reg_name) {
+    if let Err(reason) = rt.desktop().register_hotkey_ex(&reg_name, condition.is_some()) {
         rt.note(format!(
             "the hotstring {reg_name} is not watched on this desktop: {reason}"
         ));
         return Ok(());
+    }
+    if let Some(ref cond) = condition {
+        record_known_hotif(rt, cond);
     }
     let shared = shared_of(rt);
     rt.hotkeys().push(Hotkey {
@@ -1146,6 +1236,7 @@ pub(crate) fn register_the_hotstring_of_a_definition(
             Some(replacement)
         },
         hotstring_options: options,
+        callback: None,
     });
     Ok(())
 }
@@ -1249,6 +1340,7 @@ pub(crate) fn register(
         takes_name,
         options,
         object,
+        callback,
     } = shape;
     // The spelling has to be one that v2 accepts.
     match kind {
@@ -1277,14 +1369,6 @@ pub(crate) fn register(
             _ => {}
         }
     }
-    // The desktop watches the keyboard. A desktop that cannot watch says
-    // so, and the script is told why: a hotkey that is registered and
-    // never fires is a hotkey that does not work.
-    if enabled {
-        rt.desktop()
-            .register_hotkey(&name)
-            .map_err(|reason| fail(&reason, line))?;
-    }
     // The condition of `HotIf` belongs to the next hotkey, and not to the
     // one after it. The callable of the condition goes with it.
     let shared = shared_of(rt);
@@ -1292,6 +1376,14 @@ pub(crate) fn register(
         let mut shared = shared.borrow_mut();
         (shared.condition.take(), shared.condition_value.take())
     };
+    // The desktop watches the keyboard. A desktop that cannot watch says
+    // so, and the script is told why: a hotkey that is registered and
+    // never fires is a hotkey that does not work.
+    if enabled {
+        rt.desktop()
+            .register_hotkey_ex(&name, condition.is_some())
+            .map_err(|reason| fail(&reason, line))?;
+    }
     let hotstring_options = if kind == Kind::Hotstring {
         let mut combined = parse_hotstring(&name)
             .map(|(opts, _)| opts)
@@ -1318,6 +1410,7 @@ pub(crate) fn register(
         action_is_a_label: false,
         replacement: None,
         hotstring_options,
+        callback,
     });
     Ok(())
 }
@@ -1392,6 +1485,7 @@ fn shared_of(rt: &mut Runtime<'_>) -> Rc<RefCell<Shared>> {
         action_is_a_label: false,
         replacement: None,
         hotstring_options: String::new(),
+        callback: None,
     });
     shared
 }
@@ -1446,11 +1540,47 @@ pub(crate) fn check_options(options: &str, line: u32) -> Result<(), RuntimeFailu
 /// Measured on the binary of v2.0.19: `Hotkey "a", "b"`
 /// is refused, and so is `Hotkey "a", "MyFunc"` when the script has such
 /// a function.
+fn boundfunc_remaining_arity(object: &crate::runtime::Object) -> Option<(f64, f64, bool)> {
+    let target = object.value_of(crate::runtime::BOUND_TARGET)?;
+    let bound_count = match object.value_of(crate::runtime::BOUND_ARGS) {
+        Some(Value::List(list)) => list.iter().filter(|v| !matches!(v, Value::Unset)).count() as f64,
+        _ => 1.0,
+    };
+    let Value::Object(target_obj) = target else {
+        // Method name from ObjBindMethod(obj, "Method", ...): conservative opt-in without throwing
+        return Some((0.0, 0.0, false));
+    };
+    let target_borrowed = target_obj.borrow();
+    if target_borrowed.class == "boundfunc" {
+        return boundfunc_remaining_arity(&target_borrowed).map(|(min, max, var)| {
+            ((min - bound_count).max(0.0), (max - bound_count).max(0.0), var)
+        });
+    }
+    let min = target_borrowed
+        .value_of("minparams")
+        .and_then(|v| v.to_number())
+        .unwrap_or(0.0);
+    let max = target_borrowed
+        .value_of("maxparams")
+        .and_then(|v| v.to_number())
+        .unwrap_or(0.0);
+    let var = target_borrowed
+        .value_of("isvariadic")
+        .and_then(|v| v.to_number())
+        .unwrap_or(0.0)
+        != 0.0;
+    Some(((min - bound_count).max(0.0), (max - bound_count).max(0.0), var))
+}
+
 fn the_function_of(value: &Value, line: u32) -> Result<(String, f64, f64, bool), RuntimeFailure> {
     let Value::Object(object) = value else {
         return Err(fail("Parameter #2 of Hotkey is invalid.", line));
     };
     let object = object.borrow();
+    if object.class == "boundfunc" {
+        let (min, max, var) = boundfunc_remaining_arity(&object).unwrap_or((0.0, 0.0, false));
+        return Ok((String::new(), min, max, var));
+    }
     if !matches!(object.class.as_str(), "func" | "closure") {
         return Err(fail("Parameter #2 of Hotkey is invalid.", line));
     }
@@ -1501,6 +1631,37 @@ pub(crate) fn action_of(value: &Value, line: u32) -> Result<(String, bool), Runt
     Ok((name, is_variadic || maximum >= 1.0))
 }
 
+/// Resolve a `Hotkey` action including `BoundFunc` or user callable objects.
+pub(crate) fn action_of_callback(
+    value: &Value,
+    rt: &Runtime<'_>,
+    line: u32,
+) -> Result<(String, bool, Option<Value>), RuntimeFailure> {
+    if let Value::Object(object) = value {
+        let class = object.borrow().class.clone();
+        if class == "boundfunc" {
+            let (minimum, maximum, is_variadic) =
+                boundfunc_remaining_arity(&object.borrow()).unwrap_or((0.0, 0.0, false));
+            if minimum > 1.0 {
+                return Err(fail("Invalid callback function.", line));
+            }
+            return Ok((String::new(), is_variadic || maximum >= 1.0, Some(value.clone())));
+        }
+        if !matches!(class.as_str(), "func" | "closure") {
+            let has_call = rt.find_method_on(value, "call").is_some()
+                || object
+                    .borrow()
+                    .value_of("call")
+                    .is_some_and(|v| rt.is_a_function(&v));
+            if has_call {
+                return Ok((String::new(), false, Some(value.clone())));
+            }
+        }
+    }
+    let (name, takes_name) = action_of(value, line)?;
+    Ok((name, takes_name, None))
+}
+
 /// The action of a hotstring.
 ///
 /// The action of a hotstring may also be a text: v2 takes the name of a
@@ -1541,6 +1702,15 @@ pub fn hotkey(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let name = text_argument(values.first(), "Parameter #1 of Hotkey is invalid.", line)?;
+    if rt.dialect().is_the_v1()
+        && matches!(
+            name.trim().to_ascii_lowercase().as_str(),
+            "ifwinactive" | "ifwinnotactive" | "ifwinexist" | "ifwinnotexist" | "if"
+        )
+    {
+        rt.set_the_error_level(Value::Int(0));
+        return Ok(Value::Text("".into()));
+    }
     // A hotkey without an action is a hotkey of nothing, and v2 says so.
     let Some(action) = values.get(1).cloned() else {
         return Err(RuntimeError {
@@ -1552,44 +1722,68 @@ pub fn hotkey(
         Some(value) => value.to_text(),
         None => String::new(),
     };
+    let use_error_level = rt.dialect().is_the_v1()
+        && options.to_ascii_lowercase().contains("useerrorlevel");
+    let wrap_err = |rt: &mut Runtime<'_>, err: RuntimeError| -> Result<Value, RuntimeError> {
+        if use_error_level {
+            let code = if err.message.contains("Nonexistent hotkey") {
+                5
+            } else if err.message.contains("Invalid key") || err.message.contains("key name") {
+                2
+            } else {
+                1
+            };
+            rt.set_the_error_level(Value::Int(code));
+            Ok(Value::Text("".into()))
+        } else {
+            Err(err)
+        }
+    };
     // The words On, Off and Toggle are not a function: they turn a
     // hotkey that is already there on and off.
     if let Value::Text(word) = &action {
         match word.to_lowercase().as_str() {
             "on" | "off" | "toggle" => {
-                return toggle(rt, &name, word, line);
+                return match toggle(rt, &name, word, line) {
+                    Ok(v) => {
+                        if use_error_level {
+                            rt.set_the_error_level(Value::Int(0));
+                        }
+                        Ok(v)
+                    }
+                    Err(e) => wrap_err(rt, e),
+                };
             }
             _ => {}
         }
     }
-    // The v1 names a label of the script in the second parameter of the
-    // command, and the label may be written after the command: the name
-    // is resolved when the hotkey fires.
-    //
-    // Read in the CHM of the v1.1.37.02 (`Hotkey.htm`) and measured on
-    // the binary of AutoHotkey v1.1.37.02: the second parameter is the
-    // name of a label, and the contents of the label run when the hotkey
-    // is pressed. The name of a function of the script is accepted there
-    // as well, and then the function is the one that runs.
     if rt.dialect().legacy_commands()
-        && let Value::Text(label) = &action {
-            let label = rt
-                .the_substitution_of_the_v1(label, line)
-                .map_err(|failure| as_error(failure, line))?;
-            let shape = Shape {
-                kind: Kind::Hotkey,
-                name,
-                function: label,
-                takes_name: false,
-                options,
-                object: None,
-            };
-            register_the_label_of_the_v1(rt, shape, line)
-                .map_err(|failure| as_error(failure, line))?;
-            return Ok(Value::Text("".into()));
-        }
-    let (function, takes_name) =
-        action_of(&action, line).map_err(|failure| as_error(failure, line))?;
+        && let Value::Text(label) = &action
+    {
+        let label = rt
+            .the_substitution_of_the_v1(label, line)
+            .map_err(|failure| as_error(failure, line))?;
+        let shape = Shape {
+            kind: Kind::Hotkey,
+            name,
+            function: label,
+            takes_name: false,
+            options,
+            object: None,
+            callback: None,
+        };
+        return match register_the_label_of_the_v1(rt, shape, line) {
+            Ok(()) => {
+                if use_error_level {
+                    rt.set_the_error_level(Value::Int(0));
+                }
+                Ok(Value::Text("".into()))
+            }
+            Err(failure) => wrap_err(rt, as_error(failure, line)),
+        };
+    }
+    let (function, takes_name, callback) =
+        action_of_callback(&action, rt, line).map_err(|failure| as_error(failure, line))?;
     let shape = Shape {
         kind: Kind::Hotkey,
         name,
@@ -1597,9 +1791,17 @@ pub fn hotkey(
         takes_name,
         options,
         object: None,
+        callback,
     };
-    register(rt, shape, line).map_err(|failure| as_error(failure, line))?;
-    Ok(Value::Text("".into()))
+    match register(rt, shape, line) {
+        Ok(()) => {
+            if use_error_level {
+                rt.set_the_error_level(Value::Int(0));
+            }
+            Ok(Value::Text("".into()))
+        }
+        Err(failure) => wrap_err(rt, as_error(failure, line)),
+    }
 }
 
 /// Register a hotkey of the v1 whose action is a label of the script.
@@ -1659,7 +1861,7 @@ pub(crate) fn set_enabled(
     }
     if on {
         rt.desktop()
-            .register_hotkey(&entry.name)
+            .register_hotkey_ex(&entry.name, entry.condition.is_some())
             .map_err(|reason| fail(&reason, entry.line))?;
     } else {
         rt.desktop()
@@ -1716,6 +1918,28 @@ pub fn hotstring(
         Some(value) => value.to_text(),
         None => String::new(),
     };
+    let toggle_word = options.trim().to_ascii_lowercase();
+    if matches!(toggle_word.as_str(), "on" | "off" | "toggle") {
+        let on = match toggle_word.as_str() {
+            "on" => true,
+            "off" => false,
+            _ => !rt
+                .hotkeys()
+                .iter()
+                .find(|h| h.kind == Kind::Hotstring && h.name == text.as_str())
+                .map(|h| h.enabled)
+                .unwrap_or(true),
+        };
+        let found = rt
+            .hotkeys()
+            .iter()
+            .find(|h| h.kind == Kind::Hotstring && h.name == text.as_str())
+            .cloned();
+        if let Some(entry) = found {
+            set_enabled(rt, &entry, on).map_err(|failure| as_error(failure, line))?;
+        }
+        return Ok(Value::Text("".into()));
+    }
     // Measured on the binary of the v2.0.33: an option of a hotstring that
     // is not one of them is refused with "Invalid option." and the text that
     // is from it to the end of the options. The v2.0.31 ignored it.
@@ -1739,6 +1963,7 @@ pub fn hotstring(
         takes_name,
         options,
         object: None,
+        callback: None,
     };
     register(rt, shape, line).map_err(|failure| as_error(failure, line))?;
     Ok(Value::Text("".into()))
@@ -1768,6 +1993,47 @@ pub fn hotif(
             let mut shared = shared.borrow_mut();
             shared.condition = None;
             shared.condition_value = None;
+        }
+        Some(Value::Text(expr)) => {
+            let trimmed = expr.trim();
+            if trimmed.is_empty() {
+                let mut shared = shared.borrow_mut();
+                shared.condition = None;
+                shared.condition_value = None;
+            } else {
+                let matched_expr = {
+                    let borrowed = shared.borrow();
+                    borrowed
+                        .known_hotifs
+                        .iter()
+                        .find(|(text, _)| text.trim().eq_ignore_ascii_case(trimmed))
+                        .cloned()
+                }
+                .or_else(|| {
+                    rt.hotkeys().iter().find_map(|entry| match &entry.condition {
+                        Some(Condition::Expression { text, node })
+                            if text.trim().eq_ignore_ascii_case(trimmed) =>
+                        {
+                            Some((text.clone(), node.clone()))
+                        }
+                        _ => None,
+                    })
+                });
+                let Some((text, node)) = matched_expr else {
+                    return Err(RuntimeError {
+                        message: format!(
+                            "Parameter #1 must match an existing #HotIf expression.\n     Specifically: {expr}"
+                        ),
+                        line,
+                    });
+                };
+                let mut shared = shared.borrow_mut();
+                shared.condition = Some(Condition::Expression {
+                    node,
+                    text: text.clone(),
+                });
+                shared.condition_value = Some(Value::Text(text.into()));
+            }
         }
         Some(value) => {
             let Value::Object(object) = value else {
@@ -1923,7 +2189,8 @@ pub fn get_key_state(
             line,
         });
     }
-    // A lock: the lamp carries the state, and the key is never down.
+    // A lock: `"T"` checks toggle light; `"P"` checks physical key state;
+    // logical mode checks desktop key state and defaults to `0` on headless mocks.
     if let Some(lock) = the_lock_of(&name) {
         if mode.eq_ignore_ascii_case("T") {
             return match rt.desktop().lock_light(lock) {
@@ -1936,9 +2203,19 @@ pub fn get_key_state(
                 }),
             };
         }
-        return Ok(Value::Int(0));
+        if mode.eq_ignore_ascii_case("P") {
+            return Ok(Value::Int(
+                rt.desktop().key_is_down_physical(&name).unwrap_or(false) as i64,
+            ));
+        }
+        return Ok(Value::Int(rt.desktop().key_is_down(&name).unwrap_or(false) as i64));
     }
-    match rt.desktop().key_is_down(&name) {
+    let down = if mode.eq_ignore_ascii_case("P") {
+        rt.desktop().key_is_down_physical(&name)
+    } else {
+        rt.desktop().key_is_down(&name)
+    };
+    match down {
         Ok(down) => Ok(Value::Int(down as i64)),
         Err(reason) => Err(RuntimeError {
             message: reason,
@@ -1989,11 +2266,35 @@ pub fn list_hotkeys(
 /// commands say that they are there. The box watches the keyboard from
 /// the first hotkey, and the mouse is not watched at all.
 pub fn install_hook(
-    _rt: &mut Runtime<'_>,
-    _values: &[Value],
-    _line: u32,
-    _variant: u8,
+    rt: &mut Runtime<'_>,
+    values: &[Value],
+    line: u32,
+    variant: u8,
 ) -> Result<Value, RuntimeError> {
+    let is_truth = |v: &Value| {
+        v.to_number()
+            .map(|n| n != 0.0)
+            .unwrap_or_else(|| !v.to_text().is_empty())
+    };
+    let install = values
+        .first()
+        .map(|v| {
+            let t = v.to_text();
+            t.trim().is_empty() || is_truth(v)
+        })
+        .unwrap_or(true);
+    let force = values.get(1).is_some_and(is_truth);
+    let res = if variant == 0 {
+        rt.desktop().install_keybd_hook(install, force)
+    } else {
+        rt.desktop().install_mouse_hook(install, force)
+    };
+    if let Err(reason) = res {
+        return Err(RuntimeError {
+            message: reason,
+            line,
+        });
+    }
     Ok(Value::Text("".into()))
 }
 
@@ -2021,9 +2322,7 @@ pub fn variable(name: &str, rt: &mut Runtime<'_>) -> Option<Result<Value, Runtim
             },
             None => Value::Text("".into()),
         },
-        // The tree does not keep the key that was pressed last, and v2
-        // answers with an empty text until there is one.
-        "priorkey" => Value::Text("".into()),
+        "priorkey" => Value::Text(rt.desktop().prior_key().unwrap_or_default().into()),
         "thishotkey" => match shared_state(rt) {
             Some(shared) => match &shared.borrow().current {
                 Some((name, _)) => Value::Text(name.clone().into()),

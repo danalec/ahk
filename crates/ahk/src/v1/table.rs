@@ -155,7 +155,7 @@ pub const BUILTINS: &[Builtin] = &[
         name: "ComObjArray",
         kind: BuiltinKind::Function,
         min: 2,
-        max: 255,
+        max: 9,
         variant: 0,
         parameters: &[
             Parameter::Value,
@@ -1326,7 +1326,7 @@ pub const BUILTINS: &[Builtin] = &[
             Parameter::Value,
             Parameter::Value,
         ],
-        handler: image_search,
+        handler: super::commands::image_search,
     },
     Builtin {
         name: "InStr",
@@ -2159,7 +2159,7 @@ pub const BUILTINS: &[Builtin] = &[
             Parameter::Value,
             Parameter::Value,
         ],
-        handler: pixel_search,
+        handler: super::commands::pixel_search,
     },
     Builtin {
         name: "PostMessage",
@@ -2419,7 +2419,7 @@ pub const BUILTINS: &[Builtin] = &[
         max: 255,
         variant: 0,
         parameters: &[Parameter::Value],
-        handler: send_mode,
+        handler: super::commands::send_mode,
     },
     Builtin {
         name: "SetBatchLines",
@@ -3279,7 +3279,7 @@ pub const BUILTINS: &[Builtin] = &[
             Parameter::Value,
             Parameter::Value,
         ],
-        handler: window_active,
+        handler: super::windows::win_active,
     },
     Builtin {
         name: "WinClose",

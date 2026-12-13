@@ -114,7 +114,11 @@ impl Files for Fake {
     }
 }
 
-impl Clipboard for Fake {}
+impl Clipboard for Fake {
+    fn clipboard_read(&mut self) -> Result<String, String> {
+        Ok(String::new())
+    }
+}
 
 impl Timers for Fake {}
 
@@ -16623,7 +16627,7 @@ fn wave_b_lexer_parser_dialect_and_warning_regressions() {
     assert!(parse("::btw::{\n    Send(\"}\") ; }\n    return\n}\n").is_ok());
 
     // Deeply nested expressions fail with SyntaxError rather than overflowing the stack.
-    let deep = format!("{}{}{}", "x := ", "(".repeat(120), &format!("1{}", ")".repeat(120)));
+    let deep = format!("x := {}1{}", "(".repeat(120), ")".repeat(120));
     assert!(parse(&deep).is_err());
 
     // Nested function arity is shadowed by a strictly deeper local variable.

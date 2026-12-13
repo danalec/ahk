@@ -2179,7 +2179,7 @@ fn the_text_of_the_tokens(parser: &Parser, start: usize, end: usize) -> String {
 /// refuses any other one. The names of the declarations are read when the
 /// script is read: a declaration inside a block takes effect for the whole
 /// function.
-fn the_declarations_of_a_body(
+pub(crate) fn the_declarations_of_a_body(
     body: &[Node],
     dialect: &dyn crate::dialect::Dialect,
 ) -> Result<Declarations, SyntaxError> {
@@ -11239,7 +11239,7 @@ impl Parser {
         cut: &[ThePlaceOfTheParameter],
     ) -> Option<usize> {
         let delimiters = cut.len().saturating_sub(1);
-        if delimiters <= 1 {
+        if delimiters == 0 {
             return Some(1);
         }
         // Measured on the binary of v1.1.37.02: the v1 reads the text of the
