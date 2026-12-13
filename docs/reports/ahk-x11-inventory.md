@@ -79,7 +79,7 @@ This is the most complete subsystem of the AHK_X11, and it is worth reading
 - **`IfWinExist` / `IfWinNotExist` / `IfWinActive` / `IfWinNotActive`**.
 - **The "last found window"** — the v1 keeps one window that a script found,
   and the v2 keeps it too: the call that names no window asks about it.
-  Measured on the binary of the v2.0.33 (`window.cpp:490-494`): *"User passed
+  Measured on the binary of the v2.0.34 (`window.cpp:490-494`): *"User passed
   no params, so use the window most recently found by WinExist()."*
 
 ### 2.6 Controls — the accessibility layer
@@ -243,7 +243,7 @@ ahk-cli  (runner)  →  ahk-box (the primitives of the platform)  →  ahk (lang
 - **`ahk`** — lexer, AST, parser, runtime. **It does no I/O.** It compiles
   without `std`
   (`cargo build -p ahk --no-default-features --target thumbv7em-none-eabihf`).
-  The language is **v2.0.33**, read from the binary: **843** entries of
+  The language is **v2.0.34**, read from the binary: **843** entries of
   surface, in **795** distinct names (the *class* is part of the name —
   `Gui.Add` and `Hotkey.Add` are two), or **713** distinct plain names: the
   305 entries of a method are 189 names, each one in the table of its class.
@@ -292,7 +292,7 @@ on the release 0.7.2):
 
 | The dialect | The flag | The entries | Answer with a value | Refused | Pending |
 |---|---|---|---|---|---|
-| **v2.0.33** | the default | **843** | 843 | 0 | 0 |
+| **v2.0.34** | the default | **843** | 843 | 0 | 0 |
 | **v1.1.37.02** | `--dialect=v1` | **474** | 474 | 0 | 0 |
 | **v2.1** (alpha) | `--dialect=v2.1` | **877** | 877 | 0 | 0 |
 | **KeySharp** | `--dialect=ks` | **979** | 979 | 0 | 0 |
@@ -301,7 +301,7 @@ A script that names its dialect in `#Requires` is **detected** by the runner,
 so the flag is not needed for it: `#Requires AutoHotkey v2.1*` speaks v2.1 by
 itself. The flag overrules the script, and nothing else.
 
-The **843 names** of the surface are the ones of the v2.0.33, measured on the
+The **843 names** of the surface are the ones of the v2.0.34, measured on the
 binary of the release (`scripts/measure-surface-2.0.32.py`, against the
 binary whose digest the page of the release publishes). The **131 variables**
 of the v2 are all carried: the ones that the runtime knows
@@ -400,13 +400,13 @@ each of them.
   are messages of the window of the hotkeys, and the procedure of that
   window does them. The names of the keys are the names of the v2, and the
   keys that a program injects are not the keys of the person: the official
-  of v2.0.33 does not see them either, and the hook of the tree does not see
+  of v2.0.34 does not see them either, and the hook of the tree does not see
   them either. The hook also **captures** the keys, the way the documentation
   of the official says it does: the trait of the desktop carries the rules
   (`Keyboard::input_hook_capture`), the property `VisibleText` and the
   property `VisibleNonText` of the `InputHook` are the two of them, and a key
   that is a hotkey of the script is never taken away. The defaults are
-  **measured**: the official of v2.0.33 and the tree answer the same — the
+  **measured**: the official of v2.0.34 and the tree answer the same — the
   keys that write text are taken away (`VisibleText` 0) and the keys that do
   not write it are seen (`VisibleNonText` 1) — and the record is in
   [`docs/corpus/hook-windows.tsv`](../corpus/hook-windows.tsv).
@@ -492,7 +492,7 @@ one; the list of what closed each one, with the measurements, is in
 [pending.md](../pending.md) §3.6. The gap of the tree was the `ControlID` of
 the `Control*` family: the v2 names a control by the handle of it, and the
 tree resolved the number as the place of the control inside the window --
-measured on the binary of v2.0.33, the `ControlGetPos(, , &w, &h, ctrl.Hwnd)`
+measured on the binary of v2.0.34, the `ControlGetPos(, , &w, &h, ctrl.Hwnd)`
 answers `w=100 h=30` and the tree refused with "there is no control with the
 number".
 
@@ -541,7 +541,7 @@ Windows API*, and the box answers them with the reason:
 
 Two of the refusals of the corpus are **not** about the platform at all, and
 they are the same answer that the official gives: measured on the binary of
-v2.0.33, the `for x in f()` of a function that returns nothing, and the
+v2.0.34, the `for x in f()` of a function that returns nothing, and the
 `for x in false`, are both refused with "Value not enumerable." The scripts
 of the corpus fall into it because the file that they read
 (`C:\Windows\Logs\CBS\CBS.log`) is not there, and because the group that they
@@ -555,7 +555,7 @@ Windows dialect: the difference is the platform, and the tree says so.
 it found defects that are **not** about the platform — they are the same on the
 two hosts, and **all of them are closed**:
 
-| The defect | The tree said | The official of v2.0.33 says |
+| The defect | The tree said | The official of v2.0.34 says |
 |---|---|---|
 | `SplitPath "C:\tmp\a.txt",,, &e` — a hole in the output parameters | "Parameter #2 of SplitPath requires a variable reference, but received a ." | writes "txt" into the `e` |
 | `WinGetPos(, , , &h)` — a hole in the output parameters | "Parameter #1 of WinGetPos requires a VarRef, but received a ." | writes the height into the `h` |
@@ -572,7 +572,7 @@ found — `SplitPath`, `WinGetPos`, `ControlGetPos` and `Gui.GetPos` /
 And the four about the numbers of a buffer and about the memory of the
 process, which were open and are closed too:
 
-| The difference | The tree | The official of v2.0.33 |
+| The difference | The tree | The official of v2.0.34 |
 |---|---|---|
 | `NumGet(address, 0, "UInt")` — the address is one that a native call gave | reads the number that is there (`the_bytes_of_the_memory`) | reads the number that is there |
 | the type `"UInt64"` | one of the types of a number | one of the types of a number |
@@ -592,7 +592,7 @@ carry is the reason of the **desktop**, and the tree says it as it is.
 Three that the corpus did not find are **not** divergences at all, and they
 were measured: the `OnExit` of a callback that takes no parameter is
 refused by the official too, with the same words ("Invalid callback
-function." -- the source of v2.0.33, `script.h:144`), because the
+function." -- the source of v2.0.34, `script.h:144`), because the
 callback must be able to take the two parameters of the event; the
 `global a, b` — a list of names — is accepted by the official and
 declares the two names, and so does the tree; and the hotkey that fires
@@ -602,7 +602,7 @@ between the statements of the script is what AHK does.
 extensions, the platforms, the product and the process — is
 [`docs/pending.md`](../pending.md).
 
-The grammar of the mode of a `FileOpen` is the one of the source of v2.0.33
+The grammar of the mode of a `FileOpen` is the one of the source of v2.0.34
 (`source/TextIO.cpp`, the function `BIF_FileOpen`), and the names of the
 joysticks are the ones of the same release (`source/script2.cpp`, the function
 `ConvertJoy`).

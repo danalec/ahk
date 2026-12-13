@@ -84,77 +84,77 @@ The names of the family **Parser and script execution** in the three dialects, w
 | `A_ThisMenuItemPos` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_Timers` | KeySharp | variable | -- | -- | value | -- |
 | `A_WorkingDir` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
-| `AllowMainWindow` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `AllowMainWindow` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `Collect` | KeySharp | function | -- | -- | value | -- |
 | `CompileScript` | KeySharp | function | -- | -- | value | -- |
-| `CoordMode` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `CoordMode` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `CoordMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Critical` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `Critical` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `Critical` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `Thread.Critical` | KeySharp | method | Thread | -- | value | -- |
 | `Else` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `EndChar` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `EnvGet` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `EndChar` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `EnvGet` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `EnvGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
-| `EnvSet` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `EnvSet` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `EnvSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `ErrorLevel` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
-| `Exit` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `Exit` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `Exit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `Thread.Exit` | KeySharp | method | Thread | -- | value | -- |
-| `ExitApp` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `ExitApp` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `ExitApp` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `IfInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
 | `IfMsgBox` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `IfNotInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
-| `Index` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `Index` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `Thread.Index` | KeySharp | method | Thread | -- | value | -- |
-| `InitialWorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Is64bitOS` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IsAdmin` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IsCompiled` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `InitialWorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Is64bitOS` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IsAdmin` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IsCompiled` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `IsComponentAvailable` | KeySharp | function | -- | -- | value | -- |
-| `IsCritical` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `IsCritical` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `IsFunc` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `IsPaused` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `IsPaused` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `IsSet` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `IsSuspended` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `LineFile` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `LineNumber` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `OnError` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `IsSuspended` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `LineFile` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `LineNumber` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `OnError` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `OnError` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | value | -- |
-| `OnExit` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `OnExit` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `OnExit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `OnMessage` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | value | -- |
+| `OnMessage` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | value | -- |
 | `OnMessage` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | value | -- |
 | `OutputDebugLine` | KeySharp | function | -- | -- | value | -- |
-| `Pause` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `Pause` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `Pause` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Persistent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
-| `Reload` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
+| `Persistent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
+| `Reload` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
 | `Reload` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `RequestCapabilities` | KeySharp | function | -- | -- | value | -- |
 | `RunScript` | KeySharp | function | -- | -- | value | -- |
-| `ScriptDir` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `ScriptFullPath` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `ScriptName` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `ScriptDir` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `ScriptFullPath` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `ScriptName` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 | `SetBatchLines` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `SetTimer` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | value | -- |
+| `SetTimer` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | value | -- |
 | `SetTimer` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `SetWorkingDir` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `SetWorkingDir` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `SetWorkingDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `ShowDebug` | KeySharp | function | -- | -- | value | -- |
-| `Sleep` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `Sleep` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `Sleep` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Space` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Suspend` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `Space` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Suspend` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `Suspend` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Tab` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `ThisFunc` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Thread` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | value | -- |
+| `Tab` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `ThisFunc` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Thread` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | value | -- |
 | `Thread` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `ValidateScript` | KeySharp | function | -- | -- | value | -- |
-| `WorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `WorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 
 ## What the tree does with it
 
@@ -233,7 +233,7 @@ FileAppend A_ScriptFullPath, "*"
 
 ### A_ScriptHwnd
 
-The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.33 answered 6557770 in one run and 59116662 in another one.
+The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.34 answered 6557770 in one run and 59116662 in another one.
 
 - **Parameters:** nothing; it is a variable, not a call
 - **Answers:** the handle of the window, as a number

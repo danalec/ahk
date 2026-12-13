@@ -47,8 +47,8 @@ import surface_areas  # noqa: E402
 # The dialect, its table and the page it writes.
 DIALECTS = {
     "v2": {
-        "title": "AutoHotkey v2.0.33",
-        "surface": REFERENCE / "ahk-v2.0.33.surface.tsv",
+        "title": "AutoHotkey v2.0.34",
+        "surface": REFERENCE / "ahk-v2.0.34.surface.tsv",
         "page": DOCS / "capabilities.md",
     },
     "v2.1": {

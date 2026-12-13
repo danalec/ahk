@@ -344,7 +344,7 @@ the harness would have to bring before the second engine means anything.
 
 **The `What` of an `Error` / `Exception` at creation site is carried across
 v1, v2, v2.1, and both H gates**: measured on the official v1.1.37.02, v1-H,
-v2.0.33, v2-H, and v2.1-alpha.39, the `What` is the name of the place the
+v2.0.34, v2-H, and v2.1-alpha.39, the `What` is the name of the place the
 object is made in (`C.M` in v1, `C.Prototype.M` in v2, label name in a
 subroutine, empty at top level; `crates/ahk/src/classes/error.rs` and
 `crates/ahk/tests/v1_throw_what.rs`). What the v1 does not carry any more: the
@@ -552,7 +552,7 @@ activatable`). The probes ran with
   `IUnknown`, and the only implementation of the type of each one has the
   flags 0 -- no class of the guest names a source of events by default.
   `ComObjConnect` on the eight ProgIDs the guest makes answers `(0x80004002)
-  No such interface supported`, the refusal the v2.0.33 gives on Windows for
+  No such interface supported`, the refusal the v2.0.34 gives on Windows for
   a class whose type names no default source (measured on the
   `WinHttp.WinHttpRequest.5.1`): that is the rule of Windows applied to a
   condition measured in the guest, and not a measurement against the
@@ -576,21 +576,21 @@ activatable`). The probes ran with
   paths: the desktop of Windows, the shim of the box, and the guest of the
   box through the bridge (with the helper built from the `helper.c` of the
   tree; a helper of an earlier build answers `unsupported 8204` in the
-  guest, and the script reads `0`). The binary of v2.0.33 answers the same
+  guest, and the script reads `0`). The binary of v2.0.34 answers the same
   on Windows.
 - **An object that does not know dispatch** (`VT_UNKNOWN`) is kept as an
   object of that kind. No object of the box answers it -- measured with a
   sweep of the members of the nine classes the guest registers -- so the
   rule is pinned by a case of the host instead of by a run.
 - **`ComObjConnect` on an object whose class names no source of events**
-  answers `(0x80004002) No such interface supported`, the number the v2.0.33
+  answers `(0x80004002) No such interface supported`, the number the v2.0.34
   answers for it: measured on the `WinHttp.WinHttpRequest.5.1` of Windows,
   whose container of connection points is there and whose type information
   names no default source. The five ProgIDs the shim of the box carries
   answer the same text on the box and on Windows -- `Scripting.Dictionary`,
   `WScript.Shell`, `Scripting.FileSystemObject`,
   `WinHttp.WinHttpRequest.5.1` and `ADODB.Stream` -- and the binary of
-  v2.0.33 answers it for all five on Windows. The objects that carry events
+  v2.0.34 answers it for all five on Windows. The objects that carry events
   still connect on both: `MSXML2.DOMDocument.6.0` and `ADODB.Connection`
   answer that they are connected, and `Shell.Application` answers the
   refusal of the machine.
@@ -687,7 +687,7 @@ tree.** What closed each one:
 - **A gap of the tree, corrected in the backend**: `ControlGetPos` and the
   `Control*` family name a control by the **handle** of it in the v2, and
   the tree resolved the number as the place of the control inside the
-  window. Measured on the binary of v2.0.33: the
+  window. Measured on the binary of v2.0.34: the
   `ControlGetPos(, , &w, &h, ctrl.Hwnd)` answers `w=100 h=30`, and the tree
   answered "there is no control with the number". `the_control` of
   `crates/ahk-box/src/windows/gui.rs` asks the handle first and keeps the

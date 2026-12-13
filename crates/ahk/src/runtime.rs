@@ -1075,10 +1075,15 @@ fn the_separator_of(path: &str, folder: &str) -> char {
 /// that the script runs in: the "a.txt" of the folder itself, and the
 /// "sub/d.txt" of a folder of it.
 fn the_path_that_is_relative_to(file: &str, folder: &str) -> String {
-    let rest = match file.strip_prefix(folder) {
-        Some(rest) => rest,
-        None => return file.to_string(),
+    if folder.is_empty() {
+        return file.to_string();
+    }
+    let Some(rest) = file.strip_prefix(folder) else {
+        return file.to_string();
     };
+    if !folder.ends_with(['/', '\\']) && !rest.is_empty() && !rest.starts_with(['/', '\\']) {
+        return file.to_string();
+    }
     rest.trim_start_matches(['/', '\\']).to_string()
 }
 
@@ -6188,6 +6193,8 @@ impl<'a> Runtime<'a> {
             if !self.no_budget && self.elapsed_ms() > self.timeout.as_millis() as u64 {
                 return Ok(());
             }
+            // Service any synchronous `#HotIf` check queued by a hook thread before timers/hotkeys.
+            crate::hotkeys::answer_pending_hotif(self);
             // The events of the machine: the timers that are due, the
             // events of the COM and the hotkeys that fired.
             self.run_timers(statements)?;
@@ -7526,6 +7533,13 @@ impl<'a> Runtime<'a> {
     /// not the error of the run.
     pub fn note(&mut self, note: impl Into<String>) {
         self.notes.push(note.into());
+    }
+
+    /// Record a note at most once per run.
+    pub(crate) fn note_once(&mut self, note: &str) {
+        if !self.notes.iter().any(|existing| existing == note) {
+            self.notes.push(note.to_string());
+        }
     }
 
     /// Find the names that the `global` declarations outside of any
@@ -14207,24 +14221,70 @@ impl<'a> Runtime<'a> {
         None
     }
 
+    /// Zero-allocation bounded read of up to `dst.len()` bytes at `address` inside
+    /// script-managed memory. Returns `Some(written)` when `address` falls inside
+    /// `variable_memory`, `owned_memory`, `string_buffers`, or a `Buffer`/`Struct` mirror.
+    pub(crate) fn read_bytes_at_an_address(&self, address: i64, dst: &mut [u8]) -> Option<usize> {
+        let max_len = dst.len();
+        for memory in [&self.variable_memory, &self.owned_memory] {
+            let memory = memory.borrow();
+            for buffer in memory.values() {
+                let block = buffer.borrow();
+                let start = block.as_ptr() as i64;
+                if address >= start && address < start + block.len() as i64 {
+                    let at = (address - start) as usize;
+                    let end = at.saturating_add(max_len).min(block.len());
+                    let n = end - at;
+                    dst[..n].copy_from_slice(&block[at..end]);
+                    return Some(n);
+                }
+            }
+        }
+        {
+            let buffers = self.string_buffers.borrow();
+            for block in buffers.iter().flatten() {
+                let start = block.as_ptr() as i64;
+                let size = block.len() as i64 * 2;
+                if address >= start && address - start < size {
+                    let at = (address - start) as usize;
+                    let end = at.saturating_add(max_len).min(size as usize);
+                    return Some(copy_u16_window(block, at, end, dst));
+                }
+            }
+        }
+        if let Some((buffer, at)) = self.the_buffer_at_an_address(address) {
+            if let Some(cell) = crate::classes::buffer::live_cell(&buffer) {
+                let block = cell.borrow();
+                let available = block.get(at..).unwrap_or(&[]);
+                let n = available.len().min(max_len);
+                dst[..n].copy_from_slice(&available[..n]);
+                return Some(n);
+            }
+            let full = crate::classes::buffer::raw_bytes_from(&buffer, at, 0).ok()?;
+            let n = full.len().min(max_len);
+            dst[..n].copy_from_slice(&full[..n]);
+            return Some(n);
+        }
+        None
+    }
+
     /// Bounded read of up to `max_len` bytes at `address` inside script-managed memory.
     pub(crate) fn the_bytes_at_an_address_bounded(
         &self,
         address: i64,
         max_len: usize,
     ) -> Option<Vec<u8>> {
-        if let Some((key, at)) = self.the_key_and_the_place_at_an_address(address) {
-            if let Some(buffer) = self.variable_memory.borrow().get(&key) {
+        for memory in [&self.variable_memory, &self.owned_memory] {
+            let memory = memory.borrow();
+            for buffer in memory.values() {
                 let block = buffer.borrow();
-                let end = at.saturating_add(max_len).min(block.len());
-                return Some(block[at..end].to_vec());
+                let start = block.as_ptr() as i64;
+                if address >= start && address < start + block.len() as i64 {
+                    let at = (address - start) as usize;
+                    let end = at.saturating_add(max_len).min(block.len());
+                    return Some(block[at..end].to_vec());
+                }
             }
-            if let Some(buffer) = self.owned_memory.borrow().get(&key) {
-                let block = buffer.borrow();
-                let end = at.saturating_add(max_len).min(block.len());
-                return Some(block[at..end].to_vec());
-            }
-            return None;
         }
         let buffers = self.string_buffers.borrow();
         for block in buffers.iter().flatten() {
@@ -14258,18 +14318,17 @@ impl<'a> Runtime<'a> {
         unit_size: usize,
         max_bytes: usize,
     ) -> Option<Vec<u8>> {
-        if let Some((key, at)) = self.the_key_and_the_place_at_an_address(address) {
-            if let Some(buffer) = self.variable_memory.borrow().get(&key) {
+        for memory in [&self.variable_memory, &self.owned_memory] {
+            let memory = memory.borrow();
+            for buffer in memory.values() {
                 let block = buffer.borrow();
-                let len = cstr_prefix_len(&block[at..], unit_size, max_bytes);
-                return Some(block[at..at + len].to_vec());
+                let start = block.as_ptr() as i64;
+                if address >= start && address < start + block.len() as i64 {
+                    let at = (address - start) as usize;
+                    let len = cstr_prefix_len(&block[at..], unit_size, max_bytes);
+                    return Some(block[at..at + len].to_vec());
+                }
             }
-            if let Some(buffer) = self.owned_memory.borrow().get(&key) {
-                let block = buffer.borrow();
-                let len = cstr_prefix_len(&block[at..], unit_size, max_bytes);
-                return Some(block[at..at + len].to_vec());
-            }
-            return None;
         }
         let buffers = self.string_buffers.borrow();
         for block in buffers.iter().flatten() {
@@ -19260,6 +19319,83 @@ impl<'a> Runtime<'a> {
         }
     }
 
+    /// Returns whether an expression is a pure string literal or concatenation
+    /// in v1 (so its quoted/string identity is preserved rather than coerced
+    /// to an integer object key).
+    fn is_v1_pure_string_expr(node: &Node) -> bool {
+        match node {
+            Node::Literal {
+                value: LiteralValue::Text(_),
+                ..
+            } => true,
+            Node::Binary {
+                op: BinaryOp::Concat,
+                left,
+                right,
+                ..
+            } => Self::is_v1_pure_string_expr(left) || Self::is_v1_pure_string_expr(right),
+            _ => false,
+        }
+    }
+
+    /// Parses a v1 text value as an integer key when it is a valid decimal
+    /// integer or hexadecimal integer (no decimal point or decimal exponent).
+    fn parse_v1_int_key(text: &str) -> Option<i64> {
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let unsigned = trimmed
+            .strip_prefix('+')
+            .or_else(|| trimmed.strip_prefix('-'))
+            .unwrap_or(trimmed);
+        let is_hex = unsigned.starts_with("0x") || unsigned.starts_with("0X");
+        if !is_hex && (trimmed.contains('.') || trimmed.contains('e') || trimmed.contains('E')) {
+            return None;
+        }
+        match crate::v1::the_number_of_a_text(trimmed) {
+            Some(Value::Int(n)) => Some(n),
+            _ => None,
+        }
+    }
+
+    /// Walks a v1 object and its `base` prototype chain for `\u{2}int:{n}`.
+    ///
+    /// Returns `Ok(Some(v))` if found on a plain object, `Ok(None)` if the
+    /// plain chain ended without finding it, and `Err(())` if any link in the
+    /// chain is a script class or defines `__Get` (meaning the caller should
+    /// fall back to `read_property`).
+    fn find_v1_int_key_in_chain(
+        &self,
+        object: &SharedCell<Object>,
+        number: i64,
+    ) -> Result<Option<Value>, ()> {
+        let int_key = format!("\u{2}int:{number}");
+        let mut current = object.clone();
+        for _ in 0..64 {
+            let borrowed = current.borrow();
+            let class = borrowed.class.to_lowercase();
+            if self.classes.contains_key(&class)
+                || self.find_method_in(&class, "__get").is_some()
+                || (!class.is_empty() && class != "object")
+            {
+                return Err(());
+            }
+            if let Some(prop) = borrowed.properties.get(&int_key) {
+                return Ok(Some(prop.value.clone()));
+            }
+            let Some(next) = borrowed.properties.get("base").map(|p| p.value.clone()) else {
+                return Ok(None);
+            };
+            drop(borrowed);
+            let Value::Object(next_obj) = next else {
+                return Ok(None);
+            };
+            current = next_obj;
+        }
+        Ok(None)
+    }
+
     /// The answer of the `HasKey` of the v1, when the key is a literal.
     ///
     /// Measured on the binary of v1.1.37.02: the `HasKey` of the v1 tells
@@ -19286,8 +19422,6 @@ impl<'a> Runtime<'a> {
             return Ok(None);
         };
         let key = match argument {
-            // The number of the v1 is the text of it, and the key of an
-            // array is a number.
             Node::Literal {
                 value: LiteralValue::Integer(number),
                 ..
@@ -19295,16 +19429,25 @@ impl<'a> Runtime<'a> {
             Node::Literal {
                 value: LiteralValue::Number(text),
                 ..
-            } => match text.trim().parse::<i64>() {
-                Ok(number) => TheKeyOfTheV1::TheNumber(number),
-                Err(_) => return Ok(None),
+            } => match Self::parse_v1_int_key(text) {
+                Some(number) => TheKeyOfTheV1::TheNumber(number),
+                None => return Ok(None),
             },
-            // A key that is a text is the name of a property.
             Node::Literal {
                 value: LiteralValue::Text(text),
                 ..
             } => TheKeyOfTheV1::TheText(self.interpolate(text, line)?),
-            _ => return Ok(None),
+            other if Self::is_v1_pure_string_expr(other) => {
+                TheKeyOfTheV1::TheText(self.evaluate(other)?.to_text())
+            }
+            other => match self.evaluate(other)? {
+                Value::Int(number) => TheKeyOfTheV1::TheNumber(number),
+                Value::Text(text) => match Self::parse_v1_int_key(&text) {
+                    Some(number) => TheKeyOfTheV1::TheNumber(number),
+                    None => TheKeyOfTheV1::TheText(text.as_str().to_string()),
+                },
+                val => TheKeyOfTheV1::TheText(val.to_text()),
+            },
         };
         let Value::Object(object) = target else {
             return Ok(None);
@@ -19352,20 +19495,23 @@ impl<'a> Runtime<'a> {
                     value: LiteralValue::Number(text),
                     ..
                 } => {
-                    let trimmed = text.trim();
-                    if !trimmed.contains('.')
-                        && !trimmed.contains('e')
-                        && !trimmed.contains('E')
-                        && let Some(Value::Int(n)) = crate::v1::the_number_of_a_text(
-                            &crate::v1::the_text_of_the_number_that_fits(trimmed),
-                        )
-                    {
+                    if let Some(n) = Self::parse_v1_int_key(text) {
                         values.push(Value::Int(n));
                     } else {
                         values.push(self.evaluate(arg)?);
                     }
                 }
-                other => values.push(self.evaluate(other)?),
+                other => {
+                    let evaluated = self.evaluate(other)?;
+                    if !Self::is_v1_pure_string_expr(other)
+                        && let Value::Text(ref t) = evaluated
+                        && let Some(n) = Self::parse_v1_int_key(t)
+                    {
+                        values.push(Value::Int(n));
+                    } else {
+                        values.push(evaluated);
+                    }
+                }
             }
         }
         Ok(match self.the_method_of_the_v1(target, "delete", &values, line) {
@@ -24547,19 +24693,20 @@ impl<'a> Runtime<'a> {
                         value: LiteralValue::Number(text),
                         ..
                     } => {
-                        let trimmed = text.trim();
-                        if !trimmed.contains('.')
-                            && !trimmed.contains('e')
-                            && !trimmed.contains('E')
-                            && let Some(Value::Int(n)) = crate::v1::the_number_of_a_text(
-                                &crate::v1::the_text_of_the_number_that_fits(trimmed),
-                            )
-                        {
+                        if let Some(n) = Self::parse_v1_int_key(text) {
                             return Ok(Value::Int(n));
                         }
                     }
                     _ => {}
                 }
+                let val = rt.evaluate(node)?;
+                if !Self::is_v1_pure_string_expr(node)
+                    && let Value::Text(ref t) = val
+                    && let Some(n) = Self::parse_v1_int_key(t)
+                {
+                    return Ok(Value::Int(n));
+                }
+                return Ok(val);
             }
             rt.evaluate(node)
         };
@@ -30736,7 +30883,7 @@ impl<'a> Runtime<'a> {
         for (index, file) in files.iter().enumerate() {
             self.set_global("A_Index", Value::Int(index as i64 + 1));
             let name = the_name_of(file).to_string();
-            let path = the_path_that_is_relative_to(file, &folder);
+            let path = Self::the_path_of_the_turn(file, &folder, pattern);
             self.set_global("A_LoopFileName", Value::Text(name.clone().into()));
             self.set_global(
                 "A_LoopFileExt",
@@ -35157,9 +35304,12 @@ impl<'a> Runtime<'a> {
         if self.dialect.the_item_of_an_object_is_its_property() {
             if let Value::Int(n) = key
                 && let Value::Object(object) = target
-                && let Some(prop) = object.borrow().properties.get(&format!("\u{2}int:{n}"))
             {
-                return Ok(prop.value.clone());
+                match self.find_v1_int_key_in_chain(object, *n) {
+                    Ok(Some(value)) => return Ok(value),
+                    Ok(None) => return Ok(Value::Text("".into())),
+                    Err(()) => {}
+                }
             }
             let name = key.to_text();
             return self.read_property(target, &name, line);
@@ -38968,6 +39118,21 @@ fn the_labels_of(body: &[Node]) -> Vec<String> {
     let mut labels = Vec::new();
     collect_the_labels(body, &mut labels);
     labels
+}
+
+fn copy_u16_window(block: &[u16], at: usize, end: usize, dst: &mut [u8]) -> usize {
+    if at >= end || dst.is_empty() {
+        return 0;
+    }
+    let mut written = 0usize;
+    let mut byte_pos = at;
+    while byte_pos < end && written < dst.len() {
+        let unit = block[byte_pos / 2].to_le_bytes();
+        dst[written] = unit[byte_pos & 1];
+        written += 1;
+        byte_pos += 1;
+    }
+    written
 }
 
 fn slice_u16_window(block: &[u16], at: usize, end: usize) -> Vec<u8> {

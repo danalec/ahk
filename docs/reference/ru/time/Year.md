@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · variable · Даты и время
+*AutoHotkey v2.0.34* · variable · Даты и время
 
 ## Описание
 

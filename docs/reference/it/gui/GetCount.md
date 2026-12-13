@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · method · `Gui.TreeView` · Finestre GUI e automazione delle finestre
+*AutoHotkey v2.0.34* · method · `Gui.TreeView` · Finestre GUI e automazione delle finestre
 
 ## Descrizione
 

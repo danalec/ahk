@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Dosya ve dizin işlemleri
+*AutoHotkey v2.0.34* · variable · Dosya ve dizin işlemleri
 
 ## Açıklama
 

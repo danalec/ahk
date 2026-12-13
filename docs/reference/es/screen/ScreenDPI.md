@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · variable · Captura de pantalla y funciones de píxel
+*AutoHotkey v2.0.34* · variable · Captura de pantalla y funciones de píxel
 
 ## Descripción
 

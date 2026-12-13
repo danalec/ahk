@@ -1,8 +1,6 @@
 # The dialects: one binary, two languages
 
-This binary speaks two dialects of AutoHotkey -- **v2.0.33** and
-**v1.1.37.02** -- and this document is the gate between them, what each
-dialect does differently, and how to move a script from one to the other.
+This binary speaks AutoHotkey **v2.0.34** (default), **v1.1.37.02**, **v2.1-alpha.40**, **KeySharp** (`ks`/`ks20`), and **AutoHotkey_H** (`h1`/`h2`). This document focuses on **v2.0.34** vs. **v1.1.37.02** — what each dialect does differently, and how to move a script from one to the other.
 A script that names the interpreter it needs is spoken in that dialect, and
 the flag `--dialect` is there for the script that does not say. Every rule
 below is either measured on the binary named in the text or read from the
@@ -65,7 +63,9 @@ names:
 | `ahk --dialect=v2.1` | the v2 with the mechanisms of the v2.1 |
 | `ahk --dialect=ks` | the v2.1 with the extensions of KeySharp |
 | `ahk --dialect=ks20` | the extensions of KeySharp on the v2 as it is |
-| `ahk --dialect=` another name | refused before the script is read: `the dialect <name> is not one this tree speaks: the tree speaks v1, v2, v2.1, ks and ks20.` and exit 2 on standard error |
+| `ahk --dialect=h1` | AutoHotkey_H extensions on the v1 dialect |
+| `ahk --dialect=h2` | AutoHotkey_H extensions on the v2 dialect |
+| `ahk --dialect=` another name | refused before the script is read: `the dialect <name> is not one this tree speaks: the tree speaks v1, v2, v2.1, ks, ks20, h1 and h2.` and exit 2 on standard error |
 
 ### The dialect that the script names
 
@@ -78,7 +78,7 @@ version names the dialect:
 | `#Requires AutoHotkey v1.1` | the v1 |
 | `#Requires AutoHotkey v1` | the v1 |
 | `#Requires AutoHotkey v2.0` | the v2 |
-| `#Requires AutoHotkey v2.0.33` | the v2 |
+| `#Requires AutoHotkey v2.0.34` | the v2 |
 | `#Requires AutoHotkey v2` | the v2 |
 | `#Requires AutoHotkey v2.1` | the v2.1 |
 | `#Requires AutoHotkey v2.1-alpha.16` | the v2.1 |
@@ -101,7 +101,7 @@ against it when the script loads, so a script that asks for a version that the
 dialect does not meet is refused before it runs --
 `This script requires AutoHotkey v1.1.` -- and the refusal names the
 interpreter that refuses it:
-`Current interpreter: AutoHotkey v2.0.33 64-bit`.
+`Current interpreter: AutoHotkey v2.0.34 64-bit`.
 
 The flag overrules the script: `ahk --dialect=v1 script.ahk` speaks the v1
 whatever the script says, and the `#Requires` of the script is then checked
@@ -183,8 +183,8 @@ table says it should. The tables are `crates/ahk/reference/`:
 
 | File | What it is |
 |---|---|
-| `ahk-v2.0.33.surface.tsv` | every name of the v2: its kind, its class, the address of its handler in the binary |
-| `ahk-v2.0.33.pending.tsv` | the names of the v2 the tree does not carry: empty |
+| `ahk-v2.0.34.surface.tsv` | every name of the v2: its kind, its class, the address of its handler in the binary |
+| `ahk-v2.0.34.pending.tsv` | the names of the v2 the tree does not carry: empty |
 | `ahk-v1.1.37.02.surface.tsv` | the surface of the v1 as measured on the binary: the kind, the arity and the shape of each parameter (`Value`, `Variable` or `Output`) |
 | `ahk-v1.1.37.02.pending.tsv` | the names of the v1 the tree does not carry: empty |
 
@@ -196,7 +196,7 @@ are the reason a v1 command cannot be written as a v2 call without thinking:
 
 ## The two dialects at a glance
 
-| | v2.0.33 | v1.1.37.02 |
+| | v2.0.34 | v1.1.37.02 |
 |---|---|---|
 | every statement | a call or an expression | a command, or a call |
 | `MsgBox "hi"` | yes | no: `MsgBox, hi` |

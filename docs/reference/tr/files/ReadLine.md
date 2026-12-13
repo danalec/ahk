@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · method · `File` · Dosya ve dizin işlemleri
+*AutoHotkey v2.0.34* · method · `File` · Dosya ve dizin işlemleri
 
 ## Açıklama
 

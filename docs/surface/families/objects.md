@@ -8,86 +8,86 @@ The names of the family **The objects of the language: Array, Map and Func** in 
 
 | Name | Dialect | Kind | Class | Parameters | State | Probe |
 |---|---|---|---|---|---|---|
-| `Array.__Enum` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.__Enum` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Array.__Item` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
-| `Map.__Item` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
-| `Array.__New` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.__New` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
+| `Array.__Enum` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.__Enum` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Array.__Item` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
+| `Map.__Item` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
+| `Array.__New` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.__New` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
 | `A_Args` | KeySharp | variable | -- | -- | not measured | -- |
-| `Array` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Object.Base` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
+| `Array` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Object.Base` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
 | `InputHook.BeforeHotkeys` | KeySharp | method | InputHook | -- | value | -- |
-| `Func.Bind` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `BoundFunc` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Enumerator.Call` | AutoHotkey v2.0.33 | method | Enumerator | -- | value | -- |
-| `Func.Call` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `Array.Capacity` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.Capacity` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Map.CaseSense` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Map.Clear` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Array.Clone` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.Clone` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.Clone` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
-| `Closure` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Func.Bind` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `BoundFunc` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Enumerator.Call` | AutoHotkey v2.0.34 | method | Enumerator | -- | value | -- |
+| `Func.Call` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `Array.Capacity` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.Capacity` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Map.CaseSense` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Map.Clear` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Array.Clone` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.Clone` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.Clone` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
+| `Closure` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Array.Contains` | KeySharp | method | Array | -- | value | -- |
-| `Map.Count` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
-| `Map.DefineProp` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.DefineProp` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
-| `Array.Delete` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.Delete` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
-| `Map.DeleteProp` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.DeleteProp` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
-| `Enumerator` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Map.Count` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
+| `Map.DefineProp` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.DefineProp` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
+| `Array.Delete` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.Delete` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
+| `Map.DeleteProp` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.DeleteProp` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
+| `Enumerator` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Array.Filter` | KeySharp | method | Array | -- | value | -- |
 | `Array.FindIndex` | KeySharp | method | Array | -- | value | -- |
-| `Func` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Func` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Func` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `Array.Get` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.Get` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
-| `Map.GetOwnPropDesc` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.GetOwnPropDesc` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
-| `Array.Has` | AutoHotkey v2.0.33 | method | Array | -- | value | -- |
-| `Map.Has` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
-| `Map.HasOwnProp` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.HasOwnProp` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
+| `Array.Get` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.Get` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
+| `Map.GetOwnPropDesc` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.GetOwnPropDesc` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
+| `Array.Has` | AutoHotkey v2.0.34 | method | Array | -- | value | -- |
+| `Map.Has` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
+| `Map.HasOwnProp` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.HasOwnProp` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
 | `Array.IndexOf` | KeySharp | method | Array | -- | value | -- |
-| `Array.InsertAt` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
-| `Func.IsBuiltIn` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `Func.IsByRef` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
+| `Array.InsertAt` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
+| `Func.IsBuiltIn` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `Func.IsByRef` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
 | `Func.IsClosure` | KeySharp | method | Func | -- | value | -- |
 | `Func.IsMethod` | KeySharp | method | Func | -- | value | -- |
-| `Func.IsOptional` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `Func.IsVariadic` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
+| `Func.IsOptional` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `Func.IsVariadic` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
 | `Array.Join` | KeySharp | method | Array | -- | value | -- |
-| `Array.Length` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
-| `Map` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Array.Length` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
+| `Map` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Array.Map` | KeySharp | method | Array | -- | value | -- |
-| `Func.MaxParams` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `Func.MinParams` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `Func.Name` | AutoHotkey v2.0.33 | method | Func | -- | value | -- |
-| `ObjAddRef` | AutoHotkey v2.0.33 | function | -- | 1 | value | -- |
+| `Func.MaxParams` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `Func.MinParams` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `Func.Name` | AutoHotkey v2.0.34 | method | Func | -- | value | -- |
+| `ObjAddRef` | AutoHotkey v2.0.34 | function | -- | 1 | value | -- |
 | `ObjAddRef` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `Object` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Object` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Object` | AutoHotkey v1.1.37.02 | function | -- | up to 0 | value | -- |
-| `ObjGetBase` | AutoHotkey v2.0.33 | function | -- | 1 | value | -- |
-| `ObjGetCapacity` | AutoHotkey v2.0.33 | function | -- | 1 | value | -- |
-| `ObjHasOwnProp` | AutoHotkey v2.0.33 | function | -- | 2 | value | -- |
-| `ObjOwnPropCount` | AutoHotkey v2.0.33 | function | -- | 1 | value | -- |
-| `ObjOwnProps` | AutoHotkey v2.0.33 | function | -- | 1 | value | -- |
-| `ObjSetBase` | AutoHotkey v2.0.33 | function | -- | 2 | value | -- |
-| `ObjSetCapacity` | AutoHotkey v2.0.33 | function | -- | 2 | value | -- |
-| `Map.OwnProps` | AutoHotkey v2.0.33 | method | Map | -- | value | -- |
-| `Object.OwnProps` | AutoHotkey v2.0.33 | method | Object | -- | value | -- |
+| `ObjGetBase` | AutoHotkey v2.0.34 | function | -- | 1 | value | -- |
+| `ObjGetCapacity` | AutoHotkey v2.0.34 | function | -- | 1 | value | -- |
+| `ObjHasOwnProp` | AutoHotkey v2.0.34 | function | -- | 2 | value | -- |
+| `ObjOwnPropCount` | AutoHotkey v2.0.34 | function | -- | 1 | value | -- |
+| `ObjOwnProps` | AutoHotkey v2.0.34 | function | -- | 1 | value | -- |
+| `ObjSetBase` | AutoHotkey v2.0.34 | function | -- | 2 | value | -- |
+| `ObjSetCapacity` | AutoHotkey v2.0.34 | function | -- | 2 | value | -- |
+| `Map.OwnProps` | AutoHotkey v2.0.34 | method | Map | -- | value | -- |
+| `Object.OwnProps` | AutoHotkey v2.0.34 | method | Object | -- | value | -- |
 | `Func.Params` | KeySharp | method | Func | -- | value | -- |
-| `Array.Pop` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
+| `Array.Pop` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
 | `PropRef` | KeySharp | class | -- | -- | value | -- |
 | `Props` | KeySharp | function | -- | -- | value | -- |
-| `Array.Push` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
-| `RegExMatchInfo` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Array.Push` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
+| `RegExMatchInfo` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Array.Remove` | KeySharp | method | Array | -- | value | -- |
-| `Array.RemoveAt` | AutoHotkey v2.0.33 | method | Array | -- | value | value |
-| `Map.Set` | AutoHotkey v2.0.33 | method | Map | -- | value | value |
+| `Array.RemoveAt` | AutoHotkey v2.0.34 | method | Array | -- | value | value |
+| `Map.Set` | AutoHotkey v2.0.34 | method | Map | -- | value | value |
 | `Struct` | KeySharp | class | -- | -- | value | -- |
 | `Array.ToString` | KeySharp | method | Array | -- | value | -- |
 | `Map.ToString` | KeySharp | method | Map | -- | value | -- |

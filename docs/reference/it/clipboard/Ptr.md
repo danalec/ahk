@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Gli appunti
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Gli appunti
 
 ## Descrizione
 

@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · GUI 窗口与窗口自动化
+*AutoHotkey v2.0.34* · method · `Gui.Control` · GUI 窗口与窗口自动化
 
 ## 描述
 

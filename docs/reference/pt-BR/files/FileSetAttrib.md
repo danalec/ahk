@@ -8,7 +8,7 @@ Português (Brasil)
 
 ## Descrição
 
-Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.
+Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.
 
 ## Sintaxe
 

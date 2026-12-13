@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · method · `Buffer` · 原生函数调用 (DllCall)
+*AutoHotkey v2.0.34* · method · `Buffer` · 原生函数调用 (DllCall)
 
 ## 描述
 

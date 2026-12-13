@@ -86,7 +86,7 @@ pub const THE_RUNTIME_OWNS: &[&str] = &[
 ];
 
 /// The version of the dialect this runtime carries.
-pub const AHK_VERSION: &str = "2.0.33";
+pub const AHK_VERSION: &str = "2.0.34";
 
 /// The reason the short names of the files are not answered.
 ///
@@ -1144,7 +1144,7 @@ use crate::desktop::{Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard,
     use core::time::Duration;
 
     /// The surface of v2.0.19, read out of the binary.
-    const SURFACE: &str = include_str!("../reference/ahk-v2.0.33.surface.tsv");
+    const SURFACE: &str = include_str!("../reference/ahk-v2.0.34.surface.tsv");
 
     /// A desktop that answers nothing: this module asks it no question.
     #[derive(Debug)]
@@ -1278,7 +1278,7 @@ use crate::desktop::{Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard,
 
     #[test]
     fn a_script_that_asks_for_the_version_is_told_the_version_of_the_dialect() {
-        assert_eq!(value("a_ahkversion"), Value::Text("2.0.33".into()));
+        assert_eq!(value("a_ahkversion"), Value::Text("2.0.34".into()));
     }
 
     #[test]

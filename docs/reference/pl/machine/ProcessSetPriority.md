@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · command · Maszyna, procesy i środowisko
+*AutoHotkey v2.0.34* · command · Maszyna, procesy i środowisko
 
 ## Opis
 

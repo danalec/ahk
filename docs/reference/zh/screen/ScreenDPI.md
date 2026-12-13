@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · variable · 屏幕捕获与像素函数
+*AutoHotkey v2.0.34* · variable · 屏幕捕获与像素函数
 
 ## 描述
 

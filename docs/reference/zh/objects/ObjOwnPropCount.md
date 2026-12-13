@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · function · 语言的对象：Array、Map 与 Func
+*AutoHotkey v2.0.34* · function · 语言的对象：Array、Map 与 Func
 
 ## 描述
 

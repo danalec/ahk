@@ -10,20 +10,20 @@
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 값 | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 값 | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 값 | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 값 | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 값 | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | 값 | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 값 | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | 값 | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | 값 | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | 값 | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | 값 | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | 값 | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일

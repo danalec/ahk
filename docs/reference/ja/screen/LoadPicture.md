@@ -24,7 +24,7 @@ H := LoadPicture(Filename, Options, ImageType)
 
 ## 戻り値
 
-A handle; 0 if the file is absent (v2.0.33).
+A handle; 0 if the file is absent (v2.0.34).
 
 ## 例
 

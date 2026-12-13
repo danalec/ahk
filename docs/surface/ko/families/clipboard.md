@@ -10,13 +10,13 @@
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | 값 | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | 값 | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | 값 | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 값 | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | 값 | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | 값 | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | 값 | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일
 

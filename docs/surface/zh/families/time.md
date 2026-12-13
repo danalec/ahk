@@ -19,31 +19,31 @@
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | 值 | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | 值 | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 值 | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | 值 | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | 值 | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 值 | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | 值 | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 
 ## 这棵树对它做什么
 

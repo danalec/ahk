@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · method · `Error` · El núcleo del lenguaje: texto, matemáticas y patrones
+*AutoHotkey v2.0.34* · method · `Error` · El núcleo del lenguaje: texto, matemáticas y patrones
 
 ## Descripción
 

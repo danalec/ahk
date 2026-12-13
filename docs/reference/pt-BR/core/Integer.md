@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · class · O núcleo da linguagem: texto, matemática e padrões
+*AutoHotkey v2.0.34* · class · O núcleo da linguagem: texto, matemática e padrões
 
 ## Descrição
 

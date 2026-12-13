@@ -41,18 +41,18 @@ Los nombres de la familia **La máquina, los procesos y el entorno** en los tres
 | `A_UserName` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
 | `A_WinActivateForce` | KeySharp | variable | -- | -- | valor | -- |
 | `A_YWeek` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
-| `AhkPath` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `AhkVersion` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `AhkPath` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `AhkVersion` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `Thread.AllowTimers` | KeySharp | method | Thread | -- | valor | -- |
-| `AppData` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `AppDataCommon` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `AppData` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `AppDataCommon` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `PropRef.Args` | KeySharp | method | PropRef | -- | valor | -- |
 | `Struct.At` | KeySharp | method | Struct | -- | valor | -- |
-| `ComputerName` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `ComSpec` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `ComputerName` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `ComSpec` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `ComSpec` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
-| `Desktop` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `DesktopCommon` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `Desktop` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `DesktopCommon` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `Drive` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `DriveGet` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
 | `DriveSpaceFree` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
@@ -73,51 +73,51 @@ Los nombres de la familia **La máquina, los procesos y el entorno** en los tres
 | `Thread.IsInterruptible` | KeySharp | method | Thread | -- | valor | -- |
 | `ScriptProcess.Kill` | KeySharp | method | ScriptProcess | -- | valor | -- |
 | `Thread.Kind` | KeySharp | method | Thread | -- | valor | -- |
-| `Language` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `MyDocuments` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `OSVersion` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `OutputDebug` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `Language` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `MyDocuments` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `OSVersion` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `OutputDebug` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `OutputDebug` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `Thread.Paused` | KeySharp | method | Thread | -- | valor | -- |
 | `Thread.Priority` | KeySharp | method | Thread | -- | valor | -- |
 | `Process` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `ProcessClose` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `ProcessExist` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `ProcessGetName` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `ProcessGetParent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `ProcessGetPath` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `ProcessSetPriority` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
-| `ProcessWait` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
-| `ProcessWaitClose` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
-| `ProgramFiles` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `ProcessClose` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `ProcessExist` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `ProcessGetName` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `ProcessGetParent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `ProcessGetPath` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `ProcessSetPriority` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
+| `ProcessWait` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
+| `ProcessWaitClose` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
+| `ProgramFiles` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `ProgramFiles` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
-| `Programs` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `ProgramsCommon` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `Run` | AutoHotkey v2.0.33 | command | -- | 1 to 4 | valor | -- |
+| `Programs` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `ProgramsCommon` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `Run` | AutoHotkey v2.0.34 | command | -- | 1 to 4 | valor | -- |
 | `Run` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `RunAs` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | valor | -- |
+| `RunAs` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | valor | -- |
 | `RunAs` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
-| `RunWait` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | valor | -- |
+| `RunWait` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | valor | -- |
 | `RunWait` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `ScriptProcess` | KeySharp | class | -- | -- | valor | -- |
 | `SetEnv` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `Shutdown` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `Shutdown` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `Shutdown` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `StartMenu` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `StartMenuCommon` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `Startup` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `StartupCommon` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `StartMenu` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `StartMenuCommon` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `Startup` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `StartupCommon` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `ScriptProcess.StdErr` | KeySharp | method | ScriptProcess | -- | valor | -- |
 | `ScriptProcess.StdIn` | KeySharp | method | ScriptProcess | -- | valor | -- |
 | `ScriptProcess.StdOut` | KeySharp | method | ScriptProcess | -- | valor | -- |
-| `SysGet` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `SysGet` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `SysGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `SysGetIPAddresses` | AutoHotkey v2.0.33 | command | -- | 0 | valor | -- |
+| `SysGetIPAddresses` | AutoHotkey v2.0.34 | command | -- | 0 | valor | -- |
 | `PropRef.Target` | KeySharp | method | PropRef | -- | valor | -- |
-| `Temp` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `Temp` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 | `Thread.Underlying` | KeySharp | method | Thread | -- | valor | -- |
 | `URLDownloadToFile` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `UserName` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
+| `UserName` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
 
 ## Lo que hace el arbol con el
 

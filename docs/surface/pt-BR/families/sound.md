@@ -8,19 +8,19 @@ Os nomes da família **O som** nos três dialetos, com o que esta árvore respon
 
 | Nome | Dialeto | Tipo | Classe | Parâmetros | Estado | Sonda |
 |---|---|---|---|---|---|---|
-| `SoundBeep` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | valor | -- |
+| `SoundBeep` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | valor | -- |
 | `SoundBeep` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
 | `SoundGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `SoundGetInterface` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | valor | -- |
-| `SoundGetMute` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | valor | -- |
-| `SoundGetName` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | valor | -- |
-| `SoundGetVolume` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | valor | -- |
+| `SoundGetInterface` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | valor | -- |
+| `SoundGetMute` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | valor | -- |
+| `SoundGetName` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | valor | -- |
+| `SoundGetVolume` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | valor | -- |
 | `SoundGetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `SoundPlay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
+| `SoundPlay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
 | `SoundPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `SoundSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `SoundSetMute` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | valor | -- |
-| `SoundSetVolume` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | valor | -- |
+| `SoundSetMute` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | valor | -- |
+| `SoundSetVolume` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | valor | -- |
 | `SoundSetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 
 ## O que a arvore faz com ele

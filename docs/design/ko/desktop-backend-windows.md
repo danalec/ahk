@@ -111,10 +111,10 @@ python scripts/what-windows-refuses.py
   이 트리는 아무것도 아닌 수를 읽고 체인이 깨졌다고 했습니다(이 트리의 머신에서
   측정).
 
-- **장치의 형식은 v2.0.33의 것입니다.** 빈 이름의 장치는 시스템의 장치이고, 수는
+- **장치의 형식은 v2.0.34의 것입니다.** 빈 이름의 장치는 시스템의 장치이고, 수는
   머신의 모든 장치 목록에서 그 장치의 위치이며, 이름은 그 이름으로 시작하는 첫
   장치입니다. v2의 비교는 접두사 비교이고 대소문자를 가리지 않습니다. 이 형식은
-  v2.0.33의 소스(참조 트리의 `source/lib/sound.cpp`)에서 읽었고, 이 트리가 그것을
+  v2.0.34의 소스(참조 트리의 `source/lib/sound.cpp`)에서 읽었고, 이 트리가 그것을
   따릅니다.
 
 - **여러 장치의 볼륨을 한꺼번에 열면 머신의 소리가 끊깁니다.** 장치 하나의 볼륨은
@@ -187,7 +187,7 @@ python scripts/what-windows-refuses.py
   머신에 실제로 답합니다.
 
 - **포인터의 속도와 지연은 스크립트의 설정입니다.** `SetDefaultMouseSpeed`와
-  `SetMouseDelay`는 v2.0.33 소스의 `g->DefaultMouseSpeed`와 `g->MouseDelay`를
+  `SetMouseDelay`는 v2.0.34 소스의 `g->DefaultMouseSpeed`와 `g->MouseDelay`를
   담고, 이 트리도 같습니다. 이 트리의 머신은 `SendInput`으로 보내고, 소스는
   `SendInput`이 두 설정을 무시한다고 말합니다. "Mouse speed (aSpeed) is ignored
   for SendInput/Play mode: the mouse always moves instantaneously"(마우스

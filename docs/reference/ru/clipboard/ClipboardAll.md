@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · class · Буфер обмена
+*AutoHotkey v2.0.34* · class · Буфер обмена
 
 ## Описание
 

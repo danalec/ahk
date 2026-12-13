@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `Array` · 言語のオブジェクト: Array、Map、Func
+*AutoHotkey v2.0.34* · method · `Array` · 言語のオブジェクト: Array、Map、Func
 
 ## 説明
 

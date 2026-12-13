@@ -8,23 +8,23 @@ Dil: Türkçe
 
 | Ad | Lehçe | Tür | Sınıf | Parametreler | Durum | Sonda |
 |---|---|---|---|---|---|---|
-| `Buffer.__New` | AutoHotkey v2.0.33 | method | Buffer | -- | değer | -- |
-| `Buffer` | AutoHotkey v2.0.33 | class | -- | -- | değer | -- |
-| `DllCall` | AutoHotkey v2.0.33 | function | -- | up to 1 | değer | -- |
+| `Buffer.__New` | AutoHotkey v2.0.34 | method | Buffer | -- | değer | -- |
+| `Buffer` | AutoHotkey v2.0.34 | class | -- | -- | değer | -- |
+| `DllCall` | AutoHotkey v2.0.34 | function | -- | up to 1 | değer | -- |
 | `DllCall` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | değer | -- |
-| `LastError` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `NumGet` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | değer | -- |
+| `LastError` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `NumGet` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | değer | -- |
 | `NumGet` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | değer | -- |
-| `NumPut` | AutoHotkey v2.0.33 | function | -- | up to 3 | değer | -- |
+| `NumPut` | AutoHotkey v2.0.34 | function | -- | up to 3 | değer | -- |
 | `NumPut` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | değer | -- |
 | `ObjCreateWithDataPtr` | KeySharp | function | -- | -- | değer | -- |
 | `ObjGetDataPtr` | KeySharp | function | -- | -- | değer | -- |
 | `ObjGetDataSize` | KeySharp | function | -- | -- | değer | -- |
 | `ObjSetDataPtr` | KeySharp | function | -- | -- | değer | -- |
-| `Buffer.Ptr` | AutoHotkey v2.0.33 | method | Buffer | -- | değer | -- |
-| `PtrSize` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Buffer.Size` | AutoHotkey v2.0.33 | method | Buffer | -- | değer | -- |
-| `VarSetStrCapacity` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | değer | -- |
+| `Buffer.Ptr` | AutoHotkey v2.0.34 | method | Buffer | -- | değer | -- |
+| `PtrSize` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Buffer.Size` | AutoHotkey v2.0.34 | method | Buffer | -- | değer | -- |
+| `VarSetStrCapacity` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | değer | -- |
 
 ## Ağaç bununla ne yapar
 

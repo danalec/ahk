@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · method · `ComValue` · COM 自動化 (ComObject)
+*AutoHotkey v2.0.34* · method · `ComValue` · COM 自動化 (ComObject)
 
 ## 描述
 

@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · method · `Buffer` · Native function calls (DllCall)
+*AutoHotkey v2.0.34* · method · `Buffer` · Native function calls (DllCall)
 
 ## Description
 

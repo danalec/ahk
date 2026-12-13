@@ -165,6 +165,15 @@ pub(crate) fn num_get(
     // address that is not there answers the empty text, and the binary
     // does not crash. The tree read the memory without asking, and the
     // process died with it.
+    let mut stack = [0u8; 8];
+    if width <= stack.len()
+        && let Some(n) = rt.read_bytes_at_an_address(at, &mut stack[..width])
+    {
+        for byte in &mut stack[n..width] {
+            *byte = 0;
+        }
+        return Ok(crate::classes::buffer::number_from_bytes(&stack[..width], kind));
+    }
     let mut bytes = match rt.the_bytes_at_an_address_bounded(at, width) {
         Some(bytes) => bytes,
         None => match rt.desktop().read_memory(at, width as i64) {

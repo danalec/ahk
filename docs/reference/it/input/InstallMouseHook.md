@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · command · Tasti rapidi, stringhe di attivazione e input
+*AutoHotkey v2.0.34* · command · Tasti rapidi, stringhe di attivazione e input
 
 ## Descrizione
 

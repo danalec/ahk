@@ -10,7 +10,7 @@ asset for, and has a backend for: `ahk-box::windows`, the
 `#[cfg(windows)]`. The runner picks it by the target alone, with no
 switch (`crates/ahk-cli/src/main.rs:220-223`). The design of it is in
 [`windows-backend.md`](../windows-backend.md); the behaviour is measured
-against AutoHotkey v2.0.33.
+against AutoHotkey v2.0.34.
 
 ### What Windows answers
 
@@ -247,7 +247,7 @@ instruction set of Rust 1.78.
 The pieces:
 
 1. **The Windows backend** (`ahk-box::windows`), measured against
-   v2.0.33 -- the same body the XP floor uses.
+   v2.0.34 -- the same body the XP floor uses.
 2. **The calls newer than XP** (seven of them: `SHGetKnownFolderPath`,
    `SHCreateItemFromParsingName`, `GetDpiForMonitor`, `GetDpiForSystem`,
    `SetProcessDpiAwarenessContext`, `GetUserDefaultLocaleName`,

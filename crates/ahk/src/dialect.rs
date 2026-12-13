@@ -1,6 +1,6 @@
 //! The dialects that the runtime speaks.
 //!
-//! The tree speaks AutoHotkey v2.0.33: that is the dialect of every script
+//! The tree speaks AutoHotkey v2.0.34: that is the dialect of every script
 //! that does not ask for another one, and the tables of `builtins.rs` and
 //! `variables.rs` are its tables. The v1 is the legacy dialect of
 //! AutoHotkey, measured on the binary of v1.1.37.02, and it
@@ -117,16 +117,16 @@ pub trait Dialect: Sync {
     /// The version of the interpreter that the dialect stands for.
     ///
     /// The `#Requires` directive of mainline AutoHotkey names a version and
-    /// not a dialect -- `#Requires AutoHotkey v2.0.33` -- and the comparison
+    /// not a dialect -- `#Requires AutoHotkey v2.0.34` -- and the comparison
     /// is numeric. The numbers here are the versions of the binaries whose
-    /// tables this tree carries: the surface of the v2 is the one of 2.0.33,
+    /// tables this tree carries: the surface of the v2 is the one of 2.0.34,
     /// and the surface of the v1 is the one of 1.1.37.02.
     ///
     /// Measured on the binary of v2.0.19: `v2.0.0` and `v2` are
     /// met, `v2.0.20` and `v2.1` are not, and a requirement of another major
     /// version is not met by the v2 -- `#Requires AutoHotkey v1.1` is refused
     /// by 2.0.19 even though 2.0.19 is the later version. The release of
-    /// the tree is 2.0.33, and the comparison is the same: the numbers are
+    /// the tree is 2.0.34, and the comparison is the same: the numbers are
     /// compared, and the v2.0.32 meets a requirement of 2.0.0 and of v2.
     fn version(&self) -> (u16, u16, u16, u16) {
         (0, 0, 0, 0)
@@ -3374,7 +3374,7 @@ pub(crate) mod the_requirement {
         if versions.is_empty() {
             return None;
         }
-        let met_by_v2_0 = versions.iter().all(|c| c.met_by(&(2, 0, 33, 0)))
+        let met_by_v2_0 = versions.iter().all(|c| c.met_by(&(2, 0, 34, 0)))
             || versions.iter().all(|c| c.met_by(&(2, 0, u16::MAX, 0)));
         Some(met_by_v2_0)
     }
@@ -3860,11 +3860,11 @@ impl Dialect for V2 {
     fn version(&self) -> (u16, u16, u16, u16) {
         // The mechanisms of the v2.1 are of the v2.1, and the version that the
         // script reads is the one of the dialect that runs: `A_AhkVersion` is
-        // "2.0.33" in the v2.0.33 and "2.1.0" behind the gate of the v2.1.
+        // "2.0.34" in the v2.0.34 and "2.1.0" behind the gate of the v2.1.
         if self.extended {
             (2, 1, 0, 0)
         } else {
-            (2, 0, 33, 0)
+            (2, 0, 34, 0)
         }
     }
 
@@ -4447,8 +4447,12 @@ impl Dialect for V1 {
 
     fn the_statement_is_a_command(&self, name: &str) -> bool {
         // Measured on the binary of v1.1.37.02: the `break`, the
-        // `continue`, the `return` and the `goto` are commands of the v1.
-        matches!(name, "break" | "continue" | "return" | "goto")
+        // `continue`, the `return` and the `goto` are commands of the v1,
+        // matched case-insensitively (`IfEqual, A_Gui, PVwin, Return 0`).
+        name.eq_ignore_ascii_case("break")
+            || name.eq_ignore_ascii_case("continue")
+            || name.eq_ignore_ascii_case("return")
+            || name.eq_ignore_ascii_case("goto")
     }
 
     fn the_hotstring_directive_refuses_an_unknown_option(&self) -> bool {
@@ -5794,6 +5798,7 @@ mod tests {
             ("#Requires AutoHotkey v2", "v2"),
             ("#Requires AutoHotkey v2.0", "v2"),
             ("#Requires AutoHotkey v2.0.33", "v2"),
+            ("#Requires AutoHotkey v2.0.34", "v2"),
             ("#Requires AutoHotkey v2.0 64-bit", "v2"),
             ("#Requires AutoHotkey >=2.0 <2.1", "v2"),
             ("#Requires AutoHotkey v2.1", "v2.1"),
@@ -5805,7 +5810,7 @@ mod tests {
             ("#Requires AutoHotkey v2.1-alpha.16 U64", "v2.1"),
             ("#Requires AutoHotkey >=2.1", "v2.1"),
             ("#Requires AutoHotkey >=2.1-alpha.14 <2.2", "v2.1"),
-            ("#Requires AutoHotkey >2.0.33", "v2.1"),
+            ("#Requires AutoHotkey >2.0.34", "v2.1"),
             ("#Requires AutoHotkey v2.1-alpha.16 ; needs v2.1", "v2.1"),
             ("#Requires, AutoHotkey v2.1-alpha.16", "v2.1"),
             ("\u{feff}#Requires AutoHotkey v2.1-alpha.16", "v2.1"),

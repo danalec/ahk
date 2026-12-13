@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · method · `Error` · Operaciones de archivos y directorios
+*AutoHotkey v2.0.34* · method · `Error` · Operaciones de archivos y directorios
 
 ## Descripción
 

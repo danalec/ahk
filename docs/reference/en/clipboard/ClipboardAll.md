@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · class · The clipboard
+*AutoHotkey v2.0.34* · class · The clipboard
 
 ## Description
 

@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · variable · Janelas da GUI e automação de janelas
+*AutoHotkey v2.0.34* · variable · Janelas da GUI e automação de janelas
 
 ## Descrição
 

@@ -1,8 +1,9 @@
 # ahk-box
 
-The machine as a script target: the implementation of the `Desktop` trait of
-the [`ahk`](https://crates.io/crates/ahk) language for a Linux box, and the
-answers it gives on the other platforms.
+The machine as a script target: native implementations of the `Desktop` trait of
+the [`ahk`](https://crates.io/crates/ahk) language across **Windows**
+(Win32/UIA/COM), **Linux** (Wayland & X11), **macOS**
+(CoreGraphics/Accessibility/PyObjC), and **FreeBSD** (X11).
 
 What it carries:
 
@@ -25,7 +26,7 @@ are Linux-only answer with the reason instead of pretending.
 ## Documentation
 
 [`docs/design/desktop-backend.md`](https://github.com/danalec/ahk/blob/master/docs/design/desktop-backend.md)
-is the guide: the fifteen capability traits, what a host has to answer, and the
+is the guide: the seventeen capability traits, what a host has to answer, and the
 platform matrix.
 
 ## Licence

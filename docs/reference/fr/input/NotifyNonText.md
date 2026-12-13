@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Raccourcis, chaînes de déclenchement et saisie
+*AutoHotkey v2.0.34* · method · `InputHook` · Raccourcis, chaînes de déclenchement et saisie
 
 ## Description
 

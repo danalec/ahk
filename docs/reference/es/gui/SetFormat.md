@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · method · `Gui.DateTime` · Ventanas de la GUI y automatización de ventanas
+*AutoHotkey v2.0.34* · method · `Gui.DateTime` · Ventanas de la GUI y automatización de ventanas
 
 ## Descripción
 

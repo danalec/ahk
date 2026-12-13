@@ -55,7 +55,7 @@ ahk --mcp                 # stdio JSON-RPC 2.0 server (or tokenized TCP: ahk --s
 
 ## Dialects & platforms
 
-- **Dialects (`--dialect=<name>` or `#Requires`)** — **v2** (`v2.0.33`, default), **v1** (`v1.1.37.02`), **v2.1** (`v2.1-alpha.40`), **KeySharp** (`ks`/`ks20`), and **AutoHotkey_H** (`h1`/`h2`). See [`docs/dialects/dialects.md`](docs/dialects/dialects.md) and [`docs/dialects/ahk-h-dialect.md`](docs/dialects/ahk-h-dialect.md).
+- **Dialects (`--dialect=<name>` or `#Requires`)** — **v2** (`v2.0.34`, default), **v1** (`v1.1.37.02`), **v2.1** (`v2.1-alpha.40`), **KeySharp** (`ks`/`ks20`), and **AutoHotkey_H** (`h1`/`h2`). See [`docs/dialects/dialects.md`](docs/dialects/dialects.md) and [`docs/dialects/ahk-h-dialect.md`](docs/dialects/ahk-h-dialect.md).
 - **Platforms** — native backends for **Windows** (10/11 x64, ARM64, XP SP3 / x64 SP2), **Linux** (Wayland & X11), **macOS** (CoreGraphics / Accessibility / PyObjC), **FreeBSD** (X11), and bare-metal **`no_std`**. See [`docs/platforms.md`](docs/platforms.md) and capability grids for [v2](docs/capabilities.md), [v2.1](docs/capabilities-v2.1.md), and [v1](docs/capabilities-v1.md).
 
 ---

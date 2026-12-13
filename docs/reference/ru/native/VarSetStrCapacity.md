@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · function · Вызовы нативных функций (DllCall)
+*AutoHotkey v2.0.34* · function · Вызовы нативных функций (DllCall)
 
 ## Описание
 

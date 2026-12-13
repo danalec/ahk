@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · GUIウィンドウとウィンドウの自動化
+*AutoHotkey v2.0.34* · method · `Gui.Control` · GUIウィンドウとウィンドウの自動化
 
 ## 説明
 

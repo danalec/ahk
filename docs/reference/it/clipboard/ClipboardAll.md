@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · class · Gli appunti
+*AutoHotkey v2.0.34* · class · Gli appunti
 
 ## Descrizione
 

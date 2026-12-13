@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · command · 熱鍵、熱字串與輸入
+*AutoHotkey v2.0.34* · command · 熱鍵、熱字串與輸入
 
 ## 描述
 

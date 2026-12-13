@@ -32,8 +32,8 @@ THE_LINES = [
     ),
     (
         "dialects/ahk-v1-dialect.md",
-        "> **v2.0.33** today; this document is about putting the **v1** beside it,",
-        "> **v2.0.33**; this document is about putting the **v1** beside it,",
+        "> **v2.0.34** today; this document is about putting the **v1** beside it,",
+        "> **v2.0.34**; this document is about putting the **v1** beside it,",
     ),
     (
         "dialects/ahk-v1-dialect.md",

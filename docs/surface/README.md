@@ -4,7 +4,7 @@ Every name of the three dialects, in one place, with what **this tree**
 answers for each of them.
 
 This is the help of the tree -- the thing the official AutoHotkey CHM is
-for the official binary. It covers the v1.1.37.02, the v2.0.33 and the
+for the official binary. It covers the v1.1.37.02, the v2.0.34 and the
 extensions of KeySharp, and it answers two questions for every name: what
 the name is, and whether the tree carries it.
 
@@ -75,7 +75,7 @@ another language links to the English one instead of repeating the text.
 
 A family is the area a script thinks in. The families are the areas of
 the capability report
-(`crates/ahk/reference/ahk-v2.0.33.areas.py`), so the two documents
+(`crates/ahk/reference/ahk-v2.0.34.areas.py`), so the two documents
 cannot disagree about where a name lives:
 
 | The family | What it holds |

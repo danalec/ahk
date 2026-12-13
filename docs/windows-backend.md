@@ -10,7 +10,7 @@ of the machine: per-monitor DPI awareness v2, the shell of the modern pickers,
 the endpoint volume API, `SendInput`. What is left of the old Windows
 is only what is still the right tool -- the window messages, the common
 controls v6, the registry, the shell -- because that is what AutoHotkey
-v2.0.33 itself is made of, and the behaviour of the tree is measured
+v2.0.34 itself is made of, and the behaviour of the tree is measured
 against it.
 
 The two floors that the toolchain does not give for free -- Windows XP
@@ -19,10 +19,10 @@ crate split they force: [`windows-legacy.md`](windows-legacy.md).
 
 The measurements of this page were taken, on the Windows
 host of the tree (rustc 1.99.0), against the source of AutoHotkey
-**v2.0.33**, fetched from
-`https://codeload.github.com/AutoHotkey/AutoHotkey/tar.gz/refs/tags/v2.0.33`
-(tag `v2.0.33`, object `12c94233b772ef05b6072f00976ef9b6a32938e4`) and
-unpacked in `../refs/AutoHotkey-2.0.33`. The source is the reference of
+**v2.0.34**, fetched from
+`https://codeload.github.com/AutoHotkey/AutoHotkey/tar.gz/refs/tags/v2.0.34`
+(tag `v2.0.34`, object `12c94233b772ef05b6072f00976ef9b6a32938e4`) and
+unpacked in `../refs/AutoHotkey-2.0.34`. The source is the reference of
 every "what does v2 do" question in this page; the citations are
 `file:line` of that source, and of this tree.
 
@@ -73,8 +73,8 @@ plan and the code disagree, the code is the truth and this page is
 behind; the phases at the end are the plan, and the state of them is
 the table of the phases that follows it.
 
-The tree carries the whole surface of v2.0.33 -- 843 entries (795 distinct
-names) in `crates/ahk/reference/ahk-v2.0.33.surface.tsv`, and the table of the
+The tree carries the whole surface of v2.0.34 -- 843 entries (795 distinct
+names) in `crates/ahk/reference/ahk-v2.0.34.surface.tsv`, and the table of the
 pending ones has no line of data -- and on Windows the desktop of the
 tree used to answer almost everything with a refusal: the desktop was a
 Linux desktop (`docs/design/desktop-backend.md:9-18`), and the runner on a
@@ -96,7 +96,7 @@ way out of it, and it is the way out that was taken.
 
 ## The reference
 
-AutoHotkey v2.0.33 is C++ and its own source is the best document
+AutoHotkey v2.0.34 is C++ and its own source is the best document
 there is of what "the v2 on Windows" means. Three facts about it shape
 the whole plan:
 
@@ -118,7 +118,7 @@ the whole plan:
 
 The tree's own measurements of the binary of v2.0.19 (in the comments of
 the source and in `docs/`) are the measurements of the behaviour; the
-source of 2.0.33 says where that behaviour comes from.
+source of 2.0.34 says where that behaviour comes from.
 
 ---
 
@@ -218,7 +218,7 @@ each one is a decision, not a detail.
 
 ## The map
 
-What v2.0.33 does on Windows, per area, and what this tree would have
+What v2.0.34 does on Windows, per area, and what this tree would have
 to write. The last column says the floor of the call, so that a reader
 knows what a Windows 11 machine has and what it does not.
 
@@ -713,7 +713,7 @@ rather than polled.
 
 **What stays old on purpose.** The window messages, the common controls
 v6, the registry, the GDI capture, `SHBrowseForFolder`, the MCI sound:
-they are what AutoHotkey v2.0.33 itself is made of, they are what the
+they are what AutoHotkey v2.0.34 itself is made of, they are what the
 behaviour of the tree is measured against, and they are still the
 supported way to write a program that behaves like every other program
 of the desktop. The tree is not a Windows Store application and does

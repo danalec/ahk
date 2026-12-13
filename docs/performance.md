@@ -1,7 +1,7 @@
 # The performance of the tree, and where the time goes
 
 The tree is a re-implementation of AutoHotkey in Rust, and its speed is
-measured against the binary of the official release: the v2.0.33
+measured against the binary of the official release: the v2.0.34
 (`ahk-v2-headless`) and the v1.1.37.02. This document says how the
 measurements are made, what they say, and what the next steps are.
 
@@ -12,7 +12,7 @@ Two kinds of instrument, and they answer different questions.
 **The workloads of the repo** (`scripts/perf/`) and the harness that runs
 them (`scripts/perf-compare.py`) say whether the tree is faster or slower
 than the official on the work that a script does. The harness runs every
-workload under the tree and under the official v2.0.33, and prints the
+workload under the tree and under the official v2.0.34, and prints the
 median of five runs of each:
 
 ```
@@ -30,7 +30,7 @@ the official is measured with the same script.
 
 ## The cost of a path
 
-| The workload | The tree | The official v2.0.33 | The ratio |
+| The workload | The tree | The official v2.0.34 | The ratio |
 |---|---:|---:|---:|
 | `arr_push_get` | 109 ms | 218 ms | 0,50x |
 | `func_call` | 93 ms | 109 ms | 0,85x |
@@ -70,7 +70,7 @@ are gone with it: the table above is the one that the repo carries, and
 `scripts/perf-compare.py` is what measures it.
 
 Every number is the median of seven runs of the release build of the tree
-and of the official v2.0.33, on the machine of the owner. The "before"
+and of the official v2.0.34, on the machine of the owner. The "before"
 is the tree of the release 0.6.6, before the three levers of the text,
 of the names and of the loop.
 
@@ -80,7 +80,7 @@ before, 93 ms now, where the official is at 78 ms.
 
 The other paths of the same instrument:
 
-| The workload | The tree | The official v2.0.33 |
+| The workload | The tree | The official v2.0.34 |
 |---|---:|---:|
 | `s := InStr(hay, "b")` (five hundred thousand turns) | 32 ms | 31 ms |
 | `c.Inc(1)` (three hundred thousand turns) | 56 ms | 62 ms |
@@ -251,7 +251,7 @@ The workload `call_phases` measures the phases of a call, each one with
 the same number of turns, so that the difference between two phases is
 the difference between the two works:
 
-| The phase | The tree | The official v2.0.33 |
+| The phase | The tree | The official v2.0.34 |
 |---|---:|---:|
 | the loop alone | 16 ms | 16 ms |
 | the call of a method with one parameter | 297 ms | 187 ms |
@@ -284,7 +284,7 @@ and a method of a class with nineteen, and the difference between the
 two phases is the cost of the lookup of the method -- the tree of names
 of the class and the name of the method.
 
-| The phase | The tree | The official v2.0.33 |
+| The phase | The tree | The official v2.0.34 |
 |---|---:|---:|
 | the call of the only method of a class | 313 ms | 172 ms |
 | the call of the last method of a class with nineteen | 328 ms | 188 ms |
@@ -307,7 +307,7 @@ not read the others -- and with one, two and three parameters. The
 difference between the phases is the cost of a parameter in the scope of
 the call.
 
-| The phase | The tree | The official v2.0.33 |
+| The phase | The tree | The official v2.0.34 |
 |---|---:|---:|
 | the call of a method with one parameter | 296 ms | 187 ms |
 | the call of a method with two parameters | 329 ms | 188 ms |
@@ -400,7 +400,7 @@ What is left:
 ## A deviation that the plan already carries
 
 The tree interpolates `%name%` in a text of the v2, and the official v2
-does not: measured on the binary of the v2.0.33, `"a%b%"` is the text
+does not: measured on the binary of the v2.0.34, `"a%b%"` is the text
 itself, and the source of the upstream has no `case '%'` at all (the v1
 has it, at `source/script.cpp:1985`). The plan of the v1 says it: *"The
 tree today interpolates `%nome%` with the variable of the script -- it is

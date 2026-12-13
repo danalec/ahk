@@ -118,10 +118,10 @@ ve arka ucun yanıtları onları taşır:
   çağırıyordu ve makine sayıyı hiçbir yerin yerine yazıyordu -- ağaç hiçliğin
   bir sayısını okudu ve zinciri kopuk saydı (ağacın makinesinde ölçüldü).
 
-- **Aygıtın biçimi v2.0.33'ünkidir.** Boş adın aygıtı sistemin aygıtıdır, bir
+- **Aygıtın biçimi v2.0.34'ünkidir.** Boş adın aygıtı sistemin aygıtıdır, bir
   sayı aygıtın makinenin bütün aygıtlarının listesindeki yeridir ve bir ad, adı
   onunla başlayan ilk aygıttır -- v2'nin karşılaştırması bir önektir ve harf
-  durumuna aldırmaz. Biçim v2.0.33'ün kaynağında okunur
+  durumuna aldırmaz. Biçim v2.0.34'ün kaynağında okunur
   (referans ağacın `source/lib/sound.cpp`) ve ağaç ona uyar.
 
 - **Birçok aygıtın ses düzeyini birden açmak, makinenin sesini kekeletir.** Bir
@@ -196,7 +196,7 @@ ve arka ucun yanıtları onları taşır:
   çalıştırıcı makineyi gerçekten yanıtlar.
 
 - **İmlecin hızı ve gecikmesi betiğin ayarlarıdır.** `SetDefaultMouseSpeed` ve
-  `SetMouseDelay`, v2.0.33 kaynağının `g->DefaultMouseSpeed` ve
+  `SetMouseDelay`, v2.0.34 kaynağının `g->DefaultMouseSpeed` ve
   `g->MouseDelay` değerlerini taşır ve ağaç aynısını korur: ağacın makinesi
   `SendInput` ile gönderir ve kaynak, `SendInput`un iki ayarı da yok saydığını
   söyler -- "Mouse speed (aSpeed) is ignored for SendInput/Play mode: the mouse

@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · The clipboard
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · The clipboard
 
 ## Description
 

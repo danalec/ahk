@@ -559,17 +559,32 @@ fn the_event_of_a_key(
     if notify_input_hook {
         state.events.push(event.clone());
     }
+    let win_or_alt_down = state.modifiers.left_win
+        || state.modifiers.right_win
+        || state.modifiers.left_alt
+        || state.modifiers.right_alt;
+    let ctrl_down = state.modifiers.left_ctrl || state.modifiers.right_ctrl;
     drop(state);
+    let mut suppressed_by_hotif = false;
     if !hotif_candidates.is_empty()
-        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 500)
+        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 200)
     {
         if is_down && suppress_hotif
             && let Ok(mut guard) = hook.state.lock()
         {
             guard.hook_hotkeys.mark_suppressed_down(&key_name);
         }
+        suppressed_by_hotif = suppress_hotif;
         key_is_taken |= suppress_hotif;
         super::hotkeys::push_fired(matched);
+    }
+    let suppressed_hotkey_down =
+        is_down && !matches!(vk, 0x5B | 0x5C | 0xA4 | 0xA5) && (suppress_direct || suppressed_by_hotif);
+    if suppressed_hotkey_down && win_or_alt_down {
+        let (raw_vk, raw_sc) = ahk::settings::menu_mask_key();
+        let (mask_vk, mask_sc) =
+            super::keyboard::effective_menu_mask_key(raw_vk, raw_sc, ctrl_down);
+        super::keyboard::send_menu_mask_key(mask_vk, mask_sc);
     }
     if let Some(fired) = fired_hotstring {
         super::hotkeys::push_fired(fired);
@@ -663,17 +678,30 @@ fn the_event_of_a_button(vk: u16, name: &str, is_down: bool, is_physical: bool) 
         };
         state.events.push(event);
     }
+    let win_or_alt_down = state.modifiers.left_win
+        || state.modifiers.right_win
+        || state.modifiers.left_alt
+        || state.modifiers.right_alt;
+    let ctrl_down = state.modifiers.left_ctrl || state.modifiers.right_ctrl;
     drop(state);
+    let mut suppressed_by_hotif = false;
     if !hotif_candidates.is_empty()
-        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 500)
+        && let Some((matched, suppress_hotif)) = super::hotkeys::eval_hotif_sync(hotif_candidates, 200)
     {
         if is_down && suppress_hotif && !wheel
             && let Ok(mut guard) = hook.state.lock()
         {
             guard.hook_hotkeys.mark_suppressed_down(name);
         }
+        suppressed_by_hotif = suppress_hotif;
         suppress_hotkey |= suppress_hotif;
         super::hotkeys::push_fired(matched);
+    }
+    if is_down && !wheel && (suppress_direct || suppressed_by_hotif) && win_or_alt_down {
+        let (raw_vk, raw_sc) = ahk::settings::menu_mask_key();
+        let (mask_vk, mask_sc) =
+            super::keyboard::effective_menu_mask_key(raw_vk, raw_sc, ctrl_down);
+        super::keyboard::send_menu_mask_key(mask_vk, mask_sc);
     }
     for matched in fired_hook_hotkeys {
         super::hotkeys::push_fired(matched);

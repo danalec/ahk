@@ -25,9 +25,9 @@ use ahk::variables;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-const SURFACE: &str = include_str!("../reference/ahk-v2.0.33.surface.tsv");
+const SURFACE: &str = include_str!("../reference/ahk-v2.0.34.surface.tsv");
 const SURFACE_KS: &str = include_str!("../reference/ahk-ks.surface.tsv");
-const PENDING: &str = include_str!("../reference/ahk-v2.0.33.pending.tsv");
+const PENDING: &str = include_str!("../reference/ahk-v2.0.34.pending.tsv");
 const SURFACE_V1: &str = include_str!("../reference/ahk-v1.1.37.02.surface.tsv");
 const PENDING_V1: &str = include_str!("../reference/ahk-v1.1.37.02.pending.tsv");
 

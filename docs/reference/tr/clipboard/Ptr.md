@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Pano
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Pano
 
 ## Açıklama
 

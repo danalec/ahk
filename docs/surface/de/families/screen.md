@@ -11,17 +11,17 @@ Die Namen der Familie **Bildschirmaufnahme und Pixel-Funktionen** in den drei Di
 | `A_ScreenDPI` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_ScreenHeight` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_ScreenWidth` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
-| `ImageSearch` | AutoHotkey v2.0.33 | command | -- | 7 | Wert | -- |
+| `ImageSearch` | AutoHotkey v2.0.34 | command | -- | 7 | Wert | -- |
 | `ImageSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `LoadPicture` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | Wert | -- |
+| `LoadPicture` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | Wert | -- |
 | `LoadPicture` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | Wert | -- |
-| `PixelGetColor` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | Wert | -- |
+| `PixelGetColor` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | Wert | -- |
 | `PixelGetColor` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | Wert | -- |
-| `PixelSearch` | AutoHotkey v2.0.33 | command | -- | 7 to 8 | Wert | -- |
+| `PixelSearch` | AutoHotkey v2.0.34 | command | -- | 7 to 8 | Wert | -- |
 | `PixelSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `ScreenDPI` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `ScreenHeight` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `ScreenWidth` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
+| `ScreenDPI` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `ScreenHeight` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `ScreenWidth` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
 
 ## Was der Baum damit macht
 

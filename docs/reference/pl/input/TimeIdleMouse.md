@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · variable · Skróty, ciągi wyzwalające i wprowadzanie
+*AutoHotkey v2.0.34* · variable · Skróty, ciągi wyzwalające i wprowadzanie
 
 ## Opis
 

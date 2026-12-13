@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · variable · Daty i godziny
+*AutoHotkey v2.0.34* · variable · Daty i godziny
 
 ## Opis
 

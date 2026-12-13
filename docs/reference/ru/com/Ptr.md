@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · method · `ComValue` · COM-автоматизация (ComObject)
+*AutoHotkey v2.0.34* · method · `ComValue` · COM-автоматизация (ComObject)
 
 ## Описание
 

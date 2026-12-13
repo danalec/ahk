@@ -3344,7 +3344,7 @@ mod tests {
     use super::{CLASSES, GUI, LIST, LISTVIEW, MENU, NESTED, STATUSBAR, TREEVIEW};
 
     /// The surface of v2.0.19, read out of the binary.
-    const SURFACE: &str = include_str!("../../reference/ahk-v2.0.33.surface.tsv");
+    const SURFACE: &str = include_str!("../../reference/ahk-v2.0.34.surface.tsv");
 
     /// The names the binary gives a class of the windows.
     fn names_of(class: &str) -> Vec<String> {

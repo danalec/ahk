@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · method · `Buffer` · 네이티브 함수 호출 (DllCall)
+*AutoHotkey v2.0.34* · method · `Buffer` · 네이티브 함수 호출 (DllCall)
 
 ## 설명
 

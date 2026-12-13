@@ -10,7 +10,7 @@ the screen, the native calls, the registry, the COM objects, the core of
 the language.
 
 The areas themselves are not invented here. The v2 ones are read out of
-`crates/ahk/reference/ahk-v2.0.33.areas.py`, which is the file that
+`crates/ahk/reference/ahk-v2.0.34.areas.py`, which is the file that
 writes `docs/v2-capability-report.md`: one source, so the report and the
 surface documents cannot disagree about the name of an area.
 
@@ -31,7 +31,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-AREAS_PY = ROOT / "crates" / "ahk" / "reference" / "ahk-v2.0.33.areas.py"
+AREAS_PY = ROOT / "crates" / "ahk" / "reference" / "ahk-v2.0.34.areas.py"
 
 
 def _literal_assignment(path, name):
@@ -84,7 +84,7 @@ CLASS_AREA.update({
 # The nested classes of the `Gui` are of the area of the windows: they are
 # the classes of the controls of a window.
 #
-# Measured on the binary of v2.0.33: the class value of the
+# Measured on the binary of v2.0.34: the class value of the
 # `Gui` holds twenty-five of them.
 CLASS_AREA.update(
     {"Gui." + _name: "gui" for _name in [
@@ -295,7 +295,7 @@ def _extras(table):
 EXTRA_V1_BY_AREA = _extras(EXTRA_V1)
 EXTRA_KS_BY_AREA = _extras(EXTRA_KS)
 
-# The names added behind the v2.1 gate (34 entries beside the v2.0.33 table).
+# The names added behind the v2.1 gate (34 entries beside the v2.0.34 table).
 EXTRA_V2_1 = {
     "script": """
         Module

@@ -1,7 +1,7 @@
 # What is missing in the v1 and in the v2
 
-> **Measured.** The state of the tree is the one, on top of
-> the head of the branch `master`, with the runner built by
+> **Measured.** The state of the tree is the current `master` branch,
+> with the runner built by
 > `cargo build --release -p ahk-cli` (`target/release/ahk.exe`). The numbers
 > come from the tree itself: `ahk --surface --dialect=v1` and
 > `ahk --surface --dialect=v2`, and the comparisons are
@@ -9,10 +9,10 @@
 > the dialect and in the tree, and puts the two answers side by side. The
 > loads of the v1 are measured by `scripts/sweep-v1-loads.py`.
 
-> **Current state.** The reference binary is **v2.0.33** (the version
+> **Current state.** The reference binary is **v2.0.34** (the version
 > the v2 dialect targets). The committed differential harness
 > (`scripts/differential.py`, default `--engines real,rust`) measures
-> **119/119 MATCH, 0 gaps, 0 errors** against real v2.0.33; Keysharp is an
+> **119/119 MATCH, 0 gaps, 0 errors** against real v2.0.34; Keysharp is an
 > optional third opinion, not the default. The **Windows backend** carries
 > every one of the 349 methods of the desktop whose body in the trait
 > refuses: the shortcut and the trash are behind the macro of the files, and
@@ -30,7 +30,7 @@
 This report has two parts: the **names** (what the surface of each dialect
 carries) and the **behaviour** (what the tree does with the scripts that the
 binary accepts). The names are counted by the tree; the behaviour is measured
-against the binaries — the v1.1.37.02 and the v2.0.33.
+against the binaries — the v1.1.37.02 and the v2.0.34.
 
 ## The summary
 
@@ -92,13 +92,11 @@ the v1: the `Output` parameter of the v1 becomes a reference, the answer of
 the v2 is written into it, and the failure of the v1 is a note and not a
 stop of the script.
 
-Two of them are still refused at the run, and the refusal says why:
-
-- the `RegisterCallback` is carried at the load and refuses at the run: the
-  tree does not manufacture machine code, and a callback of the machine
-  needs a callable address;
-- the `Thread, Interrupt` wants a second thread, and this runtime runs one
-  script in one thread.
+Every one of the 474 v1 and 843 v2 surface entries answers with a value
+and none is refused (`0` pending, `0` refused). Both `RegisterCallback`
+(native x86_64/i686 callback trampolines) and `Thread` (`Thread, Interrupt`,
+`Priority`, `NoTimers` via cooperative threads P1–P5) are now carried and
+measured against official v1.1.37.02.
 
 The rule of the plan is the one of `docs/dialects/ahk-v1-dialect.md` §7: *no name that
 the dialect does and that the box can do should be in the refusal for lack of
@@ -111,7 +109,7 @@ not a work of defects: no script of the v1 is refused for a reason that the
 tree could answer.
 
 The two dialects have no pending name: the tables
-(`crates/ahk/reference/ahk-v2.0.33.pending.tsv` and
+(`crates/ahk/reference/ahk-v2.0.34.pending.tsv` and
 `ahk-v1.1.37.02.pending.tsv`) hold the header that explains them and no name.
 
 ### 1.3 What the numbers of the surface do not say

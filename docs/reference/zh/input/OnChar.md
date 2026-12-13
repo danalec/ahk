@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · method · `InputHook` · 热键、热字符串与输入
+*AutoHotkey v2.0.34* · method · `InputHook` · 热键、热字符串与输入
 
 ## 描述
 

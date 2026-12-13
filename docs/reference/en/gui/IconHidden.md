@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · variable · GUI windows and window automation
+*AutoHotkey v2.0.34* · variable · GUI windows and window automation
 
 ## Description
 

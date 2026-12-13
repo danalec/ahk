@@ -1,9 +1,9 @@
 # The pendencies of the tree, mapped
 
-> **Measured.** The state of the tree is release **0.9.4** on `master`,
+> **Measured.** The state of the tree is release **0.9.5** on `master`,
 > with the runner built by `cargo build --release -p ahk-cli`. The numbers
 > come from the tree itself: `ahk --surface`, `scripts/dump-desktop-gaps.py`,
-> `scripts/differential.py` (119 cases against the official v2.0.33) and
+> `scripts/differential.py` (119 cases against the official v2.0.34) and
 > the corpus of the reference scripts
 > (`scripts/run-the-reference-scripts.py`, 51 scripts of
 > [the `ahk-scripts-v2` of jNizM](https://github.com/jNizM/ahk-scripts-v2))
@@ -23,10 +23,11 @@ states the measured status. The areas that are closed are one line each, in
 | **the dialects** | the names and behaviour of v1, v2, and KeySharp | 843 + 474 + 979 surface entries (713 + 472 + 841 distinct names), **0 refused, 0 pending** | closed — [§2.1](#21-the-dialects) |
 | **the platforms** | the `Desktop` trait methods (`WindowsRead` + `WindowsChange` + 15 other capabilities) across backends | windows **0**, lab **0**, x11 **0** (0 blanket refusals, 0 silent-only methods); native macOS + FreeBSD X11 carried | closed — [§2.2](#22-the-platforms) |
 | **the product** | `--compile`, Window Spy (`--spy`), `--check` | all three carried; the interactive REPL is out of scope | closed — [§2.3](#23-the-product) |
-| **the divergences (v2.0.33)** | places where the tree differs from official v2.0.33 | **0 open** | closed — [§2.4](#24-the-divergences) |
+| **the divergences (v2.0.34)** | places where the tree differs from official v2.0.34 | **0 open** | closed — [§2.4](#24-the-divergences) |
 | **the threads of the v2** | cooperative interruption, priority, criticality, frame stack | P1–P5 all carried and measured | closed — [§2.6](#26-the-threads-of-the-v2) |
 | **the divergences (v1)** | places where the tree differs from official v1.1.37.02 | **0 open**: load-refusal order (all 10 probes in `scripts/v1-refusal-order-probes/`, `v1_order.rs`, `includes_order.rs`), list-hole poison / dynamic calls `g.(1)` & `H.(1)` / variadic spread `g.Call(a*)` (**19/19** `scripts/v1-poison-probes/results.json`), variable-name numeric parameters, `MsgBox` options & `` `0 ``, window-title quotes ([§3.3](reports/pending-deferred.md#33-the-quotes-of-a-title-of-the-v1)), and `RegExMatch` PCRE (`\p{...}`/`\P{...}`/`\pL`, `(*UCP)`, non-ASCII caseless `i)`, UTF-16 non-BMP `ov`/`P)` offsets, newline/BSR verbs, lookbehind, conditionals) are all carried | closed — [§3.3](reports/pending-deferred.md#33-the-quotes-of-a-title-of-the-v1) |
-| **the extensions** | what v2.1 (alpha), AHK_H, and KeySharp add beside the plain dialects | v2.1 carried (877 surface entries, 741 names, 0 pending) -- **and the matrix against the official binary of the 2.1-alpha.39 is measured: 97 cases answer the same and 26 differ, 20 of the 26 in the label of the instrument alone and 49 of the 54 rows of the earlier measurement carried in behaviour**, see [docs/ahk-v2.1-reference-matrix.md](ahk-v2.1-reference-matrix.md); KeySharp carried (the code of the exit and the moment of it, measured on Windows and on the box); AHK_H **H0–H8 closed (0 pending across the 231 contract rows of `h1`/`h2`: 197 values, 30 exported by the binary, 4 that are no names of the fork, 0 pending — including phase E0 `ResDllCreate`, `BinRun`, `DynaRun`, `#UseStdLib` resource `LIB\*.AHK` auto-include, `#Include <lib:...>`, `Lib.lnk`, `/Execute`, GUI `Scroll`/`VScroll`/`HScroll` + `AX`..`AHR` auto-position, `ComValue` truthiness, `InputHook("A")`, hotstring end-char chaining, `h1` command-comma forms, `MCodeH(hex)` / quoted `#DllImport`, and `ahk-dll` COM server, `g_FirstThreadID`/`g_ThreadExitApp` data exports, `.def` ordinals, and `mini` build)** | closed — [§3.1](reports/pending-deferred.md#31-the-ahk_h-dialect) |
+| **the extensions** | what v2.1 (`v2.1-alpha.40`), AHK_H, and KeySharp add beside the plain dialects | v2.1 aligned to **`v2.1-alpha.40`** (877 surface entries, 741 distinct names, 0 pending; earlier `2.1-alpha.39` baseline matrix in [docs/ahk-v2.1-reference-matrix.md](ahk-v2.1-reference-matrix.md)); KeySharp carried (exit code & exit time measured on Windows and Linux); AHK_H **H0–H8 closed** (0 pending across 231 contract rows of `h1`/`h2`: 197 values, 30 exported, 4 non-fork, 0 pending — incl. E0 `ResDllCreate`/`BinRun`/`DynaRun`, `#UseStdLib`, `#Include <lib:...>`, `Lib.lnk`, `/Execute`, GUI `Scroll`/`AX`..`AHR`, `ComValue` truthiness, `InputHook("A")`, `MCodeH(hex)`, and `ahk-dll` COM/ordinals/`mini`) | closed — [§3.1](reports/pending-deferred.md#31-the-ahk_h-dialect) |
+| **the 6-dialect symbol audit** | symbol-by-symbol audit across `v1`, `v2`, `v2.1`, `h1`, `h2`, `ks` (`crates/ahk/reference/audit/`) | **2,480 / 2,480** symbols (**2,385** verified, **95** host-only, **0** bug, **0** stale, **0** unreviewed) | closed — [v2-v21-parity-tracking.md](reports/v2-v21-parity-tracking.md) |
 
 The gates are green: `cargo check -p ahk --no-default-features`,
 `scripts/dump-desktop-gaps.py` (`the sum of the
@@ -78,11 +79,14 @@ One line each, and the record of the area carries the detail.
 
 **Closed.** The v2, the v1 and the KeySharp surface answer with a value:
 **843 + 474 + 979** surface entries (**713 + 472 + 841** distinct names),
-**0 refused, 0 pending**. The v2.1 alpha is carried behind
+**0 refused, 0 pending**. The v2.1 dialect targets **`v2.1-alpha.40`** behind
 `--dialect=v2.1` (**877** surface entries, **741** distinct names, 0
-pending). The record is in
-[`docs/ahk-gaps-report.md`](ahk-gaps-report.md) and in
-[`docs/dialects/ahk-v2.1-dialect.md`](dialects/ahk-v2.1-dialect.md).
+pending), and the full 6-dialect symbol-by-symbol audit registry (`v1`, `v2`,
+`v2.1`, `h1`, `h2`, `ks`) stands at **2,480 / 2,480** symbols audited
+(**2,385 verified, 95 host-only, 0 bug, 0 stale, 0 unreviewed**). The record is in
+[`docs/ahk-gaps-report.md`](ahk-gaps-report.md),
+[`docs/dialects/ahk-v2.1-dialect.md`](dialects/ahk-v2.1-dialect.md), and
+[`docs/reports/v2-v21-parity-tracking.md`](reports/v2-v21-parity-tracking.md).
 
 ### 2.2 The platforms
 
@@ -125,8 +129,8 @@ command and its report are in
 
 ### 2.4 The divergences
 
-**Closed.** The places where the tree differs from official v2.0.33 are
-**0 open**, and the load-time corpus agrees with the official v2.0.33 on
+**Closed.** The places where the tree differs from official v2.0.34 are
+**0 open**, and the load-time corpus agrees with the official v2.0.34 on
 **1745 of 1745** scripts. The record is in
 [`docs/ahk-gaps-report.md`](ahk-gaps-report.md) and in
 [`docs/corpus/v2-corpus-gaps.md`](corpus/v2-corpus-gaps.md). The one
@@ -134,7 +138,7 @@ divergence of the v1 that was open is closed too:
 [§3.3](reports/pending-deferred.md#33-the-quotes-of-a-title-of-the-v1).
 
 The arity of the callback of a `Hotkey` and of a `HotIf` is carried: measured
-on the binaries of v2.0.33, of v2.1-alpha.39 and of the fork of the v2-H, the
+on the binaries of v2.0.34, of v2.1-alpha.39 and of the fork of the v2-H, the
 callback has to take the name of the hotkey, so a function that takes none
 and one that takes two are refused with "Invalid callback function." and a
 default and a variadic tail are taken, and the action of a `Hotstring` is not
@@ -148,14 +152,14 @@ answered its pid. The tree asks the shell only for a file that is there or
 for an address, and fails otherwise.
 
 The `IsSet` of a built-in variable is carried: measured on the binaries of
-v2.0.33 and of v2.1-alpha.39, it is one when the read of the variable gives a
+v2.0.34 and of v2.1-alpha.39, it is one when the read of the variable gives a
 value and zero when the read of it fails -- `A_ScriptDir` is one, the
 `A_HotIfTimeout` of a script that sets no timeout is zero, and `A_HotIf` is
-zero in the v2.0.33 and one in the v2.1. A `Run` that failed leaves
+zero in the v2.0.34 and one in the v2.1. A `Run` that failed leaves
 `A_LastError` at the number of the failure of the machine, the text of the
 machine alone in the `Extra`, and the variable of the pid without a value; a
 `RunWait` that failed writes the empty text into the variable of the pid in
-the v2.0.33 and leaves it as it was in the v2.1. The short names of the files
+the v2.0.34 and leaves it as it was in the v2.1. The short names of the files
 -- `A_LoopFileShortName` and `A_LoopFileShortPath` -- answer one for `IsSet`
 in both binaries; the read of the two names is another matter and stays as it
 was. Both `IsSet` of a global inside a function (`crates/ahk/src/runtime.rs`)
@@ -202,7 +206,7 @@ neither of the two is the one the tree does not read.
 
 ### 2.6 The threads of the v2
 
-**Closed.** The cooperative thread model of v2.0.33 is carried (P1–P5):
+**Closed.** The cooperative thread model of v2.0.34 is carried (P1–P5):
 `Critical`, `A_IsCritical`, `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`,
 and the per-thread frame stack (`thread_frames`).
 
@@ -229,4 +233,5 @@ The full item-by-item deferred and closed-bucket breakdown lives in [reports/pen
 | what is the keyboard state on Linux? | `scripts/keyboard-probes/keyboard-probes.sh` |
 | what does the `AHKv2_Finetune` corpus answer? | `scripts/corpus-check.py` (`docs/corpus/v2-corpus-gaps.md`) |
 | does prose name a calendar day? | `scripts/take-the-today-out.py --check` |
+| is the 6-dialect symbol audit up to date? | `scripts/bug-hunt/audit_registry.py check --fail-stale` and `scripts/bug-hunt/audit_registry.py summary` |
 | is the catalogue of the v1 the one the facts write? | `scripts/gen-v1-reference.py --check` (needs the runner: `cargo build --release -p ahk-cli`) |

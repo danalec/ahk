@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · function · 語言核心：文字、數學與模式
+*AutoHotkey v2.0.34* · function · 語言核心：文字、數學與模式
 
 ## 描述
 

@@ -6,7 +6,7 @@
     python scripts/gen-surface-docs.py --lang es  # write one language only
 
 The tree of the AutoHotkey dialects has three surfaces: the v1.1.37.02,
-the v2.0.33 and the extensions of KeySharp. The tables of them are the
+the v2.0.34 and the extensions of KeySharp. The tables of them are the
 contract of the tree -- `crates/ahk/reference/*.surface.tsv` -- and the
 state of every name in this tree is the answer of the runner:
 `ahk --surface --json --dialect=v2|v1|ks`.
@@ -35,7 +35,7 @@ and every page carries the switcher of the languages.
 The families are the areas of the surface -- the files, the input, the
 windows, the screen, the native calls, the registry, the COM objects, the
 core of the language. They come from
-`crates/ahk/reference/ahk-v2.0.33.areas.py`, the file that writes the
+`crates/ahk/reference/ahk-v2.0.34.areas.py`, the file that writes the
 capability report, so the two cannot disagree about an area.
 
 Python 3 standard library only, no dependencies.
@@ -60,7 +60,7 @@ REFERENCE = ROOT / "crates" / "ahk" / "reference"
 DEFAULT_OUT = ROOT / "docs" / "surface"
 
 DIALECTS = (
-    ("v2", "AutoHotkey v2.0.33", "ahk-v2.0.33.surface.tsv", "v2.md"),
+    ("v2", "AutoHotkey v2.0.34", "ahk-v2.0.34.surface.tsv", "v2.md"),
     ("v1", "AutoHotkey v1.1.37.02", "ahk-v1.1.37.02.surface.tsv", "v1.md"),
     ("ks", "KeySharp", "ahk-ks.surface.tsv", "keysharp.md"),
 )

@@ -7,7 +7,7 @@ Language: Deutsch
 
 Dieses Dokument spezifiziert den Entwurf eines in Rust geschriebenen Compilers
 und Packers `ahk2exe` (`crates/ahk-exe`, aufgerufen über `ahk --compile` oder
-ein eigenständiges `ahk2exe`-Binary) für **Mainline-AutoHotkey (v2.0.33 und
+ein eigenständiges `ahk2exe`-Binary) für **Mainline-AutoHotkey (v2.0.34 und
 v1.1.37.02)**.
 
 Das Hauptziel ist, das alte Skript `Ahk2Exe.ahk` und die externe `.bin`-Stub-
@@ -19,7 +19,7 @@ Binaries, mit `rustc`/`cargo` gebaut) als auch des **sofortigen Packens in
 reinem Rust** (Einzeldatei-Binaries ohne Toolchain).
 
 > **Hinweis zum Umfang.** Alles in den Abschnitten 1 bis 5 zielt auf
-> **Mainline-AutoHotkey v2.0.33 und v1.1.37.02** (`--dialect=v2` und
+> **Mainline-AutoHotkey v2.0.34 und v1.1.37.02** (`--dialect=v2` und
 > `--dialect=v1`, plus `v2.1` und `ks`). Die optionalen Packerweiterungen von
 > AHK_H (`ResDllCreate`, `BinRun`, `DynaRun`, das Einbetten von `LIB\*.AHK`)
 > werden kurz in

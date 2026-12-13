@@ -8,19 +8,19 @@
 
 | Имя | Диалект | Вид | Класс | Параметры | Состояние | Проба |
 |---|---|---|---|---|---|---|
-| `SoundBeep` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | значение | -- |
+| `SoundBeep` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | значение | -- |
 | `SoundBeep` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | значение | -- |
 | `SoundGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
-| `SoundGetInterface` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | значение | -- |
-| `SoundGetMute` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | значение | -- |
-| `SoundGetName` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | значение | -- |
-| `SoundGetVolume` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | значение | -- |
+| `SoundGetInterface` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | значение | -- |
+| `SoundGetMute` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | значение | -- |
+| `SoundGetName` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | значение | -- |
+| `SoundGetVolume` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | значение | -- |
 | `SoundGetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
-| `SoundPlay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | значение | -- |
+| `SoundPlay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | значение | -- |
 | `SoundPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
 | `SoundSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
-| `SoundSetMute` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | значение | -- |
-| `SoundSetVolume` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | значение | -- |
+| `SoundSetMute` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | значение | -- |
+| `SoundSetVolume` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | значение | -- |
 | `SoundSetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
 
 ## Что дерево делает с ним

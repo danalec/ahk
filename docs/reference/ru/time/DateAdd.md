@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · command · Даты и время
+*AutoHotkey v2.0.34* · command · Даты и время
 
 ## Описание
 

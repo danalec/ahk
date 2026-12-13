@@ -19,31 +19,31 @@
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | 値 | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | 値 | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 値 | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | 値 | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | 値 | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 値 | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | 値 | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 
 ## このツリーがその名前で行うこと
 

@@ -10,20 +10,20 @@
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | значение | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | значение | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | значение | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | значение | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | значение | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | значение | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | значение | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | значение | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | значение | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | значение | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | значение | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | значение | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | значение | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | значение | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
 
 ## Что дерево делает с ним

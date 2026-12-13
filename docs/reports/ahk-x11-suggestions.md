@@ -67,7 +67,7 @@ saw, and the watcher of `crates/ahk-box/src/hotkeys.rs` watches the device.
 | 9 | **Hotstrings** | `Hotstring` is a v2 command and it depends on the hotkeys: it is a hook that rewrites the text when the word matches | ✅ done |
 | 10 | **Hotkey options** | `t` (transparent), `c` (context-sensitive), `p` (physical), `i` (ignore modifiers), `w` (wildcard), `x` (custom), `h` (hook) | ✅ done |
 | 11 | **`Hotkey` as a class** | The v2 `Hotkey` class has 35 methods (`Start`, `Stop`, `Wait`, `KeyOpt`, `OnKeyDown`, …) | ✅ done |
-| 12 | **Threads: the cooperative model of the v2** | The v2.0.33 has the cooperative model too: `Critical`, `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`, the priority of a timer, and the interruption of the current thread by a new one | ✅ done: the phases P1–P5, the map is in [`docs/pending.md`](../pending.md) §2.6 |
+| 12 | **Threads: the cooperative model of the v2** | The v2.0.34 has the cooperative model too: `Critical`, `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`, the priority of a timer, and the interruption of the current thread by a new one | ✅ done: the phases P1–P5, the map is in [`docs/pending.md`](../pending.md) §2.6 |
 
 About item 12, the measurement says that the v2 has the cooperative model as
 well: its `Critical` stops the timers of the thread, the priority of a timer
@@ -77,7 +77,7 @@ launched after it ends. The tree carries **all of it** now: the `Critical` of
 the v2 (the function, not only the command of the v1), `A_IsCritical`,
 `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`, and the stack
 of the frames of a thread. The evidence is the **six probes** of
-`scripts/thread-probes/` (against the official v2.0.33) and the **20** unit
+`scripts/thread-probes/` (against the official v2.0.34) and the **20** unit
 tests of `crates/ahk/tests/threads.rs`.
 
 The event loop that the note below imagined is the one that the dispatcher of
@@ -141,7 +141,7 @@ drop-down list and a tab control.
   interrogable;
 - the v2 `Gui` class has 59 names in the surface, and `Gui.Control` 29 more —
   they are carried, and the tables of their members are the ones of the
-  binary of the v2.0.33.
+  binary of the v2.0.34.
 
 ### 5.4 Wave 4 — the recipes, which are the product
 
@@ -206,7 +206,7 @@ scripts of the AHK_X11 describe, in v2.
 **The two joystick recipes.** They are carried as far as the dialect goes, and
 the dialect goes further than the tree used to: the names of the joysticks
 (`Joy1`, `JoyX`, `1JoyX`…) are names of **v2** as well, and the `GetKeyState`
-of a joystick answers the state of it. Measured on the binary of v2.0.33: the
+of a joystick answers the state of it. Measured on the binary of v2.0.34: the
 `GetKeyState("1JoyX")` of a machine with no joystick answers the empty text,
 and the `GetKeyState("Zzz")` is refused with "Parameter #1 of GetKeyState is
 invalid.". The tree reads the names of the joysticks and refuses the ones that
@@ -230,11 +230,11 @@ ones that the machine of the box cannot answer:
 | The recipe | What the box says |
 |---|---|
 | `context_help.ahk` | "Target window not found." — the box has no window with the focus |
-| `seek.ahk` | "This global variable has not been assigned a value." — the folder of the recipe has no `.txt` file, so the loop never wrote the variable, and the `if` that follows the loop asks for it. **The official of v2.0.33 fails the same way** (it shows a dialog for it) |
+| `seek.ahk` | "This global variable has not been assigned a value." — the folder of the recipe has no `.txt` file, so the loop never wrote the variable, and the `if` that follows the loop asks for it. **The official of v2.0.34 fails the same way** (it shows a dialog for it) |
 | `window_shading.ahk` | the script waits for the hotkey that rolls the window up, and the box ends the run |
 
 **The fourteen are valid v2.** The tree is not the judge of itself, and the
-official of v2.0.33 is asked the same question with the instrument
+official of v2.0.34 is asked the same question with the instrument
 `scripts/check-the-recipes-against-the-official.py`: **the fourteen load on
 the official**, the fourteen load on the tree, and the fourteen load on the
 box.
@@ -266,7 +266,7 @@ and a CI can ask the question without the MCP. **The flag is there**:
 
 | Not ported | Why |
 |---|---|
-| The legacy syntax of the v1 | The dialect of the tree is v2.0.33, and that is the competitive advantage. **But the v1 is carried**: the gate `--dialect=v1` speaks **474** names of the v1.1.37.02 with 0 refused, and a script that names its dialect in `#Requires` is spoken in it. The decision lives in `docs/dialects/ahk-v1-dialect.md` |
+| The legacy syntax of the v1 | The dialect of the tree is v2.0.34, and that is the competitive advantage. **But the v1 is carried**: the gate `--dialect=v1` speaks **474** names of the v1.1.37.02 with 0 refused, and a script that names its dialect in `#Requires` is spoken in it. The decision lives in `docs/dialects/ahk-v1-dialect.md` |
 | The "output var" convention (`StringLen, out, in`) | In v2 the answer is the return value; the reference by `&` solves the case where it is needed to write |
 | `#NoEnv` as the default | In v2 the environment is explicit; `EnvGet` is there |
 | The Crystal compiler and the *linker* | Item 13 covers the essential with much less |

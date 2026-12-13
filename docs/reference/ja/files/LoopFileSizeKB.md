@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · variable · ファイルとディレクトリの操作
+*AutoHotkey v2.0.34* · variable · ファイルとディレクトリの操作
 
 ## 説明
 

@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · class · 剪貼簿
+*AutoHotkey v2.0.34* · class · 剪貼簿
 
 ## 描述
 

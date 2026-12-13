@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · command · Datei- und Verzeichnisoperationen
+*AutoHotkey v2.0.34* · command · Datei- und Verzeichnisoperationen
 
 ## Beschreibung
 

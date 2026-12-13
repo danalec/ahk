@@ -106,9 +106,9 @@ python scripts/what-windows-refuses.py
   的方法來呼叫，機器便把數量寫到一個不存在的位置——這棵樹讀到了什麼都不是
   的數字，並判定鏈條斷了（在這棵樹的機器上量測）。
 
-- **裝置的形狀是 v2.0.33 的那一種。** 空名稱的裝置是系統的裝置，數字是該
+- **裝置的形狀是 v2.0.34 的那一種。** 空名稱的裝置是系統的裝置，數字是該
   裝置在機器所有裝置清單中的位置，而名稱是名稱以它開頭的第一個裝置——v2
-  的比較是前綴，且不在意大小寫。這個形狀是在 v2.0.33 的原始碼中讀到的
+  的比較是前綴，且不在意大小寫。這個形狀是在 v2.0.34 的原始碼中讀到的
   （參考樹的 `source/lib/sound.cpp`），而這棵樹遵循它。
 
 - **同時開啟許多裝置的音量，會讓機器的聲音斷續。** 一個裝置的音量是音效
@@ -171,7 +171,7 @@ python scripts/what-windows-refuses.py
   回答機器。
 
 - **指標的速度與延遲是腳本的設定。** `SetDefaultMouseSpeed` 與
-  `SetMouseDelay` 帶有 v2.0.33 原始碼的 `g->DefaultMouseSpeed` 與
+  `SetMouseDelay` 帶有 v2.0.34 原始碼的 `g->DefaultMouseSpeed` 與
   `g->MouseDelay`，而這棵樹保持相同：這棵樹的機器以 `SendInput` 送出，而
   原始碼說 `SendInput` 忽略這兩項設定——"Mouse speed (aSpeed) is ignored
   for SendInput/Play mode: the mouse always moves instantaneously" 與

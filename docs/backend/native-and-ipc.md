@@ -59,7 +59,7 @@ A text that is a variable of the script is the buffer of that variable,
 and the machine writes into it: the room of the buffer is the capacity
 that the `VarSetStrCapacity` asked for, and the text that the machine
 leaves there comes back into the variable. Measured on the binary of
-v2.0.33: the `DllCall("GetCurrencyFormatW", "UInt", 0x0400, "UInt", 0,
+v2.0.34: the `DllCall("GetCurrencyFormatW", "UInt", 0x0400, "UInt", 0,
 "Str", "1149.99", "Ptr", 0, "Str", Text1, "Int", 10)` of a script whose
 `VarSetStrCapacity(&Text1, 10)` came before it leaves the currency in
 `Text1`, and a text that is not terminated inside the room of the variable
@@ -104,7 +104,7 @@ and calls the function.
   number of the arguments, and then the type and the value of every
   argument. The answer is `ok` and the value and the blocks that came
   back, or `error` and the reason.
-- **The reasons are the ones of v2.0.33**: `Failed to load DLL.`,
+- **The reasons are the ones of v2.0.34**: `Failed to load DLL.`,
   `Call to nonexistent function.`, `Invalid arg type.` and
   `Invalid return type.`.
 - **The raven is a long-lived process.** It starts with the first library
@@ -167,7 +167,7 @@ The names that have no answer on the box, each with its reason:
 | Any folder the machine does not have | `the machine has no such folder.` |
 
 The names that the runtime knows without asking anybody answer on every
-host: `A_AhkVersion` is `2.0.33`, `A_PtrSize`, `A_Is64bitOS`,
+host: `A_AhkVersion` is `2.0.34`, `A_PtrSize`, `A_Is64bitOS`,
 `A_EndChar`, `A_Space` and `A_Tab`.
 
 `A_TickCount` is the clock of the run: the milliseconds since the run
@@ -428,7 +428,7 @@ of the kind `8204` with `MinIndex` 0, `MaxIndex` 1 and two values of an
 enumeration -- `one` and `two` in the `Keys`, `1` and `2` in the `Items` --
 measured on the box with the helper built from the `helper.c` of the tree,
 and the same answer on the shim of the box and on the desktop of Windows,
-against the binary of v2.0.33. The member by
+against the binary of v2.0.34. The member by
 default is carried: `dict["one"]` and `dict["two"] := 2` of the dictionary
 of the guest, asked for by its class identifier, answer `1` and `2`. An
 object that does not know dispatch is kept as an object of that kind; no

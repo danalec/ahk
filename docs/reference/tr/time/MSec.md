@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Tarihler ve saatler
+*AutoHotkey v2.0.34* · variable · Tarihler ve saatler
 
 ## Açıklama
 

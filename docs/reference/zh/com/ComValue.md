@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · class · COM 自动化 (ComObject)
+*AutoHotkey v2.0.34* · class · COM 自动化 (ComObject)
 
 ## 描述
 

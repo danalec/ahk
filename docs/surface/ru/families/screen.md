@@ -11,17 +11,17 @@
 | `A_ScreenDPI` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
 | `A_ScreenHeight` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
 | `A_ScreenWidth` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
-| `ImageSearch` | AutoHotkey v2.0.33 | command | -- | 7 | значение | -- |
+| `ImageSearch` | AutoHotkey v2.0.34 | command | -- | 7 | значение | -- |
 | `ImageSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | значение | -- |
-| `LoadPicture` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | значение | -- |
+| `LoadPicture` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | значение | -- |
 | `LoadPicture` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | значение | -- |
-| `PixelGetColor` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | значение | -- |
+| `PixelGetColor` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | значение | -- |
 | `PixelGetColor` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | значение | -- |
-| `PixelSearch` | AutoHotkey v2.0.33 | command | -- | 7 to 8 | значение | -- |
+| `PixelSearch` | AutoHotkey v2.0.34 | command | -- | 7 to 8 | значение | -- |
 | `PixelSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | значение | -- |
-| `ScreenDPI` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `ScreenHeight` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `ScreenWidth` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
+| `ScreenDPI` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `ScreenHeight` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `ScreenWidth` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
 
 ## Что дерево делает с ним
 

@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · function · Der Kern der Sprache: Text, Mathematik und Muster
+*AutoHotkey v2.0.34* · function · Der Kern der Sprache: Text, Mathematik und Muster
 
 ## Beschreibung
 

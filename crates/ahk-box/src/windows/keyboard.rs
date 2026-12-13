@@ -14,8 +14,8 @@
 
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetKeyState, GetKeyboardState, INPUT, INPUT_KEYBOARD, KEYBDINPUT,
-    KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MapVirtualKeyW, MAPVK_VSC_TO_VK, SendInput, VK_CAPITAL,
-    VK_NUMLOCK, VK_SCROLL,
+    KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE, KEYEVENTF_UNICODE, MapVirtualKeyW, MAPVK_VSC_TO_VK,
+    SendInput, VK_CAPITAL, VK_NUMLOCK, VK_SCROLL,
 };
 
 use super::sys::Wide;
@@ -345,6 +345,44 @@ pub(crate) fn the_alt_goes_up_unseen() {
         true,
         THE_MARK_OF_THE_OFFICIAL + 1,
     )]);
+}
+
+/// Resolve the menu-masking `(vk, sc)` to send while Win/Alt is held.
+///
+/// When masking would otherwise inject `VK_CONTROL` (`0x11`) while the user is
+/// already physically holding Ctrl (e.g. `^#e::`), fall back to unassigned
+/// `vkE8` so releasing a synthetic Ctrl does not clobber physical Ctrl state.
+pub(crate) fn effective_menu_mask_key(vk: u8, sc: u8, ctrl_down: bool) -> (u8, u8) {
+    if vk == 0 && sc == 0 {
+        return (0, 0);
+    }
+    if vk == 0x11 && ctrl_down {
+        return (0xE8, 0);
+    }
+    (vk, sc)
+}
+
+/// Inject `A_MenuMaskKey` (down then up, marked with the script's own
+/// `dwExtraInfo` so hooks ignore it) to mask Win/Alt menu activation when a
+/// hook hotkey suppresses a key or mouse button while Win or Alt is held.
+pub(crate) fn send_menu_mask_key(vk: u8, sc: u8) {
+    if vk == 0 && sc == 0 {
+        return;
+    }
+    let mark = the_mark_of_the_script();
+    let base_flags = if vk == 0 { KEYEVENTF_SCANCODE } else { 0 };
+    let mut down: INPUT = unsafe { std::mem::zeroed() };
+    down.r#type = INPUT_KEYBOARD;
+    down.Anonymous.ki = KEYBDINPUT {
+        wVk: vk as u16,
+        wScan: sc as u16,
+        dwFlags: base_flags,
+        time: 0,
+        dwExtraInfo: mark,
+    };
+    let mut up = down;
+    up.Anonymous.ki.dwFlags = base_flags | KEYEVENTF_KEYUP;
+    let _ = the_events_are_sent(&[down, up]);
 }
 
 /// A key is pressed and released with the mark of the script.
@@ -1615,5 +1653,14 @@ mod tests {
         assert_eq!(the_key_of("`"), Some(0xC0));
         assert_eq!(the_key_of("["), Some(0xDB));
         assert_eq!(the_key_of("]"), Some(0xDD));
+    }
+
+    #[test]
+    fn menu_mask_key_selection_handles_disabled_and_ctrl_held() {
+        assert_eq!(effective_menu_mask_key(0, 0, false), (0, 0));
+        assert_eq!(effective_menu_mask_key(0, 0, true), (0, 0));
+        assert_eq!(effective_menu_mask_key(0x11, 0x1D, false), (0x11, 0x1D));
+        assert_eq!(effective_menu_mask_key(0x11, 0x1D, true), (0xE8, 0));
+        assert_eq!(effective_menu_mask_key(0x1B, 0x01, true), (0x1B, 0x01));
     }
 }

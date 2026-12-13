@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Tasti rapidi, stringhe di attivazione e input
+*AutoHotkey v2.0.34* · method · `InputHook` · Tasti rapidi, stringhe di attivazione e input
 
 ## Descrizione
 

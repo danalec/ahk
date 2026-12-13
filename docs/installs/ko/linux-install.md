@@ -11,7 +11,7 @@ Language: 한국어
 필요한 것은 터미널뿐입니다.
 
 이 페이지의 모든 명령은 여기서 언급한 각 배포판의 깨끗한 시스템에서 릴리스
-0.9.4의 패키지로 실행했습니다. 목록은 끝에 있습니다:
+0.9.5의 패키지로 실행했습니다. 목록은 끝에 있습니다:
 [측정한 환경](#측정한-환경).
 
 - [무엇을 설치하는가](#무엇을-설치하는가)
@@ -72,15 +72,15 @@ https://github.com/danalec/ahk/releases/latest
 
 | 배포판 | `x86_64` | `aarch64` (ARM64) |
 |---|---|---|
-| Debian, Ubuntu, Linux Mint | `ahk-v0.9.4-x86_64-linux-gnu.deb` | `ahk-v0.9.4-aarch64-linux-gnu.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.4-x86_64-linux-gnu.rpm` | `ahk-v0.9.4-aarch64-linux-gnu.rpm` |
+| Debian, Ubuntu, Linux Mint | `ahk-v0.9.5-x86_64-linux-gnu.deb` | `ahk-v0.9.5-aarch64-linux-gnu.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, CentOS Stream, openSUSE | `ahk-v0.9.5-x86_64-linux-gnu.rpm` | `ahk-v0.9.5-aarch64-linux-gnu.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | 없음: [Arch 절](#arch-linux-manjaro-endeavouros-aur) 참고 | 없음: [Arch 절](#arch-linux-manjaro-endeavouros-aur) 참고 |
-| 그 밖의 배포판 | `ahk-v0.9.4-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.4-aarch64-linux-gnu.tar.gz` |
+| 그 밖의 배포판 | `ahk-v0.9.5-x86_64-linux-gnu.tar.gz` | `ahk-v0.9.5-aarch64-linux-gnu.tar.gz` |
 
 모든 파일 옆에는 이름이 `.sha256`로 끝나는 두 번째 파일이 있습니다. 첫째 파일의
 체크섬이며, 내려받은 파일이 온전한지 확인하는 수단입니다.
 
-`0.9.4`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 더 새로운
+`0.9.5`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 더 새로운
 릴리스에서는 이름에 더 새로운 번호가 들어가며, 아래 명령은 그 번호로 같습니다.
 
 ## Debian과 Ubuntu: deb 패키지
@@ -92,8 +92,8 @@ https://github.com/danalec/ahk/releases/latest
    터미널에서 받으십시오:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.deb
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.deb.sha256
    ```
 
    `wget: command not found`는 그 머신에 `wget`이 없다는 뜻입니다.
@@ -103,16 +103,16 @@ https://github.com/danalec/ahk/releases/latest
 2. **내려받은 것을 확인하십시오.** 두 파일이 있는 폴더에서:
 
    ```sh
-   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.5-x86_64-linux-gnu.deb.sha256
    ```
 
-   답은 `ahk-v0.9.4-x86_64-linux-gnu.deb: OK`여야 합니다. 다른 것이 나오면
+   답은 `ahk-v0.9.5-x86_64-linux-gnu.deb: OK`여야 합니다. 다른 것이 나오면
    게시된 파일이 아니라는 뜻이니 다시 내려받으십시오.
 
 3. **설치하십시오:**
 
    ```sh
-   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.5-x86_64-linux-gnu.deb
    ```
 
    `sudo`가 비밀번호를 묻습니다. 이름 앞의 `./`는 파일이 저장소가 아니라
@@ -140,8 +140,8 @@ Linux Mint은 `x86_64` 프로세서용으로 게시되므로, Mint에서는 이�
    **Assets**를 펼치고 이 두 이름을 차례로 클릭하십시오:
 
    ```
-   ahk-v0.9.4-x86_64-linux-gnu.deb
-   ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
+   ahk-v0.9.5-x86_64-linux-gnu.deb
+   ahk-v0.9.5-x86_64-linux-gnu.deb.sha256
    ```
 
    클릭할 때마다 파일 하나가 저장됩니다. 둘 다 내려받기 폴더로 가며,
@@ -163,18 +163,18 @@ Linux Mint은 `x86_64` 프로세서용으로 게시되므로, Mint에서는 이�
 
    ```sh
    ls ahk-*
-   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.deb.sha256
+   sha256sum -c ahk-v0.9.5-x86_64-linux-gnu.deb.sha256
    ```
 
    첫 줄은 두 파일을 나열합니다. 둘째 줄은
-   `ahk-v0.9.4-x86_64-linux-gnu.deb: OK`라고 답해야 합니다. 다른 것이 나오면
+   `ahk-v0.9.5-x86_64-linux-gnu.deb: OK`라고 답해야 합니다. 다른 것이 나오면
    내려받기가 끝나지 않았다는 뜻이며, 페이지에서 파일을 다시 클릭하면
    해결됩니다.
 
 5. **패키지를 설치하십시오**:
 
    ```sh
-   sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
+   sudo apt install ./ahk-v0.9.5-x86_64-linux-gnu.deb
    ```
 
    `sudo`가 묻는 비밀번호는 로그인할 때 쓰는 것이며, 입력하는 동안 화면에는
@@ -225,22 +225,22 @@ CentOS Stream의 패키지입니다.
 1. **패키지와 그 체크섬을 내려받으십시오**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **내려받은 것을 확인하십시오**:
 
    ```sh
-   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.5-x86_64-linux-gnu.rpm.sha256
    ```
 
-   답은 `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`여야 합니다.
+   답은 `ahk-v0.9.5-x86_64-linux-gnu.rpm: OK`여야 합니다.
 
 3. **설치하십시오**:
 
    ```sh
-   sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
+   sudo dnf install ./ahk-v0.9.5-x86_64-linux-gnu.rpm
    ```
 
    `sudo`가 비밀번호를 묻고, `dnf`가 계속할지 묻습니다. `y`를 누르고 Enter를
@@ -262,22 +262,22 @@ openSUSE는 같은 `.rpm`을 `zypper`로 설치합니다. 세 번째 단계의 �
 1. **패키지와 그 체크섬을 내려받으십시오**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.rpm
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.rpm.sha256
    ```
 
 2. **내려받은 것을 확인하십시오**:
 
    ```sh
-   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.rpm.sha256
+   sha256sum -c ahk-v0.9.5-x86_64-linux-gnu.rpm.sha256
    ```
 
-   답은 `ahk-v0.9.4-x86_64-linux-gnu.rpm: OK`여야 합니다.
+   답은 `ahk-v0.9.5-x86_64-linux-gnu.rpm: OK`여야 합니다.
 
 3. **설치하십시오**:
 
    ```sh
-   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm
+   sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.5-x86_64-linux-gnu.rpm
    ```
 
    `sudo`가 비밀번호를 묻고, `zypper`가 요약(패키지, 그리고 그중에서도
@@ -331,21 +331,21 @@ https://aur.archlinux.org/packages/ahk
 1. **아카이브와 그 체크섬을 내려받으십시오**:
 
    ```sh
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz
-   wget https://github.com/danalec/ahk/releases/download/v0.9.4/ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.tar.gz
+   wget https://github.com/danalec/ahk/releases/download/v0.9.5/ahk-v0.9.5-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 2. **내려받은 것을 확인하십시오**:
 
    ```sh
-   sha256sum -c ahk-v0.9.4-x86_64-linux-gnu.tar.gz.sha256
+   sha256sum -c ahk-v0.9.5-x86_64-linux-gnu.tar.gz.sha256
    ```
 
 3. **압축을 풀고 명령을 링크하십시오**:
 
    ```sh
    mkdir -p ~/.local/opt/ahk ~/.local/bin
-   tar -xzf ahk-v0.9.4-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
+   tar -xzf ahk-v0.9.5-x86_64-linux-gnu.tar.gz -C ~/.local/opt/ahk --strip-components=1
    ln -s ../opt/ahk/ahk ~/.local/bin/ahk
    ```
 
@@ -411,7 +411,7 @@ sudo pacman -R ahk           # Arch, Manjaro, EndeavourOS
 
 ## 문제가 생겼을 때
 
-**`E: Unable to locate package ./ahk-v0.9.4-...`**, 또는 apt가 패키지를 찾지
+**`E: Unable to locate package ./ahk-v0.9.5-...`**, 또는 apt가 패키지를 찾지
 못합니다. 파일 이름 앞에 `./`가 빠졌거나, 터미널이 내려받은 폴더에 있지 않은
 것입니다(브라우저에서 받았다면 `cd ~/Downloads`).
 
@@ -438,7 +438,7 @@ GTK 패키지로 해결됩니다:
 ```sh
 sudo apt install python3-gi gir1.2-gtk-3.0      # Debian, Ubuntu, Linux Mint
 sudo dnf install python3-gobject gtk3           # Fedora, RHEL, Rocky, Alma
-sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.4-x86_64-linux-gnu.rpm   # openSUSE
+sudo zypper install --recommends --allow-unsigned-rpm ./ahk-v0.9.5-x86_64-linux-gnu.rpm   # openSUSE
 ```
 
 openSUSE에서는 명령이 다시 설치입니다. `--recommends`와 함께면 GTK 포함 Python
@@ -481,7 +481,7 @@ Debian 13, Fedora 43, Linux Mint 22.3에서는 이 페이지의 모든 명령을
 
 Arch의 방법은 Arch의 깨끗한 컨테이너에서 AUR에 게시된 패키지로 측정했습니다.
 패키지 페이지를 `git clone`하고, `makepkg -si`를 실행했으며, 설치가
-`ahk 0.9.4-1`이라고 답했고, 두 헬퍼가 `/usr/lib/ahk` 아래 바이너리 옆에 있는
+`ahk 0.9.5-1`이라고 답했고, 두 헬퍼가 `/usr/lib/ahk` 아래 바이너리 옆에 있는
 것을 확인했고, 바이너리가 실행되었습니다. 명령은
 [AUR의 위키](https://wiki.archlinux.org/title/Arch_User_Repository)에 있는
 것입니다. AUR의 헬퍼(`yay -S ahk`)는 여기서 실행하지 않았고, 패키지가 이름을

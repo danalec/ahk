@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · function · API реестра
+*AutoHotkey v2.0.34* · function · API реестра
 
 ## Описание
 

@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · function · Kayıt defteri API'leri
+*AutoHotkey v2.0.34* · function · Kayıt defteri API'leri
 
 ## Açıklama
 

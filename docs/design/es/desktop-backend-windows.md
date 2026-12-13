@@ -124,11 +124,11 @@ del árbol, y las respuestas del backend las llevan:
   ninguna parte: el árbol leyó un número de nada y llamó rota a la cadena
   (medido en la máquina del árbol).
 
-- **La forma del dispositivo es la de la v2.0.33.** El dispositivo del nombre
+- **La forma del dispositivo es la de la v2.0.34.** El dispositivo del nombre
   vacío es el dispositivo del sistema, un número es la posición del dispositivo
   en la lista de todos los dispositivos de la máquina, y un nombre es el primer
   dispositivo cuyo nombre empieza por él: la comparación de la v2 es un prefijo
-  y no le importa la caja. La forma se lee en la fuente de la v2.0.33
+  y no le importa la caja. La forma se lee en la fuente de la v2.0.34
   (`source/lib/sound.cpp` del árbol de referencia), y el árbol la sigue.
 
 - **Abrir el volumen de muchos dispositivos a la vez hace tartamudear el sonido
@@ -210,7 +210,7 @@ del árbol, y las respuestas del backend las llevan:
 
 - **La velocidad y el retardo del puntero son ajustes del script.**
   `SetDefaultMouseSpeed` y `SetMouseDelay` llevan `g->DefaultMouseSpeed` y
-  `g->MouseDelay` de la fuente de la v2.0.33, y el árbol mantiene lo mismo: la
+  `g->MouseDelay` de la fuente de la v2.0.34, y el árbol mantiene lo mismo: la
   máquina del árbol envía con `SendInput`, y la fuente dice que el `SendInput`
   ignora ambos ajustes —“Mouse speed (aSpeed) is ignored for SendInput/Play
   mode: the mouse always moves instantaneously” y `DoMouseDelay()` “Inserts

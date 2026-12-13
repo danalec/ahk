@@ -10,20 +10,20 @@
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 值 | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 值 | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 值 | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 值 | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 值 | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | 值 | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 值 | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | 值 | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | 值 | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | 值 | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 
 ## 这棵树对它做什么

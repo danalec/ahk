@@ -12,7 +12,7 @@ fork:
   is not in the table of the v1.1.37.02 of this tree;
 * the v2-H (`ahkdll-v2-release`) is the AHK_H 2.0-beta with the
   additions, and a name is of this fork when its page is in the CHM of the
-  release and it is not in the table of the v2.0.33 of this tree.
+  release and it is not in the table of the v2.0.34 of this tree.
 
 The pages come out of the CHM with `hh.exe -decompile` (Windows), and the
 names of the export tables come out of the PE export directories of the
@@ -62,7 +62,7 @@ VARIABLES = {"h1": "docs/Variables.htm", "h2": "docs/AutoHotkey.htm"}
 BINARIES = ("x64w/AutoHotkey.dll", "x64w/AutoHotkey.exe")
 BASE = {
     "h1": ROOT / "crates/ahk/reference/ahk-v1.1.37.02.surface.tsv",
-    "h2": ROOT / "crates/ahk/reference/ahk-v2.0.33.surface.tsv",
+    "h2": ROOT / "crates/ahk/reference/ahk-v2.0.34.surface.tsv",
 }
 OUT = ROOT / "crates/ahk/reference/ahk-h.surface.tsv"
 

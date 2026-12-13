@@ -44,7 +44,7 @@ description: Optimal token-efficient playbook for AI agents using ahk (CLI and `
 
 ## 3. Dialect & Tool Quick Reference
 
-- **Dialects**: `v2` (default, v2.0.33), `v1` (v1.1.37.02), `v2.1` (alpha mechanisms), `ks` (KeySharp on v2.1), `ks20` (KeySharp on v2.0), `h1` (AHK_H v1), `h2` (AHK_H v2).
+- **Dialects**: `v2` (default, v2.0.34), `v1` (v1.1.37.02), `v2.1` (v2.1-alpha.40), `ks` (KeySharp on v2.1), `ks20` (KeySharp on v2.0), `h1` (AHK_H v1), `h2` (AHK_H v2).
 - **Tools**: `check`, `run`, `surface`, `v1`, `diff`, `artifact_query`.
 - **Resources**: `ahk://guide/optimal-usage` (playbook), `ahk://security/policy` (live Security 3-Lite limits).
 - **Prompts**: `debug-script`, `check-parity`, `port-v1-to-v2`.

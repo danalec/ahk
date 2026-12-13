@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · variable · Le API del registro
+*AutoHotkey v2.0.34* · variable · Le API del registro
 
 ## Descrizione
 

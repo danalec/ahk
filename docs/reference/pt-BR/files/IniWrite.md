@@ -8,7 +8,7 @@ Português (Brasil)
 
 ## Descrição
 
-Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe; um arquivo que não existe é criado.
+Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe; um arquivo que não existe é criado.
 
 ## Sintaxe
 

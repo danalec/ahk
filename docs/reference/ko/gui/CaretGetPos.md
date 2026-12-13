@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · function · GUI 창과 창 자동화
+*AutoHotkey v2.0.34* · function · GUI 창과 창 자동화
 
 ## 설명
 

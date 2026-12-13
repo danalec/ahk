@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · variable · 機器、行程與環境
+*AutoHotkey v2.0.34* · variable · 機器、行程與環境
 
 ## 描述
 

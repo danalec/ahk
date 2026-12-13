@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · function · Finestre GUI e automazione delle finestre
+*AutoHotkey v2.0.34* · function · Finestre GUI e automazione delle finestre
 
 ## Descrizione
 

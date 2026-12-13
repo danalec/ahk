@@ -4,14 +4,16 @@ This document reconciles every upstream v2.1 addition against this tree. The
 authoritative sources are the official `alpha` branch
 (<https://github.com/AutoHotkey/AutoHotkey/tree/alpha>), the official changes page
 (`https://www.autohotkey.com/docs/alpha/v2.1-changes.htm`) and its ChangeLog
-(`https://www.autohotkey.com/docs/alpha/ChangeLog.htm`), which covers
-alpha.1 through alpha.39. The tree's `ahk-v2.1-dialect.md` is a cross-check,
+(`https://www.autohotkey.com/docs/alpha/ChangeLog.htm`), which originally covered
+alpha.1 through alpha.39 and has since been audited against **`v2.1-alpha.40`**
+(`836/836` symbols verified/host-only, `0` bugs in `crates/ahk/reference/audit/v2.1.tsv`).
+The tree's `ahk-v2.1-dialect.md` is a cross-check,
 not an authority: several of its rows were stale and have been corrected.
 
-The baseline is `v2.0.33`
-(`https://github.com/AutoHotkey/AutoHotkey/releases/tag/v2.0.33`). The
-latest alpha commit measured is `153ec986` (three commits after the
-`v2.1-alpha.39` tag).
+The baseline is `v2.0.34`
+(`https://github.com/AutoHotkey/AutoHotkey/releases/tag/v2.0.34`). The
+initial matrix baseline was `153ec986` (`v2.1-alpha.39`), updated through
+`v2.1-alpha.40` in release `0.9.4`.
 
 Status values:
 
@@ -37,7 +39,7 @@ completion: most behavior changes reuse names already in the v2 table.
 | `DefineProp` | function | .22 | carried | descriptor of v2.1 |
 | `ObjCreateWithDataPtr`, `ObjGetDataPtr` | function | .36/.38 | carried | `ObjGetDataPtr` answers unset |
 | `ObjGetDataSize`, `ObjSetDataPtr` | function | .3 | carried | handlers on struct views |
-| `A_HotIf`, `A_KeybdHookInstalled`, `A_MouseHookInstalled` | variable | .14/.7 | carried | hooks answer zero here |
+| `A_HotIf`, `A_KeybdHookInstalled`, `A_MouseHookInstalled` | variable | .14/.7 | carried | reflect live keyboard/mouse hook state |
 | `Module` | class | .11 | carried | namespace object, file loading, first reference |
 | `Struct`, `Struct.Ptr`, `Struct.At`, `Struct.Array` | class | .22/.23 | carried | numeric types, layout, views, `GetBoxedPointer`/`SetBoxedPointer` matching upstream C++ |
 | `Int8`..`Float64` | class (10) | .23 | carried | numeric struct classes in the gate surface |

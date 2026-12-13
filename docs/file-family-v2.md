@@ -48,7 +48,7 @@ The measurement was made, on the binary of v2.0.19 in
 
 1. **`FileInstall` reads the overwrite flag from the wrong parameter.**
    The v2 takes the flag as the third parameter
-   (`crates/ahk/reference/ahk-v2.0.33.surface.tsv` says the arity is 2..3)
+   (`crates/ahk/reference/ahk-v2.0.34.surface.tsv` says the arity is 2..3)
    and the v1 takes it as the fourth (`FileInstall Source, Dest, Source,
    Overwrite`). The handler read the fourth for both, so the flag of the
    v2 was never read: the second install of a file onto itself failed with

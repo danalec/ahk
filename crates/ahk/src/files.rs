@@ -1403,7 +1403,7 @@ pub(crate) fn local_offset(rt: &mut Runtime<'_>) -> i64 {
     match rt.wall_clock() {
         Some(clock) if clock.knows_the_timezone => clock.offset_minutes,
         _ => {
-            rt.note("the machine does not know its timezone: the time of a file is the time of the UTC.");
+            rt.note_once("the machine does not know its timezone: the time of a file is the time of the UTC.");
             0
         }
     }

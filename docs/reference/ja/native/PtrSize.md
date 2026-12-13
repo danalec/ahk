@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · variable · ネイティブ関数の呼び出し (DllCall)
+*AutoHotkey v2.0.34* · variable · ネイティブ関数の呼び出し (DllCall)
 
 ## 説明
 

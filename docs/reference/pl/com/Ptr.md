@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · method · `ComValue` · Automatyzacja COM (ComObject)
+*AutoHotkey v2.0.34* · method · `ComValue` · Automatyzacja COM (ComObject)
 
 ## Opis
 

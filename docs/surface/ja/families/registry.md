@@ -10,20 +10,20 @@
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 値 | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 値 | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 値 | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 値 | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | 値 | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | 値 | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | 値 | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | 値 | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | 値 | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | 値 | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | 値 | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | 値 | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 
 ## このツリーがその名前で行うこと

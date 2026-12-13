@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · Fenêtres d'interface et automatisation des fenêtres
+*AutoHotkey v2.0.34* · method · `Gui.Control` · Fenêtres d'interface et automatisation des fenêtres
 
 ## Description
 

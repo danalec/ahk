@@ -10,13 +10,13 @@ Die Namen der Familie **Die Zwischenablage** in den drei Dialekten, mit dem, was
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | Wert | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | Wert | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | Wert | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | Wert | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | Wert | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | Wert | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | Wert | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | Wert | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | Wert | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | Wert | -- |
 
 ## Was der Baum damit macht
 

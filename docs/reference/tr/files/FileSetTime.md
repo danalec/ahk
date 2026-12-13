@@ -8,7 +8,7 @@ Türkçe
 
 ## Açıklama
 
-Changes the time of a file. The time comes first and the name of the file second, the way the binary of v2.0.33 takes them; a time that is blank is the moment of the machine. The name of the file may be a pattern, and the time is changed in every file that the pattern names.
+Changes the time of a file. The time comes first and the name of the file second, the way the binary of v2.0.34 takes them; a time that is blank is the moment of the machine. The name of the file may be a pattern, and the time is changed in every file that the pattern names.
 
 ## Sözdizimi
 

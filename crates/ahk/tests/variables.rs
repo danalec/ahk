@@ -315,7 +315,7 @@ fn run_with_clipboard(script: &str, clipboard: &str) -> (Report, String) {
 fn a_script_that_asks_for_the_version_is_told_the_version_of_the_dialect() {
     let report = run("MsgBox A_AhkVersion");
     assert!(report.ok, "{:?}", report.error);
-    assert_eq!(report.output, vec!["2.0.33"]);
+    assert_eq!(report.output, vec!["2.0.34"]);
 }
 
 #[test]

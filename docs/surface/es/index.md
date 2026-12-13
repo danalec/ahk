@@ -8,11 +8,11 @@ Todos los nombres de los tres dialectos, en orden alfabético, con la familia a 
 
 | Dialecto | Nombres | Rechazados | Pendientes |
 |---|---|---|---|
-| AutoHotkey v2.0.33 | 843 | 0 | 0 |
+| AutoHotkey v2.0.34 | 843 | 0 | 0 |
 | AutoHotkey v1.1.37.02 | 474 | 0 | 0 |
 | KeySharp | 979 | 0 | 0 |
 
-## AutoHotkey v2.0.33
+## AutoHotkey v2.0.34
 
 | Nombre | Tipo | Clase | Familia | Estado |
 |---|---|---|---|---|

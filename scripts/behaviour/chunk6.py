@@ -827,19 +827,19 @@ BEHAVIOR = {
     },
     "A_ScriptHwnd": {
         "en": {
-            "summary": "The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.33 answered 6557770 in one run and 59116662 in another one.",
+            "summary": "The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.34 answered 6557770 in one run and 59116662 in another one.",
             "params": "nothing; it is a variable, not a call",
             "returns": "the handle of the window, as a number",
             "errors": "the read fails with the reason of the desktop when the desktop has no window of the script; the write is refused.",
             "example": 'FileAppend A_ScriptHwnd, "*"',
         },
         "zh": {
-            "summary": "脚本那个隐藏窗口的句柄：拥有本次会话消息的窗口。这个数字随运行而变——v2.0.33 有一次运行回答 6557770，另一次回答 59116662。",
+            "summary": "脚本那个隐藏窗口的句柄：拥有本次会话消息的窗口。这个数字随运行而变——v2.0.34 有一次运行回答 6557770，另一次回答 59116662。",
             "returns": "窗口的句柄，作为数字",
             "example": 'FileAppend A_ScriptHwnd, "*"',
         },
         "pt-BR": {
-            "summary": "O handle da janela escondida do script: a janela que dona as mensagens da sessão. O número muda com a execução -- o v2.0.33 respondeu 6557770 numa execução e 59116662 em outra.",
+            "summary": "O handle da janela escondida do script: a janela que dona as mensagens da sessão. O número muda com a execução -- o v2.0.34 respondeu 6557770 numa execução e 59116662 em outra.",
             "returns": "o handle da janela, como um número",
             "example": 'FileAppend A_ScriptHwnd, "*"',
         },

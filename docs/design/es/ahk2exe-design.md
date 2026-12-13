@@ -7,7 +7,7 @@ Language: Español
 
 Este documento especifica el diseño de un compilador y empaquetador `ahk2exe`
 nativo en Rust (`crates/ahk-exe`, invocado mediante `ahk --compile` o un binario
-`ahk2exe` independiente) para **AutoHotkey de la línea principal (v2.0.33 y
+`ahk2exe` independiente) para **AutoHotkey de la línea principal (v2.0.34 y
 v1.1.37.02)**.
 
 El objetivo principal es reemplazar el script heredado `Ahk2Exe.ahk` y la cadena
@@ -19,7 +19,7 @@ compilados con `rustc`/`cargo`) como del **empaquetado puro en Rust instantáneo
 (binarios de un solo archivo sin cadena de herramientas)—.
 
 > **Nota de alcance.** Todo lo de las secciones 1 a 5 apunta a **AutoHotkey de la
-> línea principal v2.0.33 y v1.1.37.02** (`--dialect=v2` y `--dialect=v1`, más
+> línea principal v2.0.34 y v1.1.37.02** (`--dialect=v2` y `--dialect=v1`, más
 > `v2.1` y `ks`). Las extensiones opcionales de empaquetado de AHK_H
 > (`ResDllCreate`, `BinRun`, `DynaRun`, la inclusión de `LIB\*.AHK`) se cubren
 > brevemente en [§6](#6-infraestructura-pe-compartida-y-extensiones-ahk_h-opcionales)

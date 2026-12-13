@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Le presse-papiers
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Le presse-papiers
 
 ## Description
 

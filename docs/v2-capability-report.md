@@ -1,8 +1,8 @@
-# The capability report of the surface of AutoHotkey v2.0.33
+# The capability report of the surface of AutoHotkey v2.0.34
 
-> **Generated.** The generator is `crates/ahk/reference/ahk-v2.0.33.areas.py` , and the state of every name is the one of the tree itself: `ahk --surface` asks the table of the built-ins, the table of the built-in variables and the classes, and answers with a value, with the reason of a refusal, or with the reason of a name to do.
+> **Generated.** The generator is `crates/ahk/reference/ahk-v2.0.34.areas.py` , and the state of every name is the one of the tree itself: `ahk --surface` asks the table of the built-ins, the table of the built-in variables and the classes, and answers with a value, with the reason of a refusal, or with the reason of a name to do.
 
-The surface of the v2.0.33 has **843 entries** : **843 answer with a value** , **0 are refused** and **none is pending**.
+The surface of the v2.0.34 has **843 entries** : **843 answer with a value** , **0 are refused** and **none is pending**.
 
 The table has **843 entries and 795 distinct names** : a property with a setter is in the table twice --- the `Hotkey` class has eleven of them and the `InputHook` has twelve --- and a name that is both a command and a variable is two entries (`SendMode` , `SendLevel` , `Min` , `FileEncoding` , `ListLines` , `DetectHiddenText` , `DetectHiddenWindows` ). The numbers below are entries.
 
@@ -39,7 +39,7 @@ one"*. The surface counts these names as answering, because the class
 carries them; the call is what fails.
 
 **The class types are in the table, and one of them is not a class.**
-The table carries the thirty-two class types of v2.0.33 --- `Any` ,
+The table carries the thirty-two class types of v2.0.34 --- `Any` ,
 `Array` , `BoundFunc` , `Buffer` , `Class` , `ClipboardAll` , `Closure` ,
 `ComObject` , `ComValue` , `Enumerator` , `Error` , `File` , `Func` ,
 `Gui` , `InputHook` , `Map` , `Menu` , `Object` , `RegExMatchInfo` and

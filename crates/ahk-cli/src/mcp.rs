@@ -1475,7 +1475,7 @@ const GUIDE_MARKDOWN: &str = r#"# ahk Optimal Usage Playbook (MCP & CLI)
 - **Bad**: guessing nonexistent v1 vs. v2 functions without calling `surface`
 
 ## 3. Dialect Quick Reference
-- `v2` (default): AutoHotkey v2.0.33
+- `v2` (default): AutoHotkey v2.0.34
 - `v1`: AutoHotkey v1.1.37.02
 - `v2.1`: AutoHotkey v2.1 alpha mechanisms (`Module`, `struct`, etc.)
 - `ks` / `ks20`: KeySharp extensions (on v2.1 / v2.0)

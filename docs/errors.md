@@ -130,7 +130,7 @@ is the subject of [runner-and-report.md](runner-and-report.md).
 
 ## The tree of the error classes
 
-The classes are the ones of AutoHotkey v2.0.33, and they derive from one
+The classes are the ones of AutoHotkey v2.0.34, and they derive from one
 another. Every one of them is an `Error`.
 
 | Class | Derives from |

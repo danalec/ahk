@@ -1,4 +1,4 @@
-"""The runs of the v2: the binary of v2.0.33 against the tree.
+"""The runs of the v2: the binary of v2.0.34 against the tree.
 
     python scripts/sweep-v2-loads.py [runner] [--limit=N]
 
@@ -7,7 +7,7 @@ script runs the same line through the binary and through the tree and
 says the ones whose complaint is not the same.
 
 The names come from the table of the reference
-(`crates/ahk/reference/ahk-v2.0.33.surface.tsv`), which was measured on
+(`crates/ahk/reference/ahk-v2.0.34.surface.tsv`), which was measured on
 the binary: a name that the tree does not carry is then a difference and
 not a silence.
 
@@ -39,10 +39,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# The binary of the v2.0.33 is not in the tree, and not in the machine
+# The binary of the v2.0.34 is not in the tree, and not in the machine
 # either: `scripts/reference_binaries.py` says where it is, and the copy
 # that is installed in the machine is the v2.1-alpha, whose answers are not
-# the ones of the v2.0.33.
+# the ones of the v2.0.34.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reference_binaries  # noqa: E402
 
@@ -55,7 +55,7 @@ RUNNER = (
     if len(sys.argv) > 1 and not sys.argv[1].startswith("--")
     else ROOT / "target" / "release" / "ahk.exe"
 )
-REFERENCE = ROOT / "crates" / "ahk" / "reference" / "ahk-v2.0.33.surface.tsv"
+REFERENCE = ROOT / "crates" / "ahk" / "reference" / "ahk-v2.0.34.surface.tsv"
 
 # The reader of the sweep of the v1 knows how to read the dialog of the
 # machine, and the v2 draws the refusal in one.

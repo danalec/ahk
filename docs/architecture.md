@@ -319,7 +319,7 @@ flowchart LR
     TRAIT --> V2
     TRAIT --> V1
 
-    V2 --> D_V2["THE_V2 (--dialect=v2, default v2.0.33)"]
+    V2 --> D_V2["THE_V2 (--dialect=v2, default v2.0.34)"]
     V2 --> D_V21["THE_V2_1 (--dialect=v2.1, v2.1-alpha.40)"]
     V2 --> D_KS["THE_KS (--dialect=ks, v2.1 + KeySharp)"]
     V2 --> D_KS20["THE_KS_20 (--dialect=ks20, v2.0 + KeySharp)"]

@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · The core of the language: text, math and patterns
+*AutoHotkey v2.0.34* · method · `Gui.Control` · The core of the language: text, math and patterns
 
 ## Description
 

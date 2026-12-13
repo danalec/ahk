@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · function · Interfejsy API rejestru
+*AutoHotkey v2.0.34* · function · Interfejsy API rejestru
 
 ## Opis
 

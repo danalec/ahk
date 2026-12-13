@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · command · Parser and script execution
+*AutoHotkey v2.0.34* · command · Parser and script execution
 
 ## Description
 

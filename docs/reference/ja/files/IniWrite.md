@@ -8,7 +8,7 @@
 
 ## 説明
 
-Writes a key of an ini file. The value comes first and the name of the file second, the way the binary of v2.0.33 takes them; a file that is not there is made.
+Writes a key of an ini file. The value comes first and the name of the file second, the way the binary of v2.0.34 takes them; a file that is not there is made.
 
 ## 構文
 

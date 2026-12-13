@@ -8,23 +8,23 @@
 
 | 名称 | 方言 | 种类 | 类 | 参数 | 状态 | 调用探测 |
 |---|---|---|---|---|---|---|
-| `Buffer.__New` | AutoHotkey v2.0.33 | method | Buffer | -- | 值 | -- |
-| `Buffer` | AutoHotkey v2.0.33 | class | -- | -- | 值 | -- |
-| `DllCall` | AutoHotkey v2.0.33 | function | -- | up to 1 | 值 | -- |
+| `Buffer.__New` | AutoHotkey v2.0.34 | method | Buffer | -- | 值 | -- |
+| `Buffer` | AutoHotkey v2.0.34 | class | -- | -- | 值 | -- |
+| `DllCall` | AutoHotkey v2.0.34 | function | -- | up to 1 | 值 | -- |
 | `DllCall` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | 值 | -- |
-| `LastError` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `NumGet` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | 值 | -- |
+| `LastError` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `NumGet` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | 值 | -- |
 | `NumGet` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 值 | -- |
-| `NumPut` | AutoHotkey v2.0.33 | function | -- | up to 3 | 值 | -- |
+| `NumPut` | AutoHotkey v2.0.34 | function | -- | up to 3 | 值 | -- |
 | `NumPut` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | 值 | -- |
 | `ObjCreateWithDataPtr` | KeySharp | function | -- | -- | 值 | -- |
 | `ObjGetDataPtr` | KeySharp | function | -- | -- | 值 | -- |
 | `ObjGetDataSize` | KeySharp | function | -- | -- | 值 | -- |
 | `ObjSetDataPtr` | KeySharp | function | -- | -- | 值 | -- |
-| `Buffer.Ptr` | AutoHotkey v2.0.33 | method | Buffer | -- | 值 | -- |
-| `PtrSize` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Buffer.Size` | AutoHotkey v2.0.33 | method | Buffer | -- | 值 | -- |
-| `VarSetStrCapacity` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | 值 | -- |
+| `Buffer.Ptr` | AutoHotkey v2.0.34 | method | Buffer | -- | 值 | -- |
+| `PtrSize` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Buffer.Size` | AutoHotkey v2.0.34 | method | Buffer | -- | 值 | -- |
+| `VarSetStrCapacity` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | 值 | -- |
 
 ## 这棵树对它做什么
 

@@ -8,7 +8,7 @@ Português (Brasil)
 
 ## Descrição
 
-Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.33 falha do mesmo jeito.
+Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.34 falha do mesmo jeito.
 
 ## Sintaxe
 

@@ -44,7 +44,7 @@ executed to write it**: the manifest reads the bytes.
 
 The two sides are asked the same question through their MCP servers, and the
 question is a **parse**: the `check` tool of the tree and the `check` tool of
-the reference (`../ahk-v2-headless`, the vanilla v2.0.33 with the headless
+the reference (`../ahk-v2-headless`, the vanilla v2.0.34 with the headless
 build on top of it) both parse the script and answer with the load error
 and the line, and neither of them executes anything.
 
@@ -72,7 +72,7 @@ are refused are refused, and the gaps of the tree in each of them:
 |---|---|---|---|
 | `requires` | 721 | **0** | the script asks for a version the reference does not carry; the tree checks the version of a `#Requires` at load, the way the official does, and refuses it too -- the 488 that it used to load are now refused at the v2 |
 | `library` | 36 | **0** | the `#Include <...>` of the script names a library that is not there, and the tree refuses it too, with the words of the official: "Script library not found." |
-| `parse` | 249 | **0** | every parse-time refusal of official v2.0.33 in the corpus is now refused by the tree as well |
+| `parse` | 249 | **0** | every parse-time refusal of official v2.0.34 in the corpus is now refused by the tree as well |
 
 ⇒ The two of them agree on the verdict in **1745 of the 1745** (100%), with
 **0** false-refusal gaps and **0** parse-permissive gaps, and the whole run
@@ -80,14 +80,14 @@ takes ten seconds.
 
 Of the 1006 refusals, **493** load at the dialect of the v2.1 of the tree --
 488 of the `requires` and 5 of the `parse`. They are scripts of the newer
-dialect, and not gaps of the v2: the reference is v2.0.33.
+dialect, and not gaps of the v2: the reference is v2.0.34.
 
 ### The 45 parse-permissive gaps that are now closed
 
-All 45 scripts of the 1745 that official v2.0.33 refused at load time while
+All 45 scripts of the 1745 that official v2.0.34 refused at load time while
 the tree previously loaded are now refused by the tree as well:
 
-| The refusal of official v2.0.33 | How many | What closed it |
+| The refusal of official v2.0.34 | How many | What closed it |
 |---|---|---|
 | `Missing """` | 14 | an end-of-line `;` comment after whitespace interrupts unclosed quoted literals |
 | `This Class cannot be used as an output variable.` | 12 | `for`-loop output variables and assume-global function assignments are checked against classes |
@@ -142,7 +142,7 @@ fifteen are fixed, and the gaps of the tree went from **309 to 0**.
 ### The end of a line of Windows was an option
 
 **222 of the 1745 scripts** were refused with "Invalid option." where the
-v2.0.33 loads them. The cause: the lexer of the tree reads the text of a line
+v2.0.34 loads them. The cause: the lexer of the tree reads the text of a line
 up to the newline, and the carriage return of a text of Windows was a part
 of it. In the options of a section -- the `(` of a text that spans more than
 one line -- the last option was `Comments\r` and not `Comments`, and the
@@ -156,7 +156,7 @@ carriage return any more.
 ### The line of a hotkey of the v2 was the continuation of the expression before it
 
 **75 of the 1745 scripts** were refused with `Unexpected "::"` where the
-v2.0.33 loads them. The cause: the question "does the next line carry a
+v2.0.34 loads them. The cause: the question "does the next line carry a
 hotkey" knew the rule of the v1 only, where the hotkey is a label of a line
 of its own. The hotkey of the v2 is written in the line itself --
 `^k::action` -- and the `^` of its name is the operator of the power, so the
@@ -169,7 +169,7 @@ v2 as well.
 ### The newline inside a bracket did not end the expression
 
 **19 of the 1745 scripts** were refused with `Missing ")"` where the
-v2.0.33 loads them. The cause: inside the parenthesis of a call and inside
+v2.0.34 loads them. The cause: inside the parenthesis of a call and inside
 the bracket of an array, the newline is not the end of the expression, and
 the values of the line that follows are a part of it: the
 `FileAppend("a"` of one line and the `" b", "*")` of the next is one
@@ -182,7 +182,7 @@ closed as the rest of the line -- so it is a question of the dialect
 ### The line that begins with the dot was not the member of the value before it
 
 **21 of the 1745 scripts** were refused with `Unexpected "."` where the
-v2.0.33 loads them. The cause: the line that begins with the dot is the
+v2.0.34 loads them. The cause: the line that begins with the dot is the
 member of the value that came before it -- the `x.Add("a")` of one line and
 the `.OnEvent(...)` of the next are one chain.
 
@@ -193,7 +193,7 @@ the tree was reading the indentation as the sign of the concatenation.
 ### The body of a hotkey was not a scope of its own
 
 **10 of the 1745 scripts** were refused with `Unexpected declaration.` where
-the v2.0.33 loads them. The cause: the body of a hotkey is the body of a
+the v2.0.34 loads them. The cause: the body of a hotkey is the body of a
 function, and the `static` is a declaration in it -- the
 `F3:: { static lastActivated := "" }` is a script that loads. The tree read
 the body of a hotkey as the body of the script.
@@ -201,7 +201,7 @@ the body of a hotkey as the body of the script.
 ### The line of a command that ends with a comma did not go on
 
 **8 of the 1745 scripts** were refused with `This line does not contain a
-recognized action.` where the v2.0.33 loads them. The cause: the command of
+recognized action.` where the v2.0.34 loads them. The cause: the command of
 the v2 is a call whose parentheses are not written, and the line that ends
 with a comma continues on the line that follows -- the `MsgBox "a",` of one
 line and the `"b", "c"` of the next are one call with three arguments.
@@ -209,7 +209,7 @@ line and the `"b", "c"` of the next are one call with three arguments.
 ### The hotkey did not carry the condition of the `#HotIf`
 
 **7 of the 1745 scripts** were refused with `Duplicate hotkey.` where the
-v2.0.33 loads them. The cause: the hotkey of the v2 is the name of it **and
+v2.0.34 loads them. The cause: the hotkey of the v2 is the name of it **and
 the condition of the `#HotIf` that comes before it**, and the condition is
 the text of it: the same name under two different conditions is two hotkeys,
 and the same name under the same condition is one hotkey written twice,
@@ -223,7 +223,7 @@ round in each of them.
 ### The sign of a value did not begin the line that continues
 
 **Three of the 1745 scripts** were refused with `Missing operand.` or
-`Syntax error.` where the v2.0.33 loads them. The cause: the line that
+`Syntax error.` where the v2.0.34 loads them. The cause: the line that
 continues the one before may begin with the sign of a value -- the `f(` of
 one line and the `-2` of the next is one argument, -2, and the `x := 1 ||`
 of one line and the `!2` of the next is one expression. The tree was reading
@@ -232,7 +232,7 @@ the sign as the operator of a value that is not there.
 ### The comma at the end of a list did not carry the newlines of the bracket
 
 **One of the 1745 scripts** was refused with `Unexpected ")"` where the
-v2.0.33 loads it. The cause: the list may be written in more than one line,
+v2.0.34 loads it. The cause: the list may be written in more than one line,
 and the comma that ends it may be followed by the newlines of the bracket
 that closes it -- the `f(` of one line, the `2, "x",` of the next and the `)`
 of the third is one call with two arguments.
@@ -240,7 +240,7 @@ of the third is one call with two arguments.
 ### The name of a class was not a value of a concatenation
 
 **Three of the 1745 scripts** were refused with `This Class cannot be used
-as an output variable.` where the v2.0.33 loads them. The cause: the name of
+as an output variable.` where the v2.0.34 loads them. The cause: the name of
 a class of the dialect and the name of a function of the machine are values:
 the `"a" class` and the `"a" ExitApp` are one text. The tree was reading them
 as the target of an assignment.
@@ -248,7 +248,7 @@ as the target of an assignment.
 ### The body of a hotkey did not keep the assignment of it in its own scope
 
 **Two of the 1745 scripts** were refused with `This Class cannot be used as
-an output variable.` where the v2.0.33 loads them. The cause: the body of a
+an output variable.` where the v2.0.34 loads them. The cause: the body of a
 hotkey is a scope of its own, and the `F2:: { class := 1 }` is a script that
 loads -- the variable of the body is a local of it, and the name of a class
 of the dialect is a name of a local.
@@ -256,21 +256,21 @@ of the dialect is a name of a local.
 ### The list of the parameters was not written in more than one line
 
 **One of the 1745 scripts** was refused with `Missing parameter name.` where
-the v2.0.33 loads it. The cause: the list of the parameters of a declaration
+the v2.0.34 loads it. The cause: the list of the parameters of a declaration
 may be written in more than one line -- the `F(a,` of one line and the
 `b := 0)` of the next is one declaration with two parameters.
 
 ### The name that the script builds did not carry an index
 
 **One of the 1745 scripts** was refused with `Missing ending "%"` where the
-v2.0.33 loads it. The cause: the name that the script builds may carry an
+v2.0.34 loads it. The cause: the name that the script builds may carry an
 index -- the `x.%a[1]%` is the variable whose name is the "a[1]" -- and the
 bracket was not a part of the operand of the percent sign.
 
 ### The function that is written inside another one did not hide the builtin
 
 **One of the 1745 scripts** was refused with `Too many parameters passed to
-function.` where the v2.0.33 loads it. The cause: the function that the
+function.` where the v2.0.34 loads it. The cause: the function that the
 script declares hides the function of the machine of the same name, and the
 function that is written inside another one is a name of the scope of the
 function that has it -- the `Log(m, l := "INFO")` of a function and the
@@ -285,7 +285,7 @@ way round in each of them.
 ### The body of a hotstring did not carry the blocks
 
 **One of the 1745 scripts** was refused with `Unexpected "}"` where the
-v2.0.33 loads it. The cause: the block of a hotstring -- a replacement that
+v2.0.34 loads it. The cause: the block of a hotstring -- a replacement that
 ends with `{` -- is a block of statements, and the `try` of it is a block
 too. The tree cut the block at the first `}` of it and read the rest of it
 as statements of the script.
@@ -293,7 +293,7 @@ as statements of the script.
 ### The switch of the v2 did not carry the sense of the case
 
 **One of the 1745 scripts** was refused with `Unexpected "Switch"` where the
-v2.0.33 loads it. The cause: the second parameter of the switch is the
+v2.0.34 loads it. The cause: the second parameter of the switch is the
 sense of the case of the comparison -- the `switch x, "On"` compares the
 texts with the case of them -- and the `switch domain, "Off" { }` is a
 script that loads. The tree was reading the second parameter as the end of
@@ -315,7 +315,7 @@ load? -- **and asks the two official interpreters the same question**, because
 the tree is not the judge of itself: a refusal of the tree is a gap only when
 the official one loads the script.
 
-- the **v2** is the official v2.0.33, through the `check` of the MCP of the
+- the **v2** is the official v2.0.34, through the `check` of the MCP of the
   headless build: a parse, and a parse never runs anything;
 - the **v1** is the official v1.1.37.02, with `/ErrorStdOut`. The file that
   is measured carries an `ExitApp`, so the program stops before any of its
@@ -333,7 +333,7 @@ ever executed.
 | Both refuse | 20 |
 | The reference showed a dialog, so the verdict is not known | 9 |
 
-| The v2: the tree and the official v2.0.33 | How many |
+| The v2: the tree and the official v2.0.34 | How many |
 |---|---|
 | Both load | 732 |
 | The tree refuses and the v2 loads | **0** |
@@ -371,7 +371,7 @@ the v2 corpus permissive fixes above).
 
 The six are closed. The table below says what each one was and what closed
 it, and the measure that says so is the run of `scripts/pairs-check.py`
-above: the tree refuses none of the 851 pairs that the official v2.0.33
+above: the tree refuses none of the 851 pairs that the official v2.0.34
 loads.
 
 | The file of the upstream | The refusal of the tree | The fix |

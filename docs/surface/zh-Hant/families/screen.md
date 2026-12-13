@@ -11,17 +11,17 @@
 | `A_ScreenDPI` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_ScreenHeight` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_ScreenWidth` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `ImageSearch` | AutoHotkey v2.0.33 | command | -- | 7 | 值 | -- |
+| `ImageSearch` | AutoHotkey v2.0.34 | command | -- | 7 | 值 | -- |
 | `ImageSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `LoadPicture` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | 值 | -- |
+| `LoadPicture` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | 值 | -- |
 | `LoadPicture` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 值 | -- |
-| `PixelGetColor` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | 值 | -- |
+| `PixelGetColor` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | 值 | -- |
 | `PixelGetColor` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | 值 | -- |
-| `PixelSearch` | AutoHotkey v2.0.33 | command | -- | 7 to 8 | 值 | -- |
+| `PixelSearch` | AutoHotkey v2.0.34 | command | -- | 7 to 8 | 值 | -- |
 | `PixelSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `ScreenDPI` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ScreenHeight` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ScreenWidth` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `ScreenDPI` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ScreenHeight` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ScreenWidth` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 
 ## 這棵樹對它做什麼
 

@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · variable · マシン、プロセス、環境
+*AutoHotkey v2.0.34* · variable · マシン、プロセス、環境
 
 ## 説明
 

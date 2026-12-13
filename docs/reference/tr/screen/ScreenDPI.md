@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Ekran yakalama ve piksel işlevleri
+*AutoHotkey v2.0.34* · variable · Ekran yakalama ve piksel işlevleri
 
 ## Açıklama
 

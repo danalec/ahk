@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · variable · 螢幕擷取與像素函式
+*AutoHotkey v2.0.34* · variable · 螢幕擷取與像素函式
 
 ## 描述
 

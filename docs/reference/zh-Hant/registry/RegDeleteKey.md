@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · function · 登錄檔 API
+*AutoHotkey v2.0.34* · function · 登錄檔 API
 
 ## 描述
 

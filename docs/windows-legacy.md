@@ -40,8 +40,8 @@ SP3 in both dialects, measured on the machine of the lab; the floor is
 
 | Floor | The binary | The toolchain | The CRT | The reference |
 |---|---|---|---|---|
-| the modern Windows (Windows 11 first) | `x86_64-pc-windows-msvc` | stable, as it is | the Universal CRT | AutoHotkey **v2.0.33** |
-| Windows 7 | `x86_64-win7-windows-msvc` (tier 3) | **nightly** with `-Z build-std`, because the tier-3 target has no shipped standard library | the Universal CRT downlevel (KB2999226) or a static CRT | AutoHotkey **v2.0.33** (its floor is Vista) |
+| the modern Windows (Windows 11 first) | `x86_64-pc-windows-msvc` | stable, as it is | the Universal CRT | AutoHotkey **v2.0.34** |
+| Windows 7 | `x86_64-win7-windows-msvc` (tier 3) | **nightly** with `-Z build-std`, because the tier-3 target has no shipped standard library | the Universal CRT downlevel (KB2999226) or a static CRT | AutoHotkey **v2.0.34** (its floor is Vista) |
 | Windows XP (SP3) | `i686-win7-windows-gnu` (and `x86_64-win7-windows-gnu`), with the standard library **emended** by `scripts/xp/patch_std.py` | **nightly**, with `-Z build-std=std,core,alloc,panic_abort` | `msvcrt.dll`, the one Windows has since NT | AutoHotkey **v1.1.37.02**, the last v1 -- and the tree runs the v2 there too, measured |
 
 Three floors, three different reasons to be careful: the modern one is
@@ -52,8 +52,8 @@ backend.
 The measurements of this page were taken on the Windows host of the
 tree (rustc 1.99.0), against:
 
-- the source of AutoHotkey **v2.0.33** (`../refs/AutoHotkey-2.0.33`,
-  the tag `v2.0.33`);
+- the source of AutoHotkey **v2.0.34** (`../refs/AutoHotkey-2.0.34`,
+  the tag `v2.0.34`);
 - the binary of the last **v1**, AutoHotkey **1.1.37.02**
   (`../refs/ahk-v1.1.37.02`, the release `v1.1.37.02` of the
   AutoHotkey repository);
@@ -138,7 +138,7 @@ at all.
 
 ### Windows XP is the v1
 
-AutoHotkey v2 **never ran on Windows XP**: the source of v2.0.33
+AutoHotkey v2 **never ran on Windows XP**: the source of v2.0.34
 defines `_WIN32_WINNT 0x0600` (`source/stdafx.h:32`), which is Vista,
 and the v2 needs the Vista APIs it uses. The last AutoHotkey that runs
 on XP is therefore a **v1**, and the last v1 is **1.1.37.02**.
@@ -169,9 +169,9 @@ DPI awareness (the v1 binary imports no DPI call at all: the Windows of
 
 ### Windows 7 is the v2
 
-The v2.0.33 runs on Windows 7: its floor is Vista. The Windows 7
+The v2.0.34 runs on Windows 7: its floor is Vista. The Windows 7
 backend is the modern backend with a different standard library, and it
-is measured against the same v2.0.33.
+is measured against the same v2.0.34.
 
 ---
 
@@ -553,7 +553,7 @@ reads the results).
   over a later missing bracket but a later line that holds no action is
   reported at once).
 - **v2, XP-tree against host-tree**: **113 of 113 identical**. The v2
-  reference (2.0.33) does not run on XP, so the host tree is the
+  reference (2.0.34) does not run on XP, so the host tree is the
   authority there.
 
 The last seven v1 and one v2 diffs were not behaviour: the std's
@@ -781,7 +781,7 @@ stub of it for the sixty-four bits). The details are in
 
 ## The release
 
-The project is released (v0.9.4, tag `v0.9.4`). The release workflow
+The project is released (v0.9.5, tag `v0.9.5`). The release workflow
 (`.github/workflows/release.yml`) builds nine assets --
 `x86_64-windows`, `aarch64-windows`, `x86_64-linux-gnu`,
 `aarch64-linux-gnu`, `x86_64-macos`, `aarch64-macos`, `universal2-macos`,

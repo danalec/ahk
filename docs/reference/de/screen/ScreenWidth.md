@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · variable · Bildschirmaufnahme und Pixel-Funktionen
+*AutoHotkey v2.0.34* · variable · Bildschirmaufnahme und Pixel-Funktionen
 
 ## Beschreibung
 

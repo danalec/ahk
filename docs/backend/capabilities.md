@@ -619,7 +619,7 @@ the thread of the hotkeys is the one that is always in `GetMessageW`: so the
 install and the give-back are messages of the window of the hotkeys, and the
 procedure of that window does them.
 
-Two rules were measured against the official of v2.0.33:
+Two rules were measured against the official of v2.0.34:
 
 - **The keys that a program injects are not seen.** The official does not see
   them, not even when another program injects them, and the tree does not see
@@ -637,7 +637,7 @@ does. The two rules are the property `VisibleText` and the property
 `VisibleNonText` of the `InputHook`.
 
 **The defaults are measured.** The script `scripts/hook-defaults.ahk` reads the
-four properties of a fresh `InputHook`, and the official of v2.0.33 and the
+four properties of a fresh `InputHook`, and the official of v2.0.34 and the
 tree answer the same:
 
 | The property | The official | The tree |
@@ -691,7 +691,7 @@ selective capture is active.
 
 **What the hook was proved with, and what it was not.** The hook installs on
 the machine, and the keys that a program injects are ignored — the official of
-v2.0.33 ignores them too, its own `Send` included, and the measurement is the
+v2.0.34 ignores them too, its own `Send` included, and the measurement is the
 same on the two (the script `scripts/hook-own-send.ahk`). The key that **a
 person presses** is not proven here: a program cannot emit a key that is not
 injected, so the proof needs a keystroke. The probe is
@@ -700,9 +700,9 @@ writes every key that arrives into `hook_physical.out`. It was run six times
 — ninety seconds, ten minutes four times, and an hour once — and no key was
 pressed in any of those windows, so the file holds only the end of the wait.
 
-A click of the mouse does not count: the `InputHook` of the v2.0.33 is the
+A click of the mouse does not count: the `InputHook` of the v2.0.34 is the
 keyboard alone, and the tree installs the keyboard alone too — the hook of the
-mouse is a thing of the `ks` dialect, whose members the v2.0.33 does not
+mouse is a thing of the `ks` dialect, whose members the v2.0.34 does not
 have.
 
 What stands in for it: the delivery is the same callback for a key of a person

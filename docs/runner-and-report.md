@@ -47,7 +47,7 @@ Runner flags must come **before** the script path (order among flags does not ma
 
 | Flag | What it does |
 | --- | --- |
-| `--dialect=v1\|v2\|v2.1\|ks\|ks20\|h1\|h2` | Select the AutoHotkey dialect (`v2` / `v2.0.33` by default; overrides `#Requires` inside the script). |
+| `--dialect=v1\|v2\|v2.1\|ks\|ks20\|h1\|h2` | Select the AutoHotkey dialect (`v2` / `v2.0.34` by default; overrides `#Requires` inside the script). |
 | `--timeout=N` | Max runtime in seconds (decimal; `60` by default for stdin, `0` / unlimited for file scripts). `0` removes the time budget. |
 | `--wait` | Keep the process alive after top-level statements finish, as if the script called `Persistent`. |
 | `--auto-ok` | Auto-answer dialogs in memory (`MsgBox` answers `"OK"`, `InputBox` returns its default text, `FileSelect` returns empty) so no window blocks waiting for a click. Dialog text is still recorded in `output` and `dialogs`. |
@@ -681,7 +681,7 @@ while count < 300000
 
 `MAX_DEPTH` is the nested calls, and the message is the one the release
 gives for the same bounding: *"Function recursion limit exceeded."* --
-the words of the source of the v2.0.33
+the words of the source of the v2.0.34
 (`source/AutoHotkey.cpp:346`, the handler of the stack overflow).
 
 The **place** of the bounding is not the same, and it is worth saying
@@ -697,7 +697,7 @@ the language. Measured, with a script that recurses `F(k)
 |---|---|---|
 | the binary of the v2.0.19 | 1 365 | 1 366 |
 | the binary of the v2.0.31 | 1 148 | 1 149 |
-| the binary of the v2.0.33 | 1 095 | 1 096 |
+| the binary of the v2.0.34 | 1 095 | 1 096 |
 | the tree | **999** | 1 000 |
 
 The tree has a counter of its own (`MAX_DEPTH`, 1 000, in
@@ -806,7 +806,7 @@ the run is one script from its first line to its last. There are two ways
 to ask for a run that goes on after them, and they are the two ways of the
 reference.
 
-- **The script asks for it.** The `Persistent` of v2.0.33 is the ask:
+- **The script asks for it.** The `Persistent` of v2.0.34 is the ask:
   the run goes on with the events of the machine -- the timers that are
   due, the events of the COM and the hotkeys that fired -- until the
   script asks to stop (`ExitApp`), until it asks to run again (`Reload`),

@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · class · Le presse-papiers
+*AutoHotkey v2.0.34* · class · Le presse-papiers
 
 ## Description
 

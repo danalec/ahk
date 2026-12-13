@@ -10781,11 +10781,12 @@ impl Parser {
         places_of_the_rest: &[ThePlaceOfTheParameter],
         line: u32,
     ) -> Result<Node, SyntaxError> {
-        match name {
+        let lower = name.to_ascii_lowercase();
+        match lower.as_str() {
             "break" | "continue" => {
                 let level = 1;
                 self.the_loop_of_the_break_or_the_continue(line, 1, level)?;
-                if name == "break" {
+                if lower == "break" {
                     Ok(Node::Break { line, level })
                 } else {
                     Ok(Node::Continue { line, level })

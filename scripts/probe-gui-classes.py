@@ -10,9 +10,9 @@ The table of each one of them is read out of the binary: the prototype of
 the class owns the members of it, and the base of the class is the class
 that it derives from. The instrument of the measurement of the tree is
 this script, and the tables that it reads are in
-`crates/ahk/reference/ahk-v2.0.33.surface.tsv`.
+`crates/ahk/reference/ahk-v2.0.34.surface.tsv`.
 
-The binary is the one of the v2.0.33 by default, and the one of the
+The binary is the one of the v2.0.34 by default, and the one of the
 v2.0.19 when the path of it is given.
 """
 
@@ -64,7 +64,7 @@ def ask(binary, body, work):
 
 def main():
     binary = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        Path(os.environ["TEMP"]) / "ahk-v2-measure-2.0.33" / "AutoHotkey64.exe")
+        Path(os.environ["TEMP"]) / "ahk-v2-measure-2.0.34" / "AutoHotkey64.exe")
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         for name in CLASSES:

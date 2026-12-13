@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · variable · 文件与目录操作
+*AutoHotkey v2.0.34* · variable · 文件与目录操作
 
 ## 描述
 

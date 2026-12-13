@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · variable · GUI-Fenster und Fensterautomatisierung
+*AutoHotkey v2.0.34* · variable · GUI-Fenster und Fensterautomatisierung
 
 ## Beschreibung
 

@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · method · `InputHook` · 熱鍵、熱字串與輸入
+*AutoHotkey v2.0.34* · method · `InputHook` · 熱鍵、熱字串與輸入
 
 ## 描述
 

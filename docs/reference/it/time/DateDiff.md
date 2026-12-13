@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · command · Date e ore
+*AutoHotkey v2.0.34* · command · Date e ore
 
 ## Descrizione
 

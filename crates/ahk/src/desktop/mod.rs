@@ -815,6 +815,10 @@ pub trait WindowsRead {
     fn window_exists(&mut self, _title: &str, _mode: TitleMatch) -> Result<WindowAnswer, String> {
         Err("this desktop cannot list the windows".to_string())
     }
+    /// The active foreground window only, without enumerating the rest of the desktop.
+    fn active_window(&mut self, _include_text: bool) -> Result<Option<WindowInfo>, String> {
+        Ok(self.windows()?.into_iter().find(|window| window.active))
+    }
     /// The title of the active window.
     fn active_window_title(&mut self) -> Result<Option<String>, String> {
         Err("this desktop cannot tell which window is active".to_string())

@@ -89,7 +89,7 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 |---|---|
 | [surface/README.md](surface/README.md) | Multilingual surface catalogue hub ([index](surface/index.md), [crosswalk](surface/crosswalk.md), [v2](surface/v2.md), [v1](surface/v1.md), [keysharp](surface/keysharp.md), [families/](surface/families/)) |
 | [reference/index.md](reference/index.md) | CHM-shaped per-name reference pages across v2, v1, and KeySharp |
-| [ahk-v2-reference.md](ahk-v2-reference.md) | Every AutoHotkey v2.0.33 command, function, built-in variable, class, and method |
+| [ahk-v2-reference.md](ahk-v2-reference.md) | Every AutoHotkey v2.0.34 command, function, built-in variable, class, and method |
 | [ahk-v1-reference.md](ahk-v1-reference.md) | Every AutoHotkey v1.1.37.02 command, function, built-in variable, and directive |
 | [capabilities.md](capabilities.md) | Generated v2 capability grid across Windows, Linux X11, Linux Wayland, macOS, and FreeBSD |
 | [capabilities-v2.1.md](capabilities-v2.1.md) | Generated v2.1 (alpha.40) capability grid across the five hosts |
@@ -159,10 +159,9 @@ Português (Brasil), Français, Italiano, Polski, Türkçe, Deutsch, Русск�
 
 | Document | Scope |
 |---|---|
+| [v0.9.5-changes.md](changes/v0.9.5-changes.md) | Release 0.9.5: AutoHotkey v2.0.34 alignment, Win/Alt menu masking (`#4`), fast `#HotIf WinActive` & O(1) active-window lookup (`#5`), and v1/QPV parity fixes |
 | [v0.9.4-changes.md](changes/v0.9.4-changes.md) | Release 0.9.4: 100% 6-dialect audit (`2,480/2,480` symbols across `v1`, `v2`, `v2.1-alpha.40`, `h1`, `h2`, `ks`), `v2`/`v2.1` Tracks 1–5, Keysharp, and AHK_H parity fixes |
-| [v0.9.3-changes.md](changes/v0.9.3-changes.md) | Release 0.9.3: `v1.1.37.02` & `v2.1-alpha.40` parity sweeps, Quick Picto Viewer stability & perf fixes, `tapkey.ahk` hooks, and release automation |
-| [v0.9.2-changes.md](changes/v0.9.2-changes.md) | Release 0.9.2: runtime/parser/regex/platform performance waves, 67-bug 4-crate audit hardening, and `tanukijson` 0.3.1 migration in `ahk-cli` |
-| [v2.0.33-changes.md](changes/v2.0.33-changes.md) | Alignment with upstream AutoHotkey v2.0.33 |
+| [v2.0.34-changes.md](changes/v2.0.34-changes.md) | Alignment with upstream AutoHotkey v2.0.34 |
 
 
 ---

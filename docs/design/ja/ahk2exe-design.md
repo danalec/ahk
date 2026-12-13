@@ -5,11 +5,11 @@
 Language: 日本語
 
 
-この文書は、**mainline AutoHotkey（v2.0.33 と v1.1.37.02）** のための、Rust ネイティブの `ahk2exe` コンパイラとパッケージャ（`crates/ahk-exe`、`ahk --compile` または単体の `ahk2exe` バイナリから呼び出されます）の設計を述べます。
+この文書は、**mainline AutoHotkey（v2.0.34 と v1.1.37.02）** のための、Rust ネイティブの `ahk2exe` コンパイラとパッケージャ（`crates/ahk-exe`、`ahk --compile` または単体の `ahk2exe` バイナリから呼び出されます）の設計を述べます。
 
 主な目標は、レガシーの `Ahk2Exe.ahk` スクリプトと外部の `.bin` スタブのパイプラインを、単一の Rust ツールチェーンで置き換えることです。それは mainline AutoHotkey のスクリプトを、Windows、Linux、macOS、FreeBSD にわたる単体のネイティブ実行ファイルへ直接コンパイルし、**直接の Rust AOT コンパイル**（`rustc`/`cargo` でビルドされるツリーシェイクされたネイティブバイナリ）と **即時の純 Rust パッキング**（ゼロツールチェーンの単一ファイルバイナリ）の両方を支えます。
 
-> **範囲の注記。** 1 から 5 の節のすべては **mainline AutoHotkey v2.0.33 と v1.1.37.02**（`--dialect=v2` と `--dialect=v1`、さらに `v2.1` と `ks`）を対象にします。任意の AHK_H パッキング拡張（`ResDllCreate`、`BinRun`、`DynaRun`、`LIB\*.AHK` の埋め込み）は [§6](#6-共有-pe-基盤と任意の-ahk_h-拡張) で簡単に扱い、同じ PE とプロセスのプリミティブを再利用しつつ mainline の方言に漏れないようにします。
+> **範囲の注記。** 1 から 5 の節のすべては **mainline AutoHotkey v2.0.34 と v1.1.37.02**（`--dialect=v2` と `--dialect=v1`、さらに `v2.1` と `ks`）を対象にします。任意の AHK_H パッキング拡張（`ResDllCreate`、`BinRun`、`DynaRun`、`LIB\*.AHK` の埋め込み）は [§6](#6-共有-pe-基盤と任意の-ahk_h-拡張) で簡単に扱い、同じ PE とプロセスのプリミティブを再利用しつつ mainline の方言に漏れないようにします。
 
 ---
 

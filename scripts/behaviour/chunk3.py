@@ -6,7 +6,7 @@ The names here are the ones a script uses to read a file, to write one,
 to move one, to ask a question about it and to keep the answer of a
 question in an ini file. What each one does is the behavior of THIS
 tree: the order of the arguments is the order of the binary of
-v2.0.33, the answers are the ones of this tree, and a name that the
+v2.0.34, the answers are the ones of this tree, and a name that the
 tree carries only in part says so.
 """
 
@@ -32,19 +32,19 @@ BEHAVIOR = {
     },
     "FileRead": {
         "en": {
-            "summary": "Reads a whole file and answers its text. The mark of the encoding decides the encoding of the file, and the option of the script decides when the file has no mark. The value of the command is taken with the parenthesis, the way `FileRead(\"out.txt\")` is written: the command style inside an expression fails with \"Expected a String but got a Func.\", and the reference of v2.0.33 fails the same way.",
+            "summary": "Reads a whole file and answers its text. The mark of the encoding decides the encoding of the file, and the option of the script decides when the file has no mark. The value of the command is taken with the parenthesis, the way `FileRead(\"out.txt\")` is written: the command style inside an expression fails with \"Expected a String but got a Func.\", and the reference of v2.0.34 fails the same way.",
             "params": "FileName, [Options]",
             "returns": "the text of the file; a Buffer when the option `RAW` is there.",
             "errors": "OSError when the file cannot be read; ValueError when an option is not one of v2. The options are the encoding of the file -- `UTF-8`, `UTF-16` and the code page of the machine --, `RAW` and `m<n>`, the number of bytes to read.",
             "example": 'text := FileRead("out.txt")',
         },
         "zh": {
-            "summary": "读出整个文件，答案是它的文本。编码标记决定文件用什么编码读取；文件没有标记时由脚本的选项决定。命令的值要用括号来取：在表达式里写命令的方式会失败，而 v2.0.33 的参考实现也是这样失败。",
+            "summary": "读出整个文件，答案是它的文本。编码标记决定文件用什么编码读取；文件没有标记时由脚本的选项决定。命令的值要用括号来取：在表达式里写命令的方式会失败，而 v2.0.34 的参考实现也是这样失败。",
             "returns": "文件的文本；带 `RAW` 选项时是一个 Buffer。",
             "example": 'text := FileRead("out.txt")',
         },
         "pt-BR": {
-            "summary": "Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.33 falha do mesmo jeito.",
+            "summary": "Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.34 falha do mesmo jeito.",
             "returns": "o texto do arquivo; um Buffer quando a opção `RAW` está presente.",
             "example": 'text := FileRead("out.txt")',
         },
@@ -146,38 +146,38 @@ BEHAVIOR = {
     },
     "FileSetAttrib": {
         "en": {
-            "summary": "Changes the attributes of a file. The attributes come first and the name of the file second, the way the binary of v2.0.33 takes them. The name of the file may be a pattern, and the attributes are changed in every file that the pattern names.",
+            "summary": "Changes the attributes of a file. The attributes come first and the name of the file second, the way the binary of v2.0.34 takes them. The name of the file may be a pattern, and the attributes are changed in every file that the pattern names.",
             "params": "Attributes, FileName, [Recurse]",
             "returns": "nothing",
             "errors": "ValueError when the attributes are not one of v2; OSError when the attributes of the file cannot be changed. The third parameter is the recursion: the \"R\" walks into the subfolders, and any other letter is refused.",
             "example": 'FileSetAttrib "+H", "*.txt"',
         },
         "zh": {
-            "summary": "修改文件的属性。参数顺序与 v2.0.33 的二进制一致：先是属性，后是文件名。文件名可以是模式，模式匹配的每个文件都会被修改。",
+            "summary": "修改文件的属性。参数顺序与 v2.0.34 的二进制一致：先是属性，后是文件名。文件名可以是模式，模式匹配的每个文件都会被修改。",
             "returns": "无返回值",
             "example": 'FileSetAttrib "+H", "*.txt"',
         },
         "pt-BR": {
-            "summary": "Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.",
+            "summary": "Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.",
             "returns": "nada",
             "example": 'FileSetAttrib "+H", "*.txt"',
         },
     },
     "FileSetTime": {
         "en": {
-            "summary": "Changes the time of a file. The time comes first and the name of the file second, the way the binary of v2.0.33 takes them; a time that is blank is the moment of the machine. The name of the file may be a pattern, and the time is changed in every file that the pattern names.",
+            "summary": "Changes the time of a file. The time comes first and the name of the file second, the way the binary of v2.0.34 takes them; a time that is blank is the moment of the machine. The name of the file may be a pattern, and the time is changed in every file that the pattern names.",
             "params": "TimeStamp, FileName, [Which], [Recurse]",
             "returns": "nothing",
             "errors": "ValueError when the stamp is not one of v2, or when the time that is wanted is not the \"M\", the \"C\" or the \"A\"; OSError when the times of the file cannot be changed. The fourth parameter is the recursion: the \"R\" walks into the subfolders, and any other letter is refused.",
             "example": 'FileSetTime "20000101000000", "out.txt", "M"',
         },
         "zh": {
-            "summary": "修改文件的时间。参数顺序与 v2.0.33 的二进制一致：先是时间，后是文件名；时间留空表示机器的当前时刻。文件名可以是模式，模式匹配的每个文件都会被改变。",
+            "summary": "修改文件的时间。参数顺序与 v2.0.34 的二进制一致：先是时间，后是文件名；时间留空表示机器的当前时刻。文件名可以是模式，模式匹配的每个文件都会被改变。",
             "returns": "无返回值",
             "example": 'FileSetTime "20000101000000", "out.txt", "M"',
         },
         "pt-BR": {
-            "summary": "Altera o horário de um arquivo. O tempo vem primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe; um tempo em branco é o momento da máquina. O nome do arquivo pode ser um padrão, e o horário muda em todo arquivo que o padrão nomeia.",
+            "summary": "Altera o horário de um arquivo. O tempo vem primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe; um tempo em branco é o momento da máquina. O nome do arquivo pode ser um padrão, e o horário muda em todo arquivo que o padrão nomeia.",
             "returns": "nada",
             "example": 'FileSetTime "20000101000000", "out.txt", "M"',
         },
@@ -355,19 +355,19 @@ BEHAVIOR = {
     },
     "IniWrite": {
         "en": {
-            "summary": "Writes a key of an ini file. The value comes first and the name of the file second, the way the binary of v2.0.33 takes them; a file that is not there is made.",
+            "summary": "Writes a key of an ini file. The value comes first and the name of the file second, the way the binary of v2.0.34 takes them; a file that is not there is made.",
             "params": "Value, FileName, Section, Key",
             "returns": "nothing",
             "errors": "Error when the file cannot be written.",
             "example": 'IniWrite "hello", "app.ini", "Main", "Name"',
         },
         "zh": {
-            "summary": "写入 ini 文件的一个键。参数顺序与 v2.0.33 的二进制一致：先是值，后是文件名；文件不存在时会被创建。",
+            "summary": "写入 ini 文件的一个键。参数顺序与 v2.0.34 的二进制一致：先是值，后是文件名；文件不存在时会被创建。",
             "returns": "无返回值",
             "example": 'IniWrite "hello", "app.ini", "Main", "Name"',
         },
         "pt-BR": {
-            "summary": "Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe; um arquivo que não existe é criado.",
+            "summary": "Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe; um arquivo que não existe é criado.",
             "returns": "nada",
             "example": 'IniWrite "hello", "app.ini", "Main", "Name"',
         },

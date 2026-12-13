@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · command · Dosya ve dizin işlemleri
+*AutoHotkey v2.0.34* · command · Dosya ve dizin işlemleri
 
 ## Açıklama
 

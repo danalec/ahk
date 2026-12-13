@@ -8,23 +8,23 @@ Los nombres de la familia **Llamadas a funciones nativas (DllCall)** en los tres
 
 | Nombre | Dialecto | Tipo | Clase | Parámetros | Estado | Sonda |
 |---|---|---|---|---|---|---|
-| `Buffer.__New` | AutoHotkey v2.0.33 | method | Buffer | -- | valor | -- |
-| `Buffer` | AutoHotkey v2.0.33 | class | -- | -- | valor | -- |
-| `DllCall` | AutoHotkey v2.0.33 | function | -- | up to 1 | valor | -- |
+| `Buffer.__New` | AutoHotkey v2.0.34 | method | Buffer | -- | valor | -- |
+| `Buffer` | AutoHotkey v2.0.34 | class | -- | -- | valor | -- |
+| `DllCall` | AutoHotkey v2.0.34 | function | -- | up to 1 | valor | -- |
 | `DllCall` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | valor | -- |
-| `LastError` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `NumGet` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | valor | -- |
+| `LastError` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `NumGet` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | valor | -- |
 | `NumGet` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | valor | -- |
-| `NumPut` | AutoHotkey v2.0.33 | function | -- | up to 3 | valor | -- |
+| `NumPut` | AutoHotkey v2.0.34 | function | -- | up to 3 | valor | -- |
 | `NumPut` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | valor | -- |
 | `ObjCreateWithDataPtr` | KeySharp | function | -- | -- | valor | -- |
 | `ObjGetDataPtr` | KeySharp | function | -- | -- | valor | -- |
 | `ObjGetDataSize` | KeySharp | function | -- | -- | valor | -- |
 | `ObjSetDataPtr` | KeySharp | function | -- | -- | valor | -- |
-| `Buffer.Ptr` | AutoHotkey v2.0.33 | method | Buffer | -- | valor | -- |
-| `PtrSize` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `Buffer.Size` | AutoHotkey v2.0.33 | method | Buffer | -- | valor | -- |
-| `VarSetStrCapacity` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | valor | -- |
+| `Buffer.Ptr` | AutoHotkey v2.0.34 | method | Buffer | -- | valor | -- |
+| `PtrSize` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `Buffer.Size` | AutoHotkey v2.0.34 | method | Buffer | -- | valor | -- |
+| `VarSetStrCapacity` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | valor | -- |
 
 ## Lo que hace el arbol con el
 

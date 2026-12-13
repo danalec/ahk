@@ -307,7 +307,7 @@ tree ✓).
 file whose lines end with a linefeed keeps the linefeeds of the lines that
 it does not write, and the line that it writes ends with a carriage return
 and a linefeed. The AHK-H (the runtime that the QPV asks for) says the same,
-and so does the v2.0.33.
+and so does the v2.0.34.
 
 The tree wrote the file with the ending of the file in every line of it: the
 linefeeds of the file were gone after the `IniWrite`, and the file was

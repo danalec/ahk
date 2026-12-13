@@ -41,18 +41,18 @@
 | `A_UserName` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_WinActivateForce` | KeySharp | variable | -- | -- | 値 | -- |
 | `A_YWeek` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `AhkPath` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `AhkVersion` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `AhkPath` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `AhkVersion` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `Thread.AllowTimers` | KeySharp | method | Thread | -- | 値 | -- |
-| `AppData` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `AppDataCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `AppData` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `AppDataCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `PropRef.Args` | KeySharp | method | PropRef | -- | 値 | -- |
 | `Struct.At` | KeySharp | method | Struct | -- | 値 | -- |
-| `ComputerName` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `ComSpec` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `ComputerName` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `ComSpec` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `ComSpec` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `Desktop` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `DesktopCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `Desktop` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `DesktopCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `Drive` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 | `DriveGet` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
 | `DriveSpaceFree` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 値 | -- |
@@ -73,51 +73,51 @@
 | `Thread.IsInterruptible` | KeySharp | method | Thread | -- | 値 | -- |
 | `ScriptProcess.Kill` | KeySharp | method | ScriptProcess | -- | 値 | -- |
 | `Thread.Kind` | KeySharp | method | Thread | -- | 値 | -- |
-| `Language` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `MyDocuments` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `OSVersion` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `OutputDebug` | AutoHotkey v2.0.33 | command | -- | 1 | 値 | -- |
+| `Language` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `MyDocuments` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `OSVersion` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `OutputDebug` | AutoHotkey v2.0.34 | command | -- | 1 | 値 | -- |
 | `OutputDebug` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 | `Thread.Paused` | KeySharp | method | Thread | -- | 値 | -- |
 | `Thread.Priority` | KeySharp | method | Thread | -- | 値 | -- |
 | `Process` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `ProcessClose` | AutoHotkey v2.0.33 | command | -- | 1 | 値 | -- |
-| `ProcessExist` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 値 | -- |
-| `ProcessGetName` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 値 | -- |
-| `ProcessGetParent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 値 | -- |
-| `ProcessGetPath` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 値 | -- |
-| `ProcessSetPriority` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 値 | -- |
-| `ProcessWait` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 値 | -- |
-| `ProcessWaitClose` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 値 | -- |
-| `ProgramFiles` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `ProcessClose` | AutoHotkey v2.0.34 | command | -- | 1 | 値 | -- |
+| `ProcessExist` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 値 | -- |
+| `ProcessGetName` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 値 | -- |
+| `ProcessGetParent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 値 | -- |
+| `ProcessGetPath` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 値 | -- |
+| `ProcessSetPriority` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 値 | -- |
+| `ProcessWait` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 値 | -- |
+| `ProcessWaitClose` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 値 | -- |
+| `ProgramFiles` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `ProgramFiles` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `Programs` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `ProgramsCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Run` | AutoHotkey v2.0.33 | command | -- | 1 to 4 | 値 | -- |
+| `Programs` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `ProgramsCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Run` | AutoHotkey v2.0.34 | command | -- | 1 to 4 | 値 | -- |
 | `Run` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `RunAs` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | 値 | -- |
+| `RunAs` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | 値 | -- |
 | `RunAs` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
-| `RunWait` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | 値 | -- |
+| `RunWait` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | 値 | -- |
 | `RunWait` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 | `ScriptProcess` | KeySharp | class | -- | -- | 値 | -- |
 | `SetEnv` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `Shutdown` | AutoHotkey v2.0.33 | command | -- | 1 | 値 | -- |
+| `Shutdown` | AutoHotkey v2.0.34 | command | -- | 1 | 値 | -- |
 | `Shutdown` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `StartMenu` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `StartMenuCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `Startup` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `StartupCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `StartMenu` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `StartMenuCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `Startup` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `StartupCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `ScriptProcess.StdErr` | KeySharp | method | ScriptProcess | -- | 値 | -- |
 | `ScriptProcess.StdIn` | KeySharp | method | ScriptProcess | -- | 値 | -- |
 | `ScriptProcess.StdOut` | KeySharp | method | ScriptProcess | -- | 値 | -- |
-| `SysGet` | AutoHotkey v2.0.33 | command | -- | 1 | 値 | -- |
+| `SysGet` | AutoHotkey v2.0.34 | command | -- | 1 | 値 | -- |
 | `SysGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 値 | -- |
-| `SysGetIPAddresses` | AutoHotkey v2.0.33 | command | -- | 0 | 値 | -- |
+| `SysGetIPAddresses` | AutoHotkey v2.0.34 | command | -- | 0 | 値 | -- |
 | `PropRef.Target` | KeySharp | method | PropRef | -- | 値 | -- |
-| `Temp` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `Temp` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 | `Thread.Underlying` | KeySharp | method | Thread | -- | 値 | -- |
 | `URLDownloadToFile` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 値 | -- |
-| `UserName` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `UserName` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 
 ## このツリーがその名前で行うこと
 

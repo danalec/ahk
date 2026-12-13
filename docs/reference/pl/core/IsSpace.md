@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · function · Rdzeń języka: tekst, matematyka i wzorce
+*AutoHotkey v2.0.34* · function · Rdzeń języka: tekst, matematyka i wzorce
 
 ## Opis
 

@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · variable · Fenêtres d'interface et automatisation des fenêtres
+*AutoHotkey v2.0.34* · variable · Fenêtres d'interface et automatisation des fenêtres
 
 ## Description
 

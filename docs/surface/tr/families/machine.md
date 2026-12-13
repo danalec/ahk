@@ -41,18 +41,18 @@ Dil: Türkçe
 | `A_UserName` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
 | `A_WinActivateForce` | KeySharp | variable | -- | -- | değer | -- |
 | `A_YWeek` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `AhkPath` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `AhkVersion` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `AhkPath` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `AhkVersion` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `Thread.AllowTimers` | KeySharp | method | Thread | -- | değer | -- |
-| `AppData` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `AppDataCommon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `AppData` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `AppDataCommon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `PropRef.Args` | KeySharp | method | PropRef | -- | değer | -- |
 | `Struct.At` | KeySharp | method | Struct | -- | değer | -- |
-| `ComputerName` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `ComSpec` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `ComputerName` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `ComSpec` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `ComSpec` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `Desktop` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `DesktopCommon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `Desktop` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `DesktopCommon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `Drive` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
 | `DriveGet` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | değer | -- |
 | `DriveSpaceFree` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | değer | -- |
@@ -73,51 +73,51 @@ Dil: Türkçe
 | `Thread.IsInterruptible` | KeySharp | method | Thread | -- | değer | -- |
 | `ScriptProcess.Kill` | KeySharp | method | ScriptProcess | -- | değer | -- |
 | `Thread.Kind` | KeySharp | method | Thread | -- | değer | -- |
-| `Language` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `MyDocuments` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `OSVersion` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `OutputDebug` | AutoHotkey v2.0.33 | command | -- | 1 | değer | -- |
+| `Language` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `MyDocuments` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `OSVersion` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `OutputDebug` | AutoHotkey v2.0.34 | command | -- | 1 | değer | -- |
 | `OutputDebug` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
 | `Thread.Paused` | KeySharp | method | Thread | -- | değer | -- |
 | `Thread.Priority` | KeySharp | method | Thread | -- | değer | -- |
 | `Process` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `ProcessClose` | AutoHotkey v2.0.33 | command | -- | 1 | değer | -- |
-| `ProcessExist` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | değer | -- |
-| `ProcessGetName` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | değer | -- |
-| `ProcessGetParent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | değer | -- |
-| `ProcessGetPath` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | değer | -- |
-| `ProcessSetPriority` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | değer | -- |
-| `ProcessWait` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | değer | -- |
-| `ProcessWaitClose` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | değer | -- |
-| `ProgramFiles` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `ProcessClose` | AutoHotkey v2.0.34 | command | -- | 1 | değer | -- |
+| `ProcessExist` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | değer | -- |
+| `ProcessGetName` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | değer | -- |
+| `ProcessGetParent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | değer | -- |
+| `ProcessGetPath` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | değer | -- |
+| `ProcessSetPriority` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | değer | -- |
+| `ProcessWait` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | değer | -- |
+| `ProcessWaitClose` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | değer | -- |
+| `ProgramFiles` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `ProgramFiles` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `Programs` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `ProgramsCommon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Run` | AutoHotkey v2.0.33 | command | -- | 1 to 4 | değer | -- |
+| `Programs` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `ProgramsCommon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Run` | AutoHotkey v2.0.34 | command | -- | 1 to 4 | değer | -- |
 | `Run` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `RunAs` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | değer | -- |
+| `RunAs` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | değer | -- |
 | `RunAs` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | değer | -- |
-| `RunWait` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | değer | -- |
+| `RunWait` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | değer | -- |
 | `RunWait` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
 | `ScriptProcess` | KeySharp | class | -- | -- | değer | -- |
 | `SetEnv` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `Shutdown` | AutoHotkey v2.0.33 | command | -- | 1 | değer | -- |
+| `Shutdown` | AutoHotkey v2.0.34 | command | -- | 1 | değer | -- |
 | `Shutdown` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `StartMenu` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `StartMenuCommon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Startup` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `StartupCommon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `StartMenu` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `StartMenuCommon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Startup` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `StartupCommon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `ScriptProcess.StdErr` | KeySharp | method | ScriptProcess | -- | değer | -- |
 | `ScriptProcess.StdIn` | KeySharp | method | ScriptProcess | -- | değer | -- |
 | `ScriptProcess.StdOut` | KeySharp | method | ScriptProcess | -- | değer | -- |
-| `SysGet` | AutoHotkey v2.0.33 | command | -- | 1 | değer | -- |
+| `SysGet` | AutoHotkey v2.0.34 | command | -- | 1 | değer | -- |
 | `SysGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | değer | -- |
-| `SysGetIPAddresses` | AutoHotkey v2.0.33 | command | -- | 0 | değer | -- |
+| `SysGetIPAddresses` | AutoHotkey v2.0.34 | command | -- | 0 | değer | -- |
 | `PropRef.Target` | KeySharp | method | PropRef | -- | değer | -- |
-| `Temp` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `Temp` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `Thread.Underlying` | KeySharp | method | Thread | -- | değer | -- |
 | `URLDownloadToFile` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | değer | -- |
-| `UserName` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `UserName` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 
 ## Ağaç bununla ne yapar
 

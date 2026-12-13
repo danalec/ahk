@@ -5,7 +5,7 @@
 Language: Türkçe
 
 
-Bu belge, **ana hat AutoHotkey (v2.0.33 ve v1.1.37.02)** için Rust'a özgü bir
+Bu belge, **ana hat AutoHotkey (v2.0.34 ve v1.1.37.02)** için Rust'a özgü bir
 `ahk2exe` derleyicisinin ve paketleyicisinin (`crates/ahk-exe`, `ahk --compile`
 üzerinden ya da bağımsız bir `ahk2exe` ikili dosyasıyla çağrılır) tasarımını
 belirtir.
@@ -19,7 +19,7 @@ zinciriyle değiştirmektir — hem **doğrudan Rust AOT derlemesini**
 dosyalar) destekler.
 
 > **Kapsam notu.** 1'den 5'e kadar olan bölümlerdeki her şey **ana hat
-> AutoHotkey v2.0.33 ve v1.1.37.02**yi hedefler (`--dialect=v2` ve
+> AutoHotkey v2.0.34 ve v1.1.37.02**yi hedefler (`--dialect=v2` ve
 > `--dialect=v1`, ayrıca `v2.1` ve `ks`). İsteğe bağlı AHK_H paketleme
 > uzantıları (`ResDllCreate`, `BinRun`, `DynaRun`, `LIB\*.AHK` gömme)
 > [§6](#bölüm-6-paylaşılan-pe-altyapısı-ve-isteğe-bağlı-ahk_h-uzantıları)

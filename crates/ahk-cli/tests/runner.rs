@@ -26,7 +26,7 @@ use std::time::{Duration, Instant};
 const RUNNER: &str = env!("CARGO_BIN_EXE_ahk");
 
 /// The surface of v2.0.19, as the table of it.
-const SURFACE: &str = include_str!("../../ahk/reference/ahk-v2.0.33.surface.tsv");
+const SURFACE: &str = include_str!("../../ahk/reference/ahk-v2.0.34.surface.tsv");
 
 /// Run a script and answer with the exit code and the report.
 ///

@@ -35,7 +35,7 @@ OUT = ROOT / "docs" / "reference"
 FAMILY_OF = {}
 
 DIALECTS = [
-    ("v2", "AutoHotkey v2.0.33", "ahk-v2.0.33.surface.tsv"),
+    ("v2", "AutoHotkey v2.0.34", "ahk-v2.0.34.surface.tsv"),
     ("v1", "AutoHotkey v1.1.37.02", "ahk-v1.1.37.02.surface.tsv"),
     ("ks", "KeySharp", "ahk-ks.surface.tsv"),
 ]

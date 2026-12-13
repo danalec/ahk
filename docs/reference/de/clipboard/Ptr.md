@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Die Zwischenablage
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Die Zwischenablage
 
 ## Beschreibung
 

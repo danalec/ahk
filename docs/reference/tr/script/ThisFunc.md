@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Ayrıştırıcı ve betiğin çalıştırılması
+*AutoHotkey v2.0.34* · variable · Ayrıştırıcı ve betiğin çalıştırılması
 
 ## Açıklama
 

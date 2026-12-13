@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · method · `Gui.Tab` · GUI-Fenster und Fensterautomatisierung
+*AutoHotkey v2.0.34* · method · `Gui.Tab` · GUI-Fenster und Fensterautomatisierung
 
 ## Beschreibung
 

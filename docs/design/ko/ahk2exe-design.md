@@ -5,7 +5,7 @@
 Language: 한국어
 
 
-이 문서는 **메인라인 AutoHotkey(v2.0.33와 v1.1.37.02)**를 위한 Rust 네이티브
+이 문서는 **메인라인 AutoHotkey(v2.0.34와 v1.1.37.02)**를 위한 Rust 네이티브
 `ahk2exe` 컴파일러이자 패키저(`crates/ahk-exe`, `ahk --compile`이나 독립 실행
 파일 `ahk2exe`로 호출)의 설계를 규정합니다.
 
@@ -16,7 +16,7 @@ AutoHotkey 스크립트를 곧바로 독립 네이티브 실행 파일로 컴파
 바이너리)과 **즉시 순수 Rust 패킹**(툴체인이 필요 없는 단일 파일 바이너리)을
 모두 지원합니다.
 
-> **범위 메모.** 1절부터 5절까지의 모든 내용은 **메인라인 AutoHotkey v2.0.33과
+> **범위 메모.** 1절부터 5절까지의 모든 내용은 **메인라인 AutoHotkey v2.0.34과
 > v1.1.37.02**(`--dialect=v2`와 `--dialect=v1`, 그리고 `v2.1`과 `ks`)를
 > 대상으로 합니다. 선택적인 AHK_H 패킹 확장(`ResDllCreate`, `BinRun`,
 > `DynaRun`, `LIB\*.AHK` 임베딩)은

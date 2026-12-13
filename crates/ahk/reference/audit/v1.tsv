@@ -406,8 +406,8 @@ A_LineNumber	variable		script			verified	v1:1.1.37.02		cfa0670f657b	pipeline_run
 A_ListLines	variable		script			verified	v1:1.1.37.02		892c2cfa77bf	pipeline_run:1_checks
 A_LoopField	variable		files			verified	v1:1.1.37.02		497122084804	pipeline_run:1_checks
 A_LoopFileName	variable		files			verified	v1:1.1.37.02		a07bc0bba1fb	pipeline_run:1_checks
-A_LoopReadLine	variable		files			verified	v1:1.1.37.02		142f713017e3	pipeline_run:1_checks
-A_LoopRegName	variable		registry			verified	v1:1.1.37.02		200532bd1a51	pipeline_run:1_checks
+A_LoopReadLine	variable		files			verified	v1:1.1.37.02		59bfb28949b9	pipeline_run:1_checks
+A_LoopRegName	variable		registry			verified	v1:1.1.37.02		6a5cd63fbecd	pipeline_run:1_checks
 A_MDay	variable		machine			verified	v1:1.1.37.02		db1f7d4ddcf7	pipeline_run:1_checks
 A_Min	variable		time			verified	v1:1.1.37.02		4a1711c4e5a8	pipeline_run:1_checks
 A_MM	variable		machine			verified	v1:1.1.37.02		31700ec3c10a	pipeline_run:1_checks
@@ -449,7 +449,7 @@ A_StoreCapsLockMode	variable		input			verified	v1:1.1.37.02		a5b0d2e08026	pipeli
 A_StringCaseSense	variable		core			verified	v1:1.1.37.02		5b6b811ae669	pipeline_run:1_checks
 A_Tab	variable		script			verified	v1:1.1.37.02		0adc36f8f981	pipeline_run:1_checks
 A_Temp	variable		machine			verified	v1:1.1.37.02		243c135d01ea	pipeline_run:1_checks
-A_ThisFunc	variable		script			verified	v1:1.1.37.02		b4e4e9bbc93d	pipeline_run:1_checks
+A_ThisFunc	variable		script			verified	v1:1.1.37.02		64e225e5644d	pipeline_run:1_checks
 A_ThisHotkey	variable		input			verified	v1:1.1.37.02		71e6bbe37a48	pipeline_run:1_checks
 A_ThisLabel	variable		script			verified	v1:1.1.37.02		c3512802f83f	pipeline_run:1_checks
 A_ThisMenu	variable		script			verified	v1:1.1.37.02		5f24e2e49c30	pipeline_run:1_checks

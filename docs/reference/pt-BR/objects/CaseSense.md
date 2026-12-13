@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · method · `Map` · Os objetos da linguagem: Array, Map e Func
+*AutoHotkey v2.0.34* · method · `Map` · Os objetos da linguagem: Array, Map e Func
 
 ## Descrição
 

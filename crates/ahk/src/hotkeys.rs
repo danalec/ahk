@@ -910,6 +910,7 @@ pub(crate) fn run_fired(rt: &mut Runtime<'_>, statements: &[Node]) -> Result<(),
     if !rt.hotkeys().iter().any(|entry| entry.kind != Kind::State) {
         return Ok(());
     }
+    answer_pending_hotif(rt);
     let fired = match rt.desktop().fired_hotkey() {
         Ok(Some(name)) => name,
         Ok(None) => return Ok(()),
@@ -921,6 +922,7 @@ pub(crate) fn run_fired(rt: &mut Runtime<'_>, statements: &[Node]) -> Result<(),
             return Err(fail(&reason, 0));
         }
     };
+    answer_pending_hotif(rt);
     let candidates: Vec<Hotkey> = rt
         .hotkeys()
         .iter()

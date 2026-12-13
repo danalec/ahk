@@ -664,6 +664,14 @@ fn menu_mask_text() -> String {
     )
 }
 
+/// The current menu-masking virtual key and scan code (`A_MenuMaskKey` / `#MenuMaskKey`).
+pub fn menu_mask_key() -> (u8, u8) {
+    (
+        state().menu_mask_vk.load(Ordering::Relaxed),
+        state().menu_mask_sc.load(Ordering::Relaxed),
+    )
+}
+
 /// The write of the view of the registry.
 ///
 /// The dialect takes the number of the view or its name, and the answer is

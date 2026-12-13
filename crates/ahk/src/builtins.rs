@@ -12995,7 +12995,11 @@ fn the_windows_that_answer_in(
         if a_window_answers_the_target(
             mode, dialect, &window, wanted, &exe, carried, groups, parent,
         ) {
-            return vec![window];
+            let mut matched_window = window;
+            if matched_window.exe.is_empty() && !exe.is_empty() {
+                matched_window.exe = exe;
+            }
+            return vec![matched_window];
         }
         return Vec::new();
     }
@@ -13015,7 +13019,11 @@ fn the_windows_that_answer_in(
         if a_window_answers_the_target(
             mode, dialect, window, wanted, &exe, carried, groups, parent,
         ) {
-            answer.push(window.clone());
+            let mut matched_window = window.clone();
+            if matched_window.exe.is_empty() && !exe.is_empty() {
+                matched_window.exe = exe;
+            }
+            answer.push(matched_window);
         }
     }
     answer
@@ -13184,10 +13192,26 @@ fn the_window_in(
                 return Ok(windows.iter().find(|window| window.active).cloned());
             }
             let mode = crate::settings::title_match_mode();
-            let carried = rt.dialect().the_struct_keyword_is_known();
+            let dialect = rt.dialect();
+            let carried = dialect.the_struct_keyword_is_known();
+            let criteria = crate::desktop::criteria::WindowCriteria::parse_in(&wanted, dialect);
+            let wants_exe = criteria.exe.is_some();
             for window in windows {
+                let exe = if wants_exe && window.exe.is_empty() {
+                    rt.desktop().window_exe(window.id)
+                } else {
+                    window.exe.clone()
+                };
                 let parent = rt.desktop().window_parent(window.id).ok().flatten();
-                if a_window_answers(mode, rt.dialect(), window, &wanted, carried, parent) {
+                if a_window_answers_the_criteria(
+                    mode,
+                    rt.dialect(),
+                    window,
+                    &criteria,
+                    &exe,
+                    carried,
+                    parent,
+                ) {
                     return Ok(Some(window.clone()));
                 }
             }
@@ -13237,16 +13261,22 @@ pub(crate) fn window_active(
         .map(|value| value.to_text().eq_ignore_ascii_case("A"))
         .unwrap_or(false)
     {
-        let Ok(windows) = rt.desktop().windows() else {
+        let Ok(window) = rt.desktop().active_window(false) else {
             return Ok(Value::Int(0));
         };
-        let window = windows.iter().find(|window| window.active);
+        if let Some(window) = &window {
+            the_last_window_is_remembered(rt, window);
+        }
         return Ok(Value::Int(window.map(|window| window.id).unwrap_or(0)));
     }
     let wanted = window_target(values)?;
-    match rt.desktop().windows() {
-        Ok(windows) => {
-            let windows = the_windows_of_the_listing(rt, &windows, &wanted);
+    let include_text = !wanted.text.is_empty()
+        || !wanted.exclude_texts.is_empty()
+        || wanted.title.to_ascii_lowercase().contains("ahk_group");
+    match rt.desktop().active_window(include_text) {
+        Ok(Some(active)) => {
+            let single = [active];
+            let windows = the_windows_of_the_listing(rt, &single, &wanted);
             let window = the_window_in(rt, &windows, values.first())?;
             // Measured on the binary of v2.0.33:
             // the `WinMinimize` that follows a `WinActive` that found its
@@ -13259,6 +13289,7 @@ pub(crate) fn window_active(
                 _ => 0,
             }));
         }
+        Ok(None) => return Ok(Value::Int(0)),
         Err(reason) => {
             // A window of the listing that is not there is the answer of the
             // desktop itself, and a window that is named by its id cannot be

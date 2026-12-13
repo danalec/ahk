@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · function · The objects of the language: Array, Map and Func
+*AutoHotkey v2.0.34* · function · The objects of the language: Array, Map and Func
 
 ## Description
 

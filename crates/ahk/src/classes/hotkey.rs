@@ -703,7 +703,7 @@ use crate::desktop::{Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard,
 
     /// The names the binary gives a class.
     fn names_of(class: &str) -> Vec<String> {
-        let surface = include_str!("../../reference/ahk-v2.0.33.surface.tsv");
+        let surface = include_str!("../../reference/ahk-v2.0.34.surface.tsv");
         let mut names: Vec<String> = Vec::new();
         for line in surface.lines() {
             let mut fields = line.trim_end().split('\t');

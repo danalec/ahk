@@ -8,8 +8,8 @@ Die Namen der Familie **Hotkeys, Hotstrings und Eingabe** in den drei Dialekten,
 
 | Name | Dialekt | Art | Klasse | Parameter | Zustand | Sonde |
 |---|---|---|---|---|---|---|
-| `Hotkey.__New` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.__New` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
+| `Hotkey.__New` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.__New` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
 | `A_CaretX` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_CaretY` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_ClipboardTimeout` | KeySharp | variable | -- | -- | Wert | -- |
@@ -53,160 +53,160 @@ Die Namen der Familie **Hotkeys, Hotstrings und Eingabe** in den drei Dialekten,
 | `A_TimeIdlePhysical` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_TimeSincePriorHotkey` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
 | `A_TimeSinceThisHotkey` | AutoHotkey v1.1.37.02 | variable | -- | -- | Wert | -- |
-| `Hotkey.BackspaceIsUndo` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.BackspaceIsUndo` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `BlockInput` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `Hotkey.BackspaceIsUndo` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.BackspaceIsUndo` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `BlockInput` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `BlockInput` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
 | `InputHook.BufferLengthMax` | KeySharp | method | InputHook | -- | Wert | -- |
-| `CallbackCreate` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | Wert | -- |
-| `CallbackFree` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
-| `Hotkey.CaseSensitive` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.CaseSensitive` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Click` | AutoHotkey v2.0.33 | function | -- | 0 to 6 | Wert | -- |
+| `CallbackCreate` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | Wert | -- |
+| `CallbackFree` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
+| `Hotkey.CaseSensitive` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.CaseSensitive` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Click` | AutoHotkey v2.0.34 | function | -- | 0 to 6 | Wert | -- |
 | `Click` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
 | `ClipCursor` | KeySharp | function | -- | -- | Wert | -- |
-| `ClipWait` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
+| `ClipWait` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
 | `ClipWait` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
 | `ControlGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | Wert | -- |
-| `CoordModeMouse` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `CoordModePixel` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Cursor` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `DefaultMouseSpeed` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
+| `CoordModeMouse` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `CoordModePixel` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Cursor` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `DefaultMouseSpeed` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
 | `InputHook.EndCharMode` | KeySharp | method | InputHook | -- | Wert | -- |
-| `Hotkey.EndKey` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.EndKey` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.EndMods` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.EndMods` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.EndReason` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.EndReason` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `EventInfo` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Hotkey.FindAnywhere` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.FindAnywhere` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
+| `Hotkey.EndKey` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.EndKey` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.EndMods` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.EndMods` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.EndReason` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.EndReason` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `EventInfo` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Hotkey.FindAnywhere` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.FindAnywhere` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
 | `GetKeyboardLayout` | KeySharp | function | -- | -- | Wert | -- |
 | `GetKeyInfo` | KeySharp | function | -- | -- | Wert | -- |
-| `GetKeyName` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `GetKeyName` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `GetKeyName` | AutoHotkey v1.1.37.02 | function | -- | 1 | Wert | -- |
-| `GetKeySC` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `GetKeySC` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `GetKeySC` | AutoHotkey v1.1.37.02 | function | -- | 1 | Wert | -- |
-| `GetKeyState` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | Wert | -- |
+| `GetKeyState` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | Wert | -- |
 | `GetKeyState` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | Wert | -- |
-| `GetKeyVK` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `GetKeyVK` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `GetKeyVK` | AutoHotkey v1.1.37.02 | function | -- | 1 | Wert | -- |
-| `HotIf` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | Wert | -- |
-| `HotIfWinActive` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `HotIfWinExist` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `HotIfWinNotActive` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `HotIfWinNotExist` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `Hotkey` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | Wert | -- |
+| `HotIf` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | Wert | -- |
+| `HotIfWinActive` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `HotIfWinExist` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `HotIfWinNotActive` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `HotIfWinNotExist` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `Hotkey` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | Wert | -- |
 | `Hotkey` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `HotkeyInterval` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `HotkeyModifierTimeout` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Hotstring` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | Wert | -- |
+| `HotkeyInterval` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `HotkeyModifierTimeout` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Hotstring` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | Wert | -- |
 | `Hotstring` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | Wert | -- |
-| `Hotkey.InProgress` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.InProgress` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
+| `Hotkey.InProgress` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.InProgress` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
 | `Input` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `Hotkey.Input` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Input` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `InputHook` | AutoHotkey v2.0.33 | class | -- | -- | Wert | -- |
+| `Hotkey.Input` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Input` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `InputHook` | AutoHotkey v2.0.34 | class | -- | -- | Wert | -- |
 | `InputHook` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | Wert | -- |
-| `InstallKeybdHook` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `InstallMouseHook` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | Wert | -- |
-| `IsLabel` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `InstallKeybdHook` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `InstallMouseHook` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | Wert | -- |
+| `IsLabel` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `IsLabel` | AutoHotkey v1.1.37.02 | function | -- | 1 | Wert | -- |
-| `KeyDelay` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `KeyDelayPlay` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `KeyDuration` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `KeyDurationPlay` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `KeyHistory` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | Wert | -- |
+| `KeyDelay` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `KeyDelayPlay` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `KeyDuration` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `KeyDurationPlay` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `KeyHistory` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | Wert | -- |
 | `KeyHistory` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `Hotkey.KeyOpt` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.KeyOpt` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `KeyWait` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | Wert | -- |
+| `Hotkey.KeyOpt` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.KeyOpt` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `KeyWait` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | Wert | -- |
 | `KeyWait` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `ListHotkeys` | AutoHotkey v2.0.33 | command | -- | 0 | Wert | -- |
+| `ListHotkeys` | AutoHotkey v2.0.34 | command | -- | 0 | Wert | -- |
 | `ListHotkeys` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `Hotkey.Match` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Match` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `MaxHotkeysPerInterval` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `MenuMaskKey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Hotkey.MinSendLevel` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.MinSendLevel` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `MouseClick` | AutoHotkey v2.0.33 | command | -- | 0 to 7 | Wert | -- |
+| `Hotkey.Match` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Match` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `MaxHotkeysPerInterval` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `MenuMaskKey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Hotkey.MinSendLevel` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.MinSendLevel` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `MouseClick` | AutoHotkey v2.0.34 | command | -- | 0 to 7 | Wert | -- |
 | `MouseClick` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `MouseClickDrag` | AutoHotkey v2.0.33 | command | -- | 0 to 7 | Wert | -- |
+| `MouseClickDrag` | AutoHotkey v2.0.34 | command | -- | 0 to 7 | Wert | -- |
 | `MouseClickDrag` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `MouseDelay` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `MouseDelayPlay` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `MouseGetPos` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | Wert | -- |
+| `MouseDelay` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `MouseDelayPlay` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `MouseGetPos` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | Wert | -- |
 | `MouseGetPos` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `MouseMove` | AutoHotkey v2.0.33 | command | -- | 2 to 4 | Wert | -- |
+| `MouseMove` | AutoHotkey v2.0.34 | command | -- | 2 to 4 | Wert | -- |
 | `MouseMove` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | Wert | -- |
-| `Hotkey.NotifyNonText` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.NotifyNonText` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.OnChar` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.OnChar` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.OnEnd` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.OnEnd` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.OnKeyDown` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.OnKeyDown` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.OnKeyUp` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.OnKeyUp` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
+| `Hotkey.NotifyNonText` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.NotifyNonText` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.OnChar` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.OnChar` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.OnEnd` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.OnEnd` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.OnKeyDown` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.OnKeyDown` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.OnKeyUp` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.OnKeyUp` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
 | `InputHook.OnMouseDown` | KeySharp | method | InputHook | -- | Wert | -- |
 | `InputHook.OnMouseMove` | KeySharp | method | InputHook | -- | Wert | -- |
 | `InputHook.OnMouseUp` | KeySharp | method | InputHook | -- | Wert | -- |
-| `PriorHotkey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `PriorKey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Send` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `PriorHotkey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `PriorKey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Send` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `Send` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendEvent` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SendEvent` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SendEvent` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendInput` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SendInput` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SendInput` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendLevel` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SendLevel` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SendLevel` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendMode` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SendMode` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SendMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendPlay` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SendPlay` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SendPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
 | `SendRaw` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SendText` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
-| `SetCapsLockState` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | Wert | -- |
+| `SendText` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
+| `SetCapsLockState` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | Wert | -- |
 | `SetCapsLockState` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `SetDefaultMouseSpeed` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SetDefaultMouseSpeed` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SetDefaultMouseSpeed` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SetKeyDelay` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | Wert | -- |
+| `SetKeyDelay` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | Wert | -- |
 | `SetKeyDelay` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `SetMouseDelay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | Wert | -- |
+| `SetMouseDelay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | Wert | -- |
 | `SetMouseDelay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `SetNumLockState` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | Wert | -- |
+| `SetNumLockState` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | Wert | -- |
 | `SetNumLockState` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `SetScrollLockState` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | Wert | -- |
+| `SetScrollLockState` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | Wert | -- |
 | `SetScrollLockState` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | Wert | -- |
-| `SetStoreCapsLockMode` | AutoHotkey v2.0.33 | command | -- | 1 | Wert | -- |
+| `SetStoreCapsLockMode` | AutoHotkey v2.0.34 | command | -- | 1 | Wert | -- |
 | `SetStoreCapsLockMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | Wert | -- |
-| `Hotkey.Start` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Start` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.Stop` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Stop` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `StoreCapsLockMode` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `ThisHotkey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `TimeIdle` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `TimeIdleKeyboard` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `TimeIdleMouse` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `TimeIdlePhysical` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `Hotkey.Timeout` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Timeout` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `TimeSincePriorHotkey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
-| `TimeSinceThisHotkey` | AutoHotkey v2.0.33 | variable | -- | -- | Wert | -- |
+| `Hotkey.Start` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Start` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.Stop` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Stop` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `StoreCapsLockMode` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `ThisHotkey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `TimeIdle` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `TimeIdleKeyboard` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `TimeIdleMouse` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `TimeIdlePhysical` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `Hotkey.Timeout` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Timeout` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `TimeSincePriorHotkey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
+| `TimeSinceThisHotkey` | AutoHotkey v2.0.34 | variable | -- | -- | Wert | -- |
 | `InputHook.TranscribeModifiedKeys` | KeySharp | method | InputHook | -- | Wert | -- |
 | `InputHook.VisibleMouseMove` | KeySharp | method | InputHook | -- | Wert | -- |
-| `Hotkey.VisibleNonText` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.VisibleNonText` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.VisibleText` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.VisibleText` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
-| `Hotkey.Wait` | AutoHotkey v2.0.33 | method | Hotkey | -- | Wert | -- |
-| `InputHook.Wait` | AutoHotkey v2.0.33 | method | InputHook | -- | Wert | -- |
+| `Hotkey.VisibleNonText` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.VisibleNonText` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.VisibleText` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.VisibleText` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
+| `Hotkey.Wait` | AutoHotkey v2.0.34 | method | Hotkey | -- | Wert | -- |
+| `InputHook.Wait` | AutoHotkey v2.0.34 | method | InputHook | -- | Wert | -- |
 
 ## Was der Baum damit macht
 

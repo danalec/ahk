@@ -60,7 +60,7 @@ DIALECT_SPECS: dict[str, dict[str, Any]] = {
         "h_filter": None,
     },
     "v2": {
-        "surface": "ahk-v2.0.33.surface.tsv",
+        "surface": "ahk-v2.0.34.surface.tsv",
         "rust_dialect": "v2",
         "mcp_interpreter": "v2",
         "oracle_label": "v2:2.0.33",

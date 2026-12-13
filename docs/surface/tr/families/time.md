@@ -19,31 +19,31 @@ Dil: Türkçe
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | değer | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | değer | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | değer | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | değer | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | değer | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | değer | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | değer | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | değer | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | değer | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 
 ## Ağaç bununla ne yapar
 

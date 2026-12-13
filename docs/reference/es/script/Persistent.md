@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · command · El analizador y la ejecución del script
+*AutoHotkey v2.0.34* · command · El analizador y la ejecución del script
 
 ## Descripción
 

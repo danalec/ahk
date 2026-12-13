@@ -12,7 +12,7 @@ is checked against the forced dialect ([below](#requires-the-gate-and-the-check)
 
 | Command | The dialect |
 |---|---|
-| `ahk` | the dialect named by `#Requires`, or v2 (v2.0.33) by default |
+| `ahk` | the dialect named by `#Requires`, or v2 (v2.0.34) by default |
 | `ahk --dialect=v2` | v2, spelled out |
 | `ahk --dialect=v1` | v1 -- the v1.1.37.02 |
 | `ahk --dialect=v2.1` | the v2 with the mechanisms of the v2.1 |
@@ -65,7 +65,7 @@ Running that script with `ahk` automatically selects `v2.1`. Forcing
 `ahk --dialect=v2` refuses it at load time:
 
 ```json
-{"ok":false,"error":"This script requires AutoHotkey v2.1.\n\nCurrent interpreter: AutoHotkey v2.0.33 64-bit","error_line":1}
+{"ok":false,"error":"This script requires AutoHotkey v2.1.\n\nCurrent interpreter: AutoHotkey v2.0.34 64-bit","error_line":1}
 ```
 
 The refusal comes when the script loads, before the script runs. The forms
@@ -77,7 +77,7 @@ the line takes:
 | `#Requires v2.1` | the v2.1 dialect | v2.1 and ks only |
 | `#Requires v1` | the dialect named `v1` | v1 only |
 | `#Requires AutoHotkey` | the interpreter, any version | every dialect |
-| `#Requires AutoHotkey v2.0.33` | version 2.0.33 or later of the same major | v2 (2.0.33) and v2.1/ks (2.1.0) |
+| `#Requires AutoHotkey v2.0.34` | version 2.0.34 or later of the same major | v2 (2.0.34) and v2.1/ks (2.1.0) |
 | `#Requires AutoHotkey v2.1` | version 2.1 or later of the same major | v2.1 and ks only |
 | `#Requires AutoHotkey v2.1-alpha.18 64-bit` | version 2.1 pre-release or later on 64-bit | v2.1 and ks (64-bit) only |
 | `#Requires AutoHotkey >=2.1-alpha.14 <2.2` | version range within 2.1 | v2.1 and ks only |
@@ -89,7 +89,7 @@ version and every later one of the same major. Multiple version constraints
 and build specifiers (`64-bit`, `32-bit`, `Unicode`, `ANSI`, `U64`, `U32`,
 `A32`) may appear in any order after `AutoHotkey`, and inline `;` comments
 are ignored. An empty argument is refused with `Parameter #1 required`. The
-version of the dialect is what the comparison reads: 2.0.33 for the v2,
+version of the dialect is what the comparison reads: 2.0.34 for the v2,
 2.1.0 for the v2.1 and the ks, 1.1.37.02 for the v1. `A_AhkVersion` answers
 the version of the dialect that runs -- the same number (see
 [Known gaps](errors-directives-hotkeys.md#known-gaps)).
@@ -105,7 +105,7 @@ v2` is the line that runs in both.
 The two switches are apart from each other, and each changes one thing:
 
 - **The mechanisms of the v2.1** (`--dialect=v2.1`, and `ks` with them):
-  the grammar and the runtime of the v2.0.33 plus the optional chain
+  the grammar and the runtime of the v2.0.34 plus the optional chain
   (`a?.b`, `a?[i]`, `a?(x)`), the maybe-assign `??=`, the `??` with any
   expression on its left, the `return unset`, the `IsSet` of an
   expression, and the absent-value forms the KeySharp corpus measures

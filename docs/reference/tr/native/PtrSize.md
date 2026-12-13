@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Yerel işlev çağrıları (DllCall)
+*AutoHotkey v2.0.34* · variable · Yerel işlev çağrıları (DllCall)
 
 ## Açıklama
 

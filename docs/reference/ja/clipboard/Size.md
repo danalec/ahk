@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · クリップボード
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · クリップボード
 
 ## 説明
 

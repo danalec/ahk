@@ -15,134 +15,134 @@ Os nomes da família **Operações de arquivos e diretórios** nos três dialeto
 | `A_LoopField` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
 | `A_LoopFileName` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
 | `A_LoopReadLine` | AutoHotkey v1.1.37.02 | variable | -- | -- | valor | -- |
-| `File.AtEOF` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.Close` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `DirCopy` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
-| `DirCreate` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DirDelete` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
-| `DirExist` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DirMove` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
-| `DirSelect` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | valor | -- |
-| `Download` | AutoHotkey v2.0.33 | command | -- | 2 | valor | -- |
-| `DriveEject` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `DriveGetCapacity` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetFilesystem` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetLabel` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetList` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `DriveGetSerial` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetSpaceFree` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetStatus` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveGetStatusCD` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `DriveGetType` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveLock` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `DriveRetract` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
-| `DriveSetLabel` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
-| `DriveUnlock` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
-| `File.Encoding` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File` | AutoHotkey v2.0.33 | class | -- | -- | valor | -- |
-| `Error.File` | AutoHotkey v2.0.33 | method | Error | -- | valor | -- |
-| `FileAppend` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | valor | -- |
+| `File.AtEOF` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.Close` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `DirCopy` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
+| `DirCreate` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DirDelete` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
+| `DirExist` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DirMove` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
+| `DirSelect` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | valor | -- |
+| `Download` | AutoHotkey v2.0.34 | command | -- | 2 | valor | -- |
+| `DriveEject` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `DriveGetCapacity` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetFilesystem` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetLabel` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetList` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `DriveGetSerial` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetSpaceFree` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetStatus` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveGetStatusCD` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `DriveGetType` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveLock` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `DriveRetract` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
+| `DriveSetLabel` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
+| `DriveUnlock` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
+| `File.Encoding` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File` | AutoHotkey v2.0.34 | class | -- | -- | valor | -- |
+| `Error.File` | AutoHotkey v2.0.34 | method | Error | -- | valor | -- |
+| `FileAppend` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | valor | -- |
 | `FileAppend` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
-| `FileCopy` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
+| `FileCopy` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
 | `FileCopy` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
 | `FileCopyDir` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
 | `FileCreateDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileCreateShortcut` | AutoHotkey v2.0.33 | command | -- | 2 to 9 | valor | -- |
+| `FileCreateShortcut` | AutoHotkey v2.0.34 | command | -- | 2 to 9 | valor | -- |
 | `FileCreateShortcut` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
 | `FileCreateTemp` | KeySharp | function | -- | -- | valor | -- |
-| `FileDelete` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `FileDelete` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `FileDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileEncoding` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `FileEncoding` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `FileEncoding` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
-| `FileExist` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `FileExist` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `FileExist` | AutoHotkey v1.1.37.02 | function | -- | 1 | valor | -- |
 | `FileFullPath` | KeySharp | function | -- | -- | valor | -- |
-| `FileGetAttrib` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
+| `FileGetAttrib` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
 | `FileGetAttrib` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileGetShortcut` | AutoHotkey v2.0.33 | command | -- | 1 to 8 | valor | -- |
+| `FileGetShortcut` | AutoHotkey v2.0.34 | command | -- | 1 to 8 | valor | -- |
 | `FileGetShortcut` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileGetSize` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | valor | -- |
+| `FileGetSize` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | valor | -- |
 | `FileGetSize` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileGetTime` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | valor | -- |
+| `FileGetTime` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | valor | -- |
 | `FileGetTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileGetVersion` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
+| `FileGetVersion` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
 | `FileGetVersion` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileInstall` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
+| `FileInstall` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
 | `FileInstall` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `FileMove` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
+| `FileMove` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
 | `FileMove` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
 | `FileMoveDir` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `FileOpen` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | valor | -- |
+| `FileOpen` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | valor | -- |
 | `FileOpen` | AutoHotkey v1.1.37.02 | function | -- | 2 to 3 | valor | -- |
-| `FileRead` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valor | -- |
+| `FileRead` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valor | -- |
 | `FileRead` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
 | `FileReadLine` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | valor | -- |
-| `FileRecycle` | AutoHotkey v2.0.33 | command | -- | 1 | valor | -- |
+| `FileRecycle` | AutoHotkey v2.0.34 | command | -- | 1 | valor | -- |
 | `FileRecycle` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileRecycleEmpty` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valor | -- |
+| `FileRecycleEmpty` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valor | -- |
 | `FileRecycleEmpty` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
 | `FileRemoveDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileSelect` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | valor | -- |
+| `FileSelect` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | valor | -- |
 | `FileSelectFile` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `FileSelectFolder` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileSetAttrib` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | valor | -- |
+| `FileSetAttrib` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | valor | -- |
 | `FileSetAttrib` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
-| `FileSetTime` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | valor | -- |
+| `FileSetTime` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | valor | -- |
 | `FileSetTime` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valor | -- |
 | `File.Flush` | KeySharp | method | File | -- | valor | -- |
-| `File.Handle` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `IniDelete` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valor | -- |
+| `File.Handle` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `IniDelete` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valor | -- |
 | `IniDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `IniRead` | AutoHotkey v2.0.33 | command | -- | 1 to 4 | valor | -- |
+| `IniRead` | AutoHotkey v2.0.34 | command | -- | 1 to 4 | valor | -- |
 | `IniRead` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valor | -- |
-| `IniWrite` | AutoHotkey v2.0.33 | command | -- | 3 to 4 | valor | -- |
+| `IniWrite` | AutoHotkey v2.0.34 | command | -- | 3 to 4 | valor | -- |
 | `IniWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | valor | -- |
-| `File.Length` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `LoopField` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileAttrib` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileDir` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileExt` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileFullPath` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileName` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFilePath` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileShortName` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileShortPath` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileSize` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileSizeKB` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileSizeMB` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileTimeAccessed` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileTimeCreated` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopFileTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `LoopReadLine` | AutoHotkey v2.0.33 | variable | -- | -- | valor | -- |
-| `File.Pos` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.RawRead` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.RawWrite` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.Read` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadChar` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadDouble` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadFloat` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadInt` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadInt64` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadLine` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadShort` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadUChar` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadUInt` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.ReadUShort` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.Seek` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `SplitPath` | AutoHotkey v2.0.33 | function | -- | 1 to 6 | valor | -- |
+| `File.Length` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `LoopField` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileAttrib` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileDir` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileExt` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileFullPath` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileName` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFilePath` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileShortName` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileShortPath` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileSize` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileSizeKB` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileSizeMB` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileTimeAccessed` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileTimeCreated` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopFileTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `LoopReadLine` | AutoHotkey v2.0.34 | variable | -- | -- | valor | -- |
+| `File.Pos` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.RawRead` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.RawWrite` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.Read` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadChar` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadDouble` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadFloat` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadInt` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadInt64` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadLine` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadShort` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadUChar` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadUInt` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.ReadUShort` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.Seek` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `SplitPath` | AutoHotkey v2.0.34 | function | -- | 1 to 6 | valor | -- |
 | `SplitPath` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valor | -- |
 | `StringGetPos` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | valor | -- |
-| `File.Write` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteChar` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteDouble` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteFloat` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteInt` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteInt64` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteLine` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteShort` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteUChar` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteUInt` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
-| `File.WriteUShort` | AutoHotkey v2.0.33 | method | File | -- | valor | -- |
+| `File.Write` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteChar` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteDouble` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteFloat` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteInt` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteInt64` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteLine` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteShort` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteUChar` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteUInt` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
+| `File.WriteUShort` | AutoHotkey v2.0.34 | method | File | -- | valor | -- |
 
 ## O que a arvore faz com ele
 
@@ -430,7 +430,7 @@ f := FileOpen("out.txt", "w")
 
 ### FileRead
 
-Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.33 falha do mesmo jeito.
+Lê um arquivo inteiro e devolve o seu texto. A marca da codificação decide a codificação do arquivo, e a opção do script decide quando o arquivo não tem marca. O valor do comando se pega com o parênteteses: o jeito de comando dentro de uma expressão falha, e o referência do v2.0.34 falha do mesmo jeito.
 
 - **Parâmetros:** FileName, [Options]
 - **Responde:** o texto do arquivo; um Buffer quando a opção `RAW` está presente.
@@ -454,7 +454,7 @@ FileRecycle "out.txt"
 
 ### FileSetAttrib
 
-Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.
+Altera os atributos de um arquivo. Os atributos vêm primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe. O nome do arquivo pode ser um padrão, e os atributos mudam em todo arquivo que o padrão nomeia.
 
 - **Parâmetros:** Attributes, FileName, [Recurse]
 - **Responde:** nada
@@ -466,7 +466,7 @@ FileSetAttrib "+H", "*.txt"
 
 ### FileSetTime
 
-Altera o horário de um arquivo. O tempo vem primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe; um tempo em branco é o momento da máquina. O nome do arquivo pode ser um padrão, e o horário muda em todo arquivo que o padrão nomeia.
+Altera o horário de um arquivo. O tempo vem primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe; um tempo em branco é o momento da máquina. O nome do arquivo pode ser um padrão, e o horário muda em todo arquivo que o padrão nomeia.
 
 - **Parâmetros:** TimeStamp, FileName, [Which], [Recurse]
 - **Responde:** nada
@@ -502,7 +502,7 @@ v := IniRead("app.ini", "Main", "Name")
 
 ### IniWrite
 
-Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.33 os recebe; um arquivo que não existe é criado.
+Escreve uma chave de um arquivo ini. O valor vem primeiro e o nome do arquivo depois, como o binário do v2.0.34 os recebe; um arquivo que não existe é criado.
 
 - **Parâmetros:** Value, FileName, Section, Key
 - **Responde:** nada

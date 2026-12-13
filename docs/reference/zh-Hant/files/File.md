@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · method · `Error` · 檔案與目錄操作
+*AutoHotkey v2.0.34* · method · `Error` · 檔案與目錄操作
 
 ## 描述
 

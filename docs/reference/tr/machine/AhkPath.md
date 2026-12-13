@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Makine, süreçler ve ortam
+*AutoHotkey v2.0.34* · variable · Makine, süreçler ve ortam
 
 ## Açıklama
 

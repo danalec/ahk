@@ -9304,3 +9304,105 @@ fn nested_static_isolation_byref_vs_static_settimer_zero_wrapping_try_cyclic_bui
         vec!["1,abab:0,abab:0,100,202053-202053-202001"]
     );
 }
+
+#[test]
+fn win_active_uses_active_window_without_enumerating_desktop() {
+    #[derive(Default)]
+    struct ForegroundOnlyDesktop {
+        enum_calls: usize,
+        active: Option<WindowInfo>,
+    }
+    impl Desktop for ForegroundOnlyDesktop {}
+    impl Pictures for ForegroundOnlyDesktop {}
+    impl Network for ForegroundOnlyDesktop {}
+    impl Sound for ForegroundOnlyDesktop {}
+    impl Machine for ForegroundOnlyDesktop {}
+    impl Clipboard for ForegroundOnlyDesktop {}
+    impl Timers for ForegroundOnlyDesktop {}
+    impl Dialogs for ForegroundOnlyDesktop {}
+    impl Files for ForegroundOnlyDesktop {}
+    impl Hotkeys for ForegroundOnlyDesktop {}
+    impl Native for ForegroundOnlyDesktop {}
+    impl Com for ForegroundOnlyDesktop {}
+    impl Keyboard for ForegroundOnlyDesktop {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Pointer for ForegroundOnlyDesktop {
+        fn click(
+            &mut self,
+            _x: i64,
+            _y: i64,
+            _button: &str,
+            _count: u32,
+        ) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl Screen for ForegroundOnlyDesktop {
+        fn capture(
+            &mut self,
+            _x: i64,
+            _y: i64,
+            _width: i64,
+            _height: i64,
+            _filename: &str,
+        ) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl Processes for ForegroundOnlyDesktop {
+        fn run(&mut self, _command: &str, _window: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl Windows for ForegroundOnlyDesktop {}
+    impl WindowsChange for ForegroundOnlyDesktop {}
+    impl WindowsRead for ForegroundOnlyDesktop {
+        fn active_window(&mut self, _include_text: bool) -> Result<Option<WindowInfo>, String> {
+            Ok(self.active.clone())
+        }
+        fn windows(&mut self) -> Result<Vec<WindowInfo>, String> {
+            self.enum_calls += 1;
+            Err("WinActive must not enumerate all desktop windows".to_string())
+        }
+        fn window_exe(&mut self, id: i64) -> String {
+            match id {
+                202 => "notepad.exe".to_string(),
+                _ => "other.exe".to_string(),
+            }
+        }
+    }
+
+    let mut desktop = ForegroundOnlyDesktop {
+        enum_calls: 0,
+        active: Some(WindowInfo {
+            id: 202,
+            title: "Untitled - Notepad".to_string(),
+            class: "Notepad".to_string(),
+            active: true,
+            exe: String::new(),
+            pid: 2222,
+            text: String::new(),
+        }),
+    };
+    let statements = parse(concat!(
+        "fg := WinActive(\"A\")\n",
+        "np := WinActive(\"ahk_exe notepad.exe\")\n",
+        "other := WinActive(\"ahk_exe calc.exe\")\n",
+    ))
+    .expect("parses");
+    let report = Runtime::new(&mut desktop, Duration::from_secs(5)).run(&statements);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(desktop.enum_calls, 0);
+    assert_eq!(int_of(&report, "fg"), 202);
+    assert_eq!(int_of(&report, "np"), 202);
+    assert_eq!(int_of(&report, "other"), 0);
+}

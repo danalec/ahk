@@ -4,7 +4,7 @@ This is the guide to the language the `ahk` binary runs. It is written for
 someone who wants to learn the language, or to look up how a construct
 behaves before writing a script.
 
-One binary speaks **five dialects**: AutoHotkey v2.0.33, which is the
+One binary speaks **five dialects**: AutoHotkey v2.0.34, which is the
 default; AutoHotkey v1.1.37.02, behind `--dialect=v1`; the v2 with the
 mechanisms of the v2.1, behind `--dialect=v2.1`; and the two KeySharp
 modes -- `--dialect=ks` (the v2.1 mechanisms and the extensions of

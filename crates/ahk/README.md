@@ -3,7 +3,7 @@
 The language of the tree: a lexer, an AST, a parser and an interpreter for the
 AutoHotkey dialects, with no I/O of its own.
 
-The dialect is **AutoHotkey v2.0.33**. A second dialect, **v1.1.37.02**, is
+The dialect is **AutoHotkey v2.0.34**. A second dialect, **v1.1.37.02**, is
 chosen with the `--dialect=v1` flag of the runner; the two are served by the
 same parser and the same runtime, and every rule that differs between them is a
 question the tree asks the dialect before it acts.

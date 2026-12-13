@@ -22,7 +22,7 @@ N := A_AhkVersion
 
 ## 반환 값
 
-The version string, e.g. 2.0.33.
+The version string, e.g. 2.0.34.
 
 ## 예제
 

@@ -7,7 +7,7 @@ Language: English
 
 This document specifies the design of a Rust-native `ahk2exe` compiler and
 packager (`crates/ahk-exe`, invoked through `ahk --compile` or a standalone
-`ahk2exe` binary) for **mainline AutoHotkey (v2.0.33 and v1.1.37.02)**.
+`ahk2exe` binary) for **mainline AutoHotkey (v2.0.34 and v1.1.37.02)**.
 
 The primary goal is to replace the legacy `Ahk2Exe.ahk` script and external
 `.bin` stub pipeline with a single Rust toolchain that compiles mainline
@@ -17,7 +17,7 @@ Linux, macOS, and FreeBSD — supporting both **direct Rust AOT compilation**
 pure-Rust packing** (zero-toolchain single-file binaries).
 
 > **Scope note.** Everything in sections 1 through 5 targets **mainline
-> AutoHotkey v2.0.33 and v1.1.37.02** (`--dialect=v2` and `--dialect=v1`, plus
+> AutoHotkey v2.0.34 and v1.1.37.02** (`--dialect=v2` and `--dialect=v1`, plus
 > `v2.1` and `ks`). Optional AHK_H packaging extensions (`ResDllCreate`,
 > `BinRun`, `DynaRun`, `LIB\*.AHK` embedding) are covered briefly in
 > [§6](#6-shared-pe-infrastructure-and-optional-ahk_h-extensions) so they reuse

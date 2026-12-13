@@ -562,7 +562,7 @@ fn the_other_dialect_is_refused() {
     let error = the_refusal_at_load("#Requires v1");
     assert!(error.contains("This script requires v1."), "{error}");
     assert!(
-        error.contains("Current interpreter: AutoHotkey v2.0.33 64-bit"),
+        error.contains("Current interpreter: AutoHotkey v2.0.34 64-bit"),
         "{error}"
     );
 }
@@ -628,19 +628,19 @@ fn the_version_of_the_interpreter_is_met() {
     // are met by the 2.0.19, and a version that is written without the `v`
     // is the same version as the one with it.
     //
-    // The release of the tree is the 2.0.33, and the forms below name it:
+    // The release of the tree is the 2.0.34, and the forms below name it:
     // the comparison is numeric, and the numbers are the ones of the
     // dialect that runs.
     for requirement in [
         "#Requires AutoHotkey v2.0",
-        "#Requires AutoHotkey v2.0.33",
-        "#Requires AutoHotkey v2.0.33+",
-        "#Requires AutoHotkey 2.0.33",
+        "#Requires AutoHotkey v2.0.34",
+        "#Requires AutoHotkey v2.0.34+",
+        "#Requires AutoHotkey 2.0.34",
         "#Requires AutoHotkey >=2.0",
         "#Requires AutoHotkey >2.0",
         "#Requires AutoHotkey <2.1",
-        "#Requires AutoHotkey <=2.0.33",
-        "#Requires AutoHotkey =2.0.33",
+        "#Requires AutoHotkey <=2.0.34",
+        "#Requires AutoHotkey =2.0.34",
     ] {
         let (report, _) = run(&format!("{requirement}\nFileAppend \"ok\", \"*\""));
         assert!(report.ok, "{requirement}: {:?}", report.error);
@@ -650,13 +650,13 @@ fn the_version_of_the_interpreter_is_met() {
 
 #[test]
 fn a_later_version_is_refused() {
-    // The release of the tree is the 2.0.33, so the version that is later
-    // than it is the 2.0.34.
+    // The release of the tree is the 2.0.34, so the version that is later
+    // than it is the 2.0.35.
     for requirement in [
-        "#Requires AutoHotkey v2.0.34",
+        "#Requires AutoHotkey v2.0.35",
         "#Requires AutoHotkey v2.1",
         "#Requires AutoHotkey >=2.1",
-        "#Requires AutoHotkey <>2.0.33",
+        "#Requires AutoHotkey <>2.0.34",
         "#Requires AutoHotkey =2.0",
     ] {
         let error = the_refusal_at_load(requirement);
@@ -688,17 +688,17 @@ fn a_pre_release_requirement_is_older_than_the_release() {
     // pre-release and is greater than it, but it is not equal to it. A bare
     // trailing dash is a pre-release too.
     for requirement in [
-        "#Requires AutoHotkey v2.0.33-alpha.1",
-        "#Requires AutoHotkey v2.0.33-alpha",
-        "#Requires AutoHotkey v2.0.33-beta.2",
-        "#Requires AutoHotkey v2.0.33-rc1",
-        "#Requires AutoHotkey v2.0.33-",
-        "#Requires AutoHotkey 2.0.33-alpha.1",
-        "#Requires AutoHotkey >=2.0.33-alpha.1",
-        "#Requires AutoHotkey >2.0.33-alpha.1",
-        "#Requires AutoHotkey v2.0.33-alpha.1+",
+        "#Requires AutoHotkey v2.0.34-alpha.1",
+        "#Requires AutoHotkey v2.0.34-alpha",
+        "#Requires AutoHotkey v2.0.34-beta.2",
+        "#Requires AutoHotkey v2.0.34-rc1",
+        "#Requires AutoHotkey v2.0.34-",
+        "#Requires AutoHotkey 2.0.34-alpha.1",
+        "#Requires AutoHotkey >=2.0.34-alpha.1",
+        "#Requires AutoHotkey >2.0.34-alpha.1",
+        "#Requires AutoHotkey v2.0.34-alpha.1+",
         "#Requires AutoHotkey v2.0-alpha.31",
-        "#Requires AutoHotkey v2.0.33-alpha.1.2.3.4",
+        "#Requires AutoHotkey v2.0.34-alpha.1.2.3.4",
     ] {
         let (report, _) = run(&format!("{requirement}\nFileAppend \"ok\", \"*\""));
         assert!(report.ok, "{requirement}: {:?}", report.error);
@@ -707,8 +707,8 @@ fn a_pre_release_requirement_is_older_than_the_release() {
     // The release is not equal to its own pre-release, and a later version
     // is refused whatever pre-release it carries.
     for requirement in [
-        "#Requires AutoHotkey =2.0.33-alpha.1",
-        "#Requires AutoHotkey =2.0.33-",
+        "#Requires AutoHotkey =2.0.34-alpha.1",
+        "#Requires AutoHotkey =2.0.34-",
         "#Requires AutoHotkey v2.1-alpha.10",
     ] {
         let error = the_refusal_at_load(requirement);
@@ -2539,7 +2539,7 @@ fn a_builtin_variable_can_be_in_a_string() {
     // string finds them.
     let (report, desktop) = run("Send \"[%A_AhkVersion%]\"");
     assert!(report.ok, "{:?}", report.error);
-    assert_eq!(desktop.types(), vec!["[2.0.33]"]);
+    assert_eq!(desktop.types(), vec!["[2.0.34]"]);
 }
 
 #[test]
@@ -12558,7 +12558,7 @@ fn a_sub_version_is_met_when_it_is_the_least_one_that_runs() {
     let (report, _) = run("#Requires AutoHotkey v2.0\nFileAppend \"ok\", \"*\"");
     assert!(report.ok, "{:?}", report.error);
     assert_eq!(report.output, vec!["ok"]);
-    let (report, _) = run("#Requires AutoHotkey v2.0.33\nFileAppend \"ok\", \"*\"");
+    let (report, _) = run("#Requires AutoHotkey v2.0.34\nFileAppend \"ok\", \"*\"");
     assert!(report.ok, "{:?}", report.error);
 }
 
@@ -12568,11 +12568,11 @@ fn a_version_later_than_this_runtime_is_refused() {
     // v2.0.20` does not run, because that version is later than the one that
     // is running.
     //
-    // The release of the tree is the 2.0.33, and the version that is later
-    // than it is the 2.0.34.
-    let error = the_refusal_at_load("#Requires AutoHotkey v2.0.34");
+    // The release of the tree is the 2.0.34, and the version that is later
+    // than it is the 2.0.35.
+    let error = the_refusal_at_load("#Requires AutoHotkey v2.0.35");
     assert!(
-        error.contains("This script requires AutoHotkey v2.0.34."),
+        error.contains("This script requires AutoHotkey v2.0.35."),
         "{error}"
     );
 }

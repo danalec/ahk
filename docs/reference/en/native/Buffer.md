@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · class · Native function calls (DllCall)
+*AutoHotkey v2.0.34* · class · Native function calls (DllCall)
 
 ## Description
 

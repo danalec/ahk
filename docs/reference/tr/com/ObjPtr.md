@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · function · COM otomasyonu (ComObject)
+*AutoHotkey v2.0.34* · function · COM otomasyonu (ComObject)
 
 ## Açıklama
 

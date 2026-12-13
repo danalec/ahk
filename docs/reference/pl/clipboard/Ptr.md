@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Schowek
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Schowek
 
 ## Opis
 

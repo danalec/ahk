@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · method · `Error` · File and directory operations
+*AutoHotkey v2.0.34* · method · `Error` · File and directory operations
 
 ## Description
 

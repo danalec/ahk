@@ -10,7 +10,7 @@
 > under `docs/commands/` (117 pages) — and the export tables come out of
 > the PE export directories of `x64w/AutoHotkey.dll` and
 > `x64w/AutoHotkey.exe` of each release. The `HASH` file of each release
-> pins the binaries. The state of the tree is release **0.9.4**:
+> pins the binaries. The state of the tree is release **0.9.5**:
 > **all phases H0–H8 are carried in full (0 pending across the 231 contract
 > rows of `h1`/`h2`), including phase E0 of
 > [`docs/design/ahk2exe-design.md`](../design/ahk2exe-design.md) (`ResDllCreate`, `BinRun`,
@@ -87,7 +87,7 @@ The two releases are **AutoHotkey_H**, the fork of HotKeyIt:
 | Release | Base | What it is |
 |---|---|---|
 | `ahkdll-v1-release` | AutoHotkey **v1.1.37.02** merged into AutoHotkey_H 1.1.33.10 | the v1 with the H additions; the same base the tree's v1 dialect already targets |
-| `ahkdll-v2-release` | **AHK_H 2.0-beta** (the v2 line, beta base) | the v2 with the H additions; the base is *older* than the tree's v2.0.33 |
+| `ahkdll-v2-release` | **AHK_H 2.0-beta** (the v2 line, beta base) | the v2 with the H additions; the base is *older* than the tree's v2.0.34 |
 
 Both are **GPL-2.0** (`LICENSE` of each release; the v2 CHM says the
 same). This tree is Apache-2.0. The rule is the one of
@@ -334,18 +334,18 @@ Two new dialects, beside the five that exist:
 
 ```sh
 ahk --dialect=h1    # the v1.1.37.02 + the additions of the v1-H
-ahk --dialect=h2    # the v2.0.33   + the additions of the v2-H
+ahk --dialect=h2    # the v2.0.34   + the additions of the v2-H
 ```
 
 - `h1` is the `V1` dialect with the H flag; `h2` is the `V2` struct with
   the H flag — the same shape as `ks`/`ks20` (`dialect.rs`).
 - `#Requires`: `h1` answers to the name `v1` and the version 1.1.37.02;
-  `h2` to `v2` and 2.0.33. The H scripts carry no distinct requirement
+  `h2` to `v2` and 2.0.34. The H scripts carry no distinct requirement
   line (measured on the CHM examples); the gate is the flag, as with
   `ks`.
 - **The base gap of the v2-H is recorded, not hidden:** the fork's v2
-  is a 2.0-beta base, the tree's v2 is 2.0.33. The tree carries the H
-  *additions* on top of its own 2.0.33; where the beta base answers
+  is a 2.0-beta base, the tree's v2 is 2.0.34. The tree carries the H
+  *additions* on top of its own 2.0.34; where the beta base answers
   differently, the differential harness names it and
   `egm-review/reports/` keeps the quirk (D5).
 - The runner's help and the refusal of an unknown dialect name list
@@ -398,7 +398,7 @@ The detailed design, measurements and completion record for every phase (H0–H8
 | **D2** | The pointer names (`GetVar`, `FindFunc`, `FindLabel`, `A_ScriptStruct`, `A_GlobalStruct`): opaque handles of this tree, or refused with the reason? | **decided: opaque handles** — `Alias`/`ahkgetvar`/`Struct` consume them; raw dereference refuses. `A_ScriptStruct` and `A_GlobalStruct` answer the handle of the script and of its globals |
 | **D3** | The codecs (deflate, AES, LZMA): in-tree `alloc`-only implementations, feature-gated `no_std` crates, or refused-with-reason? | in-tree deflate + AES for H6 (they are small and the crate stays dependency-free); SevenZip refused until a binding is decided |
 | **D4** | The report of a run with threads: whose steps, whose `output`, whose `variables`? | the main thread's report, plus a `threads` array (id, title, alive, output, error) — a contract change, written into `runner-and-report.md` before H5 lands |
-| **D5** | The v2-H beta base against the tree's 2.0.33: carry the additions on 2.0.33 and record the beta quirks, or target the beta exactly? | additions on 2.0.33; every measured difference kept in `egm-review/reports/` |
+| **D5** | The v2-H beta base against the tree's 2.0.34: carry the additions on 2.0.34 and record the beta quirks, or target the beta exactly? | additions on 2.0.34; every measured difference kept in `egm-review/reports/` |
 | **D6** | `ObjShare`: COM `LresultFromObject`/`ObjectFromLresult` on Windows only, or a marshalled proxy over the worker queue on every host? | the proxy everywhere (portable, no COM dependency); the Windows COM path only if a script measures a difference. **Carried**: the thread it waited for exists (`AhkThread` under the h1 and `NewThread` under the h2 are values), and the answer that came back when it was put to the owner (by timeout, and the owner may change it) was to wait for a thread of a script |
 
 ## What stays out

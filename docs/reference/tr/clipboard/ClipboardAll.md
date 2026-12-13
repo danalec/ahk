@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · class · Pano
+*AutoHotkey v2.0.34* · class · Pano
 
 ## Açıklama
 

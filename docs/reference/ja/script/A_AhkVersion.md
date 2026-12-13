@@ -22,7 +22,7 @@ N := A_AhkVersion
 
 ## 戻り値
 
-The version string, e.g. 2.0.33.
+The version string, e.g. 2.0.34.
 
 ## 例
 

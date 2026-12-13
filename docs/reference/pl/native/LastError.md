@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · variable · Wywołania funkcji natywnych (DllCall)
+*AutoHotkey v2.0.34* · variable · Wywołania funkcji natywnych (DllCall)
 
 ## Opis
 

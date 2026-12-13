@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · command · Makine, süreçler ve ortam
+*AutoHotkey v2.0.34* · command · Makine, süreçler ve ortam
 
 ## Açıklama
 

@@ -33,12 +33,12 @@ ZIP과 그 `.sha256` 체크섬을 내려받으십시오:
 
 | Windows | 릴리스 아카이브 | 참고 |
 |---|---|---|
-| Windows 10 / 11 (64비트 x86_64) | `ahk-v0.9.4-x86_64-windows.zip` | C 런타임을 정적으로 링크하므로, VC++ 재배포 가능 패키지가 없는 깨끗한 Windows 10/11에서도 실행됩니다 |
-| ARM 기반 Windows 11 (Snapdragon / ARM64) | `ahk-v0.9.4-aarch64-windows.zip` | 정적 CRT를 쓰는 네이티브 ARM64 바이너리이며, ARM64 트램펄린이 추가되기 전까지 `DllCall`은 거부됩니다 |
-| 32비트 Windows (XP SP3부터 Windows 10 32비트까지) | `ahk-v0.9.4-i686-windows-xp.zip` | XP SP3 임포트 하한에 맞춰 빌드되었으며, 32비트든 64비트든 모든 Windows에서 실행됩니다 |
-| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | XP x64 SP2 임포트 하한에 맞춰 빌드되었습니다 ([windows-legacy.md](../../windows-legacy.md) 참고) |
+| Windows 10 / 11 (64비트 x86_64) | `ahk-v0.9.5-x86_64-windows.zip` | C 런타임을 정적으로 링크하므로, VC++ 재배포 가능 패키지가 없는 깨끗한 Windows 10/11에서도 실행됩니다 |
+| ARM 기반 Windows 11 (Snapdragon / ARM64) | `ahk-v0.9.5-aarch64-windows.zip` | 정적 CRT를 쓰는 네이티브 ARM64 바이너리이며, ARM64 트램펄린이 추가되기 전까지 `DllCall`은 거부됩니다 |
+| 32비트 Windows (XP SP3부터 Windows 10 32비트까지) | `ahk-v0.9.5-i686-windows-xp.zip` | XP SP3 임포트 하한에 맞춰 빌드되었으며, 32비트든 64비트든 모든 Windows에서 실행됩니다 |
+| Windows XP x64 SP2 | `ahk-v0.9.5-x86_64-windows-xp.zip` | XP x64 SP2 임포트 하한에 맞춰 빌드되었습니다 ([windows-legacy.md](../../windows-legacy.md) 참고) |
 
-`0.9.4`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 이후 릴리스에서는
+`0.9.5`은 이 페이지가 기준으로 삼은 릴리스의 버전입니다. 이후 릴리스에서는
 그 자리에 더 새로운 버전 번호를 넣으십시오.
 
 ---
@@ -77,7 +77,7 @@ scoop install alts/ahk
    PowerShell로 받으십시오(x64 예시):
 
    ```powershell
-   $ver = "0.9.4"
+   $ver = "0.9.5"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -99,7 +99,7 @@ scoop install alts/ahk
    ```
 
    실행 파일은 압축을 푼 하위 폴더 안에 있습니다(예:
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`). `ahk.exe`,
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.5-x86_64-windows\ahk.exe`). `ahk.exe`,
    `README.md`, `LICENSE`를 `$dest`로 바로 옮겨도 됩니다.
 
 4. **`$dest`를 사용자 `PATH`에 추가하십시오** (이후 새 터미널을 여십시오):

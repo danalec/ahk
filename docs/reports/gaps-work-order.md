@@ -61,14 +61,14 @@
 13. **The names of the family that read a window of another program** (§2.5)
     — *closed*. The `WinGetTransparent` of a window of another program reads
     the attributes of the layered window (the source `lib/win.cpp:1859` of
-    the v2.0.33), and a window that is not layered has no alpha at all: the
+    the v2.0.34), and a window that is not layered has no alpha at all: the
     answer of the official is the empty text. The `WinGetProcessPath` of it
     reads the path of the program with the `QueryFullProcessImageNameW` of
     the kernel32 -- which is of Windows Vista, and the tree resolves it at
     the run, the way the `DwmGetWindowAttribute` is resolved -- and it
     opens the process with the `PROCESS_QUERY_LIMITED_INFORMATION` of the
     official (the source `lib/process.cpp:193` of it). Measured with
-    `scripts/measure-window-targets-2.0.33.py`: the nineteen names of the
+    `scripts/measure-window-targets-2.0.34.py`: the nineteen names of the
     family agree with the binary of the official, the nineteen.
 14. **The `FileAppend` to the console** — *closed*. The console of the
     official is a text, and the writes of it are appended to that text:
@@ -77,7 +77,7 @@
     line between them. The report of the tree is a list of lines, and the
     list alone cannot say that a write ends with a line break: the report
     carries the text of the console beside the list, in the `console` of
-    it. Measured on the binary of the v2.0.33 and of the v1.1.37.02: the
+    it. Measured on the binary of the v2.0.34 and of the v1.1.37.02: the
     console of the tree is the console of the official, write after write.
 15. The line of the v1 that is a name that the script builds — *closed*.
     Measured on the binary of the v1.1.37.02: the `%A%`
@@ -92,7 +92,7 @@
     as a statement of its own, and it may be written to.
     The probe is `scripts/measure-the-open-items.py`.
 16. The refusal of the v2 that comes after the refusal of a line — *closed*.
-    Measured on the binary of the v2.0.33: the script is
+    Measured on the binary of the v2.0.34: the script is
     loaded in two phases -- the lines of it are read and classified, and
     the expressions of them are parsed after -- and the refusal of the
     load is the one that is reported, whatever the order of the lines.
@@ -173,7 +173,7 @@
     with the refusal of the official: "Call to nonexistent function." and
     the text of the section of the call.
 20. The percent sign of the v2 that does not close a name — *closed*.
-    Measured on the binary of the v2.0.33: the name that the
+    Measured on the binary of the v2.0.34: the name that the
     percent sign opens ends at the percent sign that closes it, and the
     bracket that comes before it and closes nothing is the failure: the
     `MsgBox % "[" str1 "]")` is refused with "Unexpected ")" and the line,
@@ -223,7 +223,7 @@
     space -- names the operand of the percent sign: the `x = % %` is refused
     with the operand "%".
 22. The line of the refusal of the bracket that is not closed — *closed*.
-    Measured on the binary of the v2.0.33: the line of the
+    Measured on the binary of the v2.0.34: the line of the
     refusal is the line of the bracket that opens the one that is not closed,
     and not the line where the script ends: the `x := [` of one line and the
     `1` of the next are refused with the line of the first, and the text that
@@ -231,7 +231,7 @@
     The tree named the line where the script ended. The parser names the line
     of the bracket that opens the one that is not closed now.
 23. The byte order mark in the text of the refusal of a directive — *closed*.
-    Measured on the binary of the v2.0.33: the byte order mark
+    Measured on the binary of the v2.0.34: the byte order mark
     names the encoding of the script, and it is not a part of the line that
     the refusal of the directive names: the `#Include <v2DynGui>` of a script
     that begins with the mark is refused with the directive and not with the
@@ -702,7 +702,7 @@
     `scripts/measure-the-quote-and-the-percent-sign.py` (31 cases).
 
 35. The name that carries an escape and then a quote, in the v2 — *closed*.
-    Measured on the binary of the v2.0.33: the text that is
+    Measured on the binary of the v2.0.34: the text that is
     not closed is refused when the lines of the script are read, and the
     refusal of the load is the one that is reported: the `x := a`b"c` is
     refused with the refusal of the quote that is not closed and the line of
@@ -773,7 +773,7 @@
     `scripts/measure-the-name-and-the-line.py` (60 cases).
 
 37. The backslash of the v2 — *closed*.
-    Measured on the binary of AutoHotkey v2.0.33: the
+    Measured on the binary of AutoHotkey v2.0.34: the
     backslash is not a letter of a name of the v2, and it is an illegal
     character in an expression: the `x := a\b` is refused with "Illegal
     character in expression." and the text that begins at it.
@@ -934,7 +934,7 @@
     the v1 and six of the v2).
 
 40. The line of the refusal of the `if` of the v2 — *closed*.
-    Measured on the binary of the v2.0.33: the refusal of the
+    Measured on the binary of the v2.0.34: the refusal of the
     `if` of the v2 names the line of the `if`, and the tree named the line
     that comes after it.
 
@@ -965,7 +965,7 @@
     The probe of this item is `scripts/measure-the-if-of-the-v2.py` (24
     cases: fifteen of the v2 and nine of the v1).
 41. The `if x is` of the v2 without a type — *closed*.
-    Measured on the binary of the v2.0.33: the condition of a
+    Measured on the binary of the v2.0.34: the condition of a
     construct of the v2 that fails is the refusal of the load, and the
     construct names itself. The tree refused the `if x is` with the complaint
     of the expression of it ("Missing operand.").

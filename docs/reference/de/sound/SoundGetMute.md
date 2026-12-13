@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · function · Der Klang
+*AutoHotkey v2.0.34* · function · Der Klang
 
 ## Beschreibung
 

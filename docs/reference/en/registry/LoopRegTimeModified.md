@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · variable · Registry APIs
+*AutoHotkey v2.0.34* · variable · Registry APIs
 
 ## Description
 

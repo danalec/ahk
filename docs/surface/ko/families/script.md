@@ -84,77 +84,77 @@
 | `A_ThisMenuItemPos` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
 | `A_Timers` | KeySharp | variable | -- | -- | 값 | -- |
 | `A_WorkingDir` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `AllowMainWindow` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `AllowMainWindow` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `Collect` | KeySharp | function | -- | -- | 값 | -- |
 | `CompileScript` | KeySharp | function | -- | -- | 값 | -- |
-| `CoordMode` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `CoordMode` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `CoordMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `Critical` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
+| `Critical` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
 | `Critical` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
 | `Thread.Critical` | KeySharp | method | Thread | -- | 값 | -- |
 | `Else` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `EndChar` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `EnvGet` | AutoHotkey v2.0.33 | command | -- | 1 | 값 | -- |
+| `EndChar` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `EnvGet` | AutoHotkey v2.0.34 | command | -- | 1 | 값 | -- |
 | `EnvGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 값 | -- |
-| `EnvSet` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `EnvSet` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `EnvSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 | `ErrorLevel` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `Exit` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
+| `Exit` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
 | `Exit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
 | `Thread.Exit` | KeySharp | method | Thread | -- | 값 | -- |
-| `ExitApp` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
+| `ExitApp` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
 | `ExitApp` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
 | `IfInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 값 | -- |
 | `IfMsgBox` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 | `IfNotInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 값 | -- |
-| `Index` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `Index` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `Thread.Index` | KeySharp | method | Thread | -- | 값 | -- |
-| `InitialWorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Is64bitOS` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `IsAdmin` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `IsCompiled` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `InitialWorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Is64bitOS` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `IsAdmin` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `IsCompiled` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `IsComponentAvailable` | KeySharp | function | -- | -- | 값 | -- |
-| `IsCritical` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `IsCritical` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `IsFunc` | AutoHotkey v1.1.37.02 | function | -- | 1 | 값 | -- |
-| `IsPaused` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `IsPaused` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `IsSet` | AutoHotkey v1.1.37.02 | function | -- | 1 | 값 | -- |
-| `IsSuspended` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `LineFile` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `LineNumber` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `OnError` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `IsSuspended` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `LineFile` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `LineNumber` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `OnError` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `OnError` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 값 | -- |
-| `OnExit` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `OnExit` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `OnExit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `OnMessage` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | 값 | -- |
+| `OnMessage` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | 값 | -- |
 | `OnMessage` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 값 | -- |
 | `OutputDebugLine` | KeySharp | function | -- | -- | 값 | -- |
-| `Pause` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
+| `Pause` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
 | `Pause` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `Persistent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
-| `Reload` | AutoHotkey v2.0.33 | command | -- | 0 | 값 | -- |
+| `Persistent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
+| `Reload` | AutoHotkey v2.0.34 | command | -- | 0 | 값 | -- |
 | `Reload` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
 | `RequestCapabilities` | KeySharp | function | -- | -- | 값 | -- |
 | `RunScript` | KeySharp | function | -- | -- | 값 | -- |
-| `ScriptDir` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `ScriptFullPath` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `ScriptName` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `ScriptDir` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `ScriptFullPath` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `ScriptName` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 | `SetBatchLines` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `SetTimer` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | 값 | -- |
+| `SetTimer` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | 값 | -- |
 | `SetTimer` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `SetWorkingDir` | AutoHotkey v2.0.33 | command | -- | 1 | 값 | -- |
+| `SetWorkingDir` | AutoHotkey v2.0.34 | command | -- | 1 | 값 | -- |
 | `SetWorkingDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 | `ShowDebug` | KeySharp | function | -- | -- | 값 | -- |
-| `Sleep` | AutoHotkey v2.0.33 | command | -- | 1 | 값 | -- |
+| `Sleep` | AutoHotkey v2.0.34 | command | -- | 1 | 값 | -- |
 | `Sleep` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `Space` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Suspend` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 값 | -- |
+| `Space` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Suspend` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 값 | -- |
 | `Suspend` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
-| `Tab` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `ThisFunc` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Thread` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | 값 | -- |
+| `Tab` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `ThisFunc` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Thread` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | 값 | -- |
 | `Thread` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 | `ValidateScript` | KeySharp | function | -- | -- | 값 | -- |
-| `WorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `WorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일
 

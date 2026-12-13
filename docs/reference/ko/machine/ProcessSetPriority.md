@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · command · 머신, 프로세스, 환경
+*AutoHotkey v2.0.34* · command · 머신, 프로세스, 환경
 
 ## 설명
 

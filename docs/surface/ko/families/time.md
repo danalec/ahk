@@ -19,31 +19,31 @@
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | 값 | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | 값 | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | 값 | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 값 | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | 값 | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | 값 | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 값 | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | 값 | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일
 

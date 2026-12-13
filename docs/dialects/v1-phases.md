@@ -1699,7 +1699,7 @@ them.
 begins and restored when it ends: a variable that had no value before the
 loop is the empty text after it, and a loop inside another one gives the
 value of the outer one back. Measured on the binaries of v1.1.37.02, of
-v2.0.33 and of v2.1-alpha.39; `crates/ahk/tests/loop_vars.rs` pins it. The
+v2.0.34 and of v2.1-alpha.39; `crates/ahk/tests/loop_vars.rs` pins it. The
 `A_LoopFilePath` and the `A_LoopFileDir` of the v2 are the path relative to
 the working directory, with the extension, and the relative folder.
 

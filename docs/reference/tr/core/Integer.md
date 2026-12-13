@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · class · Dilin çekirdeği: metin, matematik ve kalıplar
+*AutoHotkey v2.0.34* · class · Dilin çekirdeği: metin, matematik ve kalıplar
 
 ## Açıklama
 

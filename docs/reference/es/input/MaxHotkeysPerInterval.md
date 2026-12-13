@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · variable · Hotkeys, hotstrings y entrada
+*AutoHotkey v2.0.34* · variable · Hotkeys, hotstrings y entrada
 
 ## Descripción
 

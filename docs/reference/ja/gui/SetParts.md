@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `Gui.StatusBar` · GUIウィンドウとウィンドウの自動化
+*AutoHotkey v2.0.34* · method · `Gui.StatusBar` · GUIウィンドウとウィンドウの自動化
 
 ## 説明
 

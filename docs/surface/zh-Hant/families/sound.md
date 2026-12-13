@@ -8,19 +8,19 @@
 
 | 名稱 | 方言 | 種類 | 類別 | 參數 | 狀態 | プローブ |
 |---|---|---|---|---|---|---|
-| `SoundBeep` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | 值 | -- |
+| `SoundBeep` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | 值 | -- |
 | `SoundBeep` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `SoundGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `SoundGetInterface` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 值 | -- |
-| `SoundGetMute` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 值 | -- |
-| `SoundGetName` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 值 | -- |
-| `SoundGetVolume` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 值 | -- |
+| `SoundGetInterface` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 值 | -- |
+| `SoundGetMute` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 值 | -- |
+| `SoundGetName` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 值 | -- |
+| `SoundGetVolume` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 值 | -- |
 | `SoundGetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `SoundPlay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `SoundPlay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `SoundPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `SoundSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `SoundSetMute` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 值 | -- |
-| `SoundSetVolume` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 值 | -- |
+| `SoundSetMute` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 值 | -- |
+| `SoundSetVolume` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 值 | -- |
 | `SoundSetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 
 ## 這棵樹對它做什麼

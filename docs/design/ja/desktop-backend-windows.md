@@ -60,7 +60,7 @@ python scripts/what-windows-refuses.py
 
 - **デバイスの数は呼び出し側が与える場所から来ます。** `IMMDeviceCollection::GetCount` はマシンの番号で答え、数を呼び出し側の場所に書きます。ツリーはそれを数自体で答えるメソッドとして呼んでいたので、マシンは数をどこでもない場所に書いていました。ツリーは何ものでもない数を読み、連鎖が壊れていると言いました（ツリーのマシンで測定）。
 
-- **デバイスの形は v2.0.33 のものです。** 空の名前のデバイスはシステムのデバイス、数はマシンのすべてのデバイスの一覧におけるデバイスの位置、名前はその名前で始まる最初のデバイスです — v2 の比較は接頭辞で、大文字小文字を気にしません。形は v2.0.33 のソース（参照ツリーの `source/lib/sound.cpp`）で読まれ、ツリーはそれに従います。
+- **デバイスの形は v2.0.34 のものです。** 空の名前のデバイスはシステムのデバイス、数はマシンのすべてのデバイスの一覧におけるデバイスの位置、名前はその名前で始まる最初のデバイスです — v2 の比較は接頭辞で、大文字小文字を気にしません。形は v2.0.34 のソース（参照ツリーの `source/lib/sound.cpp`）で読まれ、ツリーはそれに従います。
 
 - **多くのデバイスの音量を一度に開くと、マシンのサウンドが途切れます。** 1 つのデバイスの音量はサウンドサービスの仕事で、12 を一緒にすると途切れます（ツリーのマシンで測定）。デバイスは遅延します。名前は尋ねられたときに読み、音量は尋ねられたときに開きます。
 
@@ -84,7 +84,7 @@ python scripts/what-windows-refuses.py
 
 - **システムのバージョン**は `10.0.26300` で、コンピュータの名前は `RAPHAEL` です。ランナーはマシンに本当に答えます。
 
-- **ポインタの速度と遅延はスクリプトの設定です。** `SetDefaultMouseSpeed` と `SetMouseDelay` は v2.0.33 のソースの `g->DefaultMouseSpeed` と `g->MouseDelay` を運び、ツリーも同じものを保ちます。ツリーのマシンは `SendInput` で送り、ソースは `SendInput` が両方の設定を無視すると述べています — "Mouse speed (aSpeed) is ignored for SendInput/Play mode: the mouse always moves instantaneously"、そして `DoMouseDelay()` は "Inserts delay for all modes except SendInput, for which it does nothing"（`source/keyboard_mouse.cpp`）。ツリーのマシンで測定: `SetDefaultMouseSpeed(5)` は `2` と答え、`SetMouseDelay(20)` は `10` と答えます — v2 の既定です — そして速度 3 の `MouseMove` は一度に動きます。
+- **ポインタの速度と遅延はスクリプトの設定です。** `SetDefaultMouseSpeed` と `SetMouseDelay` は v2.0.34 のソースの `g->DefaultMouseSpeed` と `g->MouseDelay` を運び、ツリーも同じものを保ちます。ツリーのマシンは `SendInput` で送り、ソースは `SendInput` が両方の設定を無視すると述べています — "Mouse speed (aSpeed) is ignored for SendInput/Play mode: the mouse always moves instantaneously"、そして `DoMouseDelay()` は "Inserts delay for all modes except SendInput, for which it does nothing"（`source/keyboard_mouse.cpp`）。ツリーのマシンで測定: `SetDefaultMouseSpeed(5)` は `2` と答え、`SetMouseDelay(20)` は `10` と答えます — v2 の既定です — そして速度 3 の `MouseMove` は一度に動きます。
 
 - **ドライブのラベルはマシンが書きます。** `DriveSetLabel` はドライブのルートの `SetVolumeLabelW` で、空のラベルはテキストの null ポインタです — マシンがラベルを取り除く方法です。ツリーのマシンで測定: そこにないドライブはその言葉で答えます。"(3) The system cannot find the path specified."
 

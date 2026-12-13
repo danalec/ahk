@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · method · `Object` · Le cœur du langage : texte, mathématiques et motifs
+*AutoHotkey v2.0.34* · method · `Object` · Le cœur du langage : texte, mathématiques et motifs
 
 ## Description
 

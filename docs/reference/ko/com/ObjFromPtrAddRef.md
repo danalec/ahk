@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · function · COM 자동화 (ComObject)
+*AutoHotkey v2.0.34* · function · COM 자동화 (ComObject)
 
 ## 설명
 

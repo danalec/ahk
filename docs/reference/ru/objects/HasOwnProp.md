@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · method · `Object` · Объекты языка: Array, Map и Func
+*AutoHotkey v2.0.34* · method · `Object` · Объекты языка: Array, Map и Func
 
 ## Описание
 

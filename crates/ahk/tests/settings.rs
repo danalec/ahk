@@ -151,6 +151,14 @@ fn the_key_of_the_menu_is_written() {
     );
     assert!(report.ok, "{:?}", report.error);
     assert_eq!(report.output, vec!["vk41sc000 vk1Bsc000"]);
+
+    ahk::settings::the_defaults_of_the_v2();
+    assert_eq!(ahk::settings::menu_mask_key(), (0x11, 0x1D));
+    let _ = run("A_MenuMaskKey := \"vkE8\"");
+    assert_eq!(ahk::settings::menu_mask_key(), (0xE8, 0));
+    let _ = run("A_MenuMaskKey := \"vk00sc000\"");
+    assert_eq!(ahk::settings::menu_mask_key(), (0, 0));
+    ahk::settings::the_defaults_of_the_v2();
 }
 
 #[test]

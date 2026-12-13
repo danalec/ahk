@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · class · COM 自動化 (ComObject)
+*AutoHotkey v2.0.34* · class · COM 自動化 (ComObject)
 
 ## 説明
 

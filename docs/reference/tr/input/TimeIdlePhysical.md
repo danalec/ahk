@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · Kısayollar, tetikleme dizeleri ve giriş
+*AutoHotkey v2.0.34* · variable · Kısayollar, tetikleme dizeleri ve giriş
 
 ## Açıklama
 

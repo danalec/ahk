@@ -7,7 +7,7 @@ Language: 中文（简体）
 
 本文档规定了一个 Rust 原生的 `ahk2exe` 编译器与打包器的设计
 （`crates/ahk-exe`，通过 `ahk --compile` 或独立的 `ahk2exe` 二进制调用），
-面向**主线 AutoHotkey（v2.0.33 与 v1.1.37.02）**。
+面向**主线 AutoHotkey（v2.0.34 与 v1.1.37.02）**。
 
 主要目标是用单一 Rust 工具链取代旧的 `Ahk2Exe.ahk` 脚本与外部 `.bin` 存根
 流水线，把主线 AutoHotkey 脚本直接编译成可在 Windows、Linux、macOS 与
@@ -15,7 +15,7 @@ FreeBSD 上独立运行的原生可执行文件——同时支持 **Rust 直接 
 （用 `rustc`/`cargo` 构建、经特性裁剪的原生二进制）与**即时纯 Rust 打包**
 （零工具链的单文件二进制）。
 
-> **范围说明。**第 1 至第 5 节的一切都面向**主线 AutoHotkey v2.0.33 与
+> **范围说明。**第 1 至第 5 节的一切都面向**主线 AutoHotkey v2.0.34 与
 > v1.1.37.02**（`--dialect=v2` 与 `--dialect=v1`，外加 `v2.1` 与 `ks`）。
 > 可选的 AHK_H 打包扩展（`ResDllCreate`、`BinRun`、`DynaRun`、`LIB\*.AHK`
 > 内嵌）在 [§6](#6-共享-pe-基础设施与可选的-ahk_h-扩展) 中简要说明，以便

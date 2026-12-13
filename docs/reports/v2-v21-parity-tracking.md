@@ -1,12 +1,33 @@
-# Rastreamento de Paridade — AutoHotkey v2.0.33 e v2.1-alpha.40
+# Rastreamento de Paridade — AutoHotkey v2.0.34 e v2.1-alpha.40
 
-> Documento vivo de acompanhamento por dialeto, validado diretamente contra os executáveis oficiais via `ahk-mcp` e coberto por testes de regressão em [`crates/ahk/tests/v21_matrix.rs`](../../crates/ahk/tests/v21_matrix.rs).
+> Documento vivo de acompanhamento por dialeto, validado diretamente contra os executáveis oficiais via `ahk-mcp` e coberto pelo registro contínuo em [`crates/ahk/reference/audit/`](../../crates/ahk/reference/audit/) (`scripts/bug-hunt/audit_registry.py`) e pelos testes de regressão em [`crates/ahk/tests/v21_matrix.rs`](../../crates/ahk/tests/v21_matrix.rs).
 
 Cada seção abaixo mantém o histórico específico do respectivo dialeto sem misturar regras ou comportamentos entre versões.
 
 ---
 
-## 1. AutoHotkey v2.1-alpha.40 (`--dialect=v2.1`)
+## Fechamento Atual — 6 Dialetos + Tracks 1–5 (Release 0.9.4 / v2.0.34)
+
+### Tracks 1–5 (`v2.0.34` e `v2.1-alpha.40`) e estabilização desktop
+
+- **Base `v2.0.34` & `v2.1-alpha.40` (Tracks 1–5):** paridade de `VarRef`/`PropRef`, `Struct`/`Struct.Array`/`Struct.Ptr`, motor PCRE completo em `RegExMatch`/`RegExReplace`, controles/menus/GUI (`Gui`, `Menu`, `Control*`), `HotIf`, `InputHook`, `A_KeybdHookInstalled`/`A_MouseHookInstalled`, `DllCall`/`ComCall`/`CallbackCreate` (trampolines nativos e retorno de structs), threads cooperativas (`Critical`, `Thread "Priority"|"Interrupt"|"NoTimers"`) e validação em janela real com **Quick Picto Viewer** e **`tapkey.ahk`**.
+- **Extensões (`ks`, `h2`, `h1`):** auditorias completas executadas em ordem `ks -> h2 -> h1`, com regressões cobertas em `crates/ahk/tests/`.
+
+### Resumo Global do Registro de Auditoria (`audit_registry.py summary`)
+
+| Dialect | Total | Verified | Host-Only | Stale | Bug | Unreviewed |
+|---|---:|---:|---:|---:|---:|---:|
+| `v1` | 474 | 456 | 18 | 0 | 0 | 0 |
+| `v2` | 802 | 766 | 36 | 0 | 0 | 0 |
+| `v2.1` | 836 | 800 | 36 | 0 | 0 | 0 |
+| `h1` | 110 | 109 | 1 | 0 | 0 | 0 |
+| `h2` | 121 | 118 | 3 | 0 | 0 | 0 |
+| `ks` | 137 | 136 | 1 | 0 | 0 | 0 |
+| **ALL** | **2480** | **2385** | **95** | **0** | **0** | **0** |
+
+---
+
+## 1. AutoHotkey v2.1-alpha.40 (`--dialect=v2.1`) — Histórico inicial
 
 ### Rodada 1 — Paridade estrutural e de reflexão v2.1 (commit `c2afe6a2c`)
 
@@ -20,7 +41,7 @@ Cada seção abaixo mantém o histórico específico do respectivo dialeto sem m
 
 ---
 
-## 2. AutoHotkey v2.0.33 (`--dialect=v2`)
+## 2. AutoHotkey v2.0.34 (`--dialect=v2`)
 
 *(Todas as correções desta seção preservam integralmente o dialeto v2.1-alpha.40 e melhoram a conformidade comum de base v2.)*
 

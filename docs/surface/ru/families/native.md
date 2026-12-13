@@ -8,23 +8,23 @@
 
 | Имя | Диалект | Вид | Класс | Параметры | Состояние | Проба |
 |---|---|---|---|---|---|---|
-| `Buffer.__New` | AutoHotkey v2.0.33 | method | Buffer | -- | значение | -- |
-| `Buffer` | AutoHotkey v2.0.33 | class | -- | -- | значение | -- |
-| `DllCall` | AutoHotkey v2.0.33 | function | -- | up to 1 | значение | -- |
+| `Buffer.__New` | AutoHotkey v2.0.34 | method | Buffer | -- | значение | -- |
+| `Buffer` | AutoHotkey v2.0.34 | class | -- | -- | значение | -- |
+| `DllCall` | AutoHotkey v2.0.34 | function | -- | up to 1 | значение | -- |
 | `DllCall` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | значение | -- |
-| `LastError` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `NumGet` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | значение | -- |
+| `LastError` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `NumGet` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | значение | -- |
 | `NumGet` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | значение | -- |
-| `NumPut` | AutoHotkey v2.0.33 | function | -- | up to 3 | значение | -- |
+| `NumPut` | AutoHotkey v2.0.34 | function | -- | up to 3 | значение | -- |
 | `NumPut` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | значение | -- |
 | `ObjCreateWithDataPtr` | KeySharp | function | -- | -- | значение | -- |
 | `ObjGetDataPtr` | KeySharp | function | -- | -- | значение | -- |
 | `ObjGetDataSize` | KeySharp | function | -- | -- | значение | -- |
 | `ObjSetDataPtr` | KeySharp | function | -- | -- | значение | -- |
-| `Buffer.Ptr` | AutoHotkey v2.0.33 | method | Buffer | -- | значение | -- |
-| `PtrSize` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Buffer.Size` | AutoHotkey v2.0.33 | method | Buffer | -- | значение | -- |
-| `VarSetStrCapacity` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | значение | -- |
+| `Buffer.Ptr` | AutoHotkey v2.0.34 | method | Buffer | -- | значение | -- |
+| `PtrSize` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Buffer.Size` | AutoHotkey v2.0.34 | method | Buffer | -- | значение | -- |
+| `VarSetStrCapacity` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | значение | -- |
 
 ## Что дерево делает с ним
 

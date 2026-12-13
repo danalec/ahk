@@ -19,31 +19,31 @@
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | значение | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | значение | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | значение | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | значение | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | значение | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | значение | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | значение | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | значение | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | значение | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | значение | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
 
 ## Что дерево делает с ним
 

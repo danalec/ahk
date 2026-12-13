@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · function · 소리
+*AutoHotkey v2.0.34* · function · 소리
 
 ## 설명
 

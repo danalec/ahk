@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · Dilin çekirdeği: metin, matematik ve kalıplar
+*AutoHotkey v2.0.34* · method · `Gui.Control` · Dilin çekirdeği: metin, matematik ve kalıplar
 
 ## Açıklama
 

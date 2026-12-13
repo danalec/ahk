@@ -231,8 +231,11 @@ pub(crate) fn win_active(
     _variant: u8,
 ) -> Result<Value, RuntimeError> {
     let wanted = crate::desktop::TheWindowWanted::of(values, 0);
-    if let Ok(all) = rt.desktop().windows() {
-        let Some(active) = all.into_iter().find(|w| w.active) else {
+    let include_text = !wanted.text.is_empty()
+        || !wanted.exclude_texts.is_empty()
+        || wanted.title.to_ascii_lowercase().contains("ahk_group");
+    if let Ok(opt) = rt.desktop().active_window(include_text) {
+        let Some(active) = opt else {
             return Ok(Value::Text("0x0".into()));
         };
         if wanted.title.is_empty()

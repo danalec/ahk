@@ -8,7 +8,7 @@ Português (Brasil)
 
 ## Descrição
 
-O handle da janela escondida do script: a janela que dona as mensagens da sessão. O número muda com a execução -- o v2.0.33 respondeu 6557770 numa execução e 59116662 em outra.
+O handle da janela escondida do script: a janela que dona as mensagens da sessão. O número muda com a execução -- o v2.0.34 respondeu 6557770 numa execução e 59116662 em outra.
 
 ## Sintaxe
 

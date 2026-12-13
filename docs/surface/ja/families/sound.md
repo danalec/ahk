@@ -8,19 +8,19 @@
 
 | 名前 | 方言 | 種類 | クラス | 引数 | 状態 | プローブ |
 |---|---|---|---|---|---|---|
-| `SoundBeep` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | 値 | -- |
+| `SoundBeep` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | 値 | -- |
 | `SoundBeep` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
 | `SoundGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `SoundGetInterface` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 値 | -- |
-| `SoundGetMute` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 値 | -- |
-| `SoundGetName` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 値 | -- |
-| `SoundGetVolume` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 値 | -- |
+| `SoundGetInterface` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 値 | -- |
+| `SoundGetMute` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 値 | -- |
+| `SoundGetName` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 値 | -- |
+| `SoundGetVolume` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 値 | -- |
 | `SoundGetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `SoundPlay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 値 | -- |
+| `SoundPlay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 値 | -- |
 | `SoundPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 | `SoundSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
-| `SoundSetMute` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 値 | -- |
-| `SoundSetVolume` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 値 | -- |
+| `SoundSetMute` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 値 | -- |
+| `SoundSetVolume` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 値 | -- |
 | `SoundSetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 値 | -- |
 
 ## このツリーがその名前で行うこと

@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · command · File and directory operations
+*AutoHotkey v2.0.34* · command · File and directory operations
 
 ## Description
 

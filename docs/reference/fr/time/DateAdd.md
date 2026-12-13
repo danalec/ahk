@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · command · Les dates et les heures
+*AutoHotkey v2.0.34* · command · Les dates et les heures
 
 ## Description
 

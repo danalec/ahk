@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · method · `Object` · Rdzeń języka: tekst, matematyka i wzorce
+*AutoHotkey v2.0.34* · method · `Object` · Rdzeń języka: tekst, matematyka i wzorce
 
 ## Opis
 

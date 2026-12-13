@@ -5,7 +5,7 @@
 > - **AHK_X11** — <https://phil294.github.io/AHK_X11/> and
 >   <https://github.com/phil294/AHK_X11>. A reimplementation of AutoHotkey for
 >   Linux, written in Crystal, by Philip Waritschlager, **GPL-2.0**.
-> - **AHK (this repository)** — AutoHotkey **v2.0.33** in Rust, in three
+> - **AHK (this repository)** — AutoHotkey **v2.0.34** in Rust, in three
 >   crates (`ahk`, `ahk-box`, `ahk-cli`), **Apache 2.0**.
 >
 > The sources of every claim are at the end of the document. What is
@@ -29,10 +29,10 @@ sense after saying **what each one is**:
 
 | | AHK_X11 | AHK (ours) |
 |---|---|---|
-| Goal | Bring AutoHotkey **v1.0.24** (2004) to Linux/X11 | Carry the **family** of the dialects of AutoHotkey — v1.1.37.02, v2.0.33, **v2.1**, **KeySharp**, AHK_H — on the **family** of the platforms: Windows, Linux/Wayland, Linux/X11, macOS, and the FreeBSD path |
-| Dialect | **Legacy v1**: `x = 1`, `MsgBox, texto`, `%var%`, pseudo-arrays | **v2.0.33** by default (`x := 1`, `MsgBox texto`, classes, objects, methods, `&`), plus **v1.1.37.02** behind `--dialect=v1`, the **v2.1** mechanisms behind `--dialect=v2.1`, and the **KeySharp** extensions behind `--dialect=ks`. A script that names its dialect in `#Requires` is **detected**: the flag is not needed |
+| Goal | Bring AutoHotkey **v1.0.24** (2004) to Linux/X11 | Carry the **family** of the dialects of AutoHotkey — v1.1.37.02, v2.0.34, **v2.1**, **KeySharp**, AHK_H — on the **family** of the platforms: Windows, Linux/Wayland, Linux/X11, macOS, and the FreeBSD path |
+| Dialect | **Legacy v1**: `x = 1`, `MsgBox, texto`, `%var%`, pseudo-arrays | **v2.0.34** by default (`x := 1`, `MsgBox texto`, classes, objects, methods, `&`), plus **v1.1.37.02** behind `--dialect=v1`, the **v2.1** mechanisms behind `--dialect=v2.1`, and the **KeySharp** extensions behind `--dialect=ks`. A script that names its dialect in `#Requires` is **detected**: the flag is not needed |
 | Language | Crystal 1.5.1 (single binary) | Rust (3 crates, `no_std` core) |
-| Surface | 226 v1 commands — 127 done (56%), 15 new, 11 removed, 70 to do | **843** entries of the v2.0.33 (v1: **474**, v2.1: **877**, KeySharp: **979**) — **every one of them answers with a value**: 0 refused, 0 pending |
+| Surface | 226 v1 commands — 127 done (56%), 15 new, 11 removed, 70 to do | **843** entries of the v2.0.34 (v1: **474**, v2.1: **877**, KeySharp: **979**) — **every one of them answers with a value**: 0 refused, 0 pending |
 | Windows | Full X11 (xdotool fork): activation, moving, resizing, minimizing, closing | **Complete on Windows**, on **macOS**, and on the Linux and FreeBSD backends; on Wayland the listing comes from **IPC of the compositor** (`ext_foreign_toplevel_list_v1` + `zcosmic_toplevel_info_v1`), and the **AT-SPI** supplies the controls |
 | Injection | XTEST (through `x_do`) | **uinput** (our own keyboard and pointer) + `grim` for the screen |
 | GUI | GTK3 (windows, `MsgBox`, `InputBox`, `Menu`, `ToolTip`, `TrayTip`) | `Gui`/`Menu`/`Hotkey` **carried**: the Windows backend draws them, the Linux box draws them through the GTK helper of the window, and the macOS backend draws them with AppKit |
@@ -59,7 +59,7 @@ comparison:
 
 | The axis | AHK_X11 | AHK (ours) | The state |
 |---|---|---|---|
-| **The dialect** | one, frozen: **v1.0.24** | the family: **v1.1.37.02** (474 names), **v2.0.33** (843), **v2.1** (877), **KeySharp** (979), and **AHK_H** | the four that are measured answer with **0 refused**; the AHK_H is in the phases H0–H8 |
+| **The dialect** | one, frozen: **v1.0.24** | the family: **v1.1.37.02** (474 names), **v2.0.34** (843), **v2.1** (877), **KeySharp** (979), and **AHK_H** | the four that are measured answer with **0 refused**; the AHK_H is in the phases H0–H8 |
 | **The platform** | one: **X11** — no Wayland, no macOS, no Windows | the family: **Windows**, **Linux/Wayland**, **Linux/X11**, **macOS**, and the **FreeBSD** path (the X11 backend; the keyboard and the pointer are XTEST there) | four backends in the tree; the three that the instrument counts leave **no method** open |
 | **The product** | a binary, an AppImage, an AUR package, a graphical installer, a compiler, a Window Spy, a REPL | a runner with a **JSON report**, an **MCP** server, `--compile`, `--spy`, `--check`, and a core that compiles without `std` | closed: the flags run |
 
@@ -277,11 +277,11 @@ And the ones that **were** a refusal and are not any more:
 ### 4.4 What we do that the AHK_X11 does not
 
 - **The family of the dialects**, not one frozen dialect: **v1.1.37.02**
-  (474 names), **v2.0.33** (843), **v2.1** (877) and **KeySharp** (979) — and
+  (474 names), **v2.0.34** (843), **v2.1** (877) and **KeySharp** (979) — and
   **AHK_H** in the phases H0–H8. KeySharp alone adds **130** names that v2 does
   not have, and v2.1 adds **28** (`Module`, `Struct`, `Throw`, `Props`,
   `PropRef`, the typed integers and floats).
-- **The full dialect of v2.0.33**: expressions, classes, objects, methods,
+- **The full dialect of v2.0.34**: expressions, classes, objects, methods,
   reference by `&`, `Prototype`/`Base`, the `is` operator, the `Obj*` family.
 - **The classes of the tree**: **24** modules under `crates/ahk/src/classes/`,
   covering the **62** classes of the surface of v2 and their **22** member
@@ -346,7 +346,7 @@ Detailed implementation suggestions live in [reports/ahk-x11-suggestions.md](rep
 | **F5 — the body** | Event loop, cooperative interruption, `OnExit`, `OnMessage` | the JSON report gains the task; the timers become real | ✅ done: the dispatcher of the hotkeys is the event loop |
 | **F6 — the recipes** | Port the 14 example scripts to v2 and use them as cases | the parity becomes demonstrated, not asserted | ✅ done: the fourteen recipes are in `crates/ahk/tests/recipes/`, with their cases |
 | **F7 — the package** | `--compile`, Window Spy, `--check` | the deliverable is a file | ✅ done: `--compile` writes the executable, `--spy` is the window spy, and `--check` is the load |
-| **F8 — the threads** | The cooperative model of the v2: `Critical`, `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`, the frames | the six probes against the official v2.0.33 answer the same | ✅ done: the phases P1–P5 (`docs/pending.md` §2.6) |
+| **F8 — the threads** | The cooperative model of the v2: `Critical`, `Thread "Priority"`, `Thread "Interrupt"`, `Thread "NoTimers"`, the frames | the six probes against the official v2.0.34 answer the same | ✅ done: the phases P1–P5 (`docs/pending.md` §2.6) |
 | **F9 — the dialects** | The v2.1 (alpha), the KeySharp, the AHK_H | the surface of each dialect answers with a value | ✅ v2.1 (877) and KeySharp (979); the AHK_H is in the phases H0–H8 |
 | **F10 — the platforms** | The macOS backend, the FreeBSD path, the Wayland compositors, the Wine bridge | the same runner on another platform | ✅ macOS (native backend); the FreeBSD path builds; the Wayland box answers 32 of 51 |
 
@@ -396,7 +396,7 @@ them, and the answer is the same:
 
 | The dialect | The entries | Answer with a value | Refused | Pending |
 |---|---|---|---|---|
-| v2.0.33 | 843 | 843 | 0 | 0 |
+| v2.0.34 | 843 | 843 | 0 | 0 |
 | v1.1.37.02 | 474 | 474 | 0 | 0 |
 | v2.1 | 877 | 877 | 0 | 0 |
 | KeySharp | 979 | 979 | 0 | 0 |
@@ -428,7 +428,7 @@ desktop that each backend does not implement, and the numbers are in §3.5:
   `crates/ahk/src/{builtins,desktop,lib}.rs`,
   `crates/ahk/src/classes/*.rs`, `crates/ahk/src/{hotkeys,files,date,settings}.rs`,
   `crates/ahk/src/variables.rs`,
-  `crates/ahk/reference/ahk-{v2.0.33,v1.1.37.02,v2.1,ks}.surface.tsv`,
+  `crates/ahk/reference/ahk-{v2.0.34,v1.1.37.02,v2.1,ks}.surface.tsv`,
   `crates/ahk-box/src/{desktop,keyboard,pointer,native,raven}.rs`,
   `crates/ahk-box/src/{atspi,x11,hotkeys,files,registry,com_shims}.rs`,
   `crates/ahk-box/src/wayland/compositor.rs`, `crates/ahk-box/src/macos/*.rs`,

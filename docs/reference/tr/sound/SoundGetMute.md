@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · function · Ses
+*AutoHotkey v2.0.34* · function · Ses
 
 ## Açıklama
 

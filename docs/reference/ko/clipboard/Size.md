@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · 클립보드
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · 클립보드
 
 ## 설명
 

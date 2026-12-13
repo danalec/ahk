@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · variable · Operações de arquivos e diretórios
+*AutoHotkey v2.0.34* · variable · Operações de arquivos e diretórios
 
 ## Descrição
 

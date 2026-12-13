@@ -10,20 +10,20 @@ Dil: Türkçe
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | değer | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | değer | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | değer | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | değer | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | değer | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | değer | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | değer | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | değer | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | değer | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | değer | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | değer | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | değer | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | değer | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | değer | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | değer | -- |
 
 ## Ağaç bununla ne yapar

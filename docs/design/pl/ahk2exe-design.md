@@ -7,7 +7,7 @@ Language: Polski
 
 Dokument opisuje projekt kompilatora i pakowacza `ahk2exe` natywnego dla Rusta
 (`crates/ahk-exe`, wywoływanego przez `ahk --compile` albo samodzielny plik
-binarny `ahk2exe`) dla **mainline AutoHotkey (v2.0.33 i v1.1.37.02)**.
+binarny `ahk2exe`) dla **mainline AutoHotkey (v2.0.34 i v1.1.37.02)**.
 
 Głównym celem jest zastąpienie odziedziczonego skryptu `Ahk2Exe.ahk`
 i zewnętrznego potoku stubów `.bin` jednym łańcuchem narzędzi Rust, który
@@ -18,7 +18,7 @@ budowane przez `rustc`/`cargo`), jak i **natychmiastowe pakowanie czystym
 Rustem** (jednoplikowe pliki binarne bez łańcucha narzędzi).
 
 > **Uwaga o zakresie.** Wszystko w sekcjach od 1 do 5 dotyczy **mainline
-> AutoHotkey v2.0.33 i v1.1.37.02** (`--dialect=v2` i `--dialect=v1`, plus
+> AutoHotkey v2.0.34 i v1.1.37.02** (`--dialect=v2` i `--dialect=v1`, plus
 > `v2.1` i `ks`). Opcjonalne rozszerzenia pakowania AHK_H (`ResDllCreate`,
 > `BinRun`, `DynaRun`, osadzanie `LIB\*.AHK`) są omówione krótko
 > w [§6](#6-wspólna-infrastruktura-pe-i-opcjonalne-rozszerzenia-ahk_h), aby

@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · variable · 화면 캡처와 픽셀 함수
+*AutoHotkey v2.0.34* · variable · 화면 캡처와 픽셀 함수
 
 ## 설명
 

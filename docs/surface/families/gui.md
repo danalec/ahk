@@ -8,9 +8,9 @@ The names of the family **GUI windows and window automation** in the three diale
 
 | Name | Dialect | Kind | Class | Parameters | State | Probe |
 |---|---|---|---|---|---|---|
-| `Gui.__Enum` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.__Item` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.__New` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
+| `Gui.__Enum` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.__Item` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.__New` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
 | `A_ControlDelay` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_DetectHiddenText` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_DetectHiddenWindows` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
@@ -31,356 +31,356 @@ The names of the family **GUI windows and window automation** in the three diale
 | `A_TitleMatchModeSpeed` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_WinDelay` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_WinDir` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
-| `Gui.Add` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.List.Add` | AutoHotkey v2.0.33 | method | Gui.List | -- | value | -- |
-| `Gui.ListView.Add` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.Menu.Add` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.TreeView.Add` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.AddActiveX` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddButton` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddCheckBox` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddComboBox` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddCustom` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddDateTime` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddDDL` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddDropDownList` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddEdit` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddGroupBox` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddHotkey` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddLink` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddListBox` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddListView` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddMonthCal` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddPic` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddPicture` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddProgress` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddRadio` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddSlider` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Menu.AddStandard` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.AddStatusBar` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddTab` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddTab2` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddTab3` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddText` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddTreeView` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.AddUpDown` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.BackColor` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `CaretGetPos` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | value | -- |
-| `Gui.Menu.Check` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.List.Choose` | AutoHotkey v2.0.33 | method | Gui.List | -- | value | -- |
-| `Gui.Control.ClassNN` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Menu.ClickCount` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
+| `Gui.Add` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.List.Add` | AutoHotkey v2.0.34 | method | Gui.List | -- | value | -- |
+| `Gui.ListView.Add` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.Menu.Add` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.TreeView.Add` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.AddActiveX` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddButton` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddCheckBox` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddComboBox` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddCustom` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddDateTime` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddDDL` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddDropDownList` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddEdit` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddGroupBox` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddHotkey` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddLink` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddListBox` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddListView` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddMonthCal` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddPic` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddPicture` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddProgress` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddRadio` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddSlider` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Menu.AddStandard` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.AddStatusBar` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddTab` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddTab2` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddTab3` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddText` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddTreeView` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.AddUpDown` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.BackColor` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `CaretGetPos` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | value | -- |
+| `Gui.Menu.Check` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.List.Choose` | AutoHotkey v2.0.34 | method | Gui.List | -- | value | -- |
+| `Gui.Control.ClassNN` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Menu.ClickCount` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
 | `Control` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `ControlAddItem` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlChooseIndex` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlChooseString` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlClick` | AutoHotkey v2.0.33 | command | -- | 0 to 8 | value | -- |
+| `ControlAddItem` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlChooseIndex` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlChooseString` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlClick` | AutoHotkey v2.0.34 | command | -- | 0 to 8 | value | -- |
 | `ControlClick` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ControlDelay` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `ControlDeleteItem` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlFindItem` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlFocus` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
+| `ControlDelay` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `ControlDeleteItem` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlFindItem` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlFocus` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
 | `ControlFocus` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ControlGetChecked` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetChoice` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetClassNN` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetEnabled` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetExStyle` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetFocus` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `ControlGetChecked` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetChoice` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetClassNN` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetEnabled` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetExStyle` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetFocus` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `ControlGetFocus` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `ControlGetHwnd` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetIndex` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetItems` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetPos` | AutoHotkey v2.0.33 | command | -- | 0 to 9 | value | -- |
+| `ControlGetHwnd` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetIndex` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetItems` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetPos` | AutoHotkey v2.0.34 | command | -- | 0 to 9 | value | -- |
 | `ControlGetPos` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ControlGetStyle` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlGetText` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
+| `ControlGetStyle` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlGetText` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
 | `ControlGetText` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `ControlGetVisible` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlHide` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlHideDropDown` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlMove` | AutoHotkey v2.0.33 | command | -- | 0 to 9 | value | -- |
+| `ControlGetVisible` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlHide` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlHideDropDown` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlMove` | AutoHotkey v2.0.34 | command | -- | 0 to 9 | value | -- |
 | `ControlMove` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ControlSend` | AutoHotkey v2.0.33 | command | -- | 1 to 6 | value | -- |
+| `ControlSend` | AutoHotkey v2.0.34 | command | -- | 1 to 6 | value | -- |
 | `ControlSend` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
 | `ControlSendRaw` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
-| `ControlSendText` | AutoHotkey v2.0.33 | command | -- | 1 to 6 | value | -- |
-| `ControlSetChecked` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlSetEnabled` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlSetExStyle` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlSetStyle` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `ControlSetText` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
+| `ControlSendText` | AutoHotkey v2.0.34 | command | -- | 1 to 6 | value | -- |
+| `ControlSetChecked` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlSetEnabled` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlSetExStyle` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlSetStyle` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `ControlSetText` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
 | `ControlSetText` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ControlShow` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `ControlShowDropDown` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `CoordModeCaret` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `CoordModeMenu` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `CoordModeToolTip` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Gui.Menu.Default` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.List.Delete` | AutoHotkey v2.0.33 | method | Gui.List | -- | value | -- |
-| `Gui.ListView.Delete` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.Menu.Delete` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.TreeView.Delete` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.ListView.DeleteCol` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.Destroy` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `DetectHiddenText` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `ControlShow` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `ControlShowDropDown` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `CoordModeCaret` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `CoordModeMenu` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `CoordModeToolTip` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Gui.Menu.Default` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.List.Delete` | AutoHotkey v2.0.34 | method | Gui.List | -- | value | -- |
+| `Gui.ListView.Delete` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.Menu.Delete` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.TreeView.Delete` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.ListView.DeleteCol` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.Destroy` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `DetectHiddenText` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `DetectHiddenText` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `DetectHiddenWindows` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `DetectHiddenWindows` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `DetectHiddenWindows` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.Menu.Disable` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Edit` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
+| `Gui.Menu.Disable` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Edit` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
 | `Edit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `EditGetCurrentCol` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `EditGetCurrentLine` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `EditGetLine` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `EditGetLineCount` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `EditGetSelectedText` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `EditPaste` | AutoHotkey v2.0.33 | command | -- | 2 to 6 | value | -- |
-| `Gui.Menu.Enable` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.Control.Enabled` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Flash` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Focus` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Control.Focused` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.FocusedCtrl` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.TreeView.Get` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.TreeView.GetChild` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.GetClientPos` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.ListView.GetCount` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.TreeView.GetCount` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.ListView.GetNext` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.TreeView.GetNext` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.TreeView.GetParent` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.GetPos` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.GetPos` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.TreeView.GetPrev` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.TreeView.GetSelection` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.ListView.GetText` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.TreeView.GetText` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `GroupActivate` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `EditGetCurrentCol` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `EditGetCurrentLine` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `EditGetLine` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `EditGetLineCount` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `EditGetSelectedText` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `EditPaste` | AutoHotkey v2.0.34 | command | -- | 2 to 6 | value | -- |
+| `Gui.Menu.Enable` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.Control.Enabled` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Flash` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Focus` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Control.Focused` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.FocusedCtrl` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.TreeView.Get` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.TreeView.GetChild` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.GetClientPos` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.ListView.GetCount` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.TreeView.GetCount` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.ListView.GetNext` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.TreeView.GetNext` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.TreeView.GetParent` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.GetPos` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.GetPos` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.TreeView.GetPrev` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.TreeView.GetSelection` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.ListView.GetText` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.TreeView.GetText` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `GroupActivate` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `GroupActivate` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `GroupAdd` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
+| `GroupAdd` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
 | `GroupAdd` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `GroupClose` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `GroupClose` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `GroupClose` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `GroupDeactivate` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
+| `GroupDeactivate` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
 | `GroupDeactivate` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Gui` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Gui` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.Control.Gui` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.ActiveX` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Button` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.CheckBox` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.ComboBox` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Control` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Custom` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.DateTime` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.DDL` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Edit` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.GroupBox` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Hotkey` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Link` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.List` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.ListBox` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.ListView` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.MonthCal` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Pic` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Progress` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Radio` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Slider` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.StatusBar` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Tab` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.Text` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.TreeView` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
-| `Gui.UpDown` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `Gui.Control.Gui` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.ActiveX` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Button` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.CheckBox` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.ComboBox` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Control` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Custom` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.DateTime` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.DDL` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Edit` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.GroupBox` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Hotkey` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Link` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.List` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.ListBox` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.ListView` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.MonthCal` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Pic` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Progress` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Radio` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Slider` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.StatusBar` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Tab` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.Text` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.TreeView` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
+| `Gui.UpDown` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `GuiControl` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
 | `GuiControlGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `GuiCtrlFromHwnd` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
-| `GuiFromHwnd` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | value | -- |
-| `Gui.Menu.Handle` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.Hide` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Hwnd` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Hwnd` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `IconFile` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IconHidden` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IconNumber` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IconTip` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `IL_Add` | AutoHotkey v2.0.33 | command | -- | 2 to 4 | value | -- |
+| `GuiCtrlFromHwnd` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
+| `GuiFromHwnd` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | value | -- |
+| `Gui.Menu.Handle` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.Hide` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Hwnd` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Hwnd` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `IconFile` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IconHidden` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IconNumber` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IconTip` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `IL_Add` | AutoHotkey v2.0.34 | command | -- | 2 to 4 | value | -- |
 | `IL_Add` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | value | -- |
-| `IL_Create` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | value | -- |
+| `IL_Create` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | value | -- |
 | `IL_Create` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | value | -- |
-| `IL_Destroy` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `IL_Destroy` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `IL_Destroy` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `InputBox` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `InputBox` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `InputBox` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.ListView.Insert` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.Menu.Insert` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.ListView.InsertCol` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `ListLines` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
+| `Gui.ListView.Insert` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.Menu.Insert` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.ListView.InsertCol` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `ListLines` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
 | `ListLines` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ListVars` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
+| `ListVars` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
 | `ListVars` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `ListViewGetContent` | AutoHotkey v2.0.33 | command | -- | 0 to 6 | value | -- |
-| `Gui.MarginX` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.MarginY` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Maximize` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Menu` | AutoHotkey v2.0.33 | class | -- | -- | value | -- |
+| `ListViewGetContent` | AutoHotkey v2.0.34 | command | -- | 0 to 6 | value | -- |
+| `Gui.MarginX` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.MarginY` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Maximize` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Menu` | AutoHotkey v2.0.34 | class | -- | -- | value | -- |
 | `Menu` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | value | -- |
-| `Gui.MenuBar` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `MenuFromHandle` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `Gui.MenuBar` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `MenuFromHandle` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `MenuGetHandle` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
 | `MenuGetName` | AutoHotkey v1.1.37.02 | function | -- | 1 | value | -- |
-| `MenuSelect` | AutoHotkey v2.0.33 | command | -- | 0 to 11 | value | -- |
-| `Gui.Minimize` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.ListView.Modify` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.TreeView.Modify` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.ListView.ModifyCol` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `MonitorGet` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
-| `MonitorGetCount` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
-| `MonitorGetName` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | value | -- |
-| `MonitorGetPrimary` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
-| `MonitorGetWorkArea` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
-| `Gui.Move` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Move` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `MsgBox` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | value | -- |
+| `MenuSelect` | AutoHotkey v2.0.34 | command | -- | 0 to 11 | value | -- |
+| `Gui.Minimize` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.ListView.Modify` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.TreeView.Modify` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.ListView.ModifyCol` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `MonitorGet` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
+| `MonitorGetCount` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
+| `MonitorGetName` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | value | -- |
+| `MonitorGetPrimary` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
+| `MonitorGetWorkArea` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
+| `Gui.Move` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Move` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `MsgBox` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | value | -- |
 | `MsgBox` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Gui.Name` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Name` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Control.OnCommand` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.OnEvent` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.OnEvent` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Control.OnNotify` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Opt` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Opt` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `PostMessage` | AutoHotkey v2.0.33 | command | -- | 1 to 8 | value | -- |
+| `Gui.Name` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Name` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Control.OnCommand` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.OnEvent` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.OnEvent` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Control.OnNotify` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Opt` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Opt` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `PostMessage` | AutoHotkey v2.0.34 | command | -- | 1 to 8 | value | -- |
 | `PostMessage` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `Progress` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Gui.Control.Redraw` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
+| `Gui.Control.Redraw` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
 | `RegisterCallback` | AutoHotkey v1.1.37.02 | function | -- | 1 to 4 | value | -- |
-| `Gui.Menu.Rename` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.Restore` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `ScriptHwnd` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `SendMessage` | AutoHotkey v2.0.33 | command | -- | 1 to 9 | value | -- |
+| `Gui.Menu.Rename` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.Restore` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `ScriptHwnd` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `SendMessage` | AutoHotkey v2.0.34 | command | -- | 1 to 9 | value | -- |
 | `SendMessage` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.Menu.SetColor` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `SetControlDelay` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `Gui.Menu.SetColor` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `SetControlDelay` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `SetControlDelay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.SetFont` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.SetFont` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.DateTime.SetFormat` | AutoHotkey v2.0.33 | method | Gui.DateTime | -- | value | -- |
-| `Gui.Menu.SetIcon` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.StatusBar.SetIcon` | AutoHotkey v2.0.33 | method | Gui.StatusBar | -- | value | -- |
-| `Gui.ListView.SetImageList` | AutoHotkey v2.0.33 | method | Gui.ListView | -- | value | -- |
-| `Gui.TreeView.SetImageList` | AutoHotkey v2.0.33 | method | Gui.TreeView | -- | value | -- |
-| `Gui.StatusBar.SetParts` | AutoHotkey v2.0.33 | method | Gui.StatusBar | -- | value | -- |
-| `Gui.StatusBar.SetText` | AutoHotkey v2.0.33 | method | Gui.StatusBar | -- | value | -- |
-| `SetTitleMatchMode` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `Gui.SetFont` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.SetFont` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.DateTime.SetFormat` | AutoHotkey v2.0.34 | method | Gui.DateTime | -- | value | -- |
+| `Gui.Menu.SetIcon` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.StatusBar.SetIcon` | AutoHotkey v2.0.34 | method | Gui.StatusBar | -- | value | -- |
+| `Gui.ListView.SetImageList` | AutoHotkey v2.0.34 | method | Gui.ListView | -- | value | -- |
+| `Gui.TreeView.SetImageList` | AutoHotkey v2.0.34 | method | Gui.TreeView | -- | value | -- |
+| `Gui.StatusBar.SetParts` | AutoHotkey v2.0.34 | method | Gui.StatusBar | -- | value | -- |
+| `Gui.StatusBar.SetText` | AutoHotkey v2.0.34 | method | Gui.StatusBar | -- | value | -- |
+| `SetTitleMatchMode` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `SetTitleMatchMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `SetWinDelay` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `SetWinDelay` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `SetWinDelay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Gui.Show` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Menu.Show` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
+| `Gui.Show` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Menu.Show` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
 | `SplashTextOn` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `StatusBarGetText` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `StatusBarGetText` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `StatusBarGetText` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `StatusBarWait` | AutoHotkey v2.0.33 | command | -- | 0 to 8 | value | -- |
+| `StatusBarWait` | AutoHotkey v2.0.34 | command | -- | 0 to 8 | value | -- |
 | `StatusBarWait` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Gui.Submit` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `Gui.Control.Text` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Title` | AutoHotkey v2.0.33 | method | Gui | -- | value | -- |
-| `TitleMatchMode` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `TitleMatchModeSpeed` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Gui.Menu.ToggleCheck` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.Menu.ToggleEnable` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `ToolTip` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `Gui.Submit` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `Gui.Control.Text` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Title` | AutoHotkey v2.0.34 | method | Gui | -- | value | -- |
+| `TitleMatchMode` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `TitleMatchModeSpeed` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Gui.Menu.ToggleCheck` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.Menu.ToggleEnable` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `ToolTip` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `ToolTip` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `TrayMenu` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `TraySetIcon` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | value | -- |
-| `TrayTip` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | value | -- |
+| `TrayMenu` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `TraySetIcon` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | value | -- |
+| `TrayTip` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | value | -- |
 | `TrayTip` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `Gui.Menu.Uncheck` | AutoHotkey v2.0.33 | method | Gui.Menu | -- | value | -- |
-| `Gui.Tab.UseTab` | AutoHotkey v2.0.33 | method | Gui.Tab | -- | value | -- |
-| `Gui.Control.Value` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `Gui.Control.Visible` | AutoHotkey v2.0.33 | method | Gui.Control | -- | value | -- |
-| `WinActivate` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `Gui.Menu.Uncheck` | AutoHotkey v2.0.34 | method | Gui.Menu | -- | value | -- |
+| `Gui.Tab.UseTab` | AutoHotkey v2.0.34 | method | Gui.Tab | -- | value | -- |
+| `Gui.Control.Value` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `Gui.Control.Visible` | AutoHotkey v2.0.34 | method | Gui.Control | -- | value | -- |
+| `WinActivate` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinActivate` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinActivateBottom` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinActivateBottom` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinActivateBottom` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinActive` | AutoHotkey v2.0.33 | function | -- | 0 to 4 | value | -- |
+| `WinActive` | AutoHotkey v2.0.34 | function | -- | 0 to 4 | value | -- |
 | `WinActive` | AutoHotkey v1.1.37.02 | function | -- | 0 to 4 | value | -- |
-| `WinClose` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinClose` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinClose` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinDelay` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `WinDir` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `WinExist` | AutoHotkey v2.0.33 | function | -- | 0 to 4 | value | -- |
+| `WinDelay` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `WinDir` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `WinExist` | AutoHotkey v2.0.34 | function | -- | 0 to 4 | value | -- |
 | `WinExist` | AutoHotkey v1.1.37.02 | function | -- | 0 to 4 | value | -- |
 | `WinFromPoint` | KeySharp | function | -- | -- | value | -- |
 | `WinGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `WinGetActiveStats` | AutoHotkey v1.1.37.02 | command | -- | up to 5 | value | -- |
 | `WinGetActiveTitle` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 | `WinGetAlwaysOnTop` | KeySharp | function | -- | -- | value | -- |
-| `WinGetClass` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinGetClass` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinGetClass` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `WinGetClientPos` | AutoHotkey v2.0.33 | command | -- | 0 to 8 | value | -- |
-| `WinGetControls` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetControlsHwnd` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetCount` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinGetClientPos` | AutoHotkey v2.0.34 | command | -- | 0 to 8 | value | -- |
+| `WinGetControls` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetControlsHwnd` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetCount` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinGetEnabled` | KeySharp | function | -- | -- | value | -- |
-| `WinGetExStyle` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetID` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetIDLast` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetList` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetMinMax` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetPID` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetPos` | AutoHotkey v2.0.33 | command | -- | 0 to 8 | value | -- |
+| `WinGetExStyle` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetID` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetIDLast` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetList` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetMinMax` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetPID` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetPos` | AutoHotkey v2.0.34 | command | -- | 0 to 8 | value | -- |
 | `WinGetPos` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinGetProcessName` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetProcessPath` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetStyle` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetText` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinGetProcessName` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetProcessPath` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetStyle` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetText` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinGetText` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `WinGetTitle` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinGetTitle` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinGetTitle` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `WinGetTransColor` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinGetTransparent` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinHide` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinGetTransColor` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinGetTransparent` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinHide` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinHide` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinKill` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinKill` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinKill` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinMaximize` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinMaximize` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinMaximize` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `WinMenuSelectItem` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | value | -- |
-| `WinMinimize` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinMinimize` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinMinimize` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinMinimizeAll` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
+| `WinMinimizeAll` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
 | `WinMinimizeAll` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinMinimizeAllUndo` | AutoHotkey v2.0.33 | command | -- | 0 | value | -- |
+| `WinMinimizeAllUndo` | AutoHotkey v2.0.34 | command | -- | 0 | value | -- |
 | `WinMinimizeAllUndo` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinMove` | AutoHotkey v2.0.33 | command | -- | 0 to 8 | value | -- |
+| `WinMove` | AutoHotkey v2.0.34 | command | -- | 0 to 8 | value | -- |
 | `WinMove` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinMoveBottom` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinMoveTop` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinRedraw` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
-| `WinRestore` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinMoveBottom` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinMoveTop` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinRedraw` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
+| `WinRestore` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinRestore` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 | `WinSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `WinSetAlwaysOnTop` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
-| `WinSetEnabled` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `WinSetExStyle` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `WinSetRegion` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
-| `WinSetStyle` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `WinSetTitle` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
+| `WinSetAlwaysOnTop` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
+| `WinSetEnabled` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `WinSetExStyle` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `WinSetRegion` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
+| `WinSetStyle` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `WinSetTitle` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
 | `WinSetTitle` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinSetTransColor` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `WinSetTransparent` | AutoHotkey v2.0.33 | command | -- | 1 to 5 | value | -- |
-| `WinShow` | AutoHotkey v2.0.33 | command | -- | 0 to 4 | value | -- |
+| `WinSetTransColor` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `WinSetTransparent` | AutoHotkey v2.0.34 | command | -- | 1 to 5 | value | -- |
+| `WinShow` | AutoHotkey v2.0.34 | command | -- | 0 to 4 | value | -- |
 | `WinShow` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinWait` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinWait` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinWait` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinWaitActive` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinWaitActive` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinWaitActive` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinWaitClose` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinWaitClose` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinWaitClose` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `WinWaitNotActive` | AutoHotkey v2.0.33 | command | -- | 0 to 5 | value | -- |
+| `WinWaitNotActive` | AutoHotkey v2.0.34 | command | -- | 0 to 5 | value | -- |
 | `WinWaitNotActive` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
 
 ## What the tree does with it

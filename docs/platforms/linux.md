@@ -70,7 +70,7 @@ The GUI of the tree is a Python program with a toolkit
 The state of the keyboard is the state of the machine, and not the state of
 a backend. The `GetKeyState` of the v2 answers whether a key is down right
 now, and the answer of the official counts the key that the script injected:
-measured on the binary of the v2.0.33, `Send "{F13 down}"` and then
+measured on the binary of the v2.0.34, `Send "{F13 down}"` and then
 `GetKeyState("F13")` answers 1, and the mode "P" answers 1 as well. The tree
 answers the same in the two backends of Linux, and each of them reads the
 half of the state that it is the one to read:
@@ -102,7 +102,7 @@ refusal of the tree.
 
 **The key that the script holds is released when the script ends.** The
 official does it, and the tree does the same in the two backends of Linux:
-measured on the binary of the v2.0.33, the script that sends `{F13 down}`
+measured on the binary of the v2.0.34, the script that sends `{F13 down}`
 and ends leaves the key up -- the next script asks `GetKeyState("F13")` and
 the answer is 0. The harness `scripts/keyboard-probes/keyboard-probes.sh`
 runs the three probes of the state under the two backends of the box and
@@ -124,7 +124,7 @@ puts the answers side by side:
 The paths of a Unix machine are cut at the slash. The `SplitPath` of the v2
 and the `A_ScriptDir` follow the separator of the machine that runs the
 tree: the official only runs on Windows, where the separator of a file is
-the backslash -- measured on the binary of the v2.0.33, the `SplitPath
+the backslash -- measured on the binary of the v2.0.34, the `SplitPath
 "C:/tmp/a.txt"` puts the whole tail in the name -- and the paths of a Unix
 machine are cut at the slash. A drive is a thing of Windows, and the paths
 of a Unix machine have none. The names of the script follow: the

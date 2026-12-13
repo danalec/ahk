@@ -8,34 +8,34 @@
 
 | 이름 | 방언 | 종류 | 클래스 | 매개변수 | 상태 | 프로브 |
 |---|---|---|---|---|---|---|
-| `ComCall` | AutoHotkey v2.0.33 | function | -- | up to 2 | 값 | -- |
-| `ComObjActive` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
+| `ComCall` | AutoHotkey v2.0.34 | function | -- | up to 2 | 값 | -- |
+| `ComObjActive` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
 | `ComObjActive` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | 값 | -- |
 | `ComObjArray` | AutoHotkey v1.1.37.02 | function | -- | up to 2 | 값 | -- |
-| `ComObjConnect` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | 값 | -- |
+| `ComObjConnect` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | 값 | -- |
 | `ComObjConnect` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 값 | -- |
 | `ComObjCreate` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 값 | -- |
-| `ComObject` | AutoHotkey v2.0.33 | class | -- | -- | 값 | -- |
+| `ComObject` | AutoHotkey v2.0.34 | class | -- | -- | 값 | -- |
 | `ComObject` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | 값 | -- |
 | `ComObjError` | AutoHotkey v1.1.37.02 | function | -- | 0 to 1 | 값 | -- |
-| `ComObjFlags` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 값 | -- |
+| `ComObjFlags` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 값 | -- |
 | `ComObjFlags` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 값 | -- |
-| `ComObjFromPtr` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
-| `ComObjGet` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
+| `ComObjFromPtr` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
+| `ComObjGet` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
 | `ComObjGet` | AutoHotkey v1.1.37.02 | function | -- | 1 | 값 | -- |
-| `ComObjQuery` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | 값 | -- |
+| `ComObjQuery` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | 값 | -- |
 | `ComObjQuery` | AutoHotkey v1.1.37.02 | function | -- | 2 to 3 | 값 | -- |
-| `ComObjType` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | 값 | -- |
+| `ComObjType` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | 값 | -- |
 | `ComObjType` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 값 | -- |
-| `ComObjValue` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
+| `ComObjValue` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
 | `ComObjValue` | AutoHotkey v1.1.37.02 | function | -- | 1 | 값 | -- |
-| `ComValue` | AutoHotkey v2.0.33 | class | -- | -- | 값 | -- |
-| `ObjBindMethod` | AutoHotkey v2.0.33 | function | -- | up to 1 | 값 | -- |
+| `ComValue` | AutoHotkey v2.0.34 | class | -- | -- | 값 | -- |
+| `ObjBindMethod` | AutoHotkey v2.0.34 | function | -- | up to 1 | 값 | -- |
 | `ObjBindMethod` | AutoHotkey v1.1.37.02 | function | -- | up to 2 | 값 | -- |
-| `ObjFromPtr` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
-| `ObjFromPtrAddRef` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
-| `ObjPtr` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
-| `ObjPtrAddRef` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
-| `ObjRelease` | AutoHotkey v2.0.33 | function | -- | 1 | 값 | -- |
+| `ObjFromPtr` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
+| `ObjFromPtrAddRef` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
+| `ObjPtr` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
+| `ObjPtrAddRef` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
+| `ObjRelease` | AutoHotkey v2.0.34 | function | -- | 1 | 값 | -- |
 | `ObjRelease` | AutoHotkey v1.1.37.02 | function | -- | 1 | 값 | -- |
-| `ComValue.Ptr` | AutoHotkey v2.0.33 | method | ComValue | -- | 값 | -- |
+| `ComValue.Ptr` | AutoHotkey v2.0.34 | method | ComValue | -- | 값 | -- |

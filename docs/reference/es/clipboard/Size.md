@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · El portapapeles
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · El portapapeles
 
 ## Descripción
 

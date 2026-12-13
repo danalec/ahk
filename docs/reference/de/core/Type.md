@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · Der Kern der Sprache: Text, Mathematik und Muster
+*AutoHotkey v2.0.34* · method · `Gui.Control` · Der Kern der Sprache: Text, Mathematik und Muster
 
 ## Beschreibung
 

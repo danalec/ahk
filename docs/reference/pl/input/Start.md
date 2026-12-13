@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Skróty, ciągi wyzwalające i wprowadzanie
+*AutoHotkey v2.0.34* · method · `InputHook` · Skróty, ciągi wyzwalające i wprowadzanie
 
 ## Opis
 

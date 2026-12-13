@@ -282,7 +282,7 @@ CapsLock & `;::MyAction
 CapsLock & '::MyAction
 ```
 
-**Measured on the binary of the v2.0.33**: the name is the text that comes
+**Measured on the binary of the v2.0.34**: the name is the text that comes
 before the first pair of colons of the line, and it has to be the name of a
 hotkey: the line `parts1 := SplitByMultiChar(text1, "::")` is a statement,
 and the quote of it opens a text.
@@ -422,12 +422,12 @@ is quiet about them would be wrong.
   asks whether `x` has a value. `IsSetRef(&x)` asks the same question of
   the v2 with a reference, and answers 1 for a variable that has a value
   and 0 for one that has not.
-- **`??=` is not an operator of the v2.0.33.** `q ??= 5` is refused with a
+- **`??=` is not an operator of the v2.0.34.** `q ??= 5` is refused with a
   syntax error on the `??` in the v2 and the ks20. Write `q := q ?? 5`, or
   guard with `IsSetRef`. The v2.1 and the ks carry the operator
   ([ahk-v2.1-dialect.md](../dialects/ahk-v2.1-dialect.md)).
 - **A bare `catch e` is not accepted by the v2.** Measured on the binaries of
-  v2.0.33 and of v2.1-alpha.39, `catch e` is refused with "Invalid class."
+  v2.0.34 and of v2.1-alpha.39, `catch e` is refused with "Invalid class."
   and "Specifically: e", the way this runtime refuses it; the v1 accepts it
   in the reference and here. Write `catch as e` (or a class and `as e`) in
   the v2.
@@ -440,14 +440,14 @@ is quiet about them would be wrong.
   standard input and has no file, so the name of the script is the name of
   the standard input.
 - **The v2 has no `Gosub`.** A v2 line that begins with `Gosub` reads `Gosub`
-  as a variable that has no value, the way the binaries of v2.0.33 and of
+  as a variable that has no value, the way the binaries of v2.0.34 and of
   v2.1-alpha.39 read it. The v1 carries it: `Gosub Name` and `Gosub, Name`
   run the label and come back at its `return`.
 - **`break N` and `continue N` are not carried.** `continue 2` is refused
   with "Unexpected \"2\"".
 - **The `Until` of a `while` is behind the v2.1 gate.** The v2 carries the
   `Until` of a `Loop` and a `For`, as the v2 documentation does; a `while`
-  that carries one is refused with "Unexpected \"Until\"" in the v2.0.33,
+  that carries one is refused with "Unexpected \"Until\"" in the v2.0.34,
   and read behind `--dialect=v2.1`. The form is the KeySharp corpus's, not
   the upstream v2.1's -- the upstream parser attaches `Until` to a loop
   excluding the `while` ([ahk-v2.1-dialect.md](../dialects/ahk-v2.1-dialect.md)).

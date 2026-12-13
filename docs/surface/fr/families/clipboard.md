@@ -10,13 +10,13 @@ Les noms de la famille **Le presse-papiers** dans les trois dialectes, avec ce q
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | valeur | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | valeur | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | valeur | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | valeur | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | valeur | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | valeur | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valeur | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | valeur | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valeur | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | valeur | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | valeur | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | valeur | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | valeur | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | valeur | -- |
 
 ## Ce que l'arbre en fait
 

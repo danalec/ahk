@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · variable · Przechwytywanie ekranu i funkcje pikseli
+*AutoHotkey v2.0.34* · variable · Przechwytywanie ekranu i funkcje pikseli
 
 ## Opis
 

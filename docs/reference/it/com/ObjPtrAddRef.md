@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · function · Automazione COM (ComObject)
+*AutoHotkey v2.0.34* · function · Automazione COM (ComObject)
 
 ## Descrizione
 

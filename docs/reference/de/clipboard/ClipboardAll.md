@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · class · Die Zwischenablage
+*AutoHotkey v2.0.34* · class · Die Zwischenablage
 
 ## Beschreibung
 

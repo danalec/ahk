@@ -33,12 +33,12 @@ ZIP（及其 `.sha256` 校验文件）：
 
 | 你的 Windows | 发布压缩包 | 说明 |
 |---|---|---|
-| Windows 10 / 11（64 位 x86_64） | `ahk-v0.9.4-x86_64-windows.zip` | 静态链接 C 运行库；在没有 VC++ Redistributable 的干净 Windows 10/11 上也能运行 |
-| ARM 上的 Windows 11（Snapdragon / ARM64） | `ahk-v0.9.4-aarch64-windows.zip` | 静态 CRT 的原生 ARM64 二进制；在加入 ARM64 trampoline 之前，`DllCall` 会被拒绝 |
-| 32 位 Windows（XP SP3 到 Windows 10 32 位） | `ahk-v0.9.4-i686-windows-xp.zip` | 按 XP SP3 的导入下限构建；可在任何 32 位或 64 位 Windows 上运行 |
-| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | 按 XP x64 SP2 的导入下限构建（见 [windows-legacy.md](../../windows-legacy.md)） |
+| Windows 10 / 11（64 位 x86_64） | `ahk-v0.9.5-x86_64-windows.zip` | 静态链接 C 运行库；在没有 VC++ Redistributable 的干净 Windows 10/11 上也能运行 |
+| ARM 上的 Windows 11（Snapdragon / ARM64） | `ahk-v0.9.5-aarch64-windows.zip` | 静态 CRT 的原生 ARM64 二进制；在加入 ARM64 trampoline 之前，`DllCall` 会被拒绝 |
+| 32 位 Windows（XP SP3 到 Windows 10 32 位） | `ahk-v0.9.5-i686-windows-xp.zip` | 按 XP SP3 的导入下限构建；可在任何 32 位或 64 位 Windows 上运行 |
+| Windows XP x64 SP2 | `ahk-v0.9.5-x86_64-windows-xp.zip` | 按 XP x64 SP2 的导入下限构建（见 [windows-legacy.md](../../windows-legacy.md)） |
 
-`0.9.4` 是本页撰写时所依据的发布版本；在更新的版本上，请把它换成新的
+`0.9.5` 是本页撰写时所依据的发布版本；在更新的版本上，请把它换成新的
 版本号。
 
 ---
@@ -77,7 +77,7 @@ scoop install alts/ahk
    PowerShell（以 x64 为例）：
 
    ```powershell
-   $ver = "0.9.4"
+   $ver = "0.9.5"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -99,7 +99,7 @@ scoop install alts/ahk
    ```
 
    可执行文件位于解压出的子文件夹内（例如
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`）。你可以
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.5-x86_64-windows\ahk.exe`）。你可以
    把 `ahk.exe`、`README.md` 与 `LICENSE` 直接移到 `$dest` 中。
 
 4. **把 `$dest` 加入用户 `PATH`**（之后请重新打开终端）：

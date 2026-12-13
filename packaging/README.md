@@ -75,10 +75,10 @@ renderer.
 
 ```sh
 # Debian, Ubuntu, Linux Mint (the .deb of the release)
-sudo apt install ./ahk-v0.9.4-x86_64-linux-gnu.deb
+sudo apt install ./ahk-v0.9.5-x86_64-linux-gnu.deb
 
 # Fedora, RHEL, Rocky, Alma (the .rpm of the release)
-sudo dnf install ./ahk-v0.9.4-x86_64-linux-gnu.rpm
+sudo dnf install ./ahk-v0.9.5-x86_64-linux-gnu.rpm
 
 # Nix
 nix run github:danalec/ahk

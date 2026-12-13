@@ -41,18 +41,18 @@
 | `A_UserName` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_WinActivateForce` | KeySharp | variable | -- | -- | 值 | -- |
 | `A_YWeek` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `AhkPath` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `AhkVersion` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `AhkPath` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `AhkVersion` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Thread.AllowTimers` | KeySharp | method | Thread | -- | 值 | -- |
-| `AppData` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `AppDataCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `AppData` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `AppDataCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `PropRef.Args` | KeySharp | method | PropRef | -- | 值 | -- |
 | `Struct.At` | KeySharp | method | Struct | -- | 值 | -- |
-| `ComputerName` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ComSpec` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `ComputerName` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ComSpec` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `ComSpec` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `Desktop` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `DesktopCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `Desktop` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `DesktopCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Drive` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `DriveGet` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `DriveSpaceFree` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
@@ -73,51 +73,51 @@
 | `Thread.IsInterruptible` | KeySharp | method | Thread | -- | 值 | -- |
 | `ScriptProcess.Kill` | KeySharp | method | ScriptProcess | -- | 值 | -- |
 | `Thread.Kind` | KeySharp | method | Thread | -- | 值 | -- |
-| `Language` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `MyDocuments` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `OSVersion` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `OutputDebug` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `Language` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `MyDocuments` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `OSVersion` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `OutputDebug` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `OutputDebug` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `Thread.Paused` | KeySharp | method | Thread | -- | 值 | -- |
 | `Thread.Priority` | KeySharp | method | Thread | -- | 值 | -- |
 | `Process` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `ProcessClose` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
-| `ProcessExist` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
-| `ProcessGetName` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
-| `ProcessGetParent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
-| `ProcessGetPath` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
-| `ProcessSetPriority` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
-| `ProcessWait` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
-| `ProcessWaitClose` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
-| `ProgramFiles` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `ProcessClose` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
+| `ProcessExist` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
+| `ProcessGetName` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
+| `ProcessGetParent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
+| `ProcessGetPath` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
+| `ProcessSetPriority` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
+| `ProcessWait` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
+| `ProcessWaitClose` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
+| `ProgramFiles` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `ProgramFiles` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `Programs` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ProgramsCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Run` | AutoHotkey v2.0.33 | command | -- | 1 to 4 | 值 | -- |
+| `Programs` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ProgramsCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Run` | AutoHotkey v2.0.34 | command | -- | 1 to 4 | 值 | -- |
 | `Run` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `RunAs` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | 值 | -- |
+| `RunAs` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | 值 | -- |
 | `RunAs` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `RunWait` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | 值 | -- |
+| `RunWait` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | 值 | -- |
 | `RunWait` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `ScriptProcess` | KeySharp | class | -- | -- | 值 | -- |
 | `SetEnv` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `Shutdown` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `Shutdown` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `Shutdown` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `StartMenu` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `StartMenuCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Startup` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `StartupCommon` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `StartMenu` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `StartMenuCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Startup` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `StartupCommon` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `ScriptProcess.StdErr` | KeySharp | method | ScriptProcess | -- | 值 | -- |
 | `ScriptProcess.StdIn` | KeySharp | method | ScriptProcess | -- | 值 | -- |
 | `ScriptProcess.StdOut` | KeySharp | method | ScriptProcess | -- | 值 | -- |
-| `SysGet` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `SysGet` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `SysGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
-| `SysGetIPAddresses` | AutoHotkey v2.0.33 | command | -- | 0 | 值 | -- |
+| `SysGetIPAddresses` | AutoHotkey v2.0.34 | command | -- | 0 | 值 | -- |
 | `PropRef.Target` | KeySharp | method | PropRef | -- | 值 | -- |
-| `Temp` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `Temp` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Thread.Underlying` | KeySharp | method | Thread | -- | 值 | -- |
 | `URLDownloadToFile` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
-| `UserName` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `UserName` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 
 ## 這棵樹對它做什麼
 

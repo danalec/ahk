@@ -11,17 +11,17 @@
 | `A_ScreenDPI` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_ScreenHeight` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
 | `A_ScreenWidth` | AutoHotkey v1.1.37.02 | variable | -- | -- | 値 | -- |
-| `ImageSearch` | AutoHotkey v2.0.33 | command | -- | 7 | 値 | -- |
+| `ImageSearch` | AutoHotkey v2.0.34 | command | -- | 7 | 値 | -- |
 | `ImageSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
-| `LoadPicture` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | 値 | -- |
+| `LoadPicture` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | 値 | -- |
 | `LoadPicture` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 値 | -- |
-| `PixelGetColor` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | 値 | -- |
+| `PixelGetColor` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | 値 | -- |
 | `PixelGetColor` | AutoHotkey v1.1.37.02 | command | -- | up to 3 | 値 | -- |
-| `PixelSearch` | AutoHotkey v2.0.33 | command | -- | 7 to 8 | 値 | -- |
+| `PixelSearch` | AutoHotkey v2.0.34 | command | -- | 7 to 8 | 値 | -- |
 | `PixelSearch` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 値 | -- |
-| `ScreenDPI` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `ScreenHeight` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
-| `ScreenWidth` | AutoHotkey v2.0.33 | variable | -- | -- | 値 | -- |
+| `ScreenDPI` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `ScreenHeight` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
+| `ScreenWidth` | AutoHotkey v2.0.34 | variable | -- | -- | 値 | -- |
 
 ## このツリーがその名前で行うこと
 

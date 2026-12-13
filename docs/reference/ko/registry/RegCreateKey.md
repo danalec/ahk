@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · function · 레지스트리 API
+*AutoHotkey v2.0.34* · function · 레지스트리 API
 
 ## 설명
 

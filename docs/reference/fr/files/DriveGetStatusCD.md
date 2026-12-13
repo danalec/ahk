@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · command · Les opérations sur les fichiers et les répertoires
+*AutoHotkey v2.0.34* · command · Les opérations sur les fichiers et les répertoires
 
 ## Description
 

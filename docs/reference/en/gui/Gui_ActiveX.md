@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · class · GUI windows and window automation
+*AutoHotkey v2.0.34* · class · GUI windows and window automation
 
 ## Description
 

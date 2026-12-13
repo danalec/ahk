@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · command · 파일과 디렉터리 작업
+*AutoHotkey v2.0.34* · command · 파일과 디렉터리 작업
 
 ## 설명
 

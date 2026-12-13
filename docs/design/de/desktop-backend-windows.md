@@ -128,11 +128,11 @@ Maschine des Baums, und die Antworten des Backends tragen sie:
   Anzahl an eine Stelle im Nirgendwo -- der Baum las eine Nummer aus dem Nichts
   und nannte die Kette gebrochen (gemessen auf der Maschine des Baums).
 
-- **Die Form des Geräts ist die der v2.0.33.** Das Gerät des leeren Namens ist
+- **Die Form des Geräts ist die der v2.0.34.** Das Gerät des leeren Namens ist
   das Gerät des Systems, eine Zahl ist die Stelle des Geräts in der Liste aller
   Geräte der Maschine, und ein Name ist das erste Gerät, dessen Name damit
   beginnt -- der Vergleich der v2 ist ein Präfix und kümmert sich nicht um die
-  Schreibung. Die Form ist im Quelltext der v2.0.33 gelesen
+  Schreibung. Die Form ist im Quelltext der v2.0.34 gelesen
   (`source/lib/sound.cpp` des Referenzbaums), und der Baum folgt ihr.
 
 - **Die Lautstärke vieler Geräte auf einmal zu öffnen bringt den Sound der
@@ -222,7 +222,7 @@ Maschine des Baums, und die Antworten des Backends tragen sie:
 
 - **Die Geschwindigkeit und die Verzögerung des Zeigers sind Einstellungen des
   Skripts.** `SetDefaultMouseSpeed` und `SetMouseDelay` tragen
-  `g->DefaultMouseSpeed` und `g->MouseDelay` des Quelltexts der v2.0.33, und der
+  `g->DefaultMouseSpeed` und `g->MouseDelay` des Quelltexts der v2.0.34, und der
   Baum hält es genauso: die Maschine des Baums sendet mit `SendInput`, und der
   Quelltext sagt, dass `SendInput` beide Einstellungen ignoriert -- "Mouse speed
   (aSpeed) is ignored for SendInput/Play mode: the mouse always moves

@@ -4,7 +4,7 @@
 
 Polski
 
-*AutoHotkey v2.0.33* · class · Schowek
+*AutoHotkey v2.0.34* · class · Schowek
 
 ## Opis
 

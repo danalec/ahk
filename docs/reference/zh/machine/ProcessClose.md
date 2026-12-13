@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · command · 机器、进程与环境
+*AutoHotkey v2.0.34* · command · 机器、进程与环境
 
 ## 描述
 

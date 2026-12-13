@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · Окна интерфейса и автоматизация окон
+*AutoHotkey v2.0.34* · method · `Gui.Control` · Окна интерфейса и автоматизация окон
 
 ## Описание
 

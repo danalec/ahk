@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · command · 日期與時間
+*AutoHotkey v2.0.34* · command · 日期與時間
 
 ## 描述
 

@@ -10,20 +10,20 @@ The names of the family **Registry APIs** in the three dialects, with what this 
 |---|---|---|---|---|---|---|
 | `A_LoopRegName` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_RegView` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
-| `LoopRegKey` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `LoopRegName` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `LoopRegTimeModified` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `LoopRegType` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `RegCreateKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | value | -- |
-| `RegDelete` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | value | -- |
+| `LoopRegKey` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `LoopRegName` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `LoopRegTimeModified` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `LoopRegType` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `RegCreateKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | value | -- |
+| `RegDelete` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | value | -- |
 | `RegDelete` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `RegDeleteKey` | AutoHotkey v2.0.33 | function | -- | 0 to 1 | value | -- |
-| `RegRead` | AutoHotkey v2.0.33 | function | -- | 0 to 3 | value | -- |
+| `RegDeleteKey` | AutoHotkey v2.0.34 | function | -- | 0 to 1 | value | -- |
+| `RegRead` | AutoHotkey v2.0.34 | function | -- | 0 to 3 | value | -- |
 | `RegRead` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `RegView` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `RegWrite` | AutoHotkey v2.0.33 | function | -- | 1 to 4 | value | -- |
+| `RegView` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `RegWrite` | AutoHotkey v2.0.34 | function | -- | 1 to 4 | value | -- |
 | `RegWrite` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | value | -- |
-| `SetRegView` | AutoHotkey v2.0.33 | command | -- | 1 | value | -- |
+| `SetRegView` | AutoHotkey v2.0.34 | command | -- | 1 | value | -- |
 | `SetRegView` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
 
 ## What the tree does with it

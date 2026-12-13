@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · command · 解析器與腳本執行
+*AutoHotkey v2.0.34* · command · 解析器與腳本執行
 
 ## 描述
 

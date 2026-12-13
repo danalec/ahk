@@ -1,14 +1,14 @@
-# The surface of v2.0.33
+# The surface of v2.0.34
 
-Every name of AutoHotkey v2.0.33, with what this runtime answers for it.
+Every name of AutoHotkey v2.0.34, with what this runtime answers for it.
 
-The list is read out of the binary of v2.0.33 (`crates/ahk/reference/ahk-v2.0.33.surface.tsv`), and the state of each name is the answer of `ahk --surface`. The summary is:
+The list is read out of the binary of v2.0.34 (`crates/ahk/reference/ahk-v2.0.34.surface.tsv`), and the state of each name is the answer of `ahk --surface`. The summary is:
 
 > **843 entries: 843 answer with a value, 0 are refused, 0 are pending.**
 
 A name that answers with a value does the thing. A name that is refused is refused **with the reason** -- a question the desktop cannot answer fails, and it never answers `false`. A pending name is one the tree does not carry yet; the table of them is empty, because the port carries the whole of v2.
 
-The names, their class and their parameters are read out of the surface table of the dialect (`crates/ahk/reference/ahk-v2.0.33.surface.tsv`), and the state of each one is the answer of `ahk --surface --json`.
+The names, their class and their parameters are read out of the surface table of the dialect (`crates/ahk/reference/ahk-v2.0.34.surface.tsv`), and the state of each one is the answer of `ahk --surface --json`.
 
 ## The commands
 

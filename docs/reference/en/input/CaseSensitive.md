@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Hotkeys, hotstrings, and input
+*AutoHotkey v2.0.34* · method · `InputHook` · Hotkeys, hotstrings, and input
 
 ## Description
 

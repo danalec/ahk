@@ -540,6 +540,16 @@ pub fn window_active(
     title: &str,
     mode: TitleMatch,
 ) -> Result<WindowAnswer, String> {
+    let fg = unsafe { GetForegroundWindow() };
+    if !fg.is_null() {
+        let criteria = WindowCriteria::parse(title);
+        if let Some(window) = unsafe { the_window_of(fg) }
+            && the_window_is_seen(&window)
+            && the_window_answers(&window, &criteria, mode)?
+        {
+            return Ok(WindowAnswer::Active);
+        }
+    }
     match the_window_of_the_title(state, title, mode)? {
         Some(window) => Ok(if is_active(&window) {
             WindowAnswer::Active
@@ -1653,6 +1663,33 @@ pub fn the_window_of_the_handle(id: i64) -> Option<ahk::desktop::WindowInfo> {
     })
 }
 
+/// Read metadata for only the active foreground window (`GetForegroundWindow`),
+/// avoiding `EnumWindows` and cross-process child-text queries on every background window.
+pub fn the_active_window_of_the_machine(
+    include_text: bool,
+) -> Result<Option<ahk::desktop::WindowInfo>, String> {
+    let handle = unsafe { GetForegroundWindow() };
+    if handle.is_null() {
+        return Ok(None);
+    }
+    let Some(found) = (unsafe { the_window_of(handle) }) else {
+        return Ok(None);
+    };
+    Ok(Some(ahk::desktop::WindowInfo {
+        id: handle as i64,
+        title: found.title,
+        class: found.class,
+        active: true,
+        exe: String::new(),
+        pid: found.pid as i64,
+        text: if include_text {
+            unsafe { the_texts_of_the_window(handle) }
+        } else {
+            String::new()
+        },
+    }))
+}
+
 /// The list of the windows of the machine.
 ///
 /// Each window is what the machine says of it: the number of it, the
@@ -1663,17 +1700,33 @@ pub fn the_window_of_the_handle(id: i64) -> Option<ahk::desktop::WindowInfo> {
 /// it: the name is a call that opens the process of each window, and a
 /// list that nobody asks for does not pay for it.
 pub fn the_windows_of_the_machine() -> Result<Vec<ahk::desktop::WindowInfo>, String> {
+    the_windows_of_the_machine_filtered(true)
+}
+
+/// Enumerate top-level windows, skipping hidden/cloaked windows before querying
+/// child control text when `include_hidden` is `false`.
+pub fn the_windows_of_the_machine_filtered(
+    include_hidden: bool,
+) -> Result<Vec<ahk::desktop::WindowInfo>, String> {
     use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::UI::WindowsAndMessaging::EnumWindows;
     use windows_sys::core::BOOL;
 
-    unsafe extern "system" fn the_callback(window: HWND, list: LPARAM) -> BOOL {
+    struct Context {
+        include_hidden: bool,
+        list: Vec<ahk::desktop::WindowInfo>,
+    }
+
+    unsafe extern "system" fn the_callback(window: HWND, param: LPARAM) -> BOOL {
         unsafe {
-            let list = &mut *(list as *mut Vec<ahk::desktop::WindowInfo>);
+            let ctx = &mut *(param as *mut Context);
+            if !ctx.include_hidden && !the_window_is_seen_of_the_machine(window) {
+                return 1;
+            }
             let Some(found) = the_window_of(window) else {
                 return 1;
             };
-            list.push(ahk::desktop::WindowInfo {
+            ctx.list.push(ahk::desktop::WindowInfo {
                 id: window as i64,
                 title: found.title,
                 class: found.class,
@@ -1686,14 +1739,17 @@ pub fn the_windows_of_the_machine() -> Result<Vec<ahk::desktop::WindowInfo>, Str
         1
     }
 
-    let mut list: Vec<ahk::desktop::WindowInfo> = Vec::new();
+    let mut ctx = Context {
+        include_hidden,
+        list: Vec::new(),
+    };
     unsafe {
         EnumWindows(
             Some(the_callback),
-            &mut list as *mut Vec<ahk::desktop::WindowInfo> as LPARAM,
+            &mut ctx as *mut Context as LPARAM,
         );
     }
-    Ok(list)
+    Ok(ctx.list)
 }
 
 /// Minimize all desktop windows (`undo = false`) or restore them (`undo = true`).

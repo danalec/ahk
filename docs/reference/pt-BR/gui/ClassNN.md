@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · Janelas da GUI e automação de janelas
+*AutoHotkey v2.0.34* · method · `Gui.Control` · Janelas da GUI e automação de janelas
 
 ## Descrição
 

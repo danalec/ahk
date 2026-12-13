@@ -21,18 +21,19 @@ build is.
 | **Embedded / `no_std`** | [install.md#verify-checksums--build-from-source](install.md#verify-checksums--build-from-source) | [The language crate is portable](#the-language-crate-is-portable) | [capabilities.md](capabilities.md) |
 
 
-## The three crates
+## The four crates
 
 | Crate | `std` | What it is | Where it runs |
 |---|---|---|---|
 | `ahk` | optional -- it is `no_std` without the default feature | the language: lexer, AST, parser, runtime, the built-in table, the class library | anywhere Rust builds: a microcontroller, a WASM host, a 32-bit Windows, a Linux box, a FreeBSD box |
 | `ahk-box` | required | the desktop backend: the uinput keyboard, the absolute pointer, `grim` captures, the Wayland toplevel enumeration, an X11 path, the Windows desktop of `user32`/`gdi32`/`advapi32`, the files, the native calls | Linux; FreeBSD for the X11 path; macOS for the CoreGraphics, the Accessibility and the helper of a Mac; Windows for the `windows` module; on every other host it compiles and refuses, with the reason |
 | `ahk-cli` | required | the runner: a script on stdin, a report on stdout | wherever `std` runs |
+| `ahk-dll` | required | embeddable AutoHotkey_H `cdylib` and COM server (`v1`, `v2-shape`, and `mini` profiles) | wherever `std` builds (Windows C ABI / COM exports; host `cdylib` elsewhere) |
 
-The dependency runs one way: `ahk-cli` -> `ahk-box` -> `ahk`. The
-language crate knows nothing about the box: it is handed a `Desktop`
-implementation, which is why the language can be tested against a fake
-that records the calls.
+The dependency runs one way: `ahk-cli` -> `ahk-box` -> `ahk`, and
+`ahk-dll` -> `ahk`. The language crate knows nothing about the box: it is
+handed a `Desktop` implementation, which is why the language can be tested
+against a fake that records the calls.
 
 ---
 
@@ -212,7 +213,7 @@ The release workflow builds nine assets: `x86_64-windows`,
 `aarch64-windows`, `x86_64-linux-gnu`, `aarch64-linux-gnu`,
 `x86_64-macos`, `aarch64-macos`, `universal2-macos` (the two of the Mac in
 one file), and the two of the XP floor, `i686-windows-xp` and
-`x86_64-windows-xp`. The project is released (v0.9.4, tag `v0.9.4`); the
+`x86_64-windows-xp`. The project is released (v0.9.5, tag `v0.9.5`); the
 workflow builds the assets and a tag publishes them.
 
 `aarch64-windows` is the Windows 11 of a machine with a processor of the ARM.

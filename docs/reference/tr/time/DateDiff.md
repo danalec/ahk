@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · command · Tarihler ve saatler
+*AutoHotkey v2.0.34* · command · Tarihler ve saatler
 
 ## Açıklama
 

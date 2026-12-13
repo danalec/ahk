@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `Buffer` · ネイティブ関数の呼び出し (DllCall)
+*AutoHotkey v2.0.34* · method · `Buffer` · ネイティブ関数の呼び出し (DllCall)
 
 ## 説明
 

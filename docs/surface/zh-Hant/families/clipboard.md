@@ -10,13 +10,13 @@
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | 值 | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | 值 | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | 值 | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 值 | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | 值 | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | 值 | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | 值 | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | 值 | -- |
 
 ## 這棵樹對它做什麼
 

@@ -304,7 +304,7 @@ commit `cbb0d339`).
 **The nested classes of the GUI** — *closed*. The classes of the controls of
 a window are nested classes of the class `Gui`, and a script reads them
 as values: `Type(Gui.Control)` answers "Class" on the binary of v2.0.19
-and on the binary of v2.0.33, alike.
+and on the binary of v2.0.34, alike.
 
 The tree refused them all: `Type(Gui.Control)` was refused with
 *"This value of type \"Class\" has no property named \"Control\"."* — and
@@ -336,8 +336,8 @@ was the table of the `Gui.ListView`. The `Gui.Control` carried the
 of the binary now.
 
 The gap was **the same in the two releases**: it was a hole of the tree
-and not a change of the dialect. The move to the v2.0.33 is in
-`docs/changes/v2.0.33-changes.md`. The instruments of it are
+and not a change of the dialect. The move to the v2.0.34 is in
+`docs/changes/v2.0.34-changes.md`. The instruments of it are
 `scripts/probe-classes.py` and `scripts/probe-gui-classes.py`.
 
 **`ObjBindMethod`** — *closed*. The tree binds the method of an
@@ -464,15 +464,15 @@ of the `WinGet*` answer about the window that the `WinExist` found last, and
 a script that found no window at all is refused with *"Target window not
 found."*. The tree kept no window at all, and it answered with the window
 that was in the foreground of the machine. The rule is in the source of the
-v2.0.33 (`window.cpp:490-494`): *"User passed no params, so use the window
+v2.0.34 (`window.cpp:490-494`): *"User passed no params, so use the window
 most recently found by WinExist()."*, and the v1 asks the same way
 (`script2.cpp:10911-10923` of v1.1.37.02: *"Use the \"last found\"
 window."*). Only the `WinExist` puts the window there: the `WinGetTitle`
 and the `WinGetClass` do not, and the tree remembered the window of the
 `WinGetID` too, which the official does not do. The `WinGetID` and the
 `WinGetIDLast` answer a number and not a text, as the official does. The
-measurement is `scripts/measure-window-targets-2.0.33.py`, and it asks the
-binary of the v2.0.33 and the tree the same question about the nineteen
+measurement is `scripts/measure-window-targets-2.0.34.py`, and it asks the
+binary of the v2.0.34 and the tree the same question about the nineteen
 names of the family.
 
 **The two names of the family that are left** — with that instrument: the
@@ -485,7 +485,7 @@ carry the path of.
 
 **The text of a window of another program** — the v2 reads the texts of the
 child windows of the window that the call names (source `lib/win.cpp:2075` of
-the v2.0.33: the `EnumChildWindows` of the target window), and the tree
+the v2.0.34: the `EnumChildWindows` of the target window), and the tree
 read the window of the script and refused every other one. The desktop
 answers now by the identifier of the window, and the desktop of a machine
 that cannot separate the title bar of a program from its content refuses

@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · variable · GUI pencereleri ve pencere otomasyonu
+*AutoHotkey v2.0.34* · variable · GUI pencereleri ve pencere otomasyonu
 
 ## Açıklama
 

@@ -8,34 +8,34 @@ Les noms de la famille **L'automatisation COM (ComObject)** dans les trois diale
 
 | Nom | Dialecte | Genre | Classe | Paramètres | État | Sonde |
 |---|---|---|---|---|---|---|
-| `ComCall` | AutoHotkey v2.0.33 | function | -- | up to 2 | valeur | -- |
-| `ComObjActive` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
+| `ComCall` | AutoHotkey v2.0.34 | function | -- | up to 2 | valeur | -- |
+| `ComObjActive` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
 | `ComObjActive` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | valeur | -- |
 | `ComObjArray` | AutoHotkey v1.1.37.02 | function | -- | up to 2 | valeur | -- |
-| `ComObjConnect` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | valeur | -- |
+| `ComObjConnect` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | valeur | -- |
 | `ComObjConnect` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | valeur | -- |
 | `ComObjCreate` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | valeur | -- |
-| `ComObject` | AutoHotkey v2.0.33 | class | -- | -- | valeur | -- |
+| `ComObject` | AutoHotkey v2.0.34 | class | -- | -- | valeur | -- |
 | `ComObject` | AutoHotkey v1.1.37.02 | function | -- | 0 to 3 | valeur | -- |
 | `ComObjError` | AutoHotkey v1.1.37.02 | function | -- | 0 to 1 | valeur | -- |
-| `ComObjFlags` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | valeur | -- |
+| `ComObjFlags` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | valeur | -- |
 | `ComObjFlags` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | valeur | -- |
-| `ComObjFromPtr` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
-| `ComObjGet` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
+| `ComObjFromPtr` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
+| `ComObjGet` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
 | `ComObjGet` | AutoHotkey v1.1.37.02 | function | -- | 1 | valeur | -- |
-| `ComObjQuery` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | valeur | -- |
+| `ComObjQuery` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | valeur | -- |
 | `ComObjQuery` | AutoHotkey v1.1.37.02 | function | -- | 2 to 3 | valeur | -- |
-| `ComObjType` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | valeur | -- |
+| `ComObjType` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | valeur | -- |
 | `ComObjType` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | valeur | -- |
-| `ComObjValue` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
+| `ComObjValue` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
 | `ComObjValue` | AutoHotkey v1.1.37.02 | function | -- | 1 | valeur | -- |
-| `ComValue` | AutoHotkey v2.0.33 | class | -- | -- | valeur | -- |
-| `ObjBindMethod` | AutoHotkey v2.0.33 | function | -- | up to 1 | valeur | -- |
+| `ComValue` | AutoHotkey v2.0.34 | class | -- | -- | valeur | -- |
+| `ObjBindMethod` | AutoHotkey v2.0.34 | function | -- | up to 1 | valeur | -- |
 | `ObjBindMethod` | AutoHotkey v1.1.37.02 | function | -- | up to 2 | valeur | -- |
-| `ObjFromPtr` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
-| `ObjFromPtrAddRef` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
-| `ObjPtr` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
-| `ObjPtrAddRef` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
-| `ObjRelease` | AutoHotkey v2.0.33 | function | -- | 1 | valeur | -- |
+| `ObjFromPtr` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
+| `ObjFromPtrAddRef` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
+| `ObjPtr` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
+| `ObjPtrAddRef` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
+| `ObjRelease` | AutoHotkey v2.0.34 | function | -- | 1 | valeur | -- |
 | `ObjRelease` | AutoHotkey v1.1.37.02 | function | -- | 1 | valeur | -- |
-| `ComValue.Ptr` | AutoHotkey v2.0.33 | method | ComValue | -- | valeur | -- |
+| `ComValue.Ptr` | AutoHotkey v2.0.34 | method | ComValue | -- | valeur | -- |

@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Kısayollar, tetikleme dizeleri ve giriş
+*AutoHotkey v2.0.34* · method · `InputHook` · Kısayollar, tetikleme dizeleri ve giriş
 
 ## Açıklama
 

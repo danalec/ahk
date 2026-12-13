@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · class · 클립보드
+*AutoHotkey v2.0.34* · class · 클립보드
 
 ## 설명
 

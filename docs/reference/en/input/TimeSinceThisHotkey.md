@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · variable · Hotkeys, hotstrings, and input
+*AutoHotkey v2.0.34* · variable · Hotkeys, hotstrings, and input
 
 ## Description
 

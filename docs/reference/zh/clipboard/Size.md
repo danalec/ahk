@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · 剪贴板
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · 剪贴板
 
 ## 描述
 

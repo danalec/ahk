@@ -121,11 +121,11 @@ Uma regra sem a sua medição é uma opinião. Estas são as medições da máqu
   a árvore lia um número de nada e chamava a cadeia de quebrada (medido na
   máquina da árvore).
 
-- **A forma do dispositivo é a da v2.0.33.** O dispositivo de nome vazio é o
+- **A forma do dispositivo é a da v2.0.34.** O dispositivo de nome vazio é o
   dispositivo do sistema, um número é o lugar do dispositivo na lista de todo
   dispositivo da máquina, e um nome é o primeiro dispositivo cujo nome começa
   com ele -- a comparação do v2 é de prefixo e não se importa com a caixa. A
-  forma é lida no código-fonte da v2.0.33 (`source/lib/sound.cpp` da árvore de
+  forma é lida no código-fonte da v2.0.34 (`source/lib/sound.cpp` da árvore de
   referência), e a árvore a segue.
 
 - **Abrir o volume de muitos dispositivos de uma vez faz o som da máquina
@@ -207,7 +207,7 @@ Uma regra sem a sua medição é uma opinião. Estas são as medições da máqu
 
 - **A velocidade e o atraso do ponteiro são configurações do script.**
   `SetDefaultMouseSpeed` e `SetMouseDelay` carregam `g->DefaultMouseSpeed`
-  e `g->MouseDelay` do código-fonte da v2.0.33, e a árvore mantém o mesmo: a
+  e `g->MouseDelay` do código-fonte da v2.0.34, e a árvore mantém o mesmo: a
   máquina da árvore envia com `SendInput`, e o código-fonte diz que o
   `SendInput` ignora as duas configurações -- "Mouse speed
   (aSpeed) is ignored for SendInput/Play mode: the mouse always moves

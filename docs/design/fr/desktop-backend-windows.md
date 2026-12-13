@@ -125,12 +125,12 @@ l'arbre, et les réponses du backend les portent :
   endroit de nulle part -- l'arbre lisait un numéro de rien et déclarait la
   chaîne cassée (mesuré sur la machine de l'arbre).
 
-- **La forme du périphérique est celle de la v2.0.33.** Le périphérique du nom
+- **La forme du périphérique est celle de la v2.0.34.** Le périphérique du nom
   vide est celui du système, un numéro est la position du périphérique dans la
   liste de tous les périphériques de la machine, et un nom est le premier
   périphérique dont le nom commence par lui -- la comparaison de la v2 est un
   préfixe et elle ne se soucie pas de la casse. La forme est lue dans la source
-  de la v2.0.33 (`source/lib/sound.cpp` de l'arbre de référence), et l'arbre la
+  de la v2.0.34 (`source/lib/sound.cpp` de l'arbre de référence), et l'arbre la
   suit.
 
 - **Ouvrir le volume de beaucoup de périphériques à la fois fait bégayer le son
@@ -217,7 +217,7 @@ l'arbre, et les réponses du backend les portent :
 
 - **La vitesse et le délai du pointeur sont des réglages du script.**
   `SetDefaultMouseSpeed` et `SetMouseDelay` portent `g->DefaultMouseSpeed` et
-  `g->MouseDelay` de la source de la v2.0.33, et l'arbre garde la même chose :
+  `g->MouseDelay` de la source de la v2.0.34, et l'arbre garde la même chose :
   la machine de l'arbre envoie avec `SendInput`, et la source dit que
   `SendInput` ignore les deux réglages -- « Mouse speed (aSpeed) is ignored for
   SendInput/Play mode: the mouse always moves instantaneously » et

@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · command · 文件与目录操作
+*AutoHotkey v2.0.34* · command · 文件与目录操作
 
 ## 描述
 

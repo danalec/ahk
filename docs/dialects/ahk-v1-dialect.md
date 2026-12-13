@@ -2,21 +2,21 @@
 
 > The plan. The authority is the binary of the **AutoHotkey v1.1.37.02** and
 > the documentation of the v1 — measured. The tree speaks
-> **v2.0.33**; this document is about putting the **v1** beside it,
+> **v2.0.34**; this document is about putting the **v1** beside it,
 > without touching the v2.
 
 ---
 
 ## 0. What this plan is, and what it inverts
 
-The tree is the v2.0.33. This plan proposes a **second dialect** , with the v1
+The tree is the v2.0.34. This plan proposes a **second dialect** , with the v1
 locked behind a *gate* , and the v2 as the default.
 
 This inverts a line written in `docs/ahk-x11-comparison.md` :
 
 > | Do not port | Why |
 > |---|---|
-> | The legacy v1 syntax | Our dialect is v2.0.33, and that is the competitive advantage |
+> | The legacy v1 syntax | Our dialect is v2.0.34, and that is the competitive advantage |
 
 The reason stays valid for the **v2** : the v2 is the main dialect and the
 competitive advantage. The change is that the v1 becomes an **option** — for
@@ -77,7 +77,7 @@ them is the `SetBatchLines` (§5).
 | `autohotkey.com/docs/v1/` | the list of the commands and the functions, and the grammar |same |
 | `docs/ahk-x11-comparison.md` | the names that changed from the v1 to the v2 (the section "The names that changed from the v1 to the v2") | in the repository, under review |
 | `AutoHotkey.chm` (in the zip of the v1.1) | the offline documentation | in the zip |
-| `AutoHotkey64.exe` (v2.0.33) | the truth of the **v2**: the messages of the run that are not on the console | a local AutoHotkey v2.0.33 binary; the package of scoop (`2.0.30`) is a junction without files, and the shims are dead |
+| `AutoHotkey64.exe` (v2.0.34) | the truth of the **v2**: the messages of the run that are not on the console | a local AutoHotkey v2.0.34 binary; the package of scoop (`2.0.30`) is a junction without files, and the shims are dead |
 | the source of the v1 (`script.cpp` and `script_expression.cpp`) | the mechanism of the dialect, when the measurement says what happens and the source says why | `raw.githubusercontent.com/Lexikos/AutoHotkey_L/master/source/`; it is GPL, so it is read and never copied, and it stays out of the repository |
 
 **The archive `../archived/ahk-python` is not a reference.** It is not an
@@ -231,8 +231,8 @@ They come to be per dialect, in `crates/ahk/reference/` :
 ```
 ahk-v1.1.37.02.surface.tsv      # the names of the v1, with the kind and the arity
 ahk-v1.1.37.02.pending.tsv      # the names of the v1 that the tree does not carry
-ahk-v2.0.33.surface.tsv         # what is already there
-ahk-v2.0.33.pending.tsv
+ahk-v2.0.34.surface.tsv         # what is already there
+ahk-v2.0.34.pending.tsv
 ```
 
 And the parity test ( `tests/surface.rs` ) comes to run

@@ -84,77 +84,77 @@
 | `A_ThisMenuItemPos` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
 | `A_Timers` | KeySharp | variable | -- | -- | 值 | -- |
 | `A_WorkingDir` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `AllowMainWindow` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `AllowMainWindow` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Collect` | KeySharp | function | -- | -- | 值 | -- |
 | `CompileScript` | KeySharp | function | -- | -- | 值 | -- |
-| `CoordMode` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `CoordMode` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `CoordMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `Critical` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
+| `Critical` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
 | `Critical` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `Thread.Critical` | KeySharp | method | Thread | -- | 值 | -- |
 | `Else` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `EndChar` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `EnvGet` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `EndChar` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `EnvGet` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `EnvGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
-| `EnvSet` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `EnvSet` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `EnvSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `ErrorLevel` | AutoHotkey v1.1.37.02 | variable | -- | -- | 值 | -- |
-| `Exit` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
+| `Exit` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
 | `Exit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `Thread.Exit` | KeySharp | method | Thread | -- | 值 | -- |
-| `ExitApp` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
+| `ExitApp` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
 | `ExitApp` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `IfInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
 | `IfMsgBox` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `IfNotInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | 值 | -- |
-| `Index` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `Index` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `Thread.Index` | KeySharp | method | Thread | -- | 值 | -- |
-| `InitialWorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Is64bitOS` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `IsAdmin` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `IsCompiled` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `InitialWorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Is64bitOS` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `IsAdmin` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `IsCompiled` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `IsComponentAvailable` | KeySharp | function | -- | -- | 值 | -- |
-| `IsCritical` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `IsCritical` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `IsFunc` | AutoHotkey v1.1.37.02 | function | -- | 1 | 值 | -- |
-| `IsPaused` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `IsPaused` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `IsSet` | AutoHotkey v1.1.37.02 | function | -- | 1 | 值 | -- |
-| `IsSuspended` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `LineFile` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `LineNumber` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `OnError` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `IsSuspended` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `LineFile` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `LineNumber` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `OnError` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `OnError` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | 值 | -- |
-| `OnExit` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 值 | -- |
+| `OnExit` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 值 | -- |
 | `OnExit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `OnMessage` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | 值 | -- |
+| `OnMessage` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | 值 | -- |
 | `OnMessage` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 值 | -- |
 | `OutputDebugLine` | KeySharp | function | -- | -- | 值 | -- |
-| `Pause` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
+| `Pause` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
 | `Pause` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `Persistent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
-| `Reload` | AutoHotkey v2.0.33 | command | -- | 0 | 值 | -- |
+| `Persistent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
+| `Reload` | AutoHotkey v2.0.34 | command | -- | 0 | 值 | -- |
 | `Reload` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
 | `RequestCapabilities` | KeySharp | function | -- | -- | 值 | -- |
 | `RunScript` | KeySharp | function | -- | -- | 值 | -- |
-| `ScriptDir` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ScriptFullPath` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ScriptName` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `ScriptDir` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ScriptFullPath` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ScriptName` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 | `SetBatchLines` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `SetTimer` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | 值 | -- |
+| `SetTimer` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | 值 | -- |
 | `SetTimer` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `SetWorkingDir` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `SetWorkingDir` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `SetWorkingDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `ShowDebug` | KeySharp | function | -- | -- | 值 | -- |
-| `Sleep` | AutoHotkey v2.0.33 | command | -- | 1 | 值 | -- |
+| `Sleep` | AutoHotkey v2.0.34 | command | -- | 1 | 值 | -- |
 | `Sleep` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
-| `Space` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Suspend` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | 值 | -- |
+| `Space` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Suspend` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | 值 | -- |
 | `Suspend` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 值 | -- |
-| `Tab` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `ThisFunc` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
-| `Thread` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | 值 | -- |
+| `Tab` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `ThisFunc` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
+| `Thread` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | 值 | -- |
 | `Thread` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 值 | -- |
 | `ValidateScript` | KeySharp | function | -- | -- | 值 | -- |
-| `WorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | 值 | -- |
+| `WorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | 值 | -- |
 
 ## 这棵树对它做什么
 
@@ -233,7 +233,7 @@ FileAppend A_ScriptFullPath, "*"
 
 ### A_ScriptHwnd
 
-脚本那个隐藏窗口的句柄：拥有本次会话消息的窗口。这个数字随运行而变——v2.0.33 有一次运行回答 6557770，另一次回答 59116662。
+脚本那个隐藏窗口的句柄：拥有本次会话消息的窗口。这个数字随运行而变——v2.0.34 有一次运行回答 6557770，另一次回答 59116662。
 
 - **参数:** nothing; it is a variable, not a call
 - **返回:** 窗口的句柄，作为数字

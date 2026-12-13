@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · variable · 原生函式呼叫 (DllCall)
+*AutoHotkey v2.0.34* · variable · 原生函式呼叫 (DllCall)
 
 ## 描述
 

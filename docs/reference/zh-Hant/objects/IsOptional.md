@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · method · `Func` · 語言的物件：Array、Map 與 Func
+*AutoHotkey v2.0.34* · method · `Func` · 語言的物件：Array、Map 與 Func
 
 ## 描述
 

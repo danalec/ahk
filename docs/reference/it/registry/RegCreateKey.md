@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · function · Le API del registro
+*AutoHotkey v2.0.34* · function · Le API del registro
 
 ## Descrizione
 

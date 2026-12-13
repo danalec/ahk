@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · 언어의 핵심: 텍스트, 수학, 패턴
+*AutoHotkey v2.0.34* · method · `Gui.Control` · 언어의 핵심: 텍스트, 수학, 패턴
 
 ## 설명
 

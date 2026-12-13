@@ -49,12 +49,12 @@ Download the matching ZIP (and its `.sha256` checksum) from the
 
 | Your Windows | Release archive | Notes |
 |---|---|---|
-| Windows 10 / 11 (64-bit x86_64) | `ahk-v0.9.4-x86_64-windows.zip` | Statically links the C runtime; runs on a clean Windows 10/11 without VC++ Redistributable |
-| Windows 11 on ARM (Snapdragon / ARM64) | `ahk-v0.9.4-aarch64-windows.zip` | Native ARM64 binary with static CRT; `DllCall` is refused until an ARM64 trampoline is added |
-| 32-bit Windows (XP SP3 through Windows 10 32-bit) | `ahk-v0.9.4-i686-windows-xp.zip` | Built for the XP SP3 import floor; runs on any 32-bit or 64-bit Windows |
-| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | Built for the XP x64 SP2 import floor (see [windows-legacy.md](../windows-legacy.md)) |
+| Windows 10 / 11 (64-bit x86_64) | `ahk-v0.9.5-x86_64-windows.zip` | Statically links the C runtime; runs on a clean Windows 10/11 without VC++ Redistributable |
+| Windows 11 on ARM (Snapdragon / ARM64) | `ahk-v0.9.5-aarch64-windows.zip` | Native ARM64 binary with static CRT; `DllCall` is refused until an ARM64 trampoline is added |
+| 32-bit Windows (XP SP3 through Windows 10 32-bit) | `ahk-v0.9.5-i686-windows-xp.zip` | Built for the XP SP3 import floor; runs on any 32-bit or 64-bit Windows |
+| Windows XP x64 SP2 | `ahk-v0.9.5-x86_64-windows-xp.zip` | Built for the XP x64 SP2 import floor (see [windows-legacy.md](../windows-legacy.md)) |
 
-`0.9.4` is the version of the release this page was written against; replace
+`0.9.5` is the version of the release this page was written against; replace
 it with the newer version number on later releases.
 
 ---
@@ -93,7 +93,7 @@ To uninstall: `scoop uninstall ahk`.
    PowerShell (example for x64):
 
    ```powershell
-   $ver = "0.9.4"
+   $ver = "0.9.5"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -115,7 +115,7 @@ To uninstall: `scoop uninstall ahk`.
    ```
 
    The executable is inside the extracted subfolder (for example
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`). You can
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.5-x86_64-windows\ahk.exe`). You can
    move `ahk.exe`, `README.md`, and `LICENSE` directly into `$dest`.
 
 4. **Add `$dest` to your user `PATH`** (open a new terminal afterwards):

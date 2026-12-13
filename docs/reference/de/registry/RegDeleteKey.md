@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · function · Die Registry-APIs
+*AutoHotkey v2.0.34* · function · Die Registry-APIs
 
 ## Beschreibung
 

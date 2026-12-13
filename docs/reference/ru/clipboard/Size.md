@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · Буфер обмена
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · Буфер обмена
 
 ## Описание
 

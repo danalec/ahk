@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `InputHook` · ホットキー、ホット文字列、入力
+*AutoHotkey v2.0.34* · method · `InputHook` · ホットキー、ホット文字列、入力
 
 ## 説明
 

@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · command · 日付と時刻
+*AutoHotkey v2.0.34* · command · 日付と時刻
 
 ## 説明
 

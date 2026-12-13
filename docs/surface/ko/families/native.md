@@ -8,23 +8,23 @@
 
 | 이름 | 방언 | 종류 | 클래스 | 매개변수 | 상태 | 프로브 |
 |---|---|---|---|---|---|---|
-| `Buffer.__New` | AutoHotkey v2.0.33 | method | Buffer | -- | 값 | -- |
-| `Buffer` | AutoHotkey v2.0.33 | class | -- | -- | 값 | -- |
-| `DllCall` | AutoHotkey v2.0.33 | function | -- | up to 1 | 값 | -- |
+| `Buffer.__New` | AutoHotkey v2.0.34 | method | Buffer | -- | 값 | -- |
+| `Buffer` | AutoHotkey v2.0.34 | class | -- | -- | 값 | -- |
+| `DllCall` | AutoHotkey v2.0.34 | function | -- | up to 1 | 값 | -- |
 | `DllCall` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | 값 | -- |
-| `LastError` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `NumGet` | AutoHotkey v2.0.33 | function | -- | 2 to 3 | 값 | -- |
+| `LastError` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `NumGet` | AutoHotkey v2.0.34 | function | -- | 2 to 3 | 값 | -- |
 | `NumGet` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | 값 | -- |
-| `NumPut` | AutoHotkey v2.0.33 | function | -- | up to 3 | 값 | -- |
+| `NumPut` | AutoHotkey v2.0.34 | function | -- | up to 3 | 값 | -- |
 | `NumPut` | AutoHotkey v1.1.37.02 | function | -- | 2 to 4 | 값 | -- |
 | `ObjCreateWithDataPtr` | KeySharp | function | -- | -- | 값 | -- |
 | `ObjGetDataPtr` | KeySharp | function | -- | -- | 값 | -- |
 | `ObjGetDataSize` | KeySharp | function | -- | -- | 값 | -- |
 | `ObjSetDataPtr` | KeySharp | function | -- | -- | 값 | -- |
-| `Buffer.Ptr` | AutoHotkey v2.0.33 | method | Buffer | -- | 값 | -- |
-| `PtrSize` | AutoHotkey v2.0.33 | variable | -- | -- | 값 | -- |
-| `Buffer.Size` | AutoHotkey v2.0.33 | method | Buffer | -- | 값 | -- |
-| `VarSetStrCapacity` | AutoHotkey v2.0.33 | function | -- | 1 to 2 | 값 | -- |
+| `Buffer.Ptr` | AutoHotkey v2.0.34 | method | Buffer | -- | 값 | -- |
+| `PtrSize` | AutoHotkey v2.0.34 | variable | -- | -- | 값 | -- |
+| `Buffer.Size` | AutoHotkey v2.0.34 | method | Buffer | -- | 값 | -- |
+| `VarSetStrCapacity` | AutoHotkey v2.0.34 | function | -- | 1 to 2 | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일
 

@@ -17612,3 +17612,237 @@ fn qpv_wave2_perf_menu_delete_all_bounded_mem_and_regex_suffix() {
     assert_eq!(report.variables.get("r4").map(|v| v.to_text()), Some("0".to_string()));
     assert_eq!(report.variables.get("r5").map(|v| v.to_text()), Some("0".to_string()));
 }
+
+#[test]
+fn v1_legacy_if_same_line_control_flow_is_case_insensitive() {
+    let script = concat!(
+        "f(guiName) {\n",
+        "    IfEqual, guiName, PVwin, Return 0\n",
+        "    out := \"\"\n",
+        "    Loop, 4 {\n",
+        "        IfEqual, A_Index, 2, Continue\n",
+        "        IfEqual, A_Index, 4, Break\n",
+        "        out .= A_Index\n",
+        "    }\n",
+        "    IfEqual, out, 13, Goto, Done\n",
+        "    return \"bad\"\n",
+        "Done:\n",
+        "    return out\n",
+        "}\n",
+        "r1 := f(\"PVwin\")\n",
+        "r2 := f(\"Other\")\n",
+    );
+    let report = run(script);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(report.variables.get("r1").map(|v| v.to_text()), Some("0".to_string()));
+    assert_eq!(report.variables.get("r2").map(|v| v.to_text()), Some("13".to_string()));
+}
+
+#[test]
+fn v1_loop_files_prefix_boundary_and_deduplicated_timezone_note() {
+    struct PrefixFake;
+    impl ahk::desktop::Keyboard for PrefixFake {
+        fn type_text(&mut self, _text: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl ahk::desktop::Pointer for PrefixFake {
+        fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+            Ok(String::new())
+        }
+    }
+    impl ahk::desktop::Screen for PrefixFake {
+        fn capture(&mut self, _x: i64, _y: i64, _w: i64, _h: i64, _f: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+            Ok("#000000".into())
+        }
+    }
+    impl ahk::desktop::WindowsRead for PrefixFake {}
+    impl ahk::desktop::WindowsChange for PrefixFake {}
+    impl ahk::desktop::Windows for PrefixFake {}
+    impl ahk::desktop::Processes for PrefixFake {
+        fn run(&mut self, _cmd: &str, _win: &str) -> Result<(i32, String, String), String> {
+            Ok((0, String::new(), String::new()))
+        }
+    }
+    impl ahk::desktop::Files for PrefixFake {
+        fn working_directory(&mut self) -> Result<String, String> {
+            Ok("C:\\work\\ahk".to_string())
+        }
+        fn list_files(
+            &mut self,
+            _folder: &str,
+            _pattern: &str,
+            _mode: &str,
+        ) -> Result<Vec<String>, String> {
+            Ok(vec![
+                "C:\\work\\ahk-scripts\\one.png".to_string(),
+                "C:\\work\\ahk-scripts\\two.png".to_string(),
+                "C:\\work\\ahk\\same.png".to_string(),
+            ])
+        }
+        fn file_times(&mut self, _path: &str) -> Result<(i64, i64, i64), String> {
+            Ok((1_700_000_000_000, 1_700_000_000_000, 1_700_000_000_000))
+        }
+    }
+    impl ahk::desktop::Clipboard for PrefixFake {}
+    impl ahk::desktop::Timers for PrefixFake {}
+    impl ahk::desktop::Hotkeys for PrefixFake {}
+    impl ahk::desktop::Native for PrefixFake {}
+    impl ahk::desktop::Com for PrefixFake {}
+    impl ahk::desktop::Sound for PrefixFake {}
+    impl ahk::desktop::Machine for PrefixFake {}
+    impl ahk::desktop::Dialogs for PrefixFake {}
+    impl ahk::desktop::Network for PrefixFake {}
+    impl ahk::desktop::Pictures for PrefixFake {}
+    impl ahk::desktop::Desktop for PrefixFake {}
+
+    struct NoTzClock;
+    impl ahk::runtime::Clock for NoTzClock {
+        fn now_ms(&self) -> u64 {
+            0
+        }
+        fn sleep_ms(&mut self, _millis: u64) {}
+    }
+
+    let abs_script = concat!(
+        "seen := \"\"\n",
+        "Loop, Files, C:\\work\\ahk-scripts\\*.png\n",
+        "    seen .= A_LoopFileFullPath \"|\"\n",
+    );
+    let stmts = ahk::parse_with(abs_script, dialect::v1()).expect("parses");
+    let mut fake = PrefixFake;
+    let mut clock = NoTzClock;
+    let report = Runtime::with_clock(&mut fake, &mut clock, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&stmts);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.variables.get("seen").map(|v| v.to_text()),
+        Some(
+            "C:\\work\\ahk-scripts\\one.png|C:\\work\\ahk-scripts\\two.png|C:\\work\\ahk\\same.png|"
+                .to_string()
+        )
+    );
+    let tz_notes = report
+        .notes
+        .iter()
+        .filter(|n| n.contains("timezone"))
+        .count();
+    assert_eq!(tz_notes, 1, "timezone note must appear once, got {:?}", report.notes);
+
+    // Even with a relative pattern, `ahk` must not strip from sibling `ahk-scripts`.
+    let rel_script = concat!(
+        "seen := \"\"\n",
+        "Loop, Files, *.png\n",
+        "    seen .= A_LoopFileFullPath \"|\"\n",
+    );
+    let stmts_rel = ahk::parse_with(rel_script, dialect::v1()).expect("parses");
+    let mut fake_rel = PrefixFake;
+    let mut clock_rel = NoTzClock;
+    let report_rel = Runtime::with_clock(&mut fake_rel, &mut clock_rel, Duration::from_secs(5))
+        .with_dialect(dialect::v1())
+        .run(&stmts_rel);
+    assert!(report_rel.ok, "{:?}", report_rel.error);
+    assert_eq!(
+        report_rel.variables.get("seen").map(|v| v.to_text()),
+        Some(
+            "C:\\work\\ahk-scripts\\one.png|C:\\work\\ahk-scripts\\two.png|same.png|"
+                .to_string()
+        )
+    );
+}
+
+#[test]
+fn v1_numget_and_strget_interior_reads_match_zero_alloc_path() {
+    let script = concat!(
+        "VarSetCapacity(buf, 64, 0)\n",
+        "NumPut(0x1122334455667788, buf, 8, \"Int64\")\n",
+        "StrPut(\"QPV\", &buf + 16, \"UTF-16\")\n",
+        "a := NumGet(&buf + 8, 0, \"Int64\")\n",
+        "b := NumGet(buf, 12, \"UInt\")\n",
+        "c := NumGet(&buf + 62, 0, \"UInt\")\n",
+        "s := StrGet(&buf + 16, 3, \"UTF-16\")\n",
+        "z := StrGet(&buf + 16, \"UTF-16\")\n",
+    );
+    let report = run(script);
+    assert!(report.ok, "{:?}", report.error);
+    assert_eq!(
+        report.variables.get("a").map(|v| v.to_text()),
+        Some(0x1122334455667788i64.to_string())
+    );
+    assert_eq!(
+        report.variables.get("b").map(|v| v.to_text()),
+        Some(0x11223344u32.to_string())
+    );
+    assert_eq!(report.variables.get("c").map(|v| v.to_text()), Some("0".to_string()));
+    assert_eq!(report.variables.get("s").map(|v| v.to_text()), Some("QPV".to_string()));
+    assert_eq!(report.variables.get("z").map(|v| v.to_text()), Some("QPV".to_string()));
+}
+
+#[test]
+fn v1_object_int_vs_string_keys_match_oracle() {
+    let script = concat!(
+        "o := {79: \"INT79\", \"79\": \"STR79\", 0: \"INT0\", \"079\": \"STR079\", -5: \"INTM5\", 16: \"INT16\"}\n",
+        "k1 := \"79\"\n",
+        "k2 := \"079\"\n",
+        "k3 := \"-5\"\n",
+        "k4 := \"0x10\"\n",
+        "k5 := \" 79 \"\n",
+        "k6 := Format(\"{1:x}\", 0x79)\n",
+        "k7 := \"0\"\n",
+        "k8 := \"\" . 79\n",
+        "o2 := {\"79\": \"only_str\"}\n",
+        "oS := {}\n",
+        "oS[k1] := \"via_var79\"\n",
+        "oS[\"79\"] := \"via_lit79\"\n",
+        "r_k1 := o[k1]\n",
+        "r_k2 := o[k2]\n",
+        "r_k3 := o[k3]\n",
+        "r_k4 := o[k4]\n",
+        "r_k5 := o[k5]\n",
+        "r_k6 := o[k6]\n",
+        "r_k7 := o[k7]\n",
+        "r_k8 := o[k8]\n",
+        "r_lit := o[\"79\"]\n",
+        "r_cat := o[\"\" . 79]\n",
+        "r_fn := o[Format(\"{1:x}\", 0x79)]\n",
+        "r_o2 := o2[79]\n",
+        "r_has_k6 := o.HasKey(k6)\n",
+        "r_has_lit := o.HasKey(\"79\")\n",
+        "r_has_cat := o.HasKey(\"\" . 79)\n",
+        "r_s_int := oS[79]\n",
+        "r_s_lit := oS[\"79\"]\n",
+        "r_s_cnt := oS.Count()\n",
+        "r_del := o.Delete(k6)\n",
+        "r_after_del := o[79]\n",
+    );
+    let report = run(script);
+    assert!(report.ok, "{:?}", report.error);
+    let get = |k: &str| report.variables.get(k).map(|v| v.to_text());
+    assert_eq!(get("r_k1"), Some("INT79".to_string()));
+    assert_eq!(get("r_k2"), Some("INT79".to_string()));
+    assert_eq!(get("r_k3"), Some("INTM5".to_string()));
+    assert_eq!(get("r_k4"), Some("INT16".to_string()));
+    assert_eq!(get("r_k5"), Some("INT79".to_string()));
+    assert_eq!(get("r_k6"), Some("INT79".to_string()));
+    assert_eq!(get("r_k7"), Some("INT0".to_string()));
+    assert_eq!(get("r_k8"), Some("INT79".to_string()));
+    assert_eq!(get("r_lit"), Some("STR79".to_string()));
+    assert_eq!(get("r_cat"), Some("STR79".to_string()));
+    assert_eq!(get("r_fn"), Some("INT79".to_string()));
+    assert_eq!(get("r_o2"), Some("".to_string()));
+    assert_eq!(get("r_has_k6"), Some("1".to_string()));
+    assert_eq!(get("r_has_lit"), Some("1".to_string()));
+    assert_eq!(get("r_has_cat"), Some("1".to_string()));
+    assert_eq!(get("r_s_int"), Some("via_var79".to_string()));
+    assert_eq!(get("r_s_lit"), Some("via_lit79".to_string()));
+    assert_eq!(get("r_s_cnt"), Some("2".to_string()));
+    assert_eq!(get("r_del"), Some("INT79".to_string()));
+    assert_eq!(get("r_after_del"), Some("".to_string()));
+}

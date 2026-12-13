@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · method · `Object` · 言語の中核: テキスト、数値、正規表現
+*AutoHotkey v2.0.34* · method · `Object` · 言語の中核: テキスト、数値、正規表現
 
 ## 説明
 

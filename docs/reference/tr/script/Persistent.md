@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · command · Ayrıştırıcı ve betiğin çalıştırılması
+*AutoHotkey v2.0.34* · command · Ayrıştırıcı ve betiğin çalıştırılması
 
 ## Açıklama
 

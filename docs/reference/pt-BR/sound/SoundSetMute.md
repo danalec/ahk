@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · function · O som
+*AutoHotkey v2.0.34* · function · O som
 
 ## Descrição
 

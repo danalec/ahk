@@ -1,5 +1,12 @@
 # The matrix of the v2.1 against the official binary
 
+> **Historical baseline (`2.1-alpha.39`).** The measurements below preserve the
+> empirical matrix run against `AutoHotkey64.exe 2.1-alpha.39`. Since then,
+> `--dialect=v2.1` has been updated and audited against **`v2.1-alpha.40`**
+> ([`docs/capabilities-v2.1.md`](capabilities-v2.1.md),
+> [`docs/reports/v2-v21-parity-tracking.md`](reports/v2-v21-parity-tracking.md),
+> `crates/ahk/reference/audit/v2.1.tsv`: 836/836 symbols audited, 0 bugs).
+
 The tables of [ahk-v2.1-dialect.md](dialects/ahk-v2.1-dialect.md) were written from the
 documentation and the source of the alpha branch, and from the answers of the
 tree. This document is the same matrix measured against the **official binary**

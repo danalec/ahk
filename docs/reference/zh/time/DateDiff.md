@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · command · 日期与时间
+*AutoHotkey v2.0.34* · command · 日期与时间
 
 ## 描述
 

@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · class · Les objets du langage : Array, Map et Func
+*AutoHotkey v2.0.34* · class · Les objets du langage : Array, Map et Func
 
 ## Description
 

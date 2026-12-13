@@ -1342,7 +1342,26 @@ impl WindowsRead for WindowsDesktop {
         };
         let mut answer = Vec::new();
         for control in &window.controls {
-            if control.name.is_empty() {
+            if control.name.is_empty()
+                || !matches!(
+                    control.kind.as_str(),
+                    "edit"
+                        | "updown"
+                        | "checkbox"
+                        | "radio"
+                        | "ddl"
+                        | "dropdownlist"
+                        | "combobox"
+                        | "listbox"
+                        | "datetime"
+                        | "monthcal"
+                        | "hotkey"
+                        | "slider"
+                        | "tab"
+                        | "tab2"
+                        | "tab3"
+                )
+            {
                 continue;
             }
             answer.push((control.name.clone(), super::gui::the_contents_of_the_v1(control)));
@@ -1584,31 +1603,25 @@ impl WindowsRead for WindowsDesktop {
     fn window_parent(&mut self, id: i64) -> Result<Option<i64>, String> {
         super::toplevel::the_parent_of_the_window(id)
     }
+    fn active_window(&mut self, include_text: bool) -> Result<Option<ahk::desktop::WindowInfo>, String> {
+        super::toplevel::the_active_window_of_the_machine(include_text)
+    }
     fn windows(&mut self) -> Result<Vec<ahk::desktop::WindowInfo>, String> {
         // The window that the compositor has on the screen is the
         // window that the script sees: the listing and the enumeration
         // use the same criterion of the rule of the visibility.
-        let mut all = Vec::new();
-        for mut window in super::toplevel::the_windows_of_the_machine()? {
+        let mut all = super::toplevel::the_windows_of_the_machine_filtered(false)?;
+        for window in &mut all {
             let handle = window.id as windows_sys::Win32::Foundation::HWND;
-            if !unsafe { super::toplevel::the_window_is_seen_of_the_machine(handle) } {
-                continue;
-            }
             window.active = super::toplevel::the_window_is_active(handle);
-            all.push(window);
         }
         Ok(all)
     }
     fn windows_including_hidden(&mut self, hidden: bool) -> Result<Vec<ahk::desktop::WindowInfo>, String> {
-        let mut all = Vec::new();
-        for mut window in super::toplevel::the_windows_of_the_machine()? {
+        let mut all = super::toplevel::the_windows_of_the_machine_filtered(hidden)?;
+        for window in &mut all {
             let handle = window.id as windows_sys::Win32::Foundation::HWND;
-            if !hidden && !unsafe { super::toplevel::the_window_is_seen_of_the_machine(handle) }
-            {
-                continue;
-            }
             window.active = super::toplevel::the_window_is_active(handle);
-            all.push(window);
         }
         Ok(all)
     }
@@ -5495,5 +5508,39 @@ mod tests {
             },
             String::new()
         );
+    }
+
+    #[test]
+    fn v1_gui_submit_skips_display_only_controls() {
+        let mut desktop = WindowsDesktop::new();
+        desktop
+            .v1_gui_open("SubmitFilterTest", "Submit Filter")
+            .expect("open gui");
+        desktop
+            .v1_gui_add("SubmitFilterTest", "Button", "btnVar", "Click", Default::default())
+            .expect("add button");
+        desktop
+            .v1_gui_add("SubmitFilterTest", "Text", "txtVar", "StaticLabel", Default::default())
+            .expect("add text");
+        desktop
+            .v1_gui_add("SubmitFilterTest", "Progress", "prgVar", "50", Default::default())
+            .expect("add progress");
+        desktop
+            .v1_gui_add("SubmitFilterTest", "Edit", "edtVar", "UserVal", Default::default())
+            .expect("add edit");
+        desktop
+            .v1_gui_add("SubmitFilterTest", "Checkbox", "chkVar", "Option", Default::default())
+            .expect("add checkbox");
+        let submitted = desktop
+            .v1_gui_submit("SubmitFilterTest")
+            .expect("gui submit");
+        assert_eq!(
+            submitted,
+            vec![
+                ("edtVar".to_string(), "UserVal".to_string()),
+                ("chkVar".to_string(), "0".to_string()),
+            ]
+        );
+        desktop.gui_destroy(1).ok();
     }
 }

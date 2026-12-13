@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · class · A área de transferência
+*AutoHotkey v2.0.34* · class · A área de transferência
 
 ## Descrição
 

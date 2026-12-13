@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · method · `ClipboardAll` · A área de transferência
+*AutoHotkey v2.0.34* · method · `ClipboardAll` · A área de transferência
 
 ## Descrição
 

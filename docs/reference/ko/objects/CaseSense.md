@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · method · `Map` · 언어의 객체: Array, Map, Func
+*AutoHotkey v2.0.34* · method · `Map` · 언어의 객체: Array, Map, Func
 
 ## 설명
 

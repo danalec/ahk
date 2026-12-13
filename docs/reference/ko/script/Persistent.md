@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · command · 파서와 스크립트 실행
+*AutoHotkey v2.0.34* · command · 파서와 스크립트 실행
 
 ## 설명
 

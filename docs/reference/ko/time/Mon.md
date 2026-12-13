@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · variable · 날짜와 시간
+*AutoHotkey v2.0.34* · variable · 날짜와 시간
 
 ## 설명
 

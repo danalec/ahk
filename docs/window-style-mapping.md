@@ -18,10 +18,10 @@ writes, and so that the choice is not a secret buried in the code.
 The code is `crates/ahk/src/window_style.rs` (the bits, the text of a style,
 the colours), and the reading of the X11 attributes is the layer of
 `crates/ahk-box/src/x11.rs` (`WindowFacts`, `style_bits`, `plan_style_change`).
-The measurements are on the binary of AutoHotkey **v2.0.33**
-(`%TEMP%\ahk-v2.0.33-fresh\release\AutoHotkey64.exe`, from
+The measurements are on the binary of AutoHotkey **v2.0.34**
+(`%TEMP%\ahk-v2.0.34-fresh\release\AutoHotkey64.exe`, from
 <https://www.autohotkey.com/download/ahk-v2.zip>) and on its source at
-`refs/AutoHotkey-2.0.33`,.
+`refs/AutoHotkey-2.0.34`,.
 
 The binary's own numbers, measured on that day: the style of the script's
 hidden window is `80674816` = `0x04CF0000` -- `WS_OVERLAPPEDWINDOW` with the

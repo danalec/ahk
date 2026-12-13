@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · class · El núcleo del lenguaje: texto, matemáticas y patrones
+*AutoHotkey v2.0.34* · class · El núcleo del lenguaje: texto, matemáticas y patrones
 
 ## Descripción
 

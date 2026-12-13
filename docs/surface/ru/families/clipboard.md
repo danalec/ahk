@@ -10,13 +10,13 @@
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | значение | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | значение | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | значение | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | значение | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | значение | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | значение | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | значение | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | значение | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | значение | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | значение | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | значение | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | значение | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | значение | -- |
 
 ## Что дерево делает с ним
 

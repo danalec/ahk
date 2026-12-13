@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · method · `Error` · Il nucleo del linguaggio: testo, matematica e modelli
+*AutoHotkey v2.0.34* · method · `Error` · Il nucleo del linguaggio: testo, matematica e modelli
 
 ## Descrizione
 

@@ -23,7 +23,7 @@ use ahk::runtime::{Report, Runtime};
 use std::time::Duration;
 
 /// The surface of v2.0.19, read out of the binary.
-const SURFACE: &str = include_str!("../reference/ahk-v2.0.33.surface.tsv");
+const SURFACE: &str = include_str!("../reference/ahk-v2.0.34.surface.tsv");
 
 /// The classes a script can reach, and the line that makes one.
 ///

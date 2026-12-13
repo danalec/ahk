@@ -104,9 +104,9 @@ python scripts/what-windows-refuses.py
   方法来调用，于是机器把数量写到不知何处——本树读到一个空无的编号，便判定
   调用链断了（在本树的机器上测得）。
 
-- **设备的形态是 v2.0.33 的那一种。**空名称表示系统设备，数字表示设备在
+- **设备的形态是 v2.0.34 的那一种。**空名称表示系统设备，数字表示设备在
   机器全部设备列表中的位置，名称则匹配第一个以它为前缀的设备——v2 的比较
-  是前缀比较，且不区分大小写。这一形态是在 v2.0.33 的源码中读到的（参考树
+  是前缀比较，且不区分大小写。这一形态是在 v2.0.34 的源码中读到的（参考树
   的 `source/lib/sound.cpp`），本树照它执行。
 
 - **一次打开许多设备的音量会让机器的声音卡顿。**一个设备的音量是声音服务
@@ -169,7 +169,7 @@ python scripts/what-windows-refuses.py
   回答了这台机器。
 
 - **指针的速度与延迟是脚本的设置。**`SetDefaultMouseSpeed` 与
-  `SetMouseDelay` 承载 v2.0.33 源码中的 `g->DefaultMouseSpeed` 与
+  `SetMouseDelay` 承载 v2.0.34 源码中的 `g->DefaultMouseSpeed` 与
   `g->MouseDelay`，本树保持一致：本树的机器用 `SendInput` 发送，而源码说
   `SendInput` 忽略这两项设置——"Mouse speed (aSpeed) is ignored for
   SendInput/Play mode: the mouse always moves instantaneously"，以及

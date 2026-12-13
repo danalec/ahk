@@ -4,7 +4,7 @@
 
 Français
 
-*AutoHotkey v2.0.33* · variable · L'analyseur et l'exécution du script
+*AutoHotkey v2.0.34* · variable · L'analyseur et l'exécution du script
 
 ## Description
 

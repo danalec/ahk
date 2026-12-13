@@ -4,7 +4,7 @@
 
 Español
 
-*AutoHotkey v2.0.33* · class · El portapapeles
+*AutoHotkey v2.0.34* · class · El portapapeles
 
 ## Descripción
 

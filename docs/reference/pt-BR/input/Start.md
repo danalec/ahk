@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · method · `InputHook` · Hotkeys, hotstrings e entrada
+*AutoHotkey v2.0.34* · method · `InputHook` · Hotkeys, hotstrings e entrada
 
 ## Descrição
 

@@ -4,7 +4,7 @@
 
 한국어
 
-*AutoHotkey v2.0.33* · method · `InputHook` · 핫키, 핫스트링, 입력
+*AutoHotkey v2.0.34* · method · `InputHook` · 핫키, 핫스트링, 입력
 
 ## 설명
 

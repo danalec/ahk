@@ -133,12 +133,12 @@ carry them:
   number of nothing and called the chain broken (measured on the
   machine of the tree).
 
-- **The shape of the device is the one of the v2.0.33.** The device of
+- **The shape of the device is the one of the v2.0.34.** The device of
   the empty name is the device of the system, a number is the place of
   the device in the list of every device of the machine, and a name is
   the first device whose name begins with it -- the comparison of the v2
   is a prefix and it does not mind the case. The shape is read in the
-  source of the v2.0.33 (`source/lib/sound.cpp` of the reference tree),
+  source of the v2.0.34 (`source/lib/sound.cpp` of the reference tree),
   and the tree follows it.
 
 - **Opening the volume of many devices at once makes the sound of the
@@ -232,7 +232,7 @@ carry them:
 
 - **The speed and the delay of the pointer are settings of the script.**
   `SetDefaultMouseSpeed` and `SetMouseDelay` carry `g->DefaultMouseSpeed`
-  and `g->MouseDelay` of the source of the v2.0.33, and the tree keeps
+  and `g->MouseDelay` of the source of the v2.0.34, and the tree keeps
   the same: the machine of the tree sends with `SendInput`, and the
   source says the `SendInput` ignores both settings -- "Mouse speed
   (aSpeed) is ignored for SendInput/Play mode: the mouse always moves

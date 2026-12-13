@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · variable · A máquina, os processos e o ambiente
+*AutoHotkey v2.0.34* · variable · A máquina, os processos e o ambiente
 
 ## Descrição
 

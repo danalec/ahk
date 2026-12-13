@@ -10,7 +10,7 @@ on stdout and the process ends).
 
 ### 1.1 The rules of the syntax
 
-| Rule | v1.1.37.02 measured | v2.0.33 (the tree) |
+| Rule | v1.1.37.02 measured | v2.0.34 (the tree) |
 |---|---|---|
 | Legacy command | `FileAppend, hello, C:\...\out.txt` writes "hello" | `FileAppend "hello", "..."` — the comma after the name is a syntax error (`parser.rs:462-499`) |
 | Parameter of a command | `StringLen, n, x` → `n` = 5: the parameter is the **name of a variable** | the parameter is an expression |
@@ -32,7 +32,7 @@ on stdout and the process ends).
 `A_AhkVersion` is `1.1.37.02` . The v1 has variables that the v2 does not
 have, and values that the v2 does not share:
 
-| Variable | v1.1.37.02 | v2.0.33 |
+| Variable | v1.1.37.02 | v2.0.34 |
 |---|---|---|
 | `A_SendMode` | `Event` | `Input` |
 | `A_StoreCapsLockMode` | `On` | `1` |
@@ -62,8 +62,8 @@ one of them has the prefix -- `A_IsAdmin`, `A_AppData`, `A_ScreenWidth`,
 `A_Clipboard` -- and there is no variable named `Clipboard` at all
 (`autohotkey.com/docs/v2/Variables.htm`).
 
-Measured on the binary of the v2.0.33 on the same day (`A_AhkVersion`
-answers `2.0.33`): `x := A_IsAdmin` answers `0`, and `x := IsAdmin`
+Measured on the binary of the v2.0.34 on the same day (`A_AhkVersion`
+answers `2.0.34`): `x := A_IsAdmin` answers `0`, and `x := IsAdmin`
 answers *"Warning: This global variable appears to never be assigned a
 value. Specifically: IsAdmin"*. The clipboard is `A_Clipboard`, like the
 clipboard of the v1: `x := A_Clipboard` answers the text of the clipboard,
@@ -183,7 +183,7 @@ Measured on the two binaries:
   `SetBatchLines(10)` gives *"Call to nonexistent function"*).
 - **The same name, another kind** — and this is where the gate hurts:
 
-| Name | in the v1.1.37.02 | in the v2.0.33 |
+| Name | in the v1.1.37.02 | in the v2.0.34 |
 |---|---|---|
 | `StrSplit` | **function** | **command** |
 | `FileExist` | **function** | **command** |
@@ -201,7 +201,7 @@ the object with all the formats. The name `Clipboard` is not a command and
 not a function of the v1 — measured on the v1: `Clipboard, 0, hello` →
 *"This line does not contain a recognized action. Specifically: Clipboard, 0, hello"*
 , and `Clipboard()` → *"Call to nonexistent function"* ; measured on the
-v2.0.33: `x := Clipboard` answers *"Warning: This global variable appears
+v2.0.34: `x := Clipboard` answers *"Warning: This global variable appears
 to never be assigned a value. Specifically: Clipboard"*. It is a **variable**
 of the v1 all the same, since v1.1.35: the documentation of the v1 says that
 the `Clipboard` is the built-in variable of the clipboard and that the
@@ -282,7 +282,7 @@ v1.1.37.02 does not have it.)
 
 **Against the v2** , the numbers are these:
 
-| | The v1.1.37.02 | The v2.0.33 |
+| | The v1.1.37.02 | The v2.0.34 |
 |---|---|---|
 | the names of the surface | 383 | 833 entries, 785 names |
 | of which the v2 has the name | 266 | — |
@@ -293,7 +293,7 @@ The **117** are 48 commands, 13 functions, 27 variables and the 29 directives.
 The **21** whose kind the v2 does not have are the ones the gate hurts the
 most:
 
-| Name | in the v1.1.37.02 | in the v2.0.33 |
+| Name | in the v1.1.37.02 | in the v2.0.34 |
 |---|---|---|
 | `Click` | command | **function** |
 | `FileExist` | **function** | command |
@@ -434,7 +434,7 @@ title has to be the `A` and nothing else, and nothing else may be asked
 for -- a text or an exclusion makes the `A` a plain title. Measured on the
 binary of v1.1.37.02: the `WinExist("A")` answers the handle of the window
 that has the focus (`0x2080564`), and the `WinExist("A", "zzz")` answers
-`0x0`. The v2 has the same rule: measured on the binary of v2.0.33, the
+`0x0`. The v2 has the same rule: measured on the binary of v2.0.34, the
 `WinExist("A")` answers the identifier of that window (`34080100`).
 
 **The last window that the script found.** The v1 keeps one window, and the

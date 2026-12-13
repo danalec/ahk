@@ -8,7 +8,7 @@
 
 ## 説明
 
-The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.33 answered 6557770 in one run and 59116662 in another one.
+The handle of the hidden window of the script: the window that owns the messages of the session. The number changes with the run -- the v2.0.34 answered 6557770 in one run and 59116662 in another one.
 
 ## 構文
 

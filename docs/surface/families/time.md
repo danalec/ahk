@@ -19,31 +19,31 @@ The names of the family **Dates and times** in the three dialects, with what thi
 | `A_YDay` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_Year` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
 | `A_YYYY` | AutoHotkey v1.1.37.02 | variable | -- | -- | value | -- |
-| `DateAdd` | AutoHotkey v2.0.33 | command | -- | 3 | value | value |
-| `DateDiff` | AutoHotkey v2.0.33 | command | -- | 3 | value | value |
-| `DD` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `DDD` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `DDDD` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `FormatTime` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | value | -- |
+| `DateAdd` | AutoHotkey v2.0.34 | command | -- | 3 | value | value |
+| `DateDiff` | AutoHotkey v2.0.34 | command | -- | 3 | value | value |
+| `DD` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `DDD` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `DDDD` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `FormatTime` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | value | -- |
 | `FormatTime` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | value | -- |
-| `Hour` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `MDay` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Min` | AutoHotkey v2.0.33 | variable | -- | -- | value | value |
+| `Hour` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `MDay` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Min` | AutoHotkey v2.0.34 | variable | -- | -- | value | value |
 | `Min` | AutoHotkey v1.1.37.02 | function | -- | up to 1 | value | -- |
-| `MM` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `MMM` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `MMMM` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Mon` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `MSec` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Now` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `NowUTC` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Sec` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `TickCount` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `WDay` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `YDay` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `Year` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `YWeek` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
-| `YYYY` | AutoHotkey v2.0.33 | variable | -- | -- | value | -- |
+| `MM` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `MMM` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `MMMM` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Mon` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `MSec` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Now` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `NowUTC` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Sec` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `TickCount` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `WDay` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `YDay` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `Year` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `YWeek` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
+| `YYYY` | AutoHotkey v2.0.34 | variable | -- | -- | value | -- |
 
 ## What the tree does with it
 

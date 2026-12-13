@@ -1,8 +1,8 @@
-# The capability grid of the AutoHotkey v2.0.33
+# The capability grid of the AutoHotkey v2.0.34
 
 > **Generated.** The generator is `scripts/gen-capability-matrix.py`, and the facts it reads are `crates/ahk/reference/ahk_platforms.py` and the surface table of the dialect. Do not edit this page: edit the facts, or the rule, and run the generator.
 
-The grid places **713 names** of the surface -- the 843 entries of the table of the AutoHotkey v2.0.33, with the names that the table carries twice written once -- against **five hosts**. Every name of the tree answers `value` in the surface of the dialect on every host -- the state of the dialect is not the question of this page. The question here is the one a script asks at the run: when this name does its work, does the machine it runs on have the capability the work needs?
+The grid places **713 names** of the surface -- the 843 entries of the table of the AutoHotkey v2.0.34, with the names that the table carries twice written once -- against **five hosts**. Every name of the tree answers `value` in the surface of the dialect on every host -- the state of the dialect is not the question of this page. The question here is the one a script asks at the run: when this name does its work, does the machine it runs on have the capability the work needs?
 
 The answer is inherited, and the inheritance is the design of the tree: a name does its work through the capabilities of the `Desktop` trait -- the twenty-three of this page are that trait, read the way a script asks for them -- and a platform carries a capability or it does not. So the page is the **capability** table first, and then every name with the capability it needs and the status it inherits.
 

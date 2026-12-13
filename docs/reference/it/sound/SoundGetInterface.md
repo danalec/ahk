@@ -4,7 +4,7 @@
 
 Italiano
 
-*AutoHotkey v2.0.33* · function · Il suono
+*AutoHotkey v2.0.34* · function · Il suono
 
 ## Descrizione
 

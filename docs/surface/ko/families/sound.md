@@ -8,19 +8,19 @@
 
 | 이름 | 방언 | 종류 | 클래스 | 매개변수 | 상태 | 프로브 |
 |---|---|---|---|---|---|---|
-| `SoundBeep` | AutoHotkey v2.0.33 | command | -- | 0 to 2 | 값 | -- |
+| `SoundBeep` | AutoHotkey v2.0.34 | command | -- | 0 to 2 | 값 | -- |
 | `SoundBeep` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | 값 | -- |
 | `SoundGet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `SoundGetInterface` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 값 | -- |
-| `SoundGetMute` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 값 | -- |
-| `SoundGetName` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 값 | -- |
-| `SoundGetVolume` | AutoHotkey v2.0.33 | function | -- | 0 to 2 | 값 | -- |
+| `SoundGetInterface` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 값 | -- |
+| `SoundGetMute` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 값 | -- |
+| `SoundGetName` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 값 | -- |
+| `SoundGetVolume` | AutoHotkey v2.0.34 | function | -- | 0 to 2 | 값 | -- |
 | `SoundGetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `SoundPlay` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | 값 | -- |
+| `SoundPlay` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | 값 | -- |
 | `SoundPlay` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 | `SoundSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
-| `SoundSetMute` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 값 | -- |
-| `SoundSetVolume` | AutoHotkey v2.0.33 | function | -- | 1 to 3 | 값 | -- |
+| `SoundSetMute` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 값 | -- |
+| `SoundSetVolume` | AutoHotkey v2.0.34 | function | -- | 1 to 3 | 값 | -- |
 | `SoundSetWaveVolume` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | 값 | -- |
 
 ## 이 트리가 이름에 대해 하는 일

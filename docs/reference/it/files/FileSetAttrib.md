@@ -8,7 +8,7 @@ Italiano
 
 ## Descrizione
 
-Changes the attributes of a file. The attributes come first and the name of the file second, the way the binary of v2.0.33 takes them. The name of the file may be a pattern, and the attributes are changed in every file that the pattern names.
+Changes the attributes of a file. The attributes come first and the name of the file second, the way the binary of v2.0.34 takes them. The name of the file may be a pattern, and the attributes are changed in every file that the pattern names.
 
 ## Sintassi
 

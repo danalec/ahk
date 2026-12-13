@@ -4,7 +4,7 @@
 
 中文（简体）
 
-*AutoHotkey v2.0.33* · method · `Gui.Control` · 语言核心：文本、数学与模式
+*AutoHotkey v2.0.34* · method · `Gui.Control` · 语言核心：文本、数学与模式
 
 ## 描述
 

@@ -10,13 +10,13 @@ Dil: Türkçe
 |---|---|---|---|---|---|---|
 | `#ClipboardTimeout` | AutoHotkey v1.1.37.02 | directive | -- | -- | değer | -- |
 | `A_Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `Clipboard` | AutoHotkey v2.0.33 | variable | -- | -- | değer | -- |
+| `Clipboard` | AutoHotkey v2.0.34 | variable | -- | -- | değer | -- |
 | `Clipboard` | AutoHotkey v1.1.37.02 | variable | -- | -- | değer | -- |
-| `ClipboardAll` | AutoHotkey v2.0.33 | class | -- | -- | değer | -- |
-| `OnClipboardChange` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | değer | -- |
+| `ClipboardAll` | AutoHotkey v2.0.34 | class | -- | -- | değer | -- |
+| `OnClipboardChange` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | değer | -- |
 | `OnClipboardChange` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | değer | -- |
-| `ClipboardAll.Ptr` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | değer | -- |
-| `ClipboardAll.Size` | AutoHotkey v2.0.33 | method | ClipboardAll | -- | değer | -- |
+| `ClipboardAll.Ptr` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | değer | -- |
+| `ClipboardAll.Size` | AutoHotkey v2.0.34 | method | ClipboardAll | -- | değer | -- |
 
 ## Ağaç bununla ne yapar
 

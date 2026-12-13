@@ -4,7 +4,7 @@
 
 Русский
 
-*AutoHotkey v2.0.33* · variable · API реестра
+*AutoHotkey v2.0.34* · variable · API реестра
 
 ## Описание
 

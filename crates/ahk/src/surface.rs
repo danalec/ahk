@@ -24,10 +24,10 @@ use crate::classes;
 use crate::dialect::Dialect;
 
 /// The surface of v2.0.19, read out of the binary of AutoHotkey64.exe.
-pub const SURFACE_V2: &str = include_str!("../reference/ahk-v2.0.33.surface.tsv");
+pub const SURFACE_V2: &str = include_str!("../reference/ahk-v2.0.34.surface.tsv");
 
 /// The names of v2 that this tree does not carry yet.
-pub const PENDING_V2: &str = include_str!("../reference/ahk-v2.0.33.pending.tsv");
+pub const PENDING_V2: &str = include_str!("../reference/ahk-v2.0.34.pending.tsv");
 
 /// The surface of v1.1.37.02, read out of the binary of AutoHotkeyU64.exe.
 pub const SURFACE_V1: &str = include_str!("../reference/ahk-v1.1.37.02.surface.tsv");

@@ -4,7 +4,7 @@
 
 English
 
-*AutoHotkey v2.0.33* · class · COM automation (ComObject)
+*AutoHotkey v2.0.34* · class · COM automation (ComObject)
 
 ## Description
 

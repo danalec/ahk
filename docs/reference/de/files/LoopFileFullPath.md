@@ -4,7 +4,7 @@
 
 Deutsch
 
-*AutoHotkey v2.0.33* · variable · Datei- und Verzeichnisoperationen
+*AutoHotkey v2.0.34* · variable · Datei- und Verzeichnisoperationen
 
 ## Beschreibung
 

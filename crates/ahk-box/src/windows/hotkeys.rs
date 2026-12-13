@@ -187,10 +187,14 @@ pub struct TheHotkeys {
     /// kernel32 is of Windows 2000, and it is the one that the wait
     /// uses.
     fired_now: TheEvent,
+    /// Monotonic sequence ID for `#HotIf` requests so stale replies after timeout are ignored.
+    hotif_seq: u64,
+    /// Sequence ID of the `#HotIf` request currently being evaluated by the script thread.
+    hotif_active_seq: u64,
     /// Pending synchronous `#HotIf` evaluation candidates sent from a hook thread.
-    hotif_pending: Option<Vec<String>>,
-    /// Completed `#HotIf` decision: `Some((matched_name, should_suppress))` or `None`.
-    hotif_result: Option<Option<(String, bool)>>,
+    hotif_pending: Option<(u64, Vec<String>)>,
+    /// Completed `#HotIf` decision: `Some((seq, decision))`.
+    hotif_result: Option<(u64, Option<(String, bool)>)>,
     /// Event signalled by the script thread when `hotif_result` is populated.
     hotif_done: TheEvent,
     /// The window of the script, and the one that owns the hotkeys.
@@ -813,31 +817,41 @@ pub fn push_fired(name: String) {
 /// to the script thread via `THE_MACHINE` without holding any mutex across wait.
 pub fn eval_hotif_sync(candidates: Vec<String>, timeout_ms: u32) -> Option<(String, bool)> {
     let shared = the_state()?;
-    let done_event = {
+    let (seq, done_event) = {
         let mut hotkeys = shared.lock().ok()?;
-        hotkeys.hotif_pending = Some(candidates);
+        hotkeys.hotif_seq = hotkeys.hotif_seq.wrapping_add(1).max(1);
+        let seq = hotkeys.hotif_seq;
+        hotkeys.hotif_pending = Some((seq, candidates));
         hotkeys.hotif_result = None;
         hotkeys.hotif_done.reset();
         let done_event = hotkeys.hotif_done.clone();
         hotkeys.fired_now.signal();
-        done_event
+        (seq, done_event)
     };
     done_event.wait(timeout_ms as u64);
     let mut hotkeys = shared.lock().ok()?;
-    hotkeys.hotif_pending = None;
-    hotkeys.hotif_result.take().flatten()
+    if hotkeys.hotif_pending.as_ref().is_some_and(|(pending_seq, _)| *pending_seq == seq) {
+        hotkeys.hotif_pending = None;
+    }
+    match hotkeys.hotif_result.take() {
+        Some((res_seq, decision)) if res_seq == seq => decision,
+        _ => None,
+    }
 }
 
 /// Take pending hook `#HotIf` candidates waiting for evaluation on the script thread.
 pub fn take_pending_hotif(shared: &TheShared) -> Option<Vec<String>> {
     let mut hotkeys = shared.lock().ok()?;
-    hotkeys.hotif_pending.take()
+    let (seq, candidates) = hotkeys.hotif_pending.take()?;
+    hotkeys.hotif_active_seq = seq;
+    Some(candidates)
 }
 
 /// Deliver the `#HotIf` decision from the script thread and wake the waiting hook thread.
 pub fn complete_hotif(shared: &TheShared, decision: Option<(String, bool)>) {
     if let Ok(mut hotkeys) = shared.lock() {
-        hotkeys.hotif_result = Some(decision);
+        let seq = hotkeys.hotif_active_seq;
+        hotkeys.hotif_result = Some((seq, decision));
         hotkeys.hotif_done.signal();
     }
 }
@@ -1119,6 +1133,7 @@ pub fn an_event_is_waited(shared: &TheShared, timeout: u64) -> Result<bool, Stri
                 || hotkeys.exit_asked
                 || hotkeys.chosen_of_the_tray.is_some()
                 || !hotkeys.events.is_empty()
+                || hotkeys.hotif_pending.is_some()
             {
                 return Ok(true);
             }
@@ -1354,5 +1369,30 @@ mod tests {
             thread_of_the_script, thread_of_the_hotkeys,
             "the window of the hotkeys is of the thread of the script"
         );
+    }
+
+    #[test]
+    fn hotif_pending_wakes_an_event_is_waited_immediately() {
+        let shared: TheShared = Arc::new(Mutex::new(TheHotkeys::default()));
+        {
+            let mut hk = shared.lock().expect("lock");
+            hk.hotif_seq = 1;
+            hk.hotif_pending = Some((1, vec!["Right".to_string()]));
+            hk.fired_now.signal();
+        }
+        let started = std::time::Instant::now();
+        let arrived = an_event_is_waited(&shared, 200).expect("wait");
+        let elapsed = started.elapsed();
+        assert!(arrived, "hotif_pending must wake an_event_is_waited immediately");
+        assert!(
+            elapsed < std::time::Duration::from_millis(25),
+            "an_event_is_waited stalled for {elapsed:?}"
+        );
+
+        let taken = take_pending_hotif(&shared);
+        assert_eq!(taken, Some(vec!["Right".to_string()]));
+        complete_hotif(&shared, Some(("Right".to_string(), true)));
+        let hk = shared.lock().expect("lock");
+        assert_eq!(hk.hotif_result, Some((1, Some(("Right".to_string(), true)))));
     }
 }

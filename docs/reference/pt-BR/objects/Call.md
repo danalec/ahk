@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · method · `Enumerator` · Os objetos da linguagem: Array, Map e Func
+*AutoHotkey v2.0.34* · method · `Enumerator` · Os objetos da linguagem: Array, Map e Func
 
 ## Descrição
 

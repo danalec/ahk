@@ -4,7 +4,7 @@
 
 日本語
 
-*AutoHotkey v2.0.33* · command · パーサとスクリプトの実行
+*AutoHotkey v2.0.34* · command · パーサとスクリプトの実行
 
 ## 説明
 

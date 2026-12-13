@@ -4,7 +4,7 @@
 
 Türkçe
 
-*AutoHotkey v2.0.33* · function · Dilin nesneleri: Array, Map ve Func
+*AutoHotkey v2.0.34* · function · Dilin nesneleri: Array, Map ve Func
 
 ## Açıklama
 

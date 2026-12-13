@@ -1,26 +1,24 @@
-# The v2.1: the mechanisms beside the v2.0.33
+# The v2.1: the mechanisms beside the v2.0.34
 
-The `--dialect=v2.1` is the v2.0.33 with the mechanisms of the AutoHotkey
+The `--dialect=v2.1` is the v2.0.34 with the mechanisms of the AutoHotkey
 v2.1 beside it. The names do not move -- the surface is the 843 of the v2 --
 and only the grammar and the runtime rules that the v2.1 adds are gated.
 This document is the guide to that gate, and the record of what the
 official v2.1 documentation says beside what the tree carries.
 
-The official v2.1 is an **alpha**: the release this was read from is
-**2.1-alpha.39**. The documentation was read out of the `alpha` branch of
-[AutoHotkey/AutoHotkeyDocs](https://github.com/AutoHotkey/AutoHotkeyDocs/tree/alpha),
-and the source of the interpreter out of the `alpha` branch of
-[AutoHotkey/AutoHotkey](https://github.com/AutoHotkey/AutoHotkey/tree/alpha).
-The tree's answers were measured on the runner the same day, with the
-instrument beside this document (`scripts/probe-v2.1.py`).
-
-**The same matrix was then run against the official binary of the alpha.39**,
-with `scripts/probe-v2.1-reference.py`: of the cases that were run, 69 answer
-the same and 54 differ, and the differences are in
-[ahk-v2.1-reference-matrix.md](../ahk-v2.1-reference-matrix.md). The tables below
-say what the documentation and the source of the alpha say and what the tree
-answers; where the binary of the alpha.39 answers something else, the matrix
-is the authority.
+The official v2.1 is an **alpha**: the initial baseline matrix was read from
+**2.1-alpha.39** out of the `alpha` branch of
+[AutoHotkey/AutoHotkeyDocs](https://github.com/AutoHotkey/AutoHotkeyDocs/tree/alpha)
+and [AutoHotkey/AutoHotkey](https://github.com/AutoHotkey/AutoHotkey/tree/alpha),
+and measured with `scripts/probe-v2.1-reference.py` in
+[ahk-v2.1-reference-matrix.md](../ahk-v2.1-reference-matrix.md) (69 same / 54
+differ in that first pass). Since then, `--dialect=v2.1` has been aligned and
+audited symbol-by-symbol against **`2.1-alpha.40`** (all **836** audit symbols
+verified or host-only, `0` bugs, `0` unreviewed in
+`crates/ahk/reference/audit/v2.1.tsv`; host matrix in
+[`docs/capabilities-v2.1.md`](../capabilities-v2.1.md)). Where historical notes
+below refer to the earlier `alpha.39` pass, see the parity tracking and
+reference matrix pages for the current closure.
 
 One thing the reader must know up front: **the v2.1 the tree speaks is not
 only the upstream's.** Some of the gated mechanisms come from the test
@@ -45,8 +43,8 @@ each with its source.
 
 | Command | What it carries |
 |---|---|
-| `ahk` / `ahk --dialect=v2` | the v2.0.33 -- the default |
-| `ahk --dialect=v2.1` | the v2.0.33 and the mechanisms of the v2.1 |
+| `ahk` / `ahk --dialect=v2` | the v2.0.34 -- the default |
+| `ahk --dialect=v2.1` | the v2.0.34 and the mechanisms of the v2.1 |
 | `ahk --dialect=ks` | the mechanisms of the v2.1 and the extensions of KeySharp |
 | `ahk --dialect=ks20` | the extensions of KeySharp without the mechanisms of the v2.1 |
 
@@ -58,7 +56,7 @@ exactly as in the v2. The dialect is one struct, `V2`, with the two flags
 
 **The `#Requires` line selects the gate when no `--dialect` flag is passed,
 checks the gate at load, and behind the gate selects the mode.** The version
-the comparison reads is the dialect's own: 2.0.33 for the v2, 2.1.0 for the
+the comparison reads is the dialect's own: 2.0.34 for the v2, 2.1.0 for the
 v2.1 and the ks, 1.1.37.02 for the v1. A requirement whose version 2.0.x also
 meets sets the v2.0 compatibility mode in the v2.1, the way the official v2.1
 reads it at load. Measured:
@@ -76,7 +74,7 @@ The forms and the operators of the line are in the language guide,
 [`#Requires`: the gate and the check](../language-guide.md#requires-the-gate-and-the-check).
 
 **What the gate does not change.** The surface keeps the table of the
-v2.0.33 and adds the names the v2.1 gives the gate: `ahk --surface
+v2.0.34 and adds the names the v2.1 gives the gate: `ahk --surface
 --dialect=v2.1 --json` answers 877 entries -- the 843 of the v2 plus the
 names the gate adds: the functions `Throw`, `Props`, `DefineProp`, `ATan2`,
 `WinGetAlwaysOnTop`, `WinGetEnabled`, `ObjCreateWithDataPtr`,
@@ -88,7 +86,7 @@ names the gate adds: the functions `Throw`, `Props`, `DefineProp`, `ATan2`,
 and the ten numeric struct types -- while the plain v2 still answers 843.
 None of the added entries is reported as pending. The `dialect`
 field of the report names them all `v2`.
-`A_AhkVersion` answers the version of the dialect that runs: `2.0.33` in
+`A_AhkVersion` answers the version of the dialect that runs: `2.0.34` in
 the v2, and `2.1.0` behind the gate -- the same number the `#Requires`
 comparison reads. The runner, the report, the guard rails
 and the desktop are the same.
@@ -136,7 +134,7 @@ of unset, and the rest.
 
 ## The mechanisms the tree carries
 
-Each one is refused in the v2.0.33 and read behind the gate. The examples
+Each one is refused in the v2.0.34 and read behind the gate. The examples
 are the measured answers of the runner (`scripts/probe-v2.1.py`).
 
 ### The optional chain: `?.`, `?[`, `?(`
@@ -191,7 +189,7 @@ initializes the missing property. The chain left and the call left of the
 
 ### The or-maybe of an expression: `??`
 
-The v2.0.33 takes only a variable (or a built name) on the left of the
+The v2.0.34 takes only a variable (or a built name) on the left of the
 `??`; the v2.1 takes any unset expression (alpha.2). Measured: `F() ?? "none"`
 with `F` returning unset answers `none`; `(1 + 1) ?? 9` answers 2. The
 official rule of the left side: if it is a property, a method or a call
@@ -203,7 +201,7 @@ used -- the tree carries the call and the chain, not the bare property
 
 `x ??= y` is the shorthand of `x := x ?? y` (alpha.2): `y` is evaluated
 and written only when `x` has no value. The lexer is where the difference
-lives -- the v2.0.33 reads the two signs `??` and `=` and refuses the line
+lives -- the v2.0.34 reads the two signs `??` and `=` and refuses the line
 at the load. Measured:
 
 ```ahk
@@ -287,7 +285,7 @@ the upstream's** -- the evidence is in
 
 - **The `Until` of a `while`.** `while true { x++ } Until (A_Index == 5)`
   leaves `x` at six; the body runs before the condition is read on every
-  turn. The v2.0.33 refuses the word with `Unexpected "Until"`.
+  turn. The v2.0.34 refuses the word with `Unexpected "Until"`.
 - **`x is unset`.** The `is` answers 1 when the left has no value, and the
   left is not read as a value of its own. The v2 refuses it at the load.
 - **`x = unset`, `x != unset`.** The comparison asks whether the other
@@ -387,14 +385,14 @@ The corpus of the upstream struct tests is under `scripts/v21-corpus/`.
 
 ### The names
 
-The v2.1 dialect reads the table of the v2.0.33, so a name the table does
+The v2.1 dialect reads the table of the v2.0.34, so a name the table does
 not have is a name the gate does not have. The official v2.1 adds:
 
 | The name | Kind | The state |
 |---|---|---|
 | `ATan2` | function | carried behind the gate; the handler is the one of the ks table |
 | `WinGetAlwaysOnTop`, `WinGetEnabled` | function | carried behind the gate, with the same handlers |
-| `A_HotIf`, `A_KeybdHookInstalled`, `A_MouseHookInstalled` | variable | carried behind the gate: `A_HotIf` answers the object of the condition that `HotIf` set -- the `Func` itself, measured on the alpha.39, and the empty text when there is none --, and the two hooks answer zero because this runtime does not install them |
+| `A_HotIf`, `A_KeybdHookInstalled`, `A_MouseHookInstalled` | variable | carried behind the gate: `A_HotIf` answers the object of the condition that `HotIf` set -- the `Func` itself, measured on the alpha.39, and the empty text when there is none --, and `A_KeybdHookInstalled` / `A_MouseHookInstalled` report live keyboard/mouse hook installation state (`InstallKeybdHook`, `InstallMouseHook`, `InputHook`, hook hotkeys) |
 | `Throw` as a function | function | carried behind the gate: the value can be held in a variable and passed, and the word at the head of a line is still the statement; the v2 refuses the name at the load |
 | `Error.Show` | method | carried behind the gate: with no dialog, the text of the error goes to the report the way the text of a `MsgBox` does |
 | `Gui.Edit.SetCue`, `Gui.ComboBox.SetCue` | method | carried behind the gate: the name calls `gui_set_cue` of the desktop; the Windows desktop finds the control by its ClassNN and sends `EM_SETCUEBANNER` (0x1501) to an Edit or `CB_SETCUEBANNER` (0x1703) to a ComboBox (`source/script_gui.cpp:979-987`), refusing a name it cannot find and a control with no banner; the alpha registers the name on the class of the Edit and on the class of the ComboBox and on no other control, and a desktop that makes no window accepts the text |
@@ -555,7 +553,7 @@ The summary of the gate (the full table is the instrument's output):
 | `#Module`, `#Import`, `#StructPack` | -- | the module directives load files; `#StructPack` caps the alignment of a struct; both behind the gate |
 | `struct POINT { x : Int32 }` then `POINT()` | -- | the layout, the field access and the construction are carried behind the gate |
 | `ATan2`, `WinGetEnabled`, `A_HotIf` | not a name | carried behind the gate (with `WinGetAlwaysOnTop`, `A_KeybdHookInstalled` and `A_MouseHookInstalled`) |
-| `A_AhkVersion` | `2.0.33` | `2.1.0` |
+| `A_AhkVersion` | `2.0.34` | `2.1.0` |
 
 ## Where this rests
 

@@ -4,7 +4,7 @@
 
 繁體中文
 
-*AutoHotkey v2.0.33* · class · GUI 視窗與視窗自動化
+*AutoHotkey v2.0.34* · class · GUI 視窗與視窗自動化
 
 ## 描述
 

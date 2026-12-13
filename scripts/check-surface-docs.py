@@ -37,7 +37,7 @@ The second half of the check is the generated subtree of the surface:
 
 Four things are proved about it:
 
-1. Every name of `crates/ahk/reference/ahk-v2.0.33.surface.tsv`,
+1. Every name of `crates/ahk/reference/ahk-v2.0.34.surface.tsv`,
    `ahk-v1.1.37.02.surface.tsv` and `ahk-ks.surface.tsv` is carried by the
    subtree -- the page of the family of it, the catalogue of the dialect or
    the index. A name that no file of the subtree carries is a failure, and
@@ -109,7 +109,7 @@ SURFACE_DIALECTS = ("v2", "v1", "ks")
 
 # The table of the reference of every dialect: the names of it.
 REFERENCE = {
-    "v2": "crates/ahk/reference/ahk-v2.0.33.surface.tsv",
+    "v2": "crates/ahk/reference/ahk-v2.0.34.surface.tsv",
     "v1": "crates/ahk/reference/ahk-v1.1.37.02.surface.tsv",
     "ks": "crates/ahk/reference/ahk-ks.surface.tsv",
 }
@@ -560,7 +560,7 @@ def the_dialect_of_a_label(label):
     lowered = label.lower()
     if "keysharp" in lowered:
         return "ks"
-    if "v2" in lowered or "2.0.33" in lowered:
+    if "v2" in lowered or "2.0.34" in lowered:
         return "v2"
     if "v1" in lowered or "1.1.37" in lowered:
         return "v1"

@@ -4,7 +4,7 @@
 
 Português (Brasil)
 
-*AutoHotkey v2.0.33* · class · Automação COM (ComObject)
+*AutoHotkey v2.0.34* · class · Automação COM (ComObject)
 
 ## Descrição
 

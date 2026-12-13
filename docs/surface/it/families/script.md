@@ -84,77 +84,77 @@ I nomi della famiglia **L'analizzatore e l'esecuzione dello script** nei tre dia
 | `A_ThisMenuItemPos` | AutoHotkey v1.1.37.02 | variable | -- | -- | valore | -- |
 | `A_Timers` | KeySharp | variable | -- | -- | valore | -- |
 | `A_WorkingDir` | AutoHotkey v1.1.37.02 | variable | -- | -- | valore | -- |
-| `AllowMainWindow` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `AllowMainWindow` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `Collect` | KeySharp | function | -- | -- | valore | -- |
 | `CompileScript` | KeySharp | function | -- | -- | valore | -- |
-| `CoordMode` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valore | -- |
+| `CoordMode` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valore | -- |
 | `CoordMode` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
-| `Critical` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
+| `Critical` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
 | `Critical` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
 | `Thread.Critical` | KeySharp | method | Thread | -- | valore | -- |
 | `Else` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
-| `EndChar` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `EnvGet` | AutoHotkey v2.0.33 | command | -- | 1 | valore | -- |
+| `EndChar` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `EnvGet` | AutoHotkey v2.0.34 | command | -- | 1 | valore | -- |
 | `EnvGet` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valore | -- |
-| `EnvSet` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valore | -- |
+| `EnvSet` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valore | -- |
 | `EnvSet` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
 | `ErrorLevel` | AutoHotkey v1.1.37.02 | variable | -- | -- | valore | -- |
-| `Exit` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
+| `Exit` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
 | `Exit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
 | `Thread.Exit` | KeySharp | method | Thread | -- | valore | -- |
-| `ExitApp` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
+| `ExitApp` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
 | `ExitApp` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
 | `IfInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valore | -- |
 | `IfMsgBox` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
 | `IfNotInString` | AutoHotkey v1.1.37.02 | command | -- | up to 2 | valore | -- |
-| `Index` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `Index` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `Thread.Index` | KeySharp | method | Thread | -- | valore | -- |
-| `InitialWorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `Is64bitOS` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `IsAdmin` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `IsCompiled` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `InitialWorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `Is64bitOS` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `IsAdmin` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `IsCompiled` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `IsComponentAvailable` | KeySharp | function | -- | -- | valore | -- |
-| `IsCritical` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `IsCritical` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `IsFunc` | AutoHotkey v1.1.37.02 | function | -- | 1 | valore | -- |
-| `IsPaused` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `IsPaused` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `IsSet` | AutoHotkey v1.1.37.02 | function | -- | 1 | valore | -- |
-| `IsSuspended` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `LineFile` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `LineNumber` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `OnError` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valore | -- |
+| `IsSuspended` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `LineFile` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `LineNumber` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `OnError` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valore | -- |
 | `OnError` | AutoHotkey v1.1.37.02 | function | -- | 1 to 2 | valore | -- |
-| `OnExit` | AutoHotkey v2.0.33 | command | -- | 1 to 2 | valore | -- |
+| `OnExit` | AutoHotkey v2.0.34 | command | -- | 1 to 2 | valore | -- |
 | `OnExit` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
-| `OnMessage` | AutoHotkey v2.0.33 | command | -- | 2 to 3 | valore | -- |
+| `OnMessage` | AutoHotkey v2.0.34 | command | -- | 2 to 3 | valore | -- |
 | `OnMessage` | AutoHotkey v1.1.37.02 | function | -- | 1 to 3 | valore | -- |
 | `OutputDebugLine` | KeySharp | function | -- | -- | valore | -- |
-| `Pause` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
+| `Pause` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
 | `Pause` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
-| `Persistent` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
-| `Reload` | AutoHotkey v2.0.33 | command | -- | 0 | valore | -- |
+| `Persistent` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
+| `Reload` | AutoHotkey v2.0.34 | command | -- | 0 | valore | -- |
 | `Reload` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
 | `RequestCapabilities` | KeySharp | function | -- | -- | valore | -- |
 | `RunScript` | KeySharp | function | -- | -- | valore | -- |
-| `ScriptDir` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `ScriptFullPath` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `ScriptName` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `ScriptDir` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `ScriptFullPath` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `ScriptName` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 | `SetBatchLines` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
-| `SetTimer` | AutoHotkey v2.0.33 | command | -- | 0 to 3 | valore | -- |
+| `SetTimer` | AutoHotkey v2.0.34 | command | -- | 0 to 3 | valore | -- |
 | `SetTimer` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
-| `SetWorkingDir` | AutoHotkey v2.0.33 | command | -- | 1 | valore | -- |
+| `SetWorkingDir` | AutoHotkey v2.0.34 | command | -- | 1 | valore | -- |
 | `SetWorkingDir` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
 | `ShowDebug` | KeySharp | function | -- | -- | valore | -- |
-| `Sleep` | AutoHotkey v2.0.33 | command | -- | 1 | valore | -- |
+| `Sleep` | AutoHotkey v2.0.34 | command | -- | 1 | valore | -- |
 | `Sleep` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
-| `Space` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `Suspend` | AutoHotkey v2.0.33 | command | -- | 0 to 1 | valore | -- |
+| `Space` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `Suspend` | AutoHotkey v2.0.34 | command | -- | 0 to 1 | valore | -- |
 | `Suspend` | AutoHotkey v1.1.37.02 | command | -- | up to 0 | valore | -- |
-| `Tab` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `ThisFunc` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
-| `Thread` | AutoHotkey v2.0.33 | command | -- | 1 to 3 | valore | -- |
+| `Tab` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `ThisFunc` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
+| `Thread` | AutoHotkey v2.0.34 | command | -- | 1 to 3 | valore | -- |
 | `Thread` | AutoHotkey v1.1.37.02 | command | -- | up to 1 | valore | -- |
 | `ValidateScript` | KeySharp | function | -- | -- | valore | -- |
-| `WorkingDir` | AutoHotkey v2.0.33 | variable | -- | -- | valore | -- |
+| `WorkingDir` | AutoHotkey v2.0.34 | variable | -- | -- | valore | -- |
 
 ## Cosa fa l'albero con esso
 

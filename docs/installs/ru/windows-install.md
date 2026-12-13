@@ -33,12 +33,12 @@ $env:PROCESSOR_ARCHITECTURE
 
 | Ваша Windows | Архив релиза | Примечания |
 |---|---|---|
-| Windows 10 / 11 (64-битная x86_64) | `ahk-v0.9.4-x86_64-windows.zip` | Статически связывает среду выполнения C; работает на чистой Windows 10/11 без VC++ Redistributable |
-| Windows 11 на ARM (Snapdragon / ARM64) | `ahk-v0.9.4-aarch64-windows.zip` | Нативный двоичный файл ARM64 со статическим CRT; `DllCall` отклоняется, пока не добавлен трамплин ARM64 |
-| 32-битная Windows (от XP SP3 до 32-битной Windows 10) | `ahk-v0.9.4-i686-windows-xp.zip` | Собран под нижнюю границу импортов XP SP3; работает на любой 32- или 64-битной Windows |
-| Windows XP x64 SP2 | `ahk-v0.9.4-x86_64-windows-xp.zip` | Собран под нижнюю границу импортов XP x64 SP2 (см. [windows-legacy.md](../../windows-legacy.md)) |
+| Windows 10 / 11 (64-битная x86_64) | `ahk-v0.9.5-x86_64-windows.zip` | Статически связывает среду выполнения C; работает на чистой Windows 10/11 без VC++ Redistributable |
+| Windows 11 на ARM (Snapdragon / ARM64) | `ahk-v0.9.5-aarch64-windows.zip` | Нативный двоичный файл ARM64 со статическим CRT; `DllCall` отклоняется, пока не добавлен трамплин ARM64 |
+| 32-битная Windows (от XP SP3 до 32-битной Windows 10) | `ahk-v0.9.5-i686-windows-xp.zip` | Собран под нижнюю границу импортов XP SP3; работает на любой 32- или 64-битной Windows |
+| Windows XP x64 SP2 | `ahk-v0.9.5-x86_64-windows-xp.zip` | Собран под нижнюю границу импортов XP x64 SP2 (см. [windows-legacy.md](../../windows-legacy.md)) |
 
-`0.9.4` — это версия релиза, для которой писалась эта страница; в последующих
+`0.9.5` — это версия релиза, для которой писалась эта страница; в последующих
 релизах замените её на более новый номер версии.
 
 ---
@@ -77,7 +77,7 @@ scoop install alts/ahk
    PowerShell (пример для x64):
 
    ```powershell
-   $ver = "0.9.4"
+   $ver = "0.9.5"
    $file = "ahk-v$ver-x86_64-windows.zip"
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file" -OutFile $file
    Invoke-WebRequest "https://github.com/danalec/ahk/releases/download/v$ver/$file.sha256" -OutFile "$file.sha256"
@@ -99,7 +99,7 @@ scoop install alts/ahk
    ```
 
    Исполняемый файл находится внутри распакованного подкаталога (например,
-   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.4-x86_64-windows\ahk.exe`). Вы можете
+   `%LOCALAPPDATA%\Programs\ahk\ahk-v0.9.5-x86_64-windows\ahk.exe`). Вы можете
    переместить `ahk.exe`, `README.md` и `LICENSE` прямо в `$dest`.
 
 4. **Добавьте `$dest` в ваш пользовательский `PATH`** (после этого откройте

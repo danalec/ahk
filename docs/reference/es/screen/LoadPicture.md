@@ -24,7 +24,7 @@ H := LoadPicture(Filename, Options, ImageType)
 
 ## Valor de retorno
 
-A handle; 0 if the file is absent (v2.0.33).
+A handle; 0 if the file is absent (v2.0.34).
 
 ## Ejemplo
 

@@ -116,11 +116,11 @@ backendu je noszą:
   liczbą, a maszyna zapisywała liczbę w miejsce donikąd -- drzewo odczytało
   liczbę z niczego i uznało łańcuch za zepsuty (zmierzone na maszynie drzewa).
 
-- **Kształt urządzenia jest ten z v2.0.33.** Urządzenie o pustej nazwie to
+- **Kształt urządzenia jest ten z v2.0.34.** Urządzenie o pustej nazwie to
   urządzenie systemowe, liczba to pozycja urządzenia na liście wszystkich
   urządzeń maszyny, a nazwa to pierwsze urządzenie, którego nazwa się od niej
   zaczyna -- porównanie v2 jest przedrostkowe i nie zważa na wielkość liter.
-  Kształt odczytano w źródłach v2.0.33 (`source/lib/sound.cpp` drzewa
+  Kształt odczytano w źródłach v2.0.34 (`source/lib/sound.cpp` drzewa
   referencyjnego) i drzewo go przestrzega.
 
 - **Otwarcie głośności wielu urządzeń naraz powoduje zacinanie dźwięku
@@ -197,7 +197,7 @@ backendu je noszą:
 
 - **Szybkość i opóźnienie wskaźnika to ustawienia skryptu.**
   `SetDefaultMouseSpeed` i `SetMouseDelay` noszą `g->DefaultMouseSpeed`
-  i `g->MouseDelay` ze źródeł v2.0.33 i drzewo zachowuje to samo: maszyna
+  i `g->MouseDelay` ze źródeł v2.0.34 i drzewo zachowuje to samo: maszyna
   drzewa wysyła przez `SendInput`, a źródła mówią, że `SendInput` ignoruje oba
   ustawienia -- "Mouse speed (aSpeed) is ignored for SendInput/Play mode: the
   mouse always moves instantaneously" i `DoMouseDelay()` "Inserts delay for all
