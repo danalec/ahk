@@ -1,0 +1,4 @@
+version=1.1.37.02
+included_span len=1 [<LF>]
+included_func len=35 [<LF>SpanFunc(a, b)<LF>{<LF>	Return a * b<LF>}<LF><LF>]
+end

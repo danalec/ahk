@@ -1,0 +1,22 @@
+thread: A_LineNumber=12
+thread: A_ThreadID=4964 A_MainThreadID=37180
+thread: A_ScriptName=[The Title Of The Pointers] A_Args.Length=1
+thread: FindFunc(f) isobject=0
+thread: FindFunc(nofunc) isobject=0
+thread: FindLabel(mylabel) isobject=0
+thread: FindLabel(nolabel) isobject=0
+thread: ahkExec(global exec_ran := 1) -> 1
+thread: addScript(global added := 1, 1) -> 10929560
+thread: A_ParentThread isobject=1
+thread: A_ParentThread concatenated failed -> Expected a String but got a ComObject.
+thread: Type(A_ParentThread)=ComObject
+thread: A_ParentThread.tzz failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+thread: A_ParentThread.pzz failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+thread: A_ParentThread.Call failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+thread: the label ran 1
