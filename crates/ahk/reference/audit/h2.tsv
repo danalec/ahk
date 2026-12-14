@@ -1,0 +1,122 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+JSON	class		misc			verified	h-v2:2.0-H		317685b5b1b2	pipeline_run:2_checks
+#CriticalObjectSleepTime	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	35df74b88ad5	Verified h2 directives against parser/runtime tests and live probe
+#CriticalObjectTimeOut	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	0793555e81cc	Verified h2 directives against parser/runtime tests and live probe
+#DefineDefaultObjectValue	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	1315a8e1faca	Verified h2 directives against parser/runtime tests and live probe
+#DllImport	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	0d345fbc6fb7	Verified h2 directives against parser/runtime tests and live probe
+#TargetControlError	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	681c72ab6dd1	Verified h2 directives against parser/runtime tests and live probe
+#TargetWindowError	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	569e8f5e84e9	Verified h2 directives against parser/runtime tests and live probe
+#UseStdLib	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	1349633f2841	Verified h2 directives against parser/runtime tests and live probe
+#WindowClassGui	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	ba0b74fab9cc	Verified h2 directives against parser/runtime tests and live probe
+#WindowClassMain	directive		script			verified	h-v2	crates/ahk/tests/h_directives.rs	3579b67ebe9d	Verified h2 directives against parser/runtime tests and live probe
+addScript	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	af6b382871ed	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkassign	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	8fcd67374fea	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkExec	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	967a79355608	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkExecuteLine	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	8e1ef0986ca1	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkFindFunc	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	b2361db5a39c	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkFindLabel	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	adcd2956a84b	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkFunction	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	a6332ccebcfa	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkgetvar	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	4c260a884f86	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkLabel	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	2140094a93c8	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkPause	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	7cfccd7be8c4	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkPostFunction	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	4d2fc2151bd1	Verified thread control exports/methods in h_control.rs and h_threads.rs
+ahkReady	function		misc			verified	h-v2	crates/ahk/tests/h_control.rs	596b99786a77	Verified thread control exports/methods in h_control.rs and h_threads.rs
+Alias	function		misc			verified	h-v2:2.0-H		fbb6b58b3c25	pipeline_run:2_checks
+Between	function		misc			verified	h-v2:2.0-H		e6e7d38333ef	pipeline_run:4_checks
+BinRun	function		misc			verified	h-v2	crates/ahk/tests/h_run.rs	29485eda7130	Verified launcher functions and signatures in h_run.rs and live Type() probe
+BinToHex	function		misc			verified	h-v2:2.0-H		ba5f8ac86889	pipeline_run:2_checks
+Cast	function		misc			verified	h-v2:2.0-H		315a7141db6a	pipeline_run:2_checks
+ComObjDll	function		core			verified	h-v2	crates/ahk/tests/h_native.rs	57b131171aae	Verified ComObjDll/DynaCall/WinApi semantics in h_native.rs and live probes
+CreateScript	function		misc			verified	h-v2	crates/ahk/tests/h_create_script.rs	9f4a46c53c7e	Verified CreateScript parity against h-v2 and h_create_script.rs
+CriticalObject	function		misc			verified	h-v2:2.0-H		f25ba4713523	pipeline_run:2_checks
+CriticalSection	function		misc			verified	h-v2:2.0-H		7882ea9f0303	pipeline_run:2_checks
+CryptAES	function		misc			verified	h-v2:2.0-H		ace320dde4c4	pipeline_run:2_checks
+DirGetParent	function		files			verified	h-v2:2.0-H		436726f3c8ec	pipeline_run:2_checks
+DynaCall	function		misc			verified	h-v2	crates/ahk/tests/h_native.rs	ca379657c8cc	Verified ComObjDll/DynaCall/WinApi semantics in h_native.rs and live probes
+DynaRun	function		misc			verified	h-v2	crates/ahk/tests/h_run.rs	97ba3f3caf22	Verified launcher functions and signatures in h_run.rs and live Type() probe
+EnvUpdate	function		machine			verified	h-v2	crates/ahk/tests/h_names.rs	e3967cefabe7	Verified EnvUpdate/FileReplace/WinGetPIDList in h_names.rs and live h2 probes
+ErrorMessage	function		misc			verified	h-v2:2.0-H		9dbcf5be6b6f	pipeline_run:2_checks
+FileReplace	function		files			verified	h-v2	crates/ahk/tests/h_names.rs	e823aadbe6bd	Verified EnvUpdate/FileReplace/WinGetPIDList in h_names.rs and live h2 probes
+FindFunc	function		misc			verified	h-v2:2.0-H		278f010b1ebd	pipeline_run:2_checks
+FindLabel	function		misc			verified	h-v2:2.0-H		326e7ee76706	pipeline_run:2_checks
+GetEnv	function		misc			verified	h-v2:2.0-H		2ef3d38c22b8	pipeline_run:2_checks
+GetProcessParameter	function		misc			verified	h-v2:2.0-H		012a3f966b2b	pipeline_run:2_checks
+GetVar	function		misc			verified	h-v2:2.0-H		ca4b5cf7b04d	pipeline_run:2_checks
+HexToBin	function		misc			verified	h-v2	crates/ahk/tests/h_complete.rs::h2_audit_parity_uobject_alias_unbind_and_hextobin_buffer	b32a25526016	Verified 1-arg Buffer return matching h-v2; retains max=2 compat for 2-arg HexToBin(&buf, hex) pinned in h_names.rs
+HIBYTE	function		misc			verified	h-v2:2.0-H		1a6d44215e13	pipeline_run:3_checks
+HIWORD	function		misc			verified	h-v2:2.0-H		f92948b46421	pipeline_run:3_checks
+IsBom	function		core			verified	h-v2:2.0-H		3e6090e0060d	pipeline_run:2_checks
+LOBYTE	function		misc			verified	h-v2:2.0-H		29d30595238c	pipeline_run:3_checks
+LOWORD	function		misc			verified	h-v2:2.0-H		82eabc6f8620	pipeline_run:3_checks
+Macro	function		misc			verified	h-v2	crates/ahk/tests/h_macro.rs	7d015b9fa96a	Compile-time macro prefix/expansion verified in h_macro.rs
+MAKELANGID	function		misc			verified	h-v2:2.0-H		a4e746d95e3e	pipeline_run:3_checks
+MAKELCID	function		misc			verified	h-v2:2.0-H		c7e6354fe7f3	pipeline_run:3_checks
+MAKELONG	function		misc			verified	h-v2:2.0-H		aa6c8def0725	pipeline_run:3_checks
+MAKELPARAM	function		misc			verified	h-v2:2.0-H		61fad50af6a4	pipeline_run:3_checks
+MAKELRESULT	function		misc			verified	h-v2:2.0-H		765fa12cb7f2	pipeline_run:3_checks
+MAKEWORD	function		misc			verified	h-v2:2.0-H		836db605ae21	pipeline_run:3_checks
+MAKEWPARAM	function		misc			verified	h-v2:2.0-H		a9535fda76c8	pipeline_run:3_checks
+MCodeH	function		misc			verified	h-v2	crates/ahk/tests/h_complete.rs::mcodeh_single_arg_and_lowercase_hex_work_in_h1_and_h2	6a6951a3775a	Supports both 1-arg MCodeH(hex) and 2-arg MCodeH(hex, def) per h_complete.rs
+MemoryFindResource	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	148889836dca	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemoryFreeLibrary	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	8a9c28d0a0ce	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemoryGetProcAddress	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	4000457b9722	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemoryLoadLibrary	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	589f089ac1bb	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemoryLoadResource	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	9326372668f6	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemoryLoadString	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	f39a4100a27e	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+MemorySizeofResource	function		misc			verified	h-v2	crates/ahk/tests/h_memory.rs	8a7b0ac3b1a5	Verified memory module loading and resource helpers in h_memory.rs and live h2 probe
+NewThread	function		misc			verified	h-v2:2.0-H		19080b5730ee	pipeline_run:2_checks
+ObjByRef	function		core			verified	h-v2	crates/ahk/tests/h_names.rs	2b6bbdab32a6	Modeled as Func returning byrefobject in Rust (Class in official h-v2); verified in h_names.rs
+ObjDump	function		core			verified	h-v2:2.0-H		6a913d1bff24	pipeline_run:2_checks
+ObjLoad	function		core			verified	h-v2:2.0-H		841d14acf8da	pipeline_run:2_checks
+ObjShare	function		core			verified	h-v2:2.0-H		0ff0613ec316	pipeline_run:2_checks
+Progress	function		gui			verified	h-v2	crates/ahk/tests/h_splash_image.rs	898a34fd41aa	Verified Func signatures and behavior in h_splash_image.rs and h1h2_names.rs
+ResDelete	function		misc			verified	h-v2:2.0-H		40395e7be9ab	pipeline_run:2_checks
+ResDllCreate	function		misc			verified	h-v2:2.0-H		613add2b4ffd	pipeline_run:2_checks
+ResExist	function		misc			verified	h-v2:2.0-H		44b90406e443	pipeline_run:2_checks
+ResGet	function		misc			verified	h-v2:2.0-H		87454979eeff	pipeline_run:2_checks
+ResPut	function		misc			verified	h-v2:2.0-H		27bd0ca07c38	pipeline_run:2_checks
+ResPutFile	function		misc			verified	h-v2:2.0-H		a6dd90437155	pipeline_run:2_checks
+SevenZip	function		misc			verified	h-v2	crates/ahk/tests/h_sevenzip.rs	f8e33d3c2088	Native no_std Rust SevenZip Class + 7z/zip/gz codec verified in h_sevenzip.rs and 7-Zip 21.07 interop
+sizeof	function		misc			verified	h-v2:2.0-H		e764a72a7d8b	pipeline_run:2_checks
+SplashImage	function		misc			verified	h-v2	crates/ahk/tests/h_splash_image.rs	3f86fe1eb3be	Verified Func signatures and behavior in h_splash_image.rs and h1h2_names.rs
+SplashTextOn	function		misc			verified	h-v2	crates/ahk/tests/h_splash_image.rs	ab5bdb607efc	Verified Func signatures and behavior in h_splash_image.rs and h1h2_names.rs
+StrBuf	function		core			verified	h-v2:2.0-H		0737bda7aa6f	pipeline_run:2_checks
+Struct	function		core			verified	h-v2:2.0-H		070c8da09792	pipeline_run:2_checks
+Swap	function		misc			verified	h-v2:2.0-H		d4d581d169d9	pipeline_run:2_checks
+ThreadObj	function		misc			verified	h-v2	crates/ahk/tests/h_d6.rs	a33e8f012e13	Modeled as Func returning thread proxy in Rust (Class in official h-v2); D6 semantics verified in h_d6.rs
+ToChar	function		misc			verified	h-v2:2.0-H		14fb55a1afc2	pipeline_run:3_checks
+ToInt	function		misc			verified	h-v2:2.0-H		2b19711ed1c8	pipeline_run:3_checks
+ToShort	function		misc			verified	h-v2:2.0-H		3cfada70e9f3	pipeline_run:3_checks
+ToUChar	function		misc			verified	h-v2:2.0-H		f343f708d24a	pipeline_run:3_checks
+ToUInt	function		misc			verified	h-v2:2.0-H		a95c6560273a	pipeline_run:3_checks
+ToUShort	function		misc			verified	h-v2:2.0-H		9e388995a034	pipeline_run:3_checks
+UArray	function		misc			verified	h-v2:2.0-H		65d8d1f3df3d	pipeline_run:2_checks
+UMap	function		misc			verified	h-v2:2.0-H		b70416f3e279	pipeline_run:2_checks
+UnZip	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	91e6eb7734a6	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+UnZipBuffer	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	4b685b24b0ec	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+UnZipRawMemory	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	a563b10673fc	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+UObject	function		misc			verified	h-v2:2.0-H		1f1281a1d478	pipeline_run:3_checks
+WinApi	function		gui			verified	h-v2	crates/ahk/tests/h_native.rs	50c460a0959d	Verified ComObjDll/DynaCall/WinApi semantics in h_native.rs and live probes
+WinGetPIDList	function		gui			verified	h-v2	crates/ahk/tests/h_names.rs	2f3e83f1b078	Verified EnvUpdate/FileReplace/WinGetPIDList in h_names.rs and live h2 probes
+ZipAddBuffer	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	b5bc7159dcc4	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipAddFile	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	4d6c179f45e9	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipAddFolder	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	cb5953b7a8fd	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipCloseBuffer	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	fd294eedad95	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipCloseFile	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	cab86c5b61f2	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipCreateBuffer	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	7876939f18d2	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipCreateFile	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	fd7b4611257d	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipInfo	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	63ee36a3f18b	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipOptions	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	35db7640d33f	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+ZipRawMemory	function		misc			verified	h-v2	crates/ahk/tests/h_surface.rs	c15bbc8c8087	Verified archive file/buffer/raw-memory roundtrips against live h2 probe
+A_AhkDir	variable		machine			verified	h-v2:2.0-H		e6956f8e759b	pipeline_run:1_checks
+A_ArgsMap	variable		machine			verified	h-v2:2.0-H		44e554b58544	pipeline_run:1_checks
+A_DllDir	variable		machine			verified	h-v2:2.0-H		48e27cfe4f3a	pipeline_run:1_checks
+A_DllPath	variable		machine			verified	h-v2:2.0-H		34f999ec8c96	pipeline_run:1_checks
+A_GlobalStruct	variable		machine			host-only	h-v2:2.0-H	h_names.rs	eddb281a688b	D2_opaque_handle_by_design
+A_IsDll	variable		machine			verified	h-v2:2.0-H		32652ee6e824	pipeline_run:1_checks
+A_MainThreadID	variable		machine			verified	h-v2:2.0-H		317fa9d6c44d	pipeline_run:1_checks
+A_ModuleHandle	variable		machine			verified	h-v2:2.0-H		311711e4b691	pipeline_run:1_checks
+A_ScriptStruct	variable		machine			host-only	h-v2:2.0-H	h_names.rs	e4d7b76509b2	D2_opaque_handle_by_design
+A_ThreadID	variable		machine			verified	h-v2:2.0-H		3ae38ebe9261	pipeline_run:1_checks
+A_ZipCompressionLevel	variable		machine			verified	h-v2:2.0-H		6f1afa40f9c1	pipeline_run:1_checks
+Null	variable		misc			verified	h-v2:2.0-H		327ce7cde31e	pipeline_run:1_checks

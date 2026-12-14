@@ -1,0 +1,837 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+Any	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Array	class		objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:3_checks
+BoundFunc	class		objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Buffer	class		native			verified	v2.1:2.1-alpha.40		2fad27a6a6dc	pipeline_run:3_checks
+Class	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+ClipboardAll	class		clipboard			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	9c36036604da	Track 1 parity verified against ahk-mcp v2.1
+Closure	class		objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+ComObject	class		com			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	31974b26f0db	Track 1 parity verified against ahk-mcp v2.1
+ComValue	class		com			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	31974b26f0db	Track 1 parity verified against ahk-mcp v2.1
+Enumerator	class		objects			verified	v2.1:2.1-alpha.40		41c188ebc1d9	pipeline_run:2_checks
+Error	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+File	class		files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+Float	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:4_checks
+Func	class		objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Gui	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.ActiveX	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Button	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.CheckBox	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.ComboBox	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Control	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Custom	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.DDL	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.DateTime	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Edit	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.GroupBox	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Hotkey	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Link	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.List	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.ListBox	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.ListView	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.MonthCal	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Pic	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Progress	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Radio	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Slider	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.StatusBar	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Tab	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Text	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.TreeView	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.UpDown	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+IndexError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+InputHook	class		input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook refreshed against ahk-mcp v2.1 after ks inputhook default fix
+Integer	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:5_checks
+Map	class		objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:3_checks
+MemberError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+MemoryError	class		core			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	2680d6c8c524	Track 1 parity verified against ahk-mcp v2.1
+Menu	class		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	5223368ac954	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+MethodError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+Number	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:3_checks
+Object	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:3_checks
+OSError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Primitive	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+PropertyError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+RegExMatchInfo	class		objects			verified	v2.1:2.1-alpha.40		1e7524d87ac4	pipeline_run:3_checks
+String	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:3_checks
+TargetError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+TimeoutError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+TypeError	class		core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+UnsetError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+UnsetItemError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+ValueError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+ZeroDivisionError	class		core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+BlockInput	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	6c997da8854f	Verified live via ahk-mcp differential parity harness
+CallbackCreate	command		input	1	3	verified	v2.1:2.1-alpha.40		130c41b56259	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+CallbackFree	command		input	1	1	verified	v2.1:2.1-alpha.40		e0d19dbc28ea	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+ClipWait	command		input	0	2	verified	v2.1:2.1-alpha.40		43174a235b0a	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+ControlAddItem	command		gui	2	6	verified	v2.1:2.1-alpha.40		d76d42c222e5	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlChooseIndex	command		gui	2	6	verified	v2.1:2.1-alpha.40		9e9d43b16220	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlChooseString	command		gui	2	6	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	4d86b0151f0f	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlClick	command		gui	0	8	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	9430e5264875	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlDeleteItem	command		gui	2	6	verified	v2.1:2.1-alpha.40		fc35b569e127	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlFindItem	command		gui	2	6	verified	v2.1:2.1-alpha.40		ff371708b607	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlFocus	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	5a3d7e4a2aae	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetChecked	command		gui	1	5	verified	v2.1:2.1-alpha.40		c7b128ba8a0a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetChoice	command		gui	1	5	verified	v2.1:2.1-alpha.40		25fbb0a95871	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetClassNN	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	1d915f65ef6f	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetEnabled	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	7b939e3e2a2d	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetExStyle	command		gui	1	5	verified	v2.1:2.1-alpha.40		f3e4ccc928e1	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetFocus	command		gui	0	4	verified	v2.1:2.1-alpha.40		633402d83760	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetHwnd	command		gui	1	5	verified	v2.1:2.1-alpha.40		f16e3afa0dc7	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetIndex	command		gui	1	5	verified	v2.1:2.1-alpha.40		170b750313fa	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetItems	command		gui	1	5	verified	v2.1:2.1-alpha.40		7e4ccea8cfab	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetPos	command		gui	0	9	verified	v2.1:2.1-alpha.40		6c3302779453	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetStyle	command		gui	1	5	verified	v2.1:2.1-alpha.40		6c1266b65b13	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetText	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	b8b8524293b2	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlGetVisible	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	a5bec6511551	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlHide	command		gui	1	5	verified	v2.1:2.1-alpha.40		304c66e71ce0	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlHideDropDown	command		gui	1	5	verified	v2.1:2.1-alpha.40		eed63b204258	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlMove	command		gui	0	9	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	01acd07bef59	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSend	command		gui	1	6	verified	v2.1:2.1-alpha.40		d72e322d7180	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSendText	command		gui	1	6	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	c9095d02a24c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSetChecked	command		gui	2	6	verified	v2.1:2.1-alpha.40		94db91c6c240	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSetEnabled	command		gui	2	6	verified	v2.1:2.1-alpha.40		254d72a0ea47	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSetExStyle	command		gui	2	6	verified	v2.1:2.1-alpha.40		42869c8fbf3c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSetStyle	command		gui	2	6	verified	v2.1:2.1-alpha.40		fd243bd98117	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlSetText	command		gui	2	6	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	43db1274b249	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlShow	command		gui	1	5	verified	v2.1:2.1-alpha.40		b23fed01b52a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ControlShowDropDown	command		gui	1	5	verified	v2.1:2.1-alpha.40		8102421f8aa6	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+CoordMode	command		script	1	2	verified	v2.1:2.1-alpha.40		a0e7a87caa85	pipeline_run:5_checks
+Critical	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	c7083eed7eed	Track 1 parity verified against ahk-mcp v2.1
+DateAdd	command		time	3	3	verified	v2.1:2.1-alpha.40		eca415f6426c	pipeline_run:6_checks
+DateDiff	command		time	3	3	verified	v2.1:2.1-alpha.40		8acb937766ee	pipeline_run:6_checks
+DetectHiddenText	command		gui	1	1	verified	v2.1:2.1-alpha.40		c515607e688c	pipeline_run:5_checks
+DetectHiddenWindows	command		gui	1	1	verified	v2.1:2.1-alpha.40		aac8794a06c9	pipeline_run:5_checks
+DirCopy	command		files	2	3	verified	v2.1:2.1-alpha.40		eee4e534f95a	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DirCreate	command		files	1	1	verified	v2.1:2.1-alpha.40		f08a478bffd3	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DirDelete	command		files	1	2	verified	v2.1:2.1-alpha.40		47df7acf1d5a	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DirExist	command		files	1	1	verified	v2.1:2.1-alpha.40		4cb302cf4202	pipeline_run:6_checks
+DirMove	command		files	2	3	verified	v2.1:2.1-alpha.40		c13543b5f07d	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DirSelect	command		files	0	3	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	dbc3e07e2038	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+Download	command		files	2	2	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	b521120b999b	Verified live via ahk-mcp differential parity harness
+DriveEject	command		files	0	1	verified	ahk-mcp v2.1 (isolated)	builtins.rs	9da54b79c98b	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+DriveGetCapacity	command		files	1	1	verified	v2.1:2.1-alpha.40		8fa023f95cb4	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetFilesystem	command		files	1	1	verified	v2.1:2.1-alpha.40		a4b98ada3cf0	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetLabel	command		files	1	1	verified	v2.1:2.1-alpha.40		dfd3ea4ab5dc	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetList	command		files	0	1	verified	v2.1:2.1-alpha.40		10300c4085a2	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetSerial	command		files	1	1	verified	v2.1:2.1-alpha.40		44d0e8318eba	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetSpaceFree	command		files	1	1	verified	v2.1:2.1-alpha.40		49383ed1e284	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetStatus	command		files	1	1	verified	v2.1:2.1-alpha.40		7d8a1e3cf902	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetStatusCD	command		files	0	1	verified	v2.1:2.1-alpha.40		998d0a25f92c	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveGetType	command		files	1	1	verified	v2.1:2.1-alpha.40		779b6e9fc059	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+DriveLock	command		files	1	1	verified	ahk-mcp v2.1 (isolated)	builtins.rs	e9f3d51fd655	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+DriveRetract	command		files	0	1	verified	ahk-mcp v2.1 (isolated)	builtins.rs	8b80b82ec070	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+DriveSetLabel	command		files	1	2	verified	ahk-mcp v2.1 (isolated)	builtins.rs	4f7e8803502d	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+DriveUnlock	command		files	1	1	verified	ahk-mcp v2.1 (isolated)	builtins.rs	e8d6d78c0052	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+Edit	command		gui	0	0	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	801cb88b73c9	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+EditGetCurrentCol	command		gui	1	5	verified	v2.1:2.1-alpha.40		8b2e68f9e3e6	pipeline_run:4_checks
+EditGetCurrentLine	command		gui	1	5	verified	v2.1:2.1-alpha.40		b5d90f841da0	pipeline_run:4_checks
+EditGetLine	command		gui	2	6	verified	v2.1:2.1-alpha.40		14b13c72a199	pipeline_run:4_checks
+EditGetLineCount	command		gui	1	5	verified	v2.1:2.1-alpha.40		30b18ba82ae8	pipeline_run:4_checks
+EditGetSelectedText	command		gui	1	5	verified	v2.1:2.1-alpha.40		a4c8bcb9b11a	pipeline_run:4_checks
+EditPaste	command		gui	2	6	verified	v2.1:2.1-alpha.40		e0065cb1ef92	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+EnvGet	command		script	1	1	verified	v2.1:2.1-alpha.40		f672e0e2c54c	pipeline_run:6_checks
+EnvSet	command		script	1	2	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	e7e5650d5152	Track 1 parity verified against ahk-mcp v2.1
+Exit	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	ce253cc7d54d	Track 1 parity verified against ahk-mcp v2.1
+ExitApp	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	e44930990402	Track 1 parity verified against ahk-mcp v2.1
+FileAppend	command		files	1	3	verified	v2.1:2.1-alpha.40		ed41869cc982	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileCopy	command		files	2	3	verified	v2.1:2.1-alpha.40		6f3e891e4608	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileCreateShortcut	command		files	2	9	verified	v2.1:2.1-alpha.40		5cacde310b2b	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileDelete	command		files	1	1	verified	v2.1:2.1-alpha.40		5b0e5be2c1ed	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileEncoding	command		files	1	1	verified	v2.1:2.1-alpha.40		64183c65af5d	pipeline_run:5_checks
+FileExist	command		files	1	1	verified	v2.1:2.1-alpha.40		424512eb4668	pipeline_run:6_checks
+FileGetAttrib	command		files	0	1	verified	v2.1:2.1-alpha.40		a864691c8999	pipeline_run:3_checks
+FileGetShortcut	command		files	1	8	verified	v2.1:2.1-alpha.40		484931b12173	pipeline_run:3_checks
+FileGetSize	command		files	0	2	verified	v2.1:2.1-alpha.40		9edaaf7fcf12	pipeline_run:3_checks
+FileGetTime	command		files	0	2	verified	v2.1:2.1-alpha.40		84e4ad4668f1	pipeline_run:3_checks
+FileGetVersion	command		files	0	1	verified	v2.1:2.1-alpha.40		7010ff9c547d	pipeline_run:3_checks
+FileInstall	command		files	2	3	verified	v2.1:2.1-alpha.40		bdca4d5c8f04	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileMove	command		files	2	3	verified	v2.1:2.1-alpha.40		7740ba82256b	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileRead	command		files	1	2	verified	v2.1:2.1-alpha.40		33995c91600c	pipeline_run:4_checks
+FileRecycle	command		files	1	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	29c6aedc9da4	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+FileRecycleEmpty	command		files	0	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	e1530dd4a993	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+FileSelect	command		files	0	4	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	f73d04471827	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+FileSetAttrib	command		files	1	3	verified	v2.1:2.1-alpha.40		ece21d164e8c	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+FileSetTime	command		files	0	4	verified	v2.1:2.1-alpha.40		b8fbd62eadf2	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+GetKeyName	command		input	1	1	verified	v2.1:2.1-alpha.40		72497ebf93aa	pipeline_run:6_checks
+GetKeySC	command		input	1	1	verified	v2.1:2.1-alpha.40		cffcafaf7b50	pipeline_run:5_checks
+GetKeyState	command		input	1	2	verified	v2.1:2.1-alpha.40		a1c397188857	pipeline_run:4_checks
+GetKeyVK	command		input	1	1	verified	v2.1:2.1-alpha.40		26035d0f10da	pipeline_run:6_checks
+GroupActivate	command		gui	1	2	verified	v2.1:2.1-alpha.40		389af84ae1b1	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+GroupAdd	command		gui	1	5	verified	v2.1:2.1-alpha.40		c45aec348336	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+GroupClose	command		gui	1	2	verified	v2.1:2.1-alpha.40		978f244a7452	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+GroupDeactivate	command		gui	1	2	verified	v2.1:2.1-alpha.40		b8f252a46500	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+GuiCtrlFromHwnd	command		gui	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	15c3da57d523	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+GuiFromHwnd	command		gui	1	2	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	d788fb6bf1d6	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+HotIf	command		input	0	1	verified	v2.1:2.1-alpha.40		684b6d0384d5	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+HotIfWinActive	command		input	0	2	verified	v2.1:2.1-alpha.40		15fcccdd5dfc	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+HotIfWinExist	command		input	0	2	verified	v2.1:2.1-alpha.40		7ed33def3f6b	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+HotIfWinNotActive	command		input	0	2	verified	v2.1:2.1-alpha.40		bc1f5739a309	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+HotIfWinNotExist	command		input	0	2	verified	v2.1:2.1-alpha.40		e0f2d2268298	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey	command		input	1	3	verified	v2.1:2.1-alpha.40		e007742f6b2e	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotstring	command		input	1	3	verified	v2.1:2.1-alpha.40		63782910840a	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+IL_Add	command		gui	2	4	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	003fb0f24d29	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+IL_Create	command		gui	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	c2a259cca70b	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+IL_Destroy	command		gui	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	846926dfb9fc	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+ImageSearch	command		screen	7	7	verified	v2.1:2.1-alpha.40		9cacac08ec41	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+IniDelete	command		files	2	3	verified	v2.1:2.1-alpha.40		f0cfead46da0	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+IniRead	command		files	1	4	verified	v2.1:2.1-alpha.40		a96310da980a	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+IniWrite	command		files	3	4	verified	v2.1:2.1-alpha.40		8763feaae2a5	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+InputBox	command		gui	0	4	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	7135334c427c	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+InstallKeybdHook	command		input	0	2	verified	v2.1:2.1-alpha.40		cab9f7d23061	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+InstallMouseHook	command		input	0	2	verified	v2.1:2.1-alpha.40		e64f1f74d233	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+IsLabel	command		input	1	1	verified	v2.1:2.1-alpha.40		627de4f9fe6f	pipeline_run:5_checks
+KeyHistory	command		input	0	1	verified	ahk-mcp v2.1 (isolated)	builtins.rs	6cfbd0fb86f8	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+KeyWait	command		input	1	2	verified	v2.1:2.1-alpha.40		6b179bc01c53	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+ListHotkeys	command		input	0	0	verified	ahk-mcp v2.1 (isolated)	builtins.rs	24106fd422af	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+ListLines	command		gui	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	4f2804c0236a	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+ListVars	command		gui	0	0	verified	ahk-mcp v2.1 (isolated)	builtins.rs	04df2a67510d	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+ListViewGetContent	command		gui	0	6	verified	v2.1:2.1-alpha.40		ac64250e6758	Refreshed stale hash after gui_control_number_of helper update in builtins.rs
+LoadPicture	command		screen	1	3	verified	v2.1:2.1-alpha.40		c68574609225	pipeline_run:4_checks
+MenuFromHandle	command		gui	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	652891bf0d86	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+MenuSelect	command		gui	0	11	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	98b5426b1ece	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+MonitorGet	command		gui	0	5	verified	v2.1:2.1-alpha.40		df562c54fb74	pipeline_run:3_checks
+MonitorGetCount	command		gui	0	0	verified	v2.1:2.1-alpha.40		55fa7d207409	pipeline_run:3_checks
+MonitorGetName	command		gui	0	1	verified	v2.1:2.1-alpha.40		6c1067787b44	pipeline_run:3_checks
+MonitorGetPrimary	command		gui	0	0	verified	v2.1:2.1-alpha.40		ed6f2e604c0f	pipeline_run:3_checks
+MonitorGetWorkArea	command		gui	0	5	verified	v2.1:2.1-alpha.40		e19aa48490c4	pipeline_run:3_checks
+MouseClick	command		input	0	7	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	a83507583e41	Verified live via ahk-mcp differential parity harness
+MouseClickDrag	command		input	0	7	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	3354139bfeb8	Verified live via ahk-mcp differential parity harness
+MouseGetPos	command		input	0	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	d44b5363c3d7	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+MouseMove	command		input	2	4	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	35241843ac8c	Verified live via ahk-mcp differential parity harness
+MsgBox	command		gui	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	daef71b80af3	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+OnClipboardChange	command		clipboard	1	2	verified	v2.1:2.1-alpha.40		d2bfba53e641	pipeline_run:4_checks
+OnError	command		script	1	2	verified	v2.1:2.1-alpha.40		924521c2e3b4	pipeline_run:4_checks
+OnExit	command		script	1	2	verified	v2.1:2.1-alpha.40		26e7d1c35b81	pipeline_run:4_checks
+OnMessage	command		script	2	3	verified	v2.1:2.1-alpha.40		10819ee323c7	pipeline_run:4_checks
+OutputDebug	command		machine	1	1	verified	v2.1:2.1-alpha.40		b00004c4fb03	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+Pause	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	74960611728d	Track 1 parity verified against ahk-mcp v2.1
+Persistent	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	86b9e6fc3c1c	Track 1 parity verified against ahk-mcp v2.1
+PixelGetColor	command		screen	2	3	verified	v2.1:2.1-alpha.40		c6f17ce21184	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+PixelSearch	command		screen	7	8	verified	v2.1:2.1-alpha.40		cacce6a83d4d	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+PostMessage	command		gui	1	8	verified	v2.1:2.1-alpha.40		3c5ace50a0e7	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+ProcessClose	command		machine	1	1	verified	v2.1:2.1-alpha.40		ae8b8b518e9c	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessExist	command		machine	0	1	verified	v2.1:2.1-alpha.40		6f27ca41188e	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessGetName	command		machine	0	1	verified	v2.1:2.1-alpha.40		d430f6b06b53	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessGetParent	command		machine	0	1	verified	v2.1:2.1-alpha.40		ea9a95b8f893	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessGetPath	command		machine	0	1	verified	v2.1:2.1-alpha.40		4829ae6c2ee4	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessSetPriority	command		machine	1	2	verified	v2.1:2.1-alpha.40		412cbfef5912	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessWait	command		machine	1	2	verified	v2.1:2.1-alpha.40		56c33a4a8e5c	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+ProcessWaitClose	command		machine	1	2	verified	v2.1:2.1-alpha.40		0ea445b2e26d	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+Reload	command		script	0	0	verified	ahk-mcp v2.1 (isolated)	crates/ahk/src/builtins.rs	90fac5457aba	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+Run	command		machine	1	4	verified	v2.1:2.1-alpha.40		1e87168e3854	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+RunAs	command		machine	0	3	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	e2127107229e	Verified live via ahk-mcp differential parity harness
+Send	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	36346c84149e	Verified live via ahk-mcp differential parity harness
+SendEvent	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	594eeda276e7	Verified live via ahk-mcp differential parity harness
+SendInput	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	3b9370233200	Verified live via ahk-mcp differential parity harness
+SendLevel	command		input	1	1	verified	v2.1:2.1-alpha.40		f64e0478f39b	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SendMessage	command		gui	1	9	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	5ecc2f339c40	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+SendMode	command		input	1	1	verified	v2.1:2.1-alpha.40		74fc0791de0e	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SendPlay	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	457555d8b2e0	Verified live via ahk-mcp differential parity harness
+SendText	command		input	1	1	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	1f3775bc3b32	Verified live via ahk-mcp differential parity harness
+SetCapsLockState	command		input	0	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	4c74ae79887c	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+SetControlDelay	command		gui	1	1	verified	v2.1:2.1-alpha.40		9b5da3691d81	pipeline_run:5_checks
+SetDefaultMouseSpeed	command		input	1	1	verified	v2.1:2.1-alpha.40		7be45ea33ab2	pipeline_run:5_checks
+SetKeyDelay	command		input	0	3	verified	v2.1:2.1-alpha.40		c3ce503b251f	pipeline_run:7_checks
+SetMouseDelay	command		input	1	2	verified	v2.1:2.1-alpha.40		3a7d83015703	pipeline_run:5_checks
+SetNumLockState	command		input	0	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	1f3862031abd	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+SetRegView	command		registry	1	1	verified	v2.1:2.1-alpha.40		6c3c65caf6f7	pipeline_run:5_checks
+SetScrollLockState	command		input	0	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	b535bd8243f3	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+SetStoreCapsLockMode	command		input	1	1	verified	v2.1:2.1-alpha.40		9d1aa63c8dfa	pipeline_run:5_checks
+SetTimer	command		script	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	0ec2d09f3b9a	Track 1 parity verified against ahk-mcp v2.1
+SetTitleMatchMode	command		gui	1	1	verified	v2.1:2.1-alpha.40		1ee1c198e9fd	pipeline_run:5_checks
+SetWinDelay	command		gui	1	1	verified	v2.1:2.1-alpha.40		50b4e3a06e12	pipeline_run:5_checks
+SetWorkingDir	command		script	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	a6fe5da1073b	SetWorkingDir OSError parity verified
+Shutdown	command		machine	1	1	verified	v2.1:2.1-alpha.40	crates/ahk/src/builtins.rs	8346fd3d0167	Live Win32 parity probes in scripts/bug-hunt/win32_runtime_parity.py + disposable WindowsXP VM live verification (FileRecycle+FileRecycleEmpty, Shutdown(1))
+Sleep	command		script	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	0c761258104f	Track 1 parity verified against ahk-mcp v2.1
+SoundBeep	command		sound	0	2	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	ff36a0e4353a	Verified live via ahk-mcp differential parity harness
+SoundPlay	command		sound	1	2	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	7e1d42aed2ed	Verified live via ahk-mcp differential parity harness
+StatusBarGetText	command		gui	0	5	verified	v2.1:2.1-alpha.40		487a262dc344	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+StatusBarWait	command		gui	0	8	verified	v2.1:2.1-alpha.40		c21869b0189a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+StrSplit	command		core	1	4	verified	v2.1:2.1-alpha.40		84110085cc91	pipeline_run:8_checks
+Suspend	command		script	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	c3322b8794be	Track 1 parity verified against ahk-mcp v2.1
+SysGet	command		machine	1	1	verified	v2.1:2.1-alpha.40		96a92b028de6	pipeline_run:5_checks
+SysGetIPAddresses	command		machine	0	0	verified	v2.1:2.1-alpha.40		68b290815f62	pipeline_run:3_checks
+Thread	command		script	1	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	7ed038e66135	Track 1 parity verified against ahk-mcp v2.1
+ToolTip	command		gui	0	4	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	4d6606d1481c	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+TraySetIcon	command		gui	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	287e9a85613f	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+TrayTip	command		gui	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	cd85fc0f8c0a	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+WinActivate	command		gui	0	4	verified	v2.1:2.1-alpha.40		61565ae8e519	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinActivateBottom	command		gui	0	4	verified	v2.1:2.1-alpha.40		751fd103f18d	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinClose	command		gui	0	5	verified	v2.1:2.1-alpha.40		bd6ab07b246e	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetClass	command		gui	0	4	verified	v2.1:2.1-alpha.40		cf7a51e071ce	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetClientPos	command		gui	0	8	verified	v2.1:2.1-alpha.40		010904707f00	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetControls	command		gui	0	4	verified	v2.1:2.1-alpha.40		b3580f376086	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetControlsHwnd	command		gui	0	4	verified	v2.1:2.1-alpha.40		58418e0dc171	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetCount	command		gui	0	4	verified	v2.1:2.1-alpha.40		26da1f6272d9	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetExStyle	command		gui	0	4	verified	v2.1:2.1-alpha.40		e91f85f0ac22	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetID	command		gui	0	4	verified	v2.1:2.1-alpha.40		ac5720dc933d	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetIDLast	command		gui	0	4	verified	v2.1:2.1-alpha.40		77e9d05006ad	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetList	command		gui	0	4	verified	v2.1:2.1-alpha.40		40c0c8f7a80c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetMinMax	command		gui	0	4	verified	v2.1:2.1-alpha.40		acc2dbe95f1d	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetPID	command		gui	0	4	verified	v2.1:2.1-alpha.40		5879f6f6f17b	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetPos	command		gui	0	8	verified	v2.1:2.1-alpha.40		0f8d697ac86a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetProcessName	command		gui	0	4	verified	v2.1:2.1-alpha.40		e3b46d3c254b	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetProcessPath	command		gui	0	4	verified	v2.1:2.1-alpha.40		911cd6301e0e	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetStyle	command		gui	0	4	verified	v2.1:2.1-alpha.40		e371ff2d7f35	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetText	command		gui	0	4	verified	v2.1:2.1-alpha.40		de9f5e940ddb	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetTitle	command		gui	0	4	verified	v2.1:2.1-alpha.40		4c32313dd133	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetTransColor	command		gui	0	4	verified	v2.1:2.1-alpha.40		a276a2cf0f2c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetTransparent	command		gui	0	4	verified	v2.1:2.1-alpha.40		c646aac1f79c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinHide	command		gui	0	4	verified	v2.1:2.1-alpha.40		cd1f6cec46f0	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinKill	command		gui	0	5	verified	v2.1:2.1-alpha.40		853a57a2e828	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinMaximize	command		gui	0	4	verified	v2.1:2.1-alpha.40		5c792bf05950	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinMinimize	command		gui	0	4	verified	v2.1:2.1-alpha.40		0a0a41da92c7	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinMinimizeAll	command		gui	0	0	verified	ahk-mcp v2.1 (isolated)	builtins.rs	6a43a5f88f9c	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+WinMinimizeAllUndo	command		gui	0	0	verified	ahk-mcp v2.1 (isolated)	builtins.rs	483c3f8f4703	Safely live-verified via win32_runtime_parity (v21_isolated_host_ops_parity)
+WinMove	command		gui	0	8	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	645d20e1baa8	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinMoveBottom	command		gui	0	4	verified	v2.1:2.1-alpha.40		b2a498efe89a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinMoveTop	command		gui	0	4	verified	v2.1:2.1-alpha.40		998c5bca8e23	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinRedraw	command		gui	0	4	verified	v2.1:2.1-alpha.40		d31c719a323c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinRestore	command		gui	0	4	verified	v2.1:2.1-alpha.40		c1ae999ff784	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetAlwaysOnTop	command		gui	0	5	verified	v2.1:2.1-alpha.40		a852ab28d2e1	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetEnabled	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	ed8d19e44dc8	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetExStyle	command		gui	1	5	verified	v2.1:2.1-alpha.40		eb4859d872b2	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetRegion	command		gui	0	5	verified	v2.1:2.1-alpha.40		e5e715a4b49b	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetStyle	command		gui	1	5	verified	v2.1:2.1-alpha.40		e935d25debce	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetTitle	command		gui	1	5	verified	v2.1:2.1-alpha.40		ed9588e57721	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetTransColor	command		gui	1	5	verified	v2.1:2.1-alpha.40		65af709b2b4c	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinSetTransparent	command		gui	1	5	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	7523401b3ca5	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinShow	command		gui	0	4	verified	v2.1:2.1-alpha.40		11914325fc28	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinWait	command		gui	0	5	verified	v2.1:2.1-alpha.40		4d434f40ac19	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinWaitActive	command		gui	0	5	verified	v2.1:2.1-alpha.40		272d2f126dcf	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinWaitClose	command		gui	0	5	verified	v2.1:2.1-alpha.40		5796e2c31c5a	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinWaitNotActive	command		gui	0	5	verified	v2.1:2.1-alpha.40		71cf2ae6f11e	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+AhkPath	variable		machine			verified	v2.1:2.1-alpha.40		24b1323eaf77	pipeline_run:1_checks
+AhkVersion	variable		machine			verified	v2.1:2.1-alpha.40		0d35298ee145	pipeline_run:1_checks
+AllowMainWindow	variable		script			verified	v2.1:2.1-alpha.40		df1bff48b4a9	pipeline_run:1_checks
+AppData	variable		machine			verified	v2.1:2.1-alpha.40		ac11bfc8a2ad	pipeline_run:1_checks
+AppDataCommon	variable		machine			verified	v2.1:2.1-alpha.40		a3877dfda0de	pipeline_run:1_checks
+Clipboard	variable		clipboard			verified	v2.1:2.1-alpha.40		2859a1328a89	pipeline_run:1_checks
+ComputerName	variable		machine			verified	v2.1:2.1-alpha.40		9b58bab0e462	pipeline_run:1_checks
+ComSpec	variable		machine			verified	v2.1:2.1-alpha.40		2a37721f438c	pipeline_run:1_checks
+ControlDelay	variable		gui			verified	v2.1:2.1-alpha.40		b409ddab4fb0	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+CoordModeCaret	variable		gui			verified	v2.1:2.1-alpha.40		63631dc92af4	pipeline_run:1_checks
+CoordModeMenu	variable		gui			verified	v2.1:2.1-alpha.40		67ec1bc7c498	pipeline_run:1_checks
+CoordModeMouse	variable		input			verified	v2.1:2.1-alpha.40		3b854d66a2b1	pipeline_run:1_checks
+CoordModePixel	variable		input			verified	v2.1:2.1-alpha.40		44c6500ab5cb	pipeline_run:1_checks
+CoordModeToolTip	variable		gui			verified	v2.1:2.1-alpha.40		25e6b56e98a3	pipeline_run:1_checks
+Cursor	variable		input			verified	v2.1:2.1-alpha.40		f56ae46ad60e	pipeline_run:1_checks
+DD	variable		time			verified	v2.1:2.1-alpha.40		e8fcb06f2a1c	pipeline_run:1_checks
+DDD	variable		time			verified	v2.1:2.1-alpha.40		d0d63fd7ad9a	pipeline_run:1_checks
+DDDD	variable		time			verified	v2.1:2.1-alpha.40		eb2b73ae7d6d	pipeline_run:1_checks
+DefaultMouseSpeed	variable		input			verified	v2.1:2.1-alpha.40		b9499aa3839c	pipeline_run:1_checks
+Desktop	variable		machine			verified	v2.1:2.1-alpha.40		4126eb846533	pipeline_run:1_checks
+DesktopCommon	variable		machine			verified	v2.1:2.1-alpha.40		89ca35212727	pipeline_run:1_checks
+DetectHiddenText	variable		gui			verified	v2.1:2.1-alpha.40		c515607e688c	pipeline_run:1_checks
+DetectHiddenWindows	variable		gui			verified	v2.1:2.1-alpha.40		aac8794a06c9	pipeline_run:1_checks
+EndChar	variable		script			verified	v2.1:2.1-alpha.40		b60d0a3463ae	pipeline_run:1_checks
+EventInfo	variable		input			verified	v2.1:2.1-alpha.40		5ad98c547d26	pipeline_run:1_checks
+FileEncoding	variable		files			verified	v2.1:2.1-alpha.40		64183c65af5d	pipeline_run:1_checks
+HotkeyInterval	variable		input			verified	v2.1:2.1-alpha.40		5d912fefcc58	pipeline_run:1_checks
+HotkeyModifierTimeout	variable		input			verified	v2.1:2.1-alpha.40		a17e52959126	pipeline_run:1_checks
+Hour	variable		time			verified	v2.1:2.1-alpha.40		2f393e4da701	pipeline_run:1_checks
+IconFile	variable		gui			verified	v2.1:2.1-alpha.40		01096679c30d	pipeline_run:1_checks
+IconHidden	variable		gui			verified	v2.1:2.1-alpha.40		62b97b44b9ef	pipeline_run:1_checks
+IconNumber	variable		gui			verified	v2.1:2.1-alpha.40		1f64c1af0837	pipeline_run:1_checks
+IconTip	variable		gui			verified	v2.1:2.1-alpha.40		144780ecff70	pipeline_run:1_checks
+Index	variable		script			verified	v2.1:2.1-alpha.40		2ef90acb1e60	pipeline_run:1_checks
+InitialWorkingDir	variable		script			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	0cb8b2ae03e8	Track 1 parity verified against ahk-mcp v2.1
+Is64bitOS	variable		script			verified	v2.1:2.1-alpha.40		be313ea669a7	pipeline_run:1_checks
+IsAdmin	variable		script			verified	v2.1:2.1-alpha.40		3ad602e6391d	pipeline_run:1_checks
+IsCompiled	variable		script			verified	v2.1:2.1-alpha.40		8f484a7ac39d	pipeline_run:1_checks
+IsCritical	variable		script			verified	v2.1:2.1-alpha.40		10b9dee6bd20	pipeline_run:1_checks
+IsPaused	variable		script			verified	v2.1:2.1-alpha.40		511d31728bbb	pipeline_run:1_checks
+IsSuspended	variable		script			verified	v2.1:2.1-alpha.40		37aead59bfbe	pipeline_run:1_checks
+KeyDelay	variable		input			verified	v2.1:2.1-alpha.40		6e5aa54f2d12	pipeline_run:1_checks
+KeyDelayPlay	variable		input			verified	v2.1:2.1-alpha.40		9e698c8e613d	pipeline_run:1_checks
+KeyDuration	variable		input			verified	v2.1:2.1-alpha.40		69f5d6aee701	pipeline_run:1_checks
+KeyDurationPlay	variable		input			verified	v2.1:2.1-alpha.40		4cc7b3c2fb40	pipeline_run:1_checks
+Language	variable		machine			verified	v2.1:2.1-alpha.40		a7882c0c79a4	pipeline_run:1_checks
+LastError	variable		native			verified	v2.1:2.1-alpha.40		f9ec6182c3fc	pipeline_run:1_checks
+LineFile	variable		script			verified	v2.1:2.1-alpha.40		a43c2ab30496	pipeline_run:1_checks
+LineNumber	variable		script			verified	v2.1:2.1-alpha.40		cfa0670f657b	pipeline_run:1_checks
+ListLines	variable		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	4f2804c0236a	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+LoopField	variable		files			verified	v2.1:2.1-alpha.40		497122084804	pipeline_run:1_checks
+LoopFileAttrib	variable		files			verified	v2.1:2.1-alpha.40		f99d8908fdff	pipeline_run:1_checks
+LoopFileDir	variable		files			verified	v2.1:2.1-alpha.40		936168a2ff2c	pipeline_run:1_checks
+LoopFileExt	variable		files			verified	v2.1:2.1-alpha.40		812e46ce3a3e	pipeline_run:1_checks
+LoopFileFullPath	variable		files			verified	v2.1:2.1-alpha.40		859cb4d90191	pipeline_run:1_checks
+LoopFileName	variable		files			verified	v2.1:2.1-alpha.40		a07bc0bba1fb	pipeline_run:1_checks
+LoopFilePath	variable		files			verified	v2.1:2.1-alpha.40		3efc8291d1a1	pipeline_run:1_checks
+LoopFileShortName	variable		files			verified	v2.1:2.1-alpha.40		8b7fa204d7cb	pipeline_run:1_checks
+LoopFileShortPath	variable		files			verified	v2.1:2.1-alpha.40		b5dcb1a0918b	pipeline_run:1_checks
+LoopFileSize	variable		files			verified	v2.1:2.1-alpha.40		10b2ed3beeb3	pipeline_run:1_checks
+LoopFileSizeKB	variable		files			verified	v2.1:2.1-alpha.40		abe202de7246	pipeline_run:1_checks
+LoopFileSizeMB	variable		files			verified	v2.1:2.1-alpha.40		764b73b8b69f	pipeline_run:1_checks
+LoopFileTimeAccessed	variable		files			verified	v2.1:2.1-alpha.40		79804616f2df	pipeline_run:1_checks
+LoopFileTimeCreated	variable		files			verified	v2.1:2.1-alpha.40		3aa3f19f9611	pipeline_run:1_checks
+LoopFileTimeModified	variable		files			verified	v2.1:2.1-alpha.40		f920f91c70f6	pipeline_run:1_checks
+LoopReadLine	variable		files			verified	v2.1:2.1-alpha.40		59bfb28949b9	pipeline_run:1_checks
+LoopRegKey	variable		registry			verified	v2.1:2.1-alpha.40		9b27833a3b34	pipeline_run:1_checks
+LoopRegName	variable		registry			verified	v2.1:2.1-alpha.40		6a5cd63fbecd	pipeline_run:1_checks
+LoopRegTimeModified	variable		registry			verified	v2.1:2.1-alpha.40		a322dde44355	pipeline_run:1_checks
+LoopRegType	variable		registry			verified	v2.1:2.1-alpha.40		4ba5906f2ed9	pipeline_run:1_checks
+MaxHotkeysPerInterval	variable		input			verified	v2.1:2.1-alpha.40		4c539baf4168	pipeline_run:1_checks
+MDay	variable		time			verified	v2.1:2.1-alpha.40		db1f7d4ddcf7	pipeline_run:1_checks
+MenuMaskKey	variable		input			verified	v2.1:2.1-alpha.40		cc7a1f5a789c	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Min	variable		time			verified	v2.1:2.1-alpha.40		1462ab706b66	pipeline_run:1_checks
+MM	variable		time			verified	v2.1:2.1-alpha.40		31700ec3c10a	pipeline_run:1_checks
+MMM	variable		time			verified	v2.1:2.1-alpha.40		f541b23d278c	pipeline_run:1_checks
+MMMM	variable		time			verified	v2.1:2.1-alpha.40		6c4d0e6b5375	pipeline_run:1_checks
+Mon	variable		time			verified	v2.1:2.1-alpha.40		3b36351b96cc	pipeline_run:1_checks
+MouseDelay	variable		input			verified	v2.1:2.1-alpha.40		cc41b8bfcff4	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+MouseDelayPlay	variable		input			verified	v2.1:2.1-alpha.40		1ff6c0090973	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+MSec	variable		time			verified	v2.1:2.1-alpha.40		885367cd02ff	pipeline_run:1_checks
+MyDocuments	variable		machine			verified	v2.1:2.1-alpha.40		8fa4f4cefdd9	pipeline_run:1_checks
+Now	variable		time			verified	v2.1:2.1-alpha.40		d061efd2dacd	pipeline_run:1_checks
+NowUTC	variable		time			verified	v2.1:2.1-alpha.40		9ad69a6b6008	pipeline_run:1_checks
+OSVersion	variable		machine			verified	v2.1:2.1-alpha.40		286e0d9682d8	pipeline_run:1_checks
+PriorHotkey	variable		input			verified	v2.1:2.1-alpha.40		d073e38820cc	pipeline_run:1_checks
+PriorKey	variable		input			verified	v2.1:2.1-alpha.40		71ae8064f81d	pipeline_run:1_checks
+ProgramFiles	variable		machine			verified	v2.1:2.1-alpha.40		8277a557b104	pipeline_run:1_checks
+Programs	variable		machine			verified	v2.1:2.1-alpha.40		78feac6c08bb	pipeline_run:1_checks
+ProgramsCommon	variable		machine			verified	v2.1:2.1-alpha.40		038f6c97af1c	pipeline_run:1_checks
+PtrSize	variable		native			verified	v2.1:2.1-alpha.40		0ebeeb68de9f	pipeline_run:1_checks
+RegView	variable		registry			verified	v2.1:2.1-alpha.40		ab088971013b	pipeline_run:1_checks
+ScreenDPI	variable		screen			verified	v2.1:2.1-alpha.40		1f46ed32252b	pipeline_run:1_checks
+ScreenHeight	variable		screen			verified	v2.1:2.1-alpha.40		8398e1980656	pipeline_run:1_checks
+ScreenWidth	variable		screen			verified	v2.1:2.1-alpha.40		5c81f659ea35	pipeline_run:1_checks
+ScriptDir	variable		script			verified	v2.1:2.1-alpha.40		d24e21f24e4f	pipeline_run:1_checks
+ScriptFullPath	variable		script			verified	v2.1:2.1-alpha.40		c680ab5d8e96	pipeline_run:1_checks
+ScriptHwnd	variable		gui			verified	v2.1:2.1-alpha.40		ad49fa17280b	pipeline_run:1_checks
+ScriptName	variable		script			verified	v2.1:2.1-alpha.40		a412fa640cbb	pipeline_run:1_checks
+Sec	variable		time			verified	v2.1:2.1-alpha.40		a0fc470bc555	pipeline_run:1_checks
+SendLevel	variable		input			verified	v2.1:2.1-alpha.40		f64e0478f39b	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SendMode	variable		input			verified	v2.1:2.1-alpha.40		74fc0791de0e	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Space	variable		script			verified	v2.1:2.1-alpha.40		f9a9bbc41476	pipeline_run:1_checks
+StartMenu	variable		machine			verified	v2.1:2.1-alpha.40		69665d5ad580	pipeline_run:1_checks
+StartMenuCommon	variable		machine			verified	v2.1:2.1-alpha.40		342e8c1626ed	pipeline_run:1_checks
+Startup	variable		machine			verified	v2.1:2.1-alpha.40		3422fa839bd4	pipeline_run:1_checks
+StartupCommon	variable		machine			verified	v2.1:2.1-alpha.40		62c352043c62	pipeline_run:1_checks
+StoreCapsLockMode	variable		input			verified	v2.1:2.1-alpha.40		a5b0d2e08026	pipeline_run:1_checks
+Tab	variable		script			verified	v2.1:2.1-alpha.40		0adc36f8f981	pipeline_run:1_checks
+Temp	variable		machine			verified	v2.1:2.1-alpha.40		243c135d01ea	pipeline_run:1_checks
+ThisFunc	variable		script			verified	v2.1:2.1-alpha.40		64e225e5644d	pipeline_run:1_checks
+ThisHotkey	variable		input			verified	v2.1:2.1-alpha.40		71e6bbe37a48	pipeline_run:1_checks
+TickCount	variable		time			verified	v2.1:2.1-alpha.40		5ff9d3549c44	pipeline_run:1_checks
+TimeIdle	variable		input			verified	v2.1:2.1-alpha.40		c9ed3604a51e	pipeline_run:1_checks
+TimeIdleKeyboard	variable		input			verified	v2.1:2.1-alpha.40		f4567f35ab19	pipeline_run:1_checks
+TimeIdleMouse	variable		input			verified	v2.1:2.1-alpha.40		1fdf530e83c1	pipeline_run:1_checks
+TimeIdlePhysical	variable		input			verified	v2.1:2.1-alpha.40		1aaa84950342	pipeline_run:1_checks
+TimeSincePriorHotkey	variable		input			verified	v2.1:2.1-alpha.40		0dc9bbd9060f	pipeline_run:1_checks
+TimeSinceThisHotkey	variable		input			verified	v2.1:2.1-alpha.40		3bdbf50f898a	pipeline_run:1_checks
+TitleMatchMode	variable		gui			verified	v2.1:2.1-alpha.40		3fb0c4859675	pipeline_run:1_checks
+TitleMatchModeSpeed	variable		gui			verified	v2.1:2.1-alpha.40		701b428d08ed	pipeline_run:1_checks
+TrayMenu	variable		gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	45e86428aeb0	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+UserName	variable		machine			verified	v2.1:2.1-alpha.40		0dfcfa456bb9	pipeline_run:1_checks
+WDay	variable		time			verified	v2.1:2.1-alpha.40		638704e7d9e9	pipeline_run:1_checks
+WinDelay	variable		gui			verified	v2.1:2.1-alpha.40		885a1018530f	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinDir	variable		gui			verified	v2.1:2.1-alpha.40		3a62a7ac2f84	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WorkingDir	variable		script			verified	v2.1:2.1-alpha.40		c1e8f3834e3c	pipeline_run:1_checks
+YDay	variable		time			verified	v2.1:2.1-alpha.40		13eb47f9fbd4	pipeline_run:1_checks
+Year	variable		time			verified	v2.1:2.1-alpha.40		e887a01861ba	pipeline_run:1_checks
+YWeek	variable		time			verified	v2.1:2.1-alpha.40		c423b7531e45	pipeline_run:1_checks
+YYYY	variable		time			verified	v2.1:2.1-alpha.40		22f76ff06bd9	pipeline_run:1_checks
+Abs	function		core	1	1	verified	v2.1:2.1-alpha.40		117db3093c0c	pipeline_run:7_checks
+ACos	function		core	1	1	verified	v2.1:2.1-alpha.40		a28b778ba17b	pipeline_run:7_checks
+ASin	function		core	1	1	verified	v2.1:2.1-alpha.40		235adde5a307	pipeline_run:7_checks
+ATan	function		core	1	1	verified	v2.1:2.1-alpha.40		d25bf6c3d53d	pipeline_run:7_checks
+CaretGetPos	function		gui	0	2	verified	v2.1:2.1-alpha.40		69fcfce4d8d0	pipeline_run:3_checks
+Ceil	function		core	1	1	verified	v2.1:2.1-alpha.40		b4a93fcffab3	pipeline_run:7_checks
+Chr	function		core	1	1	verified	v2.1:2.1-alpha.40		540ee9626adc	pipeline_run:7_checks
+Click	function		input	0	6	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	fb3a14149ab5	Verified live via ahk-mcp differential parity harness
+ComCall	function		com	2	255	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	54688aa496dc	Track 1 parity verified against ahk-mcp v2.1
+ComObjActive	function		com	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	8399bdb7535a	Track 1 parity verified against ahk-mcp v2.1
+ComObjConnect	function		com	1	2	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	01adfc87ac74	Track 1 parity verified against ahk-mcp v2.1
+ComObjFlags	function		com	1	3	verified	v2.1:2.1-alpha.40		de826c72ddeb	pipeline_run:4_checks
+ComObjFromPtr	function		com	1	1	verified	v2.1:2.1-alpha.40		c772c8ca0a24	pipeline_run:4_checks
+ComObjGet	function		com	1	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	b0226a3d8cf6	Track 1 parity verified against ahk-mcp v2.1
+ComObjQuery	function		com	2	3	verified	v2.1:2.1-alpha.40		a255adc21011	pipeline_run:4_checks
+ComObjType	function		com	1	2	verified	v2.1:2.1-alpha.40		aa5394beca6d	pipeline_run:4_checks
+ComObjValue	function		com	1	1	verified	v2.1:2.1-alpha.40		3cb69736bec1	pipeline_run:4_checks
+Cos	function		core	1	1	verified	v2.1:2.1-alpha.40		caca9c8106d2	pipeline_run:6_checks
+DllCall	function		native	1	255	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	037c3b23139d	Track 1 parity verified against ahk-mcp v2.1
+Exp	function		core	1	1	verified	v2.1:2.1-alpha.40		6b8f7331d570	pipeline_run:6_checks
+FileOpen	function		files	2	3	verified	v2.1:2.1-alpha.40		b0c8f9b4f744	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+Floor	function		core	1	1	verified	v2.1:2.1-alpha.40		ccf286bd2153	pipeline_run:7_checks
+Format	function		core	1	255	verified	v2.1:2.1-alpha.40		819b749b6302	pipeline_run:7_checks
+FormatTime	function		time	0	2	verified	v2.1:2.1-alpha.40		3c80248a508c	pipeline_run:4_checks
+GetMethod	function		core	1	3	verified	v2.1:2.1-alpha.40		fcfede27c99b	pipeline_run:5_checks
+HasBase	function		core	2	2	verified	v2.1:2.1-alpha.40		276803cff6ee	pipeline_run:5_checks
+HasMethod	function		core	1	3	verified	v2.1:2.1-alpha.40		9548dfde1ab2	pipeline_run:5_checks
+HasProp	function		core	2	2	verified	v2.1:2.1-alpha.40		c21cd55f2eb4	pipeline_run:5_checks
+InStr	function		core	2	5	verified	v2.1:2.1-alpha.40		68375fb971b2	pipeline_run:9_checks
+IsAlnum	function		core	1	2	verified	v2.1:2.1-alpha.40		04da310ab16d	pipeline_run:7_checks
+IsAlpha	function		core	1	2	verified	v2.1:2.1-alpha.40		0dc8791ca763	pipeline_run:7_checks
+IsDigit	function		core	1	1	verified	v2.1:2.1-alpha.40		c312549e0846	pipeline_run:7_checks
+IsFloat	function		core	1	1	verified	v2.1:2.1-alpha.40		5993e0721708	pipeline_run:7_checks
+IsInteger	function		core	1	1	verified	v2.1:2.1-alpha.40		a92fe2606bc8	pipeline_run:7_checks
+IsLower	function		core	1	2	verified	v2.1:2.1-alpha.40		a79c3bd283f3	pipeline_run:7_checks
+IsNumber	function		core	1	1	verified	v2.1:2.1-alpha.40		fda4031a0d34	pipeline_run:8_checks
+IsObject	function		core	1	1	verified	v2.1:2.1-alpha.40		23200ba71ce2	pipeline_run:7_checks
+IsSetRef	function		core	1	1	verified	v2.1:2.1-alpha.40		c48d8d187723	pipeline_run:5_checks
+IsSpace	function		core	1	1	verified	v2.1:2.1-alpha.40		a7881e4db72b	pipeline_run:7_checks
+IsTime	function		core	1	1	verified	v2.1:2.1-alpha.40		60cf783e5a30	pipeline_run:7_checks
+IsUpper	function		core	1	2	verified	v2.1:2.1-alpha.40		7cfcbc6df21f	pipeline_run:7_checks
+IsXDigit	function		core	1	1	verified	v2.1:2.1-alpha.40		b123d9cb11d8	pipeline_run:7_checks
+Ln	function		core	1	1	verified	v2.1:2.1-alpha.40		413119655308	pipeline_run:8_checks
+Log	function		core	1	1	verified	v2.1:2.1-alpha.40		e0ddd13d76c8	pipeline_run:7_checks
+LTrim	function		core	1	2	verified	v2.1:2.1-alpha.40		06aa64e15970	pipeline_run:6_checks
+Max	function		core	1	255	verified	v2.1:2.1-alpha.40		1a0aed11d2a9	pipeline_run:6_checks
+Min	function		time	1	255	verified	v2.1:2.1-alpha.40		1462ab706b66	pipeline_run:5_checks
+Mod	function		core	2	2	verified	v2.1:2.1-alpha.40		c0eb07d2adbf	pipeline_run:8_checks
+NumGet	function		native	2	3	verified	v2.1:2.1-alpha.40		4cb664e79e21	pipeline_run:5_checks
+NumPut	function		native	3	255	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	1f3f46b1e036	Track 1 parity verified against ahk-mcp v2.1
+ObjAddRef	function		objects	1	1	verified	v2.1:2.1-alpha.40		ee829f39349a	pipeline_run:4_checks
+ObjBindMethod	function		com	1	255	verified	v2.1:2.1-alpha.40		51b77de8c48d	pipeline_run:4_checks
+ObjFromPtr	function		com	1	1	verified	v2.1:2.1-alpha.40		18841154d415	pipeline_run:5_checks
+ObjFromPtrAddRef	function		com	1	1	verified	v2.1:2.1-alpha.40		d8af79e87194	pipeline_run:5_checks
+ObjGetBase	function		objects	1	1	verified	v2.1:2.1-alpha.40		d011b0e5909f	pipeline_run:5_checks
+ObjGetCapacity	function		objects	1	1	verified	v2.1:2.1-alpha.40		cdec63d7fef0	pipeline_run:5_checks
+ObjHasOwnProp	function		objects	2	2	verified	v2.1:2.1-alpha.40		170618fa90fa	pipeline_run:5_checks
+ObjOwnPropCount	function		objects	1	1	verified	v2.1:2.1-alpha.40		c137061b8b2a	pipeline_run:5_checks
+ObjOwnProps	function		objects	1	1	verified	v2.1:2.1-alpha.40		ab5a1bbf780e	pipeline_run:5_checks
+ObjPtr	function		com	1	1	verified	v2.1:2.1-alpha.40		2c0c0e1eec6b	pipeline_run:5_checks
+ObjPtrAddRef	function		com	1	1	verified	v2.1:2.1-alpha.40		21c5e05cfb04	pipeline_run:5_checks
+ObjRelease	function		com	1	1	verified	v2.1:2.1-alpha.40		72f3870de6b3	pipeline_run:4_checks
+ObjSetBase	function		objects	2	2	verified	v2.1:2.1-alpha.40		e4a24194142b	pipeline_run:5_checks
+ObjSetCapacity	function		objects	2	2	verified	v2.1:2.1-alpha.40		fcd494cade4f	pipeline_run:5_checks
+Ord	function		core	1	1	verified	v2.1:2.1-alpha.40		3d2e9fbed75c	pipeline_run:7_checks
+Random	function		core	0	2	verified	v2.1:2.1-alpha.40		786d157feb59	pipeline_run:5_checks
+RegCreateKey	function		registry	0	1	verified	v2.1:2.1-alpha.40		0f334d8fadbb	pipeline_run:3_checks
+RegDelete	function		registry	0	2	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	72335a0f8d9a	Track 1 parity verified against ahk-mcp v2.1
+RegDeleteKey	function		registry	0	1	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	8a67d1aca021	Track 1 parity verified against ahk-mcp v2.1
+RegExMatch	function		core	2	4	verified	v2.1:2.1-alpha.40		78e3a1c8916c	pipeline_run:6_checks
+RegExReplace	function		core	2	6	verified	v2.1:2.1-alpha.40		5f4d5aea0357	pipeline_run:6_checks
+RegRead	function		registry	0	3	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	0fa5f3b5c7b2	Track 1 parity verified against ahk-mcp v2.1
+RegWrite	function		registry	1	4	verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	223ba27be318	Track 1 parity verified against ahk-mcp v2.1
+Round	function		core	1	2	verified	v2.1:2.1-alpha.40		4d1601ae86e7	pipeline_run:8_checks
+RTrim	function		core	1	2	verified	v2.1:2.1-alpha.40		42f1aef9f964	pipeline_run:6_checks
+RunWait	function		machine	1	4	verified	v2.1:2.1-alpha.40		26309e9e1c05	Track 2 differential probe vs ahk-mcp v2.1 & unit tests passed
+Sin	function		core	1	1	verified	v2.1:2.1-alpha.40		26374b8dce67	pipeline_run:6_checks
+Sort	function		core	1	3	verified	v2.1:2.1-alpha.40		6bf461be0f3f	pipeline_run:7_checks
+SoundGetInterface	function		sound	1	3	verified	v2.1:2.1-alpha.40		e9bf975d8b52	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SoundGetMute	function		sound	0	2	verified	v2.1:2.1-alpha.40		fd92d13f103e	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SoundGetName	function		sound	0	2	verified	v2.1:2.1-alpha.40		1526cb733a85	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SoundGetVolume	function		sound	0	2	verified	v2.1:2.1-alpha.40		bdc1ff6f01ad	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+SoundSetMute	function		sound	1	3	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	edae0de2dc48	Verified live via ahk-mcp differential parity harness
+SoundSetVolume	function		sound	1	3	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	8062254b64cb	Verified live via ahk-mcp differential parity harness
+SplitPath	function		files	1	6	verified	v2.1:2.1-alpha.40		fe213997cca9	pipeline_run:6_checks
+Sqrt	function		core	1	1	verified	v2.1:2.1-alpha.40		32f53e4fc62e	pipeline_run:7_checks
+StrCompare	function		core	2	3	verified	v2.1:2.1-alpha.40		149d641fa2ec	pipeline_run:7_checks
+StrGet	function		core	1	3	verified	v2.1:2.1-alpha.40		b73b3d89634e	pipeline_run:5_checks
+StrLen	function		core	1	1	verified	v2.1:2.1-alpha.40		438549215013	pipeline_run:7_checks
+StrLower	function		core	1	1	verified	v2.1:2.1-alpha.40		11f2c69c8069	pipeline_run:6_checks
+StrPtr	function		core	1	1	verified	v2.1:2.1-alpha.40		6b43ad9d6384	pipeline_run:6_checks
+StrPut	function		core	1	4	verified	v2.1:2.1-alpha.40		b85d5447b9df	pipeline_run:6_checks
+StrReplace	function		core	2	6	verified	v2.1:2.1-alpha.40		73b2c3444361	pipeline_run:7_checks
+StrTitle	function		core	1	1	verified	v2.1:2.1-alpha.40		13a405a6104a	pipeline_run:5_checks
+StrUpper	function		core	1	1	verified	v2.1:2.1-alpha.40		b1ce596a8fd7	pipeline_run:5_checks
+SubStr	function		core	2	3	verified	v2.1:2.1-alpha.40		fc80984806f6	pipeline_run:8_checks
+Tan	function		core	1	1	verified	v2.1:2.1-alpha.40		c272e05f491e	pipeline_run:6_checks
+Trim	function		core	1	2	verified	v2.1:2.1-alpha.40		959014911d03	pipeline_run:7_checks
+Type	function		core	1	1	verified	v2.1:2.1-alpha.40		277f740dc6f1	pipeline_run:8_checks
+VarSetStrCapacity	function		native	1	2	verified	v2.1:2.1-alpha.40		93dcab249cf3	pipeline_run:5_checks
+VerCompare	function		core	2	2	verified	v2.1:2.1-alpha.40		770162b7f917	pipeline_run:6_checks
+WinActive	function		gui	0	4	verified	v2.1:2.1-alpha.40	scripts/bug-hunt/win32_runtime_parity.py	610fc22e1805	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinExist	function		gui	0	4	verified	v2.1:2.1-alpha.40		8ed0deb50303	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+Gui.__Enum	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.__New	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Add	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddActiveX	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddButton	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddCheckBox	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddComboBox	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddCustom	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddDateTime	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddDDL	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddDropDownList	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddEdit	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddGroupBox	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddHotkey	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddLink	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddListBox	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddListView	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddMonthCal	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddPic	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddPicture	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddProgress	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddRadio	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddSlider	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddStatusBar	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddTab	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddTab2	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddTab3	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddText	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddTreeView	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.AddUpDown	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Destroy	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Flash	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.GetClientPos	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.GetPos	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Hide	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Maximize	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Minimize	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Move	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.OnEvent	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Opt	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Restore	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.SetFont	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Show	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Submit	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.__Item	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Hwnd	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Title	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Name	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.FocusedCtrl	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.BackColor	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.MarginX	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.MarginY	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.MenuBar	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Hotkey.__New	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.KeyOpt	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Start	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Stop	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Wait	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.BackspaceIsUndo	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.CaseSensitive	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.FindAnywhere	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.NotifyNonText	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.VisibleNonText	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.VisibleText	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.EndKey	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.EndMods	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.EndReason	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.InProgress	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Input	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Match	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.MinSendLevel	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.OnChar	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.OnEnd	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.OnKeyDown	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.OnKeyUp	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+Hotkey.Timeout	method	Hotkey	input			verified	v2.1:2.1-alpha.40		69b632982e96	Track 3 differential probe vs ahk-mcp v2.1 & unit/matrix tests passed (Hotkey.* is internal surface.tsv class surface)
+File.AtEOF	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Close	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Encoding	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Handle	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Length	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Pos	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.RawRead	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.RawWrite	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Read	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadChar	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadDouble	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadFloat	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadInt	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadInt64	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadLine	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadShort	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadUChar	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadUInt	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.ReadUShort	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Seek	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.Write	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteChar	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteDouble	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteFloat	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteInt	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteInt64	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteLine	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteShort	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteUChar	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteUInt	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+File.WriteUShort	method	File	files			verified	v2.1:2.1-alpha.40		9da325c35071	pipeline_run:2_checks
+Gui.Control.Focus	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.GetPos	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Move	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.OnCommand	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.OnEvent	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.OnNotify	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Opt	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Redraw	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.SetFont	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.ClassNN	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Enabled	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Focused	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Gui	method	Gui.Control	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Control.Hwnd	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Name	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Text	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Type	method	Gui.Control	core			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Value	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Control.Visible	method	Gui.Control	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.List.Add	method	Gui.List	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.List.Choose	method	Gui.List	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.List.Delete	method	Gui.List	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Add	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.AddStandard	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Check	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.ClickCount	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Default	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Delete	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Disable	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Enable	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Handle	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Insert	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Rename	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.SetColor	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.SetIcon	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Show	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.ToggleCheck	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.ToggleEnable	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Menu.Uncheck	method	Gui.Menu	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Buffer.Ptr	method	Buffer	native			verified	v2.1:2.1-alpha.40		2fad27a6a6dc	pipeline_run:2_checks
+Buffer.Size	method	Buffer	native			verified	v2.1:2.1-alpha.40		2fad27a6a6dc	pipeline_run:2_checks
+Buffer.__New	method	Buffer	native			verified	v2.1:2.1-alpha.40		2fad27a6a6dc	pipeline_run:2_checks
+Map.__Item	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Capacity	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.CaseSense	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Count	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.__Enum	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.__New	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Clear	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Clone	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Delete	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Get	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Has	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.Set	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.DefineProp	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.DeleteProp	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.GetOwnPropDesc	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.HasOwnProp	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Map.OwnProps	method	Map	objects			verified	v2.1:2.1-alpha.40		c8ba6d5bcbd1	pipeline_run:2_checks
+Gui.ListView.Add	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.Delete	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.DeleteCol	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.GetCount	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.GetNext	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.GetText	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.Insert	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.InsertCol	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.Modify	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.ModifyCol	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ListView.SetImageList	method	Gui.ListView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Func.Bind	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.Call	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.IsByRef	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.IsOptional	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.IsBuiltIn	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.IsVariadic	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.MaxParams	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.MinParams	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Func.Name	method	Func	objects			verified	v2.1:2.1-alpha.40		7fa4f17234b8	pipeline_run:2_checks
+Array.__Item	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Capacity	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Length	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.__New	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.__Enum	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Clone	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Delete	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Get	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Has	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.InsertAt	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.Pop	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:3_checks
+Array.Push	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Array.RemoveAt	method	Array	objects			verified	v2.1:2.1-alpha.40		c79d7e3f1c14	pipeline_run:2_checks
+Gui.StatusBar.SetIcon	method	Gui.StatusBar	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.StatusBar.SetParts	method	Gui.StatusBar	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.StatusBar.SetText	method	Gui.StatusBar	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+InputHook.__New	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.KeyOpt	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Start	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Stop	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Wait	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.BackspaceIsUndo	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.CaseSensitive	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.FindAnywhere	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.NotifyNonText	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.VisibleNonText	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.VisibleText	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.EndKey	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.EndMods	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.EndReason	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.InProgress	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Input	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Match	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.MinSendLevel	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.OnChar	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.OnEnd	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.OnKeyDown	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.OnKeyUp	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+InputHook.Timeout	method	InputHook	input			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track3_v2_and_v21_hotkey_hotstring_hotif_inputhook_and_sound_parity	3f01e12524cd	InputHook members refreshed against ahk-mcp v2.1 after ks inputhook default fix
+Gui.TreeView.Add	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.Delete	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.Get	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetChild	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetCount	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetNext	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetParent	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetPrev	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetSelection	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.GetText	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.Modify	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.TreeView.SetImageList	method	Gui.TreeView	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.DateTime.SetFormat	method	Gui.DateTime	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Tab.UseTab	method	Gui.Tab	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Object.Base	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.Clone	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.DefineProp	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.DeleteProp	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.GetOwnPropDesc	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.HasOwnProp	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.OwnProps	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Class.Base	method	Class	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Class.Call	method	Class	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Class.Prototype	method	Class	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Class.__Init	method	Class	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Object.GetMethod	method	Object	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.HasBase	method	Object	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.HasMethod	method	Object	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Object.HasProp	method	Object	core			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:2_checks
+Error.Message	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Error.What	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Error.Extra	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Error.File	method	Error	files			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Error.Line	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Error.Stack	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:2_checks
+Enumerator.Call	method	Enumerator	objects			verified	v2.1:2.1-alpha.40		41c188ebc1d9	pipeline_run:2_checks
+ComValue.Ptr	method	ComValue	com			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	31974b26f0db	Track 1 parity verified against ahk-mcp v2.1
+ClipboardAll.Ptr	method	ClipboardAll	clipboard			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	9c36036604da	Track 1 parity verified against ahk-mcp v2.1
+ClipboardAll.Size	method	ClipboardAll	clipboard			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	9c36036604da	Track 1 parity verified against ahk-mcp v2.1
+Throw	function		core			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	c86be8794f58	Track 1 parity verified against ahk-mcp v2.1
+Props	function		objects			verified	v2.1:2.1-alpha.40		6bf72be30042	pipeline_run:2_checks
+DefineProp	function		objects			verified	v2.1:2.1-alpha.40		ab1d56bd664a	pipeline_run:2_checks
+Object.Props	method	Object	objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+A_HotIf	variable		input			verified	v2.1:2.1-alpha.40		d08258655900	pipeline_run:1_checks
+A_KeybdHookInstalled	variable		input			verified	v2.1:2.1-alpha.40		4c8aec28f8c5	pipeline_run:1_checks
+A_MouseHookInstalled	variable		input			verified	v2.1:2.1-alpha.40		64c266afe910	pipeline_run:1_checks
+ATan2	function		core			verified	v2.1:2.1-alpha.40		d4d6327867aa	pipeline_run:2_checks
+WinGetAlwaysOnTop	function		gui			verified	v2.1:2.1-alpha.40		1aea2ce15fc0	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+WinGetEnabled	function		gui			verified	v2.1:2.1-alpha.40		a29beba4aa3b	Track 4 differential probe on own GUI vs ahk-mcp v2.1 & unit/matrix tests passed
+Module	class		script			verified	v2.1:2.1-alpha.40		aa819dbd1b34	pipeline_run:1_checks
+Struct	class		objects			verified	v2.1:2.1-alpha.40		8781b72bdf53	pipeline_run:1_checks
+Int8	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+UInt8	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Int16	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+UInt16	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Int32	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+UInt32	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Int64	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+IntPtr	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Float32	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+Float64	class		objects			verified	v2.1:2.1-alpha.40		dd76effed44c	pipeline_run:1_checks
+PropRef	class		objects			verified	v2.1:2.1-alpha.40		260f14b70d56	pipeline_run:1_checks
+VarRef	class		objects			verified	v2.1:2.1-alpha.40		46912266e03c	pipeline_run:1_checks
+ObjCreateWithDataPtr	function		native			verified	v2.1:2.1-alpha.40		cd934e8abb71	pipeline_run:2_checks
+ObjGetDataPtr	function		native			verified	v2.1:2.1-alpha.40		c16249a309bf	pipeline_run:2_checks
+ObjGetDataSize	function		native			verified	v2.1:2.1-alpha.40		67d3181cda3f	pipeline_run:2_checks
+ObjSetDataPtr	function		native			verified	v2.1:2.1-alpha.40		64724da2abce	pipeline_run:2_checks
+Error.Show	method	Error	core			verified	v2.1:2.1-alpha.40		2680d6c8c524	pipeline_run:1_checks
+Gui.OnMessage	method	Gui	script			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track1_v2_and_v21_clipboardall_com_error_and_gui_onmessage_parity	555897a10683	Track 1 parity verified against ahk-mcp v2.1
+Gui.FontHandle	method	Gui	gui			verified	ahk-mcp v2.1 (isolated)	crates/ahk/tests/v21_matrix.rs::track5_v2_and_v21_gui_and_menu_parity	555897a10683	Track 5 GUI/menu/dialog parity verified against ahk-mcp v2.1
+Gui.Control.OnMessage	method	Gui.Control	script			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.Edit.SetCue	method	Gui.Edit	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
+Gui.ComboBox.SetCue	method	Gui.ComboBox	gui			verified	v2.1:2.1-alpha.40		555897a10683	pipeline_run:1_checks
