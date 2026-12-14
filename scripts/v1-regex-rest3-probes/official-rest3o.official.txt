@@ -1,0 +1,8 @@
+lt-letter|TAKEN|pos=1|ov=[<]
+lt-word|TAKEN|pos=0|ov=[]
+lt-mid|TAKEN|pos=0|ov=[]
+gt-letter|TAKEN|pos=1|ov=[>]
+gt-word|TAKEN|pos=0|ov=[]
+eq-letter|TAKEN|pos=1|ov=[=]
+other-esc|TAKEN|pos=0|ov=[]
+END

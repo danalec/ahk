@@ -1,0 +1,49 @@
+{
+  "probe": "official-rest3j-v2.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk-v2-headless\\bin\\AutoHotkey64.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-v1-regex-rest3\\scripts\\v1-regex-rest3-probes\\official-rest3j-v2.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-v1-regex-rest3\\scripts\\v1-regex-rest3-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-1984-f91e087a",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 46072,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 66,
+    "mean_interval_ms": 2.705,
+    "baseline_windows": 495,
+    "max_windows": 495,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 23072236,
+        "pid": 46072,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      }
+    ]
+  },
+  "violations": []
+}

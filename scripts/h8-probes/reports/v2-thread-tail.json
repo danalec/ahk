@@ -1,0 +1,80 @@
+{
+  "probe": "host.py",
+  "exe": "C:\\Users\\danalec\\scoop\\apps\\python\\current\\python.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\host.py",
+  "args": [
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+    "v2-thread-tail",
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\reports\\v2-thread-tail.answer.json"
+  ],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-41360-276dea0b",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 28020,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 549,
+    "mean_interval_ms": 2.619,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 28249564,
+        "pid": 28020,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\python.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 30411610,
+        "pid": 28020,
+        "class": "AutoHotkey",
+        "title": "probe AutoHotkey v2.0-beta.1 - 42084",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 5574152,
+        "pid": 28020,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 20909474,
+        "pid": 28020,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      }
+    ]
+  },
+  "violations": []
+}
