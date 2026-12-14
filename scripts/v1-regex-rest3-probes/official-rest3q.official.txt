@@ -1,0 +1,13 @@
+ascii-start-2|TAKEN|pos=2|ov=[b]
+bmp-start-b-1|TAKEN|pos=4|ov=[b]
+bmp-start-b-2|TAKEN|pos=4|ov=[b]
+bmp-start-b-3|REFUSED|-11
+bmp-start-b-4|TAKEN|pos=4|ov=[b]
+bmp-start-dot-2|TAKEN|pos=2|ov=[??]
+bmp-start-dot-3|REFUSED|-11
+bmp-p-start-2|TAKEN|pos=2|ov=[2]
+bmp-p-start-3|REFUSED|-11
+bmp-start-5|TAKEN|pos=0|ov=[]
+bmp-neg-start|REFUSED|-11
+bmp-o-start-2|TAKEN|pos=2|value=[]|len=|pos1=
+END

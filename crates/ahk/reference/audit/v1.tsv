@@ -1,0 +1,475 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+Abs	function		core	1	1	verified	v1:1.1.37.02		26e350022c79	pipeline_run:4_checks
+ACos	function		core	1	1	verified	v1:1.1.37.02		58077af313cd	pipeline_run:3_checks
+Asc	function		core	1	1	verified	v1:1.1.37.02		ef4162cc685b	pipeline_run:3_checks
+ASin	function		core	1	1	verified	v1:1.1.37.02		a3db1ccb886a	pipeline_run:3_checks
+ATan	function		core	1	1	verified	v1:1.1.37.02		e959beffad38	pipeline_run:3_checks
+AutoTrim	command		core	1	255	verified	v1:1.1.37.02		fa8af95102f4	pipeline_run:1_checks
+BlockInput	command		input	1	255	verified	v1:1.1.37.02	v1.rs	d6158a32f9b9	Wave 2 Track 3 verified against ahk-mcp v1
+Ceil	function		core	1	1	verified	v1:1.1.37.02		1f86fd8edbb8	pipeline_run:3_checks
+Chr	function		core	1	1	verified	v1:1.1.37.02		0376cc8d51ec	pipeline_run:3_checks
+Click	command		input	0	255	verified	v1:1.1.37.02	v1.rs	81f9f6585004	Wave 2 Track 3 verified against ahk-mcp v1
+Clipboard	variable		clipboard			verified	v1:1.1.37.02		2859a1328a89	pipeline_run:1_checks
+ClipWait	command		input	0	255	verified	v1:1.1.37.02	v1.rs	ab3244078f8a	Wave 2 Track 3 verified against ahk-mcp v1
+ComObjActive	function		com	0	3	verified	v1:1.1.37.02	v1.rs	2d26b2bf8081	Wave 1 Track 2 verified against ahk-mcp v1
+ComObj	function		core	0	3	verified	v1:1.1.37.02		3b6d49d3fba5	pipeline_run:1_checks
+ComObjMissing	function		core	0	3	verified	v1:1.1.37.02		7154a20ca75f	pipeline_run:1_checks
+ComObjParameter	function		core	0	3	verified	v1:1.1.37.02		48d1c1845b36	pipeline_run:1_checks
+ObjRawGet	function		core	2	2	verified	v1:1.1.37.02		75e3e4991ebc	pipeline_run:2_checks
+OnClipboardChange	function		clipboard	1	2	verified	v1:1.1.37.02		df020d1441a5	pipeline_run:1_checks
+SB_SetParts	function		misc	0	255	verified	v1:1.1.37.02		e1e92a5353ae	pipeline_run:1_checks
+SB_SetText	function		misc	1	3	verified	v1:1.1.37.02		0a40986a4bd4	pipeline_run:1_checks
+ComObjArray	function		com	2	255	verified	v1:1.1.37.02		6fa904c5eb75	pipeline_run:1_checks
+ComObjConnect	function		com	1	2	verified	v1:1.1.37.02	v1.rs	f6bcb41c3cdf	Wave 1 Track 2 verified against ahk-mcp v1
+ComObjCreate	function		com	1	2	verified	v1:1.1.37.02	v1.rs	70b68a2a26ab	Wave 1 Track 2 verified against ahk-mcp v1
+ComObject	function		com	0	3	verified	v1:1.1.37.02	v1.rs	6d75ee3ada15	Wave 1 Track 2 verified against ahk-mcp v1
+ComObjError	function		com	0	1	verified	v1:1.1.37.02		d8f51cf271a9	pipeline_run:1_checks
+ComObjFlags	function		com	1	3	verified	v1:1.1.37.02		b24696a2c035	pipeline_run:1_checks
+ComObjGet	function		com	1	1	verified	v1:1.1.37.02	v1.rs	8e2f2fffa034	Wave 1 Track 2 verified against ahk-mcp v1
+ComObjQuery	function		com	2	3	verified	v1:1.1.37.02		a4b92fc055bd	pipeline_run:1_checks
+ComObjType	function		com	1	2	verified	v1:1.1.37.02		bd533075382d	pipeline_run:1_checks
+ComObjValue	function		com	1	1	verified	v1:1.1.37.02		00b0d5cc40af	pipeline_run:1_checks
+ComSpec	variable		machine			verified	v1:1.1.37.02		2a37721f438c	pipeline_run:1_checks
+Control	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	7a01ad69fd3e	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlClick	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	7f0d74d05401	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlFocus	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	dedb2b379121	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlGet	command		input	2	255	verified	v1:1.1.37.02	v1.rs	c465a74117c5	Wave 2 Track 3 + Wave 3B-2 Track 4 (Checked/Choice ClassNN) verified against ahk-mcp v1
+ControlGetFocus	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	2f3894a674da	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlGetPos	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	ba010e0a9385	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlGetText	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	3e6710ad440e	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlMove	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	61fb8c66abde	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlSend	command		gui	2	255	verified	ahk-mcp v1 (isolated)	v1.rs	87604ce93f58	Verified exact output parity (1|1||1|1|2|0) vs ahk-mcp v1 after Wave 3
+ControlSendRaw	command		gui	2	255	verified	v1:1.1.37.02	v1.rs	15de562b1bbf	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+ControlSetText	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	85e5df5c01c5	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+CoordMode	command		script	1	255	verified	v1:1.1.37.02		b4709a9aa345	pipeline_run:1_checks
+Cos	function		core	1	1	verified	v1:1.1.37.02		1c221ad897c0	pipeline_run:3_checks
+Critical	command		script	0	255	verified	v1:1.1.37.02	v1.rs	dc59a9cce08a	Wave 1 Track 1 verified against ahk-mcp v1
+DetectHiddenText	command		gui	1	255	verified	v1:1.1.37.02		db7ffe41977b	pipeline_run:1_checks
+DetectHiddenWindows	command		gui	1	255	verified	v1:1.1.37.02		3c49f7383124	pipeline_run:1_checks
+DllCall	function		native	1	255	verified	v1:1.1.37.02	v1.rs	aa3688776433	Wave 1 verified: read-only empty Str allowed; unallocated write still rejected
+Drive	command		machine	1	255	verified	v1:1.1.37.02	v1.rs	ed3e61f1662b	Wave 2 Track 3 verified against ahk-mcp v1
+DriveGet	command		machine	0	255	verified	v1:1.1.37.02	v1.rs	3ae07fdd1834	Wave 2 Track 3 verified against ahk-mcp v1
+DriveSpaceFree	command		machine	2	255	verified	v1:1.1.37.02	v1.rs	a5a5d74b6e60	Wave 2 Track 3 verified against ahk-mcp v1
+Edit	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	1eaed1eec6d5	Wave 3A Track 5 verified against ahk-mcp v1
+Else	command		script	0	255	verified	v1:1.1.37.02	v1.rs	97e920971b03	Audit Track 1 verified
+EnvAdd	command		machine	2	255	verified	v1:1.1.37.02		9d675cccd466	pipeline_run:1_checks
+EnvDiv	command		machine	2	255	verified	v1:1.1.37.02		e75c5ec1d04b	pipeline_run:1_checks
+EnvGet	command		script	2	255	verified	v1:1.1.37.02		d934c9d9bd46	pipeline_run:1_checks
+EnvMult	command		machine	2	255	verified	v1:1.1.37.02		9622437b0213	pipeline_run:1_checks
+EnvSet	command		script	1	255	verified	v1:1.1.37.02	v1.rs	95d1624fa749	Audit Track 1 verified
+EnvSub	command		machine	2	255	verified	v1:1.1.37.02		fa2f7eb2b27c	pipeline_run:1_checks
+EnvUpdate	command		machine	0	255	host-only	v1:1.1.37.02	v1.rs	1b0a1785aead	Audit Track 3 host-only: live OS input/power/audio/process effects
+ErrorLevel	variable		script			verified	v1:1.1.37.02		638c700f9d57	pipeline_run:1_checks
+Exception	function		misc	1	3	verified	v1:1.1.37.02		9290d232a752	pipeline_run:2_checks
+Exit	command		script	0	255	verified	v1:1.1.37.02	v1.rs	fd1936bbcfc3	Audit Track 1 verified
+ExitApp	command		script	0	255	verified	v1:1.1.37.02	v1.rs	851f834a0136	Audit Track 1 verified
+Exp	function		core	1	1	verified	v1:1.1.37.02		dde95044d4fb	pipeline_run:3_checks
+FileAppend	command		files	0	255	verified	v1:1.1.37.02	v1.rs	55737025fca7	Wave 1 Track 2 verified against ahk-mcp v1
+FileCopy	command		files	2	255	verified	v1:1.1.37.02	v1.rs	37c3212da191	Wave 1 Track 2 verified against ahk-mcp v1
+FileCopyDir	command		files	2	255	verified	v1:1.1.37.02	v1.rs	f9dcc6f25dc7	Audit Track 2 verified
+FileCreateDir	command		files	1	255	verified	v1:1.1.37.02	v1.rs	954a50c0cda5	Audit Track 2 verified
+FileCreateShortcut	command		files	2	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	0e7fae36211e	Verified live via ahk-mcp differential parity harness
+FileDelete	command		files	1	255	verified	v1:1.1.37.02	v1.rs	5f801aedaef5	Audit Track 2 verified
+FileEncoding	command		files	0	255	verified	v1:1.1.37.02		347c4cb341db	pipeline_run:1_checks
+FileExist	function		files	1	1	verified	v1:1.1.37.02		cb426eeea790	pipeline_run:1_checks
+FileGetAttrib	command		files	1	255	verified	v1:1.1.37.02		350b754cb038	pipeline_run:1_checks
+FileGetShortcut	command		files	1	255	verified	v1:1.1.37.02		1a8b0df97601	pipeline_run:1_checks
+FileGetSize	command		files	1	255	verified	v1:1.1.37.02		87a3e7b152f7	pipeline_run:1_checks
+FileGetTime	command		files	1	255	verified	v1:1.1.37.02		f9c773d49fda	pipeline_run:1_checks
+FileGetVersion	command		files	1	255	verified	v1:1.1.37.02		31df249237f6	pipeline_run:1_checks
+FileInstall	command		files	2	255	verified	v1:1.1.37.02	v1.rs	8ae39a458e5c	Wave 1 Track 2 verified against ahk-mcp v1
+FileMove	command		files	2	255	verified	v1:1.1.37.02	v1.rs	e24563188cfa	Wave 1 Track 2 verified against ahk-mcp v1
+FileMoveDir	command		files	2	255	verified	v1:1.1.37.02	v1.rs	c82a34827417	Audit Track 2 verified
+FileOpen	function		files	2	3	verified	v1:1.1.37.02	v1.rs	a64875cfb49c	Wave 1 Track 2 verified against ahk-mcp v1
+FileRead	command		files	2	255	verified	v1:1.1.37.02		ad0fbeea586f	pipeline_run:1_checks
+FileReadLine	command		files	3	255	verified	v1:1.1.37.02		d99f99539d24	pipeline_run:1_checks
+FileRecycle	command		files	1	255	host-only	v1:1.1.37.02	v1.rs	ec2f4a7e07b8	Audit Track 2 host-only: shell/RecycleBin/network side effects
+FileRecycleEmpty	command		files	0	255	host-only	v1:1.1.37.02	v1.rs	88efeb6cfa2c	Audit Track 2 host-only: shell/RecycleBin/network side effects
+FileRemoveDir	command		files	1	255	verified	v1:1.1.37.02	v1.rs	ce652996a7db	Audit Track 2 verified
+FileSelectFile	command		files	1	255	verified	v1:1.1.37.02	v1.rs	b7858e580f11	Wave 1 Track 2 verified against ahk-mcp v1
+FileSelectFolder	command		files	1	255	verified	v1:1.1.37.02	v1.rs	85758a6f60ca	Wave 1 Track 2 verified against ahk-mcp v1
+FileSetAttrib	command		files	1	255	verified	v1:1.1.37.02	v1.rs	8938f6a1142a	Wave 1 Track 2 verified against ahk-mcp v1
+FileSetTime	command		files	0	255	verified	v1:1.1.37.02	v1.rs	90f8567825d4	Audit Track 2 verified
+Floor	function		core	1	1	verified	v1:1.1.37.02		494c98d260d3	pipeline_run:3_checks
+Format	function		core	1	255	verified	v1:1.1.37.02		e97fa5d97045	pipeline_run:3_checks
+FormatTime	command		time	1	255	verified	v1:1.1.37.02		9c588ce2154f	pipeline_run:1_checks
+Func	function		objects	1	1	verified	v1:1.1.37.02		c7758b446d16	pipeline_run:2_checks
+GetKeyName	function		input	1	1	verified	v1:1.1.37.02		ba9dbb528422	pipeline_run:1_checks
+GetKeySC	function		input	1	1	verified	v1:1.1.37.02		6714f28888f7	pipeline_run:1_checks
+GetKeyState	command		input	2	255	verified	v1:1.1.37.02		62728f038efc	pipeline_run:1_checks
+GetKeyState	function		input	1	2	verified	v1:1.1.37.02		62728f038efc	pipeline_run:1_checks
+GetKeyVK	function		input	1	1	verified	v1:1.1.37.02		de9000c58ab7	pipeline_run:1_checks
+GroupActivate	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	38cde1a6eefe	Audit Track 4 verified
+GroupAdd	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	941591a2dc43	Audit Track 4 verified
+GroupClose	command		gui	1	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	36f574992fba	Verified live via ahk-mcp differential parity harness
+GroupDeactivate	command		gui	1	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	07e0389a0b0b	Verified live via ahk-mcp differential parity harness
+Gui	command		gui	1	255	verified	v1:1.1.37.02	v1_gui.rs	dd0c1b028f34	Audit Track 5 verified
+GuiControl	command		gui	2	255	verified	v1:1.1.37.02	v1.rs	68fcb85eaef4	Wave 3A Track 5 verified against ahk-mcp v1
+GuiControlGet	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	6630c7c7900c	Wave 3A Track 5 verified against ahk-mcp v1
+Hotkey	command		input	1	255	verified	ahk-mcp v1 (isolated)	v1.rs	5169f47758fa	Verified exact output parity (1|1||1|1|2|0) vs ahk-mcp v1 after Wave 3
+Hotstring	function		input	1	3	verified	v1:1.1.37.02	v1.rs	af49a59b7190	Wave 2 Track 3 verified against ahk-mcp v1
+IfEqual	command		misc	1	255	verified	v1:1.1.37.02		721aee745c54	pipeline_run:1_checks
+IfExist	command		misc	1	255	verified	v1:1.1.37.02		84fdcb51a67e	pipeline_run:1_checks
+IfGreater	command		misc	1	255	verified	v1:1.1.37.02		f0c54f4b6e6a	pipeline_run:1_checks
+IfGreaterOrEqual	command		misc	1	255	verified	v1:1.1.37.02		525523f2569f	pipeline_run:1_checks
+IfInString	command		script	2	255	verified	v1:1.1.37.02		c1a45a53e324	pipeline_run:1_checks
+IfLess	command		misc	1	255	verified	v1:1.1.37.02		6c286ea17931	pipeline_run:1_checks
+IfLessOrEqual	command		misc	1	255	verified	v1:1.1.37.02		f636bfe20491	pipeline_run:1_checks
+IfMsgBox	command		script	1	255	verified	v1:1.1.37.02		f166eac1622b	pipeline_run:1_checks
+IfNotEqual	command		misc	1	255	verified	v1:1.1.37.02		a692eeb0da13	pipeline_run:1_checks
+IfNotExist	command		misc	1	255	verified	v1:1.1.37.02		c3b3835827c4	pipeline_run:1_checks
+IfNotInString	command		script	2	255	verified	v1:1.1.37.02		41361a153695	pipeline_run:1_checks
+IfWinActive	command		misc	0	255	verified	v1:1.1.37.02		e0227f030b06	pipeline_run:1_checks
+IfWinExist	command		misc	0	255	verified	v1:1.1.37.02		bd6150b79a30	pipeline_run:1_checks
+IfWinNotActive	command		misc	0	255	verified	v1:1.1.37.02		77ba30696ac0	pipeline_run:1_checks
+IfWinNotExist	command		misc	0	255	verified	v1:1.1.37.02		842b3c988e34	pipeline_run:1_checks
+IL_Add	function		gui	2	4	verified	v1:1.1.37.02	v1_gui.rs	226bcffe7fa1	Audit Track 5 verified
+IL_Create	function		gui	0	3	verified	v1:1.1.37.02	v1_gui.rs	b1c3620ba2d6	Audit Track 5 verified
+IL_Destroy	function		gui	1	1	verified	v1:1.1.37.02	v1_gui.rs	1c15486c5ce5	Audit Track 5 verified
+ImageSearch	command		screen	0	255	verified	v1:1.1.37.02	v1.rs	d75cf64d0ac3	Wave 2 Track 3 verified against ahk-mcp v1
+IniDelete	command		files	2	255	verified	v1:1.1.37.02	v1.rs	cd36f35dec0e	Wave 1 Track 2 verified against ahk-mcp v1
+IniRead	command		files	2	255	verified	v1:1.1.37.02	v1.rs	0e9caf2736f5	Wave 1 Track 2 verified against ahk-mcp v1
+IniWrite	command		files	3	255	verified	v1:1.1.37.02	v1.rs	ce72bf4a5894	Wave 1 Track 2 verified against ahk-mcp v1
+Input	command		input	0	255	verified	v1:1.1.37.02		9bfc315460fc	pipeline_run:1_checks
+InputBox	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	75e7a9bb3259	Wave 3A Track 5 verified against ahk-mcp v1
+InputHook	function		input	0	3	verified	v1:1.1.37.02	v1.rs	f70b307a7511	Wave 2 Track 3 verified against ahk-mcp v1
+InStr	function		core	2	5	verified	v1:1.1.37.02		d1747f27f1a1	pipeline_run:4_checks
+IsByRef	function		core	1	1	verified	v1:1.1.37.02		402a153c4103	pipeline_run:1_checks
+IsFunc	function		script	1	1	verified	v1:1.1.37.02		804ea49528ca	pipeline_run:3_checks
+IsLabel	function		input	1	1	verified	v1:1.1.37.02		00d0eff44ea1	pipeline_run:1_checks
+IsObject	function		core	1	255	verified	v1:1.1.37.02		ddbf28b06359	pipeline_run:3_checks
+IsSet	function		script	1	1	verified	v1:1.1.37.02	v1.rs	9c479953dab3	Wave 1 Track 1 verified against ahk-mcp v1
+KeyHistory	command		input	0	255	verified	v1:1.1.37.02	v1.rs	4ec143314c77	Wave 2 Track 3 verified against ahk-mcp v1
+KeyWait	command		input	1	255	verified	v1:1.1.37.02	v1.rs	a2fa09b886a4	Audit Track 3 verified
+ListHotkeys	command		input	0	255	verified	v1:1.1.37.02	v1.rs	331fccc4bc50	Wave 2 Track 3 verified against ahk-mcp v1
+ListLines	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	2bb56bfeb5d2	Wave 3A Track 5 verified against ahk-mcp v1
+ListVars	command		gui	0	255	host-only	v1:1.1.37.02	v1_gui.rs	2cf4a4a5c3bf	Audit Track 5 host-only: interactive debugger variable list window
+Ln	function		core	1	1	verified	v1:1.1.37.02		42ef071cf005	pipeline_run:3_checks
+LoadPicture	function		screen	1	3	verified	v1:1.1.37.02		1a492f24402f	pipeline_run:1_checks
+Log	function		core	1	1	verified	v1:1.1.37.02		82d29dd77e65	pipeline_run:3_checks
+LTrim	function		core	1	2	verified	v1:1.1.37.02		4da9b4d7470f	pipeline_run:3_checks
+LV_Add	function		misc	0	255	verified	v1:1.1.37.02		7a49bd1c0d15	pipeline_run:1_checks
+LV_Delete	function		misc	0	1	verified	v1:1.1.37.02		b2dd3e95a39b	pipeline_run:1_checks
+LV_GetCount	function		misc	0	1	verified	v1:1.1.37.02		4ad77d00f2d5	pipeline_run:1_checks
+LV_GetNext	function		misc	0	2	verified	v1:1.1.37.02		2bb1e2f0102f	pipeline_run:1_checks
+LV_GetText	function		misc	2	3	verified	v1:1.1.37.02		e074447dfdee	pipeline_run:1_checks
+LV_Modify	function		misc	1	255	verified	v1:1.1.37.02		acba9329978f	pipeline_run:1_checks
+LV_ModifyCol	function		misc	0	3	verified	v1:1.1.37.02		46f2f105af40	pipeline_run:1_checks
+LV_SetImageList	function		misc	1	2	verified	v1:1.1.37.02		a7a424f3942b	pipeline_run:1_checks
+Max	function		core	1	255	verified	v1:1.1.37.02		b1d574848e8c	pipeline_run:3_checks
+Menu	command		gui	2	255	verified	v1:1.1.37.02	v1.rs	1056c7794c57	Wave 2 verified: menu bar gating & DeleteAll parity verified in v1.rs + ahk-box
+MenuGetHandle	function		gui	1	1	verified	v1:1.1.37.02	v1_gui.rs	77e9c7990c45	Audit Track 5 verified
+MenuGetName	function		gui	1	1	verified	v1:1.1.37.02	v1_gui.rs	c91d5fdffbad	Audit Track 5 verified
+Min	function		time	1	255	verified	v1:1.1.37.02		b135cf81814b	pipeline_run:3_checks
+Mod	function		core	2	2	verified	v1:1.1.37.02		5db3e63e055b	pipeline_run:4_checks
+MouseClick	command		input	0	255	verified	v1:1.1.37.02	v1.rs	a0b1cdec16e8	Wave 2 Track 3 verified against ahk-mcp v1
+MouseClickDrag	command		input	1	255	verified	v1:1.1.37.02	v1.rs	0f02507fb598	Wave 2 Track 3 verified against ahk-mcp v1
+MouseGetPos	command		input	0	255	verified	v1:1.1.37.02	v1.rs	66e0a68bd488	Audit Track 3 verified
+MouseMove	command		input	2	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	2da92df39a3f	Verified live via ahk-mcp differential parity harness
+MsgBox	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	a34e81a6aea6	Wave 3A Track 5 verified against ahk-mcp v1
+NumGet	function		native	1	3	verified	v1:1.1.37.02		c3bc801dc8ae	pipeline_run:1_checks
+NumPut	function		native	2	4	verified	v1:1.1.37.02	v1.rs	57246afb834f	Audit Track 2 verified
+ObjAddRef	function		objects	1	1	verified	v1:1.1.37.02		ad8a38f42df7	pipeline_run:1_checks
+ObjBindMethod	function		com	2	255	verified	v1:1.1.37.02		43803b54f723	pipeline_run:2_checks
+Object	function		objects	0	255	verified	v1:1.1.37.02		dc2adc2a00b8	pipeline_run:2_checks
+ObjRawSet	function		core	3	3	verified	v1:1.1.37.02		c6fb27305484	pipeline_run:1_checks
+ObjRelease	function		com	1	1	verified	v1:1.1.37.02		fe7e02ee4ae0	pipeline_run:1_checks
+OnError	function		script	1	2	verified	v1:1.1.37.02		5b87bf741eba	pipeline_run:1_checks
+OnExit	command		script	0	255	verified	v1:1.1.37.02		ec5b3bcdca84	pipeline_run:1_checks
+OnExit	function		script	1	2	verified	v1:1.1.37.02		ec5b3bcdca84	pipeline_run:1_checks
+OnMessage	function		script	1	3	verified	v1:1.1.37.02		b03d51acecb8	pipeline_run:1_checks
+Ord	function		core	1	1	verified	v1:1.1.37.02		3d2e9fbed75c	pipeline_run:4_checks
+OutputDebug	command		machine	1	255	verified	v1:1.1.37.02	v1.rs	efdc36520919	Wave 2 Track 3 verified against ahk-mcp v1
+Pause	command		script	0	255	verified	v1:1.1.37.02	v1.rs	e26550d11edb	Wave 1 Track 1 verified against ahk-mcp v1
+PixelGetColor	command		screen	3	255	verified	v1:1.1.37.02	v1.rs	c07c5836060e	Wave 2 Track 3 verified against ahk-mcp v1
+PixelSearch	command		screen	0	255	verified	v1:1.1.37.02	v1.rs	b6f47459f9e5	Wave 2 Track 3 verified against ahk-mcp v1
+PostMessage	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	aff4d5b2e712	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+Process	command		machine	1	255	verified	v1:1.1.37.02	v1.rs	892a13859087	Wave 2 Track 3 verified against ahk-mcp v1
+ProgramFiles	variable		machine			verified	v1:1.1.37.02		8277a557b104	pipeline_run:1_checks
+Progress	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	5e4d3bff0bbb	Wave 3A Track 5 verified against ahk-mcp v1
+Random	command		core	0	255	verified	v1:1.1.37.02		991140e74d3b	pipeline_run:1_checks
+RegDelete	command		registry	0	255	verified	v1:1.1.37.02	v1.rs	65a7aaf38ec9	Wave 1 Track 2 verified against ahk-mcp v1
+RegExMatch	function		core	2	4	verified	v1:1.1.37.02		3047d996865c	pipeline_run:3_checks
+RegExReplace	function		core	2	6	verified	v1:1.1.37.02		923f7f696dbb	pipeline_run:3_checks
+RegisterCallback	function		gui	1	4	verified	v1:1.1.37.02		5b71870babb8	pipeline_run:1_checks
+RegRead	command		registry	1	255	verified	v1:1.1.37.02	v1.rs	1e60b8a9181c	Wave 1 Track 2 verified against ahk-mcp v1
+RegWrite	command		registry	0	255	verified	v1:1.1.37.02	v1.rs	e012ccbd042d	Wave 1 Track 2 verified against ahk-mcp v1
+Reload	command		script	0	255	host-only	v1:1.1.37.02	v1.rs	6b65bff28555	Audit Track 1 host-only: reloads/replaces live script process
+Round	function		core	1	2	verified	v1:1.1.37.02		fb1dcc9e270c	pipeline_run:5_checks
+RTrim	function		core	1	2	verified	v1:1.1.37.02		b50810317d60	pipeline_run:3_checks
+Run	command		machine	1	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	b91f63f76021	Verified live via ahk-mcp differential parity harness
+RunAs	command		machine	0	255	verified	v1:1.1.37.02	v1.rs	bff051938f15	Wave 2 Track 3 verified against ahk-mcp v1
+RunWait	command		machine	1	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	98b694512f2b	Verified live via ahk-mcp differential parity harness
+Send	command		input	1	255	verified	v1:1.1.37.02	v1.rs	6590646816d6	Wave 2 Track 3 verified against ahk-mcp v1
+SendEvent	command		input	1	255	verified	v1:1.1.37.02	v1.rs	ae118ed12d7e	Wave 2 Track 3 verified against ahk-mcp v1
+SendInput	command		input	1	255	verified	v1:1.1.37.02	v1.rs	79e06c82cd10	Wave 2 Track 3 verified against ahk-mcp v1
+SendLevel	command		input	1	255	verified	v1:1.1.37.02	v1.rs	b19cd3bb0e7a	Wave 2 Track 3 verified against ahk-mcp v1
+SendMessage	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	6d10676e364b	Wave 3B-2 Track 4 control & message commands verified against ahk-mcp v1
+SendMode	command		input	1	255	verified	v1:1.1.37.02	v1.rs	2f342fb3c060	Wave 2 Track 3 verified against ahk-mcp v1
+SendPlay	command		input	1	255	verified	v1:1.1.37.02	v1.rs	cd5453ffe5c7	Wave 2 Track 3 verified against ahk-mcp v1
+SendRaw	command		input	1	255	verified	v1:1.1.37.02	v1.rs	f1a8efdc3e25	Wave 2 Track 3 verified against ahk-mcp v1
+SetBatchLines	command		script	1	255	verified	v1:1.1.37.02		7f72224021ef	pipeline_run:1_checks
+SetCapsLockState	command		input	0	255	host-only	v1:1.1.37.02	v1.rs	2bdea3cd6c40	Audit Track 3 host-only: live OS input/power/audio/process effects
+SetControlDelay	command		gui	1	255	verified	v1:1.1.37.02		b88f3facc6ef	pipeline_run:1_checks
+SetDefaultMouseSpeed	command		input	1	255	verified	v1:1.1.37.02		1c20e561a5ce	pipeline_run:1_checks
+SetEnv	command		machine	1	255	verified	v1:1.1.37.02		f122f6e9b50b	pipeline_run:1_checks
+SetFormat	command		core	2	255	verified	v1:1.1.37.02		2887e5ee017b	pipeline_run:1_checks
+SetKeyDelay	command		input	0	255	verified	v1:1.1.37.02		e214aaaec9a0	pipeline_run:1_checks
+SetMouseDelay	command		input	1	255	verified	v1:1.1.37.02		11a42c75f4d2	pipeline_run:1_checks
+SetNumLockState	command		input	0	255	host-only	v1:1.1.37.02	v1.rs	91c4991f6973	Audit Track 3 host-only: live OS input/power/audio/process effects
+SetRegView	command		registry	1	255	verified	v1:1.1.37.02		342d72419f23	pipeline_run:1_checks
+SetScrollLockState	command		input	0	255	host-only	v1:1.1.37.02	v1.rs	1424f8ebef06	Audit Track 3 host-only: live OS input/power/audio/process effects
+SetStoreCapsLockMode	command		input	1	255	verified	v1:1.1.37.02		4d7355ea226e	pipeline_run:1_checks
+SetTimer	command		script	0	255	verified	v1:1.1.37.02	v1.rs	c68038f2a3df	Wave 1 Track 1 verified against ahk-mcp v1
+SetTitleMatchMode	command		gui	1	255	verified	v1:1.1.37.02		8f56c5d1d0d3	pipeline_run:1_checks
+SetWinDelay	command		gui	1	255	verified	v1:1.1.37.02		2c97c1df5833	pipeline_run:1_checks
+SetWorkingDir	command		script	1	255	verified	v1:1.1.37.02	v1.rs	9273e40d124a	Audit Track 1 verified
+Shutdown	command		machine	1	255	host-only	v1:1.1.37.02	v1.rs	c2097661b705	Audit Track 3 host-only: live OS input/power/audio/process effects
+Sin	function		core	1	1	verified	v1:1.1.37.02		35328b2b074b	pipeline_run:3_checks
+Sleep	command		script	1	255	verified	v1:1.1.37.02	v1.rs	d074c4773dbb	Audit Track 1 verified
+Sort	command		core	1	255	verified	v1:1.1.37.02		db5577d02a60	pipeline_run:1_checks
+SoundBeep	command		sound	0	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	2fcc7ba280e6	Verified live via ahk-mcp differential parity harness
+SoundGet	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	5a19da5e5f5f	Audit Track 3 verified
+SoundGetWaveVolume	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	b1d5fe195258	Audit Track 3 verified
+SoundPlay	command		sound	1	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	7eed639940c8	Verified live via ahk-mcp differential parity harness
+SoundSet	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	f5ed5d3f63cc	Wave 2 Track 3 verified against ahk-mcp v1
+SoundSetWaveVolume	command		sound	1	255	verified	v1:1.1.37.02	v1.rs	0ab03aa83b9d	Wave 2 Track 3 verified against ahk-mcp v1
+SplashTextOn	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	e436b80d91a7	Wave 3A Track 5 verified against ahk-mcp v1
+SplashTextOff	command		misc	0	255	verified	v1:1.1.37.02	v1.rs	a38361959510	Wave 3A Track 5 verified against ahk-mcp v1
+SplitPath	command		files	1	255	verified	v1:1.1.37.02		79df371ac1f9	pipeline_run:1_checks
+Sqrt	function		core	1	1	verified	v1:1.1.37.02		99ac080d359a	pipeline_run:3_checks
+StatusBarGetText	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	b9b94b2e913b	Wave 3A Track 5 verified against ahk-mcp v1
+StatusBarWait	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	31dbccdb8ce9	Wave 3A Track 5 verified against ahk-mcp v1
+StrGet	function		core	1	3	verified	v1:1.1.37.02		376fbb668861	pipeline_run:1_checks
+StringCaseSense	command		core	1	255	verified	v1:1.1.37.02		2417a17f633a	pipeline_run:1_checks
+StringGetPos	command		files	3	255	verified	v1:1.1.37.02		47ae653742d6	pipeline_run:1_checks
+StringLeft	command		core	3	255	verified	v1:1.1.37.02		0ad3ce874517	pipeline_run:1_checks
+StringLen	command		core	2	255	verified	v1:1.1.37.02		e0cc0d47be80	pipeline_run:1_checks
+StringLower	command		core	2	255	verified	v1:1.1.37.02		eb87af5d2d19	pipeline_run:1_checks
+StringMid	command		core	3	255	verified	v1:1.1.37.02		b1695a713d2b	pipeline_run:1_checks
+StringReplace	command		core	3	255	verified	v1:1.1.37.02		4e027bf4cec5	pipeline_run:1_checks
+StringRight	command		core	3	255	verified	v1:1.1.37.02		c8c37026ae7f	pipeline_run:1_checks
+StringSplit	command		core	2	255	verified	v1:1.1.37.02		d8c37cc567c1	pipeline_run:1_checks
+StringTrimLeft	command		core	3	255	verified	v1:1.1.37.02		a339851b18d8	pipeline_run:1_checks
+StringTrimRight	command		core	3	255	verified	v1:1.1.37.02		f7fb8af880ec	pipeline_run:1_checks
+StringUpper	command		core	2	255	verified	v1:1.1.37.02		e6c57bd83ab5	pipeline_run:1_checks
+StrLen	function		core	1	1	verified	v1:1.1.37.02		438549215013	pipeline_run:3_checks
+StrPut	function		core	1	4	verified	v1:1.1.37.02		2ac12e64cc01	pipeline_run:1_checks
+StrReplace	function		core	2	5	verified	v1:1.1.37.02		6ff42ea05fa1	pipeline_run:2_checks
+StrSplit	function		core	1	4	verified	v1:1.1.37.02		ad501ffea624	pipeline_run:3_checks
+SubStr	function		core	2	3	verified	v1:1.1.37.02		3a53dffe9c8b	pipeline_run:3_checks
+Suspend	command		script	0	255	verified	v1:1.1.37.02	v1.rs	6a95341b0b7c	Wave 1 Track 1 verified against ahk-mcp v1
+SysGet	command		machine	2	255	verified	v1:1.1.37.02		b83a70172cfd	pipeline_run:1_checks
+Tan	function		core	1	1	verified	v1:1.1.37.02		a101e950e63e	pipeline_run:3_checks
+Thread	command		script	1	255	verified	v1:1.1.37.02	v1.rs	dc4f9c754943	Wave 1 Track 1 verified against ahk-mcp v1
+ToolTip	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	3565262db0d0	Wave 3A Track 5 verified against ahk-mcp v1
+Transform	command		core	2	255	verified	v1:1.1.37.02		36f161db41e5	pipeline_run:1_checks
+TrayTip	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	31ce002f9b59	Wave 3A Track 5 verified against ahk-mcp v1
+Trim	function		core	1	2	verified	v1:1.1.37.02		73fd6d1d198d	pipeline_run:3_checks
+TV_Add	function		misc	1	3	verified	v1:1.1.37.02		cf71422ebb29	pipeline_run:1_checks
+TV_Delete	function		misc	0	1	verified	v1:1.1.37.02		d67d75b9078b	pipeline_run:1_checks
+TV_Get	function		misc	2	2	verified	v1:1.1.37.02		033dd0a36b3e	pipeline_run:1_checks
+TV_GetChild	function		misc	1	1	verified	v1:1.1.37.02		37cd646d337c	pipeline_run:1_checks
+TV_GetCount	function		misc	0	0	verified	v1:1.1.37.02		727e91f34f81	pipeline_run:1_checks
+TV_GetNext	function		misc	0	2	verified	v1:1.1.37.02		f7da2589e297	pipeline_run:1_checks
+TV_GetParent	function		misc	1	1	verified	v1:1.1.37.02		01c427329203	pipeline_run:1_checks
+TV_GetSelection	function		misc	0	0	verified	v1:1.1.37.02		73cd4a90d6f2	pipeline_run:1_checks
+TV_GetText	function		misc	2	2	verified	v1:1.1.37.02		0a93f7e1b8ae	pipeline_run:1_checks
+TV_Modify	function		misc	1	3	verified	v1:1.1.37.02		f96323b0ab96	pipeline_run:1_checks
+URLDownloadToFile	command		machine	2	255	verified	v1:1.1.37.02	scripts/bug-hunt/win32_runtime_parity.py	81f3523e2682	Verified live via ahk-mcp differential parity harness
+VarSetCapacity	function		core	1	3	verified	v1:1.1.37.02		693a002ddf53	pipeline_run:1_checks
+VerCompare	function		core	2	2	verified	v1:1.1.37.02		5e1a5a1c8d27	pipeline_run:1_checks
+WinActivate	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	d04439023cfd	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinActivateBottom	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	428d56eb2de6	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinActive	function		gui	0	4	verified	v1:1.1.37.02	v1.rs	3ab910ad3f1c	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinClose	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	724ac0e38f9e	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinExist	function		gui	0	4	verified	v1:1.1.37.02	v1_windows.rs	998e9f0171ca	Audit Track 4 verified
+WinGet	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	2c8afc851966	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinGetActiveStats	command		gui	5	255	verified	v1:1.1.37.02	v1_windows.rs	0f9389c36a9a	Audit Track 4 verified
+WinGetActiveTitle	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	3322b89d4bb1	Audit Track 4 verified
+WinGetClass	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	d1b38db8177d	Audit Track 4 verified
+WinGetPos	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	3eeea5a1ca33	Audit Track 4 verified
+WinGetText	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	f61b3ff11110	Audit Track 4 verified
+WinGetTitle	command		gui	1	255	verified	v1:1.1.37.02	v1_windows.rs	433adf64aa76	Audit Track 4 verified
+WinHide	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	5f17173917c3	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinKill	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	46247fe49ce2	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMaximize	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	daed9dad86c4	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMenuSelectItem	command		gui	3	255	verified	v1:1.1.37.02	v1.rs	4d0a8f500736	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMinimize	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	ee997ad92d3c	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMinimizeAll	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	35715688941e	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMinimizeAllUndo	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	dad3b93b2eda	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinMove	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	06d7a63a159b	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinRestore	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	9414019d1f09	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinSet	command		gui	1	255	verified	v1:1.1.37.02	v1.rs	838a610a37ce	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinSetTitle	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	0cd10656a1c5	Audit Track 4 verified
+WinShow	command		gui	0	255	verified	v1:1.1.37.02	v1.rs	77196a8d6f7a	Wave 3B-1 Track 4 window commands verified against ahk-mcp v1
+WinWait	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	96b58ee7e3fc	Audit Track 4 verified
+WinWaitActive	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	dd64b04f3152	Audit Track 4 verified
+WinWaitClose	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	7a1aee7bbb10	Audit Track 4 verified
+WinWaitNotActive	command		gui	0	255	verified	v1:1.1.37.02	v1_windows.rs	af6afbcdfbe1	Audit Track 4 verified
+#ClipboardTimeout	directive		clipboard			verified	v1:1.1.37.02	v1.rs	605a450d1668	Wave 1 Track 1 verified against ahk-mcp v1
+#CommentFlag	directive		script			verified	v1:1.1.37.02	v1.rs	fd635917acf4	Wave 1 Track 1 verified against ahk-mcp v1
+#ErrorStdOut	directive		script			verified	v1:1.1.37.02	v1.rs	7cdad573dab4	Audit Track 1 verified
+#EscapeChar	directive		script			verified	v1:1.1.37.02	v1.rs	6d94113a6637	Audit Track 1 verified
+#HotkeyInterval	directive		script			verified	v1:1.1.37.02	v1.rs	30c2f1241d75	Audit Track 1 verified
+#HotkeyModifierTimeout	directive		script			verified	v1:1.1.37.02	v1.rs	7a5f0623e215	Audit Track 1 verified
+#Hotstring	directive		script			verified	v1:1.1.37.02	v1.rs	933446e01079	Audit Track 1 verified
+#If	directive		script			verified	v1:1.1.37.02	v1.rs	2b72222f16b2	Audit Track 1 verified
+#IfTimeout	directive		script			verified	v1:1.1.37.02	v1.rs	3367a2c8d6fc	Audit Track 1 verified
+#IfWinActive	directive		script			verified	v1:1.1.37.02	v1.rs	53ad19f26eda	Audit Track 1 verified
+#Include	directive		script			verified	v1:1.1.37.02	v1.rs	55859b7b7c42	Audit Track 1 verified
+#InputLevel	directive		script			verified	v1:1.1.37.02	v1.rs	88118060423c	Wave 1 Track 1 verified against ahk-mcp v1
+#InstallKeybdHook	directive		script			verified	v1:1.1.37.02	v1.rs	a5bdb0f647c7	Audit Track 1 verified
+#InstallMouseHook	directive		script			verified	v1:1.1.37.02	v1.rs	e50e0fe5a5a0	Audit Track 1 verified
+#KeyHistory	directive		script			verified	v1:1.1.37.02	v1.rs	5fd26e9244aa	Audit Track 1 verified
+#MaxHotkeysPerInterval	directive		script			verified	v1:1.1.37.02	v1.rs	f14737705532	Audit Track 1 verified
+#MaxMem	directive		script			verified	v1:1.1.37.02	v1.rs	a522ddff4e78	Audit Track 1 verified
+#MaxThreads	directive		script			verified	v1:1.1.37.02	v1.rs	2c97334898ba	Wave 1 Track 1 verified against ahk-mcp v1
+#MaxThreadsBuffer	directive		script			verified	v1:1.1.37.02	v1.rs	b26219b3b1e3	Wave 1 Track 1 verified against ahk-mcp v1
+#MaxThreadsPerHotkey	directive		script			verified	v1:1.1.37.02	v1.rs	4b707b40a2f4	Wave 1 Track 1 verified against ahk-mcp v1
+#MenuMaskKey	directive		script			verified	v1:1.1.37.02	v1.rs	63b17fcdc327	Wave 1 Track 1 verified against ahk-mcp v1
+#NoEnv	directive		script			verified	v1:1.1.37.02	v1.rs	2e147d3342ec	Wave 1 Track 1 verified against ahk-mcp v1
+#NoTrayIcon	directive		script			verified	v1:1.1.37.02	v1.rs	f255893beed8	Audit Track 1 verified
+#Persistent	directive		script			verified	v1:1.1.37.02	v1.rs	d9b208d7279a	Audit Track 1 verified
+#Requires	directive		script			verified	v1:1.1.37.02	v1.rs	8054cfa60d1b	Audit Track 1 verified
+#SingleInstance	directive		script			verified	v1:1.1.37.02	v1.rs	9565e39ff6bd	Audit Track 1 verified
+#UseHook	directive		script			verified	v1:1.1.37.02	v1.rs	e375bd773145	Audit Track 1 verified
+#Warn	directive		script			verified	v1:1.1.37.02	v1.rs	02e75d7fe3b4	Audit Track 1 verified
+#WinActivateForce	directive		script			verified	v1:1.1.37.02	v1.rs	7704b395f53a	Audit Track 1 verified
+A_AhkPath	variable		script			verified	v1:1.1.37.02		24b1323eaf77	pipeline_run:1_checks
+A_AhkVersion	variable		script			verified	v1:1.1.37.02		0d35298ee145	pipeline_run:1_checks
+A_AppData	variable		machine			verified	v1:1.1.37.02		ac11bfc8a2ad	pipeline_run:1_checks
+A_AppDataCommon	variable		machine			verified	v1:1.1.37.02		a3877dfda0de	pipeline_run:1_checks
+A_Args	variable		machine			verified	v1:1.1.37.02		50d77f9c9fa1	pipeline_run:1_checks
+A_AutoTrim	variable		script			verified	v1:1.1.37.02		ae9cc2396df2	pipeline_run:1_checks
+A_BatchLines	variable		script			verified	v1:1.1.37.02		377ee965646c	pipeline_run:1_checks
+A_CaretX	variable		input			verified	v1:1.1.37.02		bbbb86ba8683	pipeline_run:1_checks
+A_CaretY	variable		input			verified	v1:1.1.37.02		8ec1c40ee4d4	pipeline_run:1_checks
+A_Clipboard	variable		clipboard			verified	v1:1.1.37.02		2859a1328a89	pipeline_run:1_checks
+A_ComputerName	variable		machine			verified	v1:1.1.37.02		9b58bab0e462	pipeline_run:1_checks
+A_ComSpec	variable		machine			verified	v1:1.1.37.02		2a37721f438c	pipeline_run:1_checks
+A_ControlDelay	variable		gui			verified	v1:1.1.37.02		b409ddab4fb0	pipeline_run:1_checks
+A_CoordModeCaret	variable		input			verified	v1:1.1.37.02		63631dc92af4	pipeline_run:1_checks
+A_CoordModeMenu	variable		input			verified	v1:1.1.37.02		67ec1bc7c498	pipeline_run:1_checks
+A_CoordModeMouse	variable		input			verified	v1:1.1.37.02		3b854d66a2b1	pipeline_run:1_checks
+A_CoordModePixel	variable		input			verified	v1:1.1.37.02		44c6500ab5cb	pipeline_run:1_checks
+A_CoordModeToolTip	variable		input			verified	v1:1.1.37.02		25e6b56e98a3	pipeline_run:1_checks
+A_Cursor	variable		input			verified	v1:1.1.37.02		f56ae46ad60e	pipeline_run:1_checks
+A_DD	variable		files			verified	v1:1.1.37.02		e8fcb06f2a1c	pipeline_run:1_checks
+A_DDD	variable		files			verified	v1:1.1.37.02		d0d63fd7ad9a	pipeline_run:1_checks
+A_DDDD	variable		files			verified	v1:1.1.37.02		eb2b73ae7d6d	pipeline_run:1_checks
+A_DefaultGui	variable		script			verified	v1:1.1.37.02		fb608ffcbdae	pipeline_run:1_checks
+A_DefaultListView	variable		script			verified	v1:1.1.37.02		35a7d966073f	pipeline_run:1_checks
+A_DefaultMouseSpeed	variable		machine			verified	v1:1.1.37.02		b9499aa3839c	pipeline_run:1_checks
+A_DefaultTreeView	variable		script			verified	v1:1.1.37.02		7ff2bbe48995	pipeline_run:1_checks
+A_Desktop	variable		machine			verified	v1:1.1.37.02		4126eb846533	pipeline_run:1_checks
+A_DesktopCommon	variable		machine			verified	v1:1.1.37.02		89ca35212727	pipeline_run:1_checks
+A_DetectHiddenText	variable		gui			verified	v1:1.1.37.02		95ad18cbeb23	pipeline_run:1_checks
+A_DetectHiddenWindows	variable		gui			verified	v1:1.1.37.02		326e734f8630	pipeline_run:1_checks
+A_EndChar	variable		script			verified	v1:1.1.37.02		b60d0a3463ae	pipeline_run:1_checks
+A_EventInfo	variable		machine			verified	v1:1.1.37.02		5ad98c547d26	pipeline_run:1_checks
+A_ExitReason	variable		script			verified	v1:1.1.37.02		7be6260bb564	pipeline_run:1_checks
+A_FileEncoding	variable		machine			verified	v1:1.1.37.02		5b51ae6fcc76	pipeline_run:1_checks
+A_FormatFloat	variable		core			verified	v1:1.1.37.02		148c17e8112b	pipeline_run:1_checks
+A_FormatInteger	variable		core			verified	v1:1.1.37.02		af8cc6e50cb3	pipeline_run:1_checks
+A_Gui	variable		gui			verified	v1:1.1.37.02		48bd6bf3113a	pipeline_run:1_checks
+A_GuiControl	variable		gui			verified	v1:1.1.37.02		9ffb967af173	pipeline_run:1_checks
+A_GuiControlEvent	variable		gui			verified	v1:1.1.37.02		448dfe8c43a1	pipeline_run:1_checks
+A_GuiEvent	variable		gui			verified	v1:1.1.37.02		ad76a29425e7	pipeline_run:1_checks
+A_GuiHeight	variable		gui			verified	v1:1.1.37.02		41b7ebe69f9c	pipeline_run:1_checks
+A_GuiWidth	variable		gui			verified	v1:1.1.37.02		00715f66dcdd	pipeline_run:1_checks
+A_GuiX	variable		gui			verified	v1:1.1.37.02		8e48af8b7282	pipeline_run:1_checks
+A_GuiY	variable		gui			verified	v1:1.1.37.02		1003103b2259	pipeline_run:1_checks
+A_Hour	variable		time			verified	v1:1.1.37.02		2f393e4da701	pipeline_run:1_checks
+A_IconFile	variable		gui			verified	v1:1.1.37.02		01096679c30d	pipeline_run:1_checks
+A_IconHidden	variable		gui			verified	v1:1.1.37.02		62b97b44b9ef	pipeline_run:1_checks
+A_IconNumber	variable		gui			verified	v1:1.1.37.02		1f64c1af0837	pipeline_run:1_checks
+A_IconTip	variable		gui			verified	v1:1.1.37.02		144780ecff70	pipeline_run:1_checks
+A_Index	variable		script			verified	v1:1.1.37.02		2ef90acb1e60	pipeline_run:1_checks
+A_InitialWorkingDir	variable		script			verified	v1:1.1.37.02		0cb8b2ae03e8	pipeline_run:1_checks
+A_IPAddress1	variable		machine			verified	v1:1.1.37.02		91bbdcd7edf2	pipeline_run:1_checks
+A_Is64bitOS	variable		script			verified	v1:1.1.37.02		be313ea669a7	pipeline_run:1_checks
+A_IsAdmin	variable		script			verified	v1:1.1.37.02		3ad602e6391d	pipeline_run:1_checks
+A_IsCompiled	variable		script			verified	v1:1.1.37.02		8f484a7ac39d	pipeline_run:1_checks
+A_IsCritical	variable		script			verified	v1:1.1.37.02		10b9dee6bd20	pipeline_run:1_checks
+A_IsPaused	variable		script			verified	v1:1.1.37.02		511d31728bbb	pipeline_run:1_checks
+A_IsSuspended	variable		script			verified	v1:1.1.37.02		37aead59bfbe	pipeline_run:1_checks
+A_IsUnicode	variable		script			verified	v1:1.1.37.02		41adb12b87c6	pipeline_run:1_checks
+A_KeyDelay	variable		input			verified	v1:1.1.37.02		6e5aa54f2d12	pipeline_run:1_checks
+A_KeyDelayPlay	variable		input			verified	v1:1.1.37.02		9e698c8e613d	pipeline_run:1_checks
+A_KeyDuration	variable		input			verified	v1:1.1.37.02		69f5d6aee701	pipeline_run:1_checks
+A_KeyDurationPlay	variable		input			verified	v1:1.1.37.02		4cc7b3c2fb40	pipeline_run:1_checks
+A_Language	variable		machine			verified	v1:1.1.37.02		a7882c0c79a4	pipeline_run:1_checks
+A_LastError	variable		script			verified	v1:1.1.37.02		f9ec6182c3fc	pipeline_run:1_checks
+A_LineFile	variable		script			verified	v1:1.1.37.02		a43c2ab30496	pipeline_run:1_checks
+A_LineNumber	variable		script			verified	v1:1.1.37.02		cfa0670f657b	pipeline_run:1_checks
+A_ListLines	variable		script			verified	v1:1.1.37.02		892c2cfa77bf	pipeline_run:1_checks
+A_LoopField	variable		files			verified	v1:1.1.37.02		497122084804	pipeline_run:1_checks
+A_LoopFileName	variable		files			verified	v1:1.1.37.02		a07bc0bba1fb	pipeline_run:1_checks
+A_LoopReadLine	variable		files			verified	v1:1.1.37.02		59bfb28949b9	pipeline_run:1_checks
+A_LoopRegName	variable		registry			verified	v1:1.1.37.02		6a5cd63fbecd	pipeline_run:1_checks
+A_MDay	variable		machine			verified	v1:1.1.37.02		db1f7d4ddcf7	pipeline_run:1_checks
+A_Min	variable		time			verified	v1:1.1.37.02		4a1711c4e5a8	pipeline_run:1_checks
+A_MM	variable		machine			verified	v1:1.1.37.02		31700ec3c10a	pipeline_run:1_checks
+A_MMM	variable		machine			verified	v1:1.1.37.02		f541b23d278c	pipeline_run:1_checks
+A_MMMM	variable		machine			verified	v1:1.1.37.02		6c4d0e6b5375	pipeline_run:1_checks
+A_Mon	variable		time			verified	v1:1.1.37.02		3b36351b96cc	pipeline_run:1_checks
+A_MouseDelay	variable		input			verified	v1:1.1.37.02		cc41b8bfcff4	pipeline_run:1_checks
+A_MouseDelayPlay	variable		input			verified	v1:1.1.37.02		1ff6c0090973	pipeline_run:1_checks
+A_MSec	variable		time			verified	v1:1.1.37.02		885367cd02ff	pipeline_run:1_checks
+A_MyDocuments	variable		machine			verified	v1:1.1.37.02		8fa4f4cefdd9	pipeline_run:1_checks
+A_Now	variable		time			verified	v1:1.1.37.02		d061efd2dacd	pipeline_run:1_checks
+A_NowUTC	variable		time			verified	v1:1.1.37.02		9ad69a6b6008	pipeline_run:1_checks
+A_NumBatchLines	variable		script			verified	v1:1.1.37.02		49e329aad74d	pipeline_run:1_checks
+A_OSType	variable		script			verified	v1:1.1.37.02		d3d5f09a78dc	pipeline_run:1_checks
+A_OSVersion	variable		script			verified	v1:1.1.37.02		286e0d9682d8	pipeline_run:1_checks
+A_PriorHotkey	variable		input			verified	v1:1.1.37.02		d073e38820cc	pipeline_run:1_checks
+A_PriorKey	variable		input			verified	v1:1.1.37.02		71ae8064f81d	pipeline_run:1_checks
+A_ProgramFiles	variable		machine			verified	v1:1.1.37.02		8277a557b104	pipeline_run:1_checks
+A_Programs	variable		machine			verified	v1:1.1.37.02		78feac6c08bb	pipeline_run:1_checks
+A_ProgramsCommon	variable		machine			verified	v1:1.1.37.02		038f6c97af1c	pipeline_run:1_checks
+A_PtrSize	variable		script			verified	v1:1.1.37.02		0ebeeb68de9f	pipeline_run:1_checks
+A_RegView	variable		registry			verified	v1:1.1.37.02		ab088971013b	pipeline_run:1_checks
+A_ScreenDPI	variable		screen			verified	v1:1.1.37.02		1f46ed32252b	pipeline_run:1_checks
+A_ScreenHeight	variable		screen			verified	v1:1.1.37.02		8398e1980656	pipeline_run:1_checks
+A_ScreenWidth	variable		screen			verified	v1:1.1.37.02		5c81f659ea35	pipeline_run:1_checks
+A_ScriptDir	variable		script			verified	v1:1.1.37.02		d24e21f24e4f	pipeline_run:1_checks
+A_ScriptFullPath	variable		script			verified	v1:1.1.37.02		c680ab5d8e96	pipeline_run:1_checks
+A_ScriptHwnd	variable		script			verified	v1:1.1.37.02		ad49fa17280b	pipeline_run:1_checks
+A_ScriptName	variable		script			verified	v1:1.1.37.02		a412fa640cbb	pipeline_run:1_checks
+A_Sec	variable		time			verified	v1:1.1.37.02		a0fc470bc555	pipeline_run:1_checks
+A_SendLevel	variable		input			verified	v1:1.1.37.02		68b8d9f5630c	pipeline_run:1_checks
+A_SendMode	variable		input			verified	v1:1.1.37.02		fe33cf111c55	pipeline_run:1_checks
+A_Space	variable		script			verified	v1:1.1.37.02		f9a9bbc41476	pipeline_run:1_checks
+A_StartMenu	variable		machine			verified	v1:1.1.37.02		69665d5ad580	pipeline_run:1_checks
+A_StartMenuCommon	variable		machine			verified	v1:1.1.37.02		342e8c1626ed	pipeline_run:1_checks
+A_Startup	variable		machine			verified	v1:1.1.37.02		3422fa839bd4	pipeline_run:1_checks
+A_StartupCommon	variable		machine			verified	v1:1.1.37.02		62c352043c62	pipeline_run:1_checks
+A_StoreCapsLockMode	variable		input			verified	v1:1.1.37.02		a5b0d2e08026	pipeline_run:1_checks
+A_StringCaseSense	variable		core			verified	v1:1.1.37.02		5b6b811ae669	pipeline_run:1_checks
+A_Tab	variable		script			verified	v1:1.1.37.02		0adc36f8f981	pipeline_run:1_checks
+A_Temp	variable		machine			verified	v1:1.1.37.02		243c135d01ea	pipeline_run:1_checks
+A_ThisFunc	variable		script			verified	v1:1.1.37.02		64e225e5644d	pipeline_run:1_checks
+A_ThisHotkey	variable		input			verified	v1:1.1.37.02		71e6bbe37a48	pipeline_run:1_checks
+A_ThisLabel	variable		script			verified	v1:1.1.37.02		c3512802f83f	pipeline_run:1_checks
+A_ThisMenu	variable		script			verified	v1:1.1.37.02		5f24e2e49c30	pipeline_run:1_checks
+A_ThisMenuItem	variable		script			verified	v1:1.1.37.02		ead95f64491d	pipeline_run:1_checks
+A_ThisMenuItemPos	variable		script			verified	v1:1.1.37.02		75b8da8a1b0b	pipeline_run:1_checks
+A_TickCount	variable		machine			verified	v1:1.1.37.02		5ff9d3549c44	pipeline_run:1_checks
+A_TimeIdle	variable		input			verified	v1:1.1.37.02		c9ed3604a51e	pipeline_run:1_checks
+A_TimeIdleKeyboard	variable		input			verified	v1:1.1.37.02		f4567f35ab19	pipeline_run:1_checks
+A_TimeIdleMouse	variable		input			verified	v1:1.1.37.02		1fdf530e83c1	pipeline_run:1_checks
+A_TimeIdlePhysical	variable		input			verified	v1:1.1.37.02		1aaa84950342	pipeline_run:1_checks
+A_TimeSincePriorHotkey	variable		input			verified	v1:1.1.37.02		0dc9bbd9060f	pipeline_run:1_checks
+A_TimeSinceThisHotkey	variable		input			verified	v1:1.1.37.02		3bdbf50f898a	pipeline_run:1_checks
+A_TitleMatchMode	variable		gui			verified	v1:1.1.37.02		3fb0c4859675	pipeline_run:1_checks
+A_TitleMatchModeSpeed	variable		gui			verified	v1:1.1.37.02		701b428d08ed	pipeline_run:1_checks
+A_UserName	variable		machine			verified	v1:1.1.37.02		0dfcfa456bb9	pipeline_run:1_checks
+A_WDay	variable		time			verified	v1:1.1.37.02		638704e7d9e9	pipeline_run:1_checks
+A_WinDelay	variable		gui			verified	v1:1.1.37.02		885a1018530f	pipeline_run:1_checks
+A_WinDir	variable		gui			verified	v1:1.1.37.02		3a62a7ac2f84	pipeline_run:1_checks
+A_WorkingDir	variable		script			verified	v1:1.1.37.02		c1e8f3834e3c	pipeline_run:1_checks
+A_YDay	variable		time			verified	v1:1.1.37.02		13eb47f9fbd4	pipeline_run:1_checks
+A_Year	variable		time			verified	v1:1.1.37.02		e887a01861ba	pipeline_run:1_checks
+A_YWeek	variable		machine			verified	v1:1.1.37.02		c423b7531e45	pipeline_run:1_checks
+A_YYYY	variable		time			verified	v1:1.1.37.02		22f76ff06bd9	pipeline_run:1_checks

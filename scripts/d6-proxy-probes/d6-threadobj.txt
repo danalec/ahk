@@ -1,0 +1,57 @@
+main: before
+main: ThreadObj took 0 ms
+main: isobject=yes
+main: t.tzz -> 5
+main: t.pzz failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+main: t.nosuch failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+main: t.A_AhkVersion -> 2.0-beta.1
+main: t.tzz := 9 then t.tzz -> 9
+main: t.pzz := 9 failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+main: t.Call(f,1,2) -> thread 1|2
+main: t.Call(pf,1,2) failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+main: t.Call(nofunc,1,2) failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+main: t.PostCall(f,1,2) failed -> (0x80020009) Exception occurred.
+Parameter #1 of SetTimer requires an object, but received a String.
+Source:	SetTimer
+main: t.FuncPtr(f) isobject -> 0
+main: t.FuncPtr(nofunc) isobject -> 0
+main: t.LabelPtr(mylabel) isobject -> 0
+main: t.LabelPtr(nolabel) isobject -> 0
+main: t.Exec(global yy := 7) -> 
+main: t.yy after the Exec -> 7
+main: t.AddScript(global ww := 8, 1) -> 969167560
+main: t.ww after the AddScript -> 8
+main: ThreadObj(t) -> 1
+main: ThreadObj({}) -> 0
+main: ThreadObj(Map()) -> 0
+main: the second ThreadObj took 2000 ms and isobject=no
+main: the file of the thread:
+thread: A_LineNumber=12
+thread: A_ThreadID=7608 A_MainThreadID=40048
+thread: A_ScriptName=[The Title Of D6] A_Args.Length=1
+thread: FindFunc(f) isobject=0
+thread: FindFunc(nofunc) isobject=0
+thread: FindLabel(mylabel) isobject=0
+thread: FindLabel(nolabel) isobject=0
+thread: ahkExec(global exec_ran := 1) -> 1
+thread: addScript(global added := 1, 1) -> 969166520
+thread: A_ParentThread isobject=1
+thread: A_ParentThread concatenated failed -> Expected a String but got a ComObject.
+thread: Type(A_ParentThread)=ComObject
+thread: A_ParentThread.tzz failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+thread: A_ParentThread.pzz -> 5
+thread: A_ParentThread.Call(pf,1,2) -> parent 1|2
+thread: the label ran 1
+
