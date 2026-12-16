@@ -1,0 +1,14 @@
+neg-digit|TAKEN|pos=1
+lamp-digit|TAKEN|pos=0
+latin|TAKEN|pos=1
+greek-a|TAKEN|pos=0
+nanchored|TAKEN|pos=1
+run|TAKEN|pos=3
+class-neg|TAKEN|pos=0
+ucp-negD|TAKEN|pos=0
+ucp-negW|TAKEN|pos=0
+ucp-class|TAKEN|pos=1
+ucp-classneg|TAKEN|pos=1
+ucp-b-e9|TAKEN|pos=1
+b-e9|TAKEN|pos=0
+ucp-verb-mid|REFUSED|Compile error 60 at offset 6: (*VERB) not recognized

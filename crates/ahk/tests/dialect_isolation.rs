@@ -1,0 +1,931 @@
+//! The dialects do not leak into one another.
+//!
+//! The tree speaks seven dialects: the v1 family (`v1`, `h1`) and the v2
+//! family (`v2`, `v2.1`, `h2`, `ks`, `ks20`). A rule of one family is not a
+//! rule of the other, and this file asks every dialect the same questions so
+//! that a rule that leaks fails here and not in a script of a user.
+//!
+//! The questions are of four kinds:
+//!
+//! - the `StartingPos` of `RegExMatch` and of `RegExReplace`: the v1 family
+//!   counts it from the end of the text, and the v2 family counts a positive
+//!   one from the one and a negative one from the end;
+//! - the target of the `DllCall`: a numeric string of the v1 family is an
+//!   address of the machine, and the v2 family takes the address alone;
+//! - the `SetEnv` of the v1 family: it writes a variable of the script, and
+//!   the `EnvSet` of the same family writes the environment of the machine;
+//! - the names a dialect carries: the classes, the built-in variables, the
+//!   directives and the methods of one family are not names of the other.
+//!
+//! The desktop is the test's own: it answers the native calls with an
+//! address that it records, it writes the memory it is asked to write, and
+//! it records the environment variables that it is asked to set.
+
+use ahk::desktop::{
+    Clipboard, Com, Desktop, Dialogs, Files, Hotkeys, Keyboard, Machine, Native, Network, Pictures,
+    Pointer, Processes, Screen, Sound, Timers, Windows, WindowsChange, WindowsRead,
+};
+use ahk::dialect::{self, Dialect};
+use ahk::dll::{NativeCall, NativeFailure, NativeResult, NativeValue};
+use ahk::runtime::{Report, Runtime};
+use std::time::Duration;
+
+/// A desktop that records what a script asks of its machine, and answers the
+/// calls into the machine itself.
+#[derive(Debug, Default)]
+struct TestDesktop {
+    /// The addresses a native call was made to, in the order of the calls.
+    addresses: Vec<u64>,
+    /// The writes into the memory of the machine: the address, and the
+    /// number of the bytes that went into it.
+    writes: Vec<(u64, usize)>,
+    /// The environment variables the machine was asked to write.
+    environment: Vec<(String, String)>,
+}
+
+impl Clipboard for TestDesktop {}
+impl Com for TestDesktop {}
+impl Desktop for TestDesktop {}
+impl Dialogs for TestDesktop {}
+impl Files for TestDesktop {}
+impl Hotkeys for TestDesktop {}
+
+impl Keyboard for TestDesktop {
+    fn type_text(&mut self, _text: &str) -> Result<String, String> {
+        Ok(String::new())
+    }
+    fn press_key(&mut self, _name: &str, _modifiers: &[String]) -> Result<String, String> {
+        Ok(String::new())
+    }
+}
+
+impl Machine for TestDesktop {}
+impl Network for TestDesktop {}
+
+impl Native for TestDesktop {
+    /// A call that names a function of a library finds none here: the test
+    /// desktop carries no library, and the failure is the one of a function
+    /// that no library carries.
+    fn call_native(&mut self, _call: &mut NativeCall) -> Result<NativeResult, NativeFailure> {
+        Err(NativeFailure::no_function(
+            "Call to nonexistent function.",
+        ))
+    }
+
+    /// A call to an address of the machine is the one the test answers: the
+    /// address is recorded, and the answer is the number 42.
+    fn call_native_at(
+        &mut self,
+        address: u64,
+        call: &mut NativeCall,
+    ) -> Result<NativeResult, NativeFailure> {
+        self.addresses.push(address);
+        Ok(NativeResult {
+            kind: call.returns,
+            value: NativeValue::Integer(42),
+        })
+    }
+
+    /// The library of the machine of the test is always there: the
+    /// `#DllLoad` of a script names what the test desktop takes.
+    fn load_library(&mut self, _name: &str) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// The memory of the machine of the test takes every write: the number
+    /// of the bytes is recorded, so that a write that did not happen is not
+    /// mistaken for one that did.
+    fn the_memory_is_written(&mut self, address: u64, bytes: &[u8]) -> bool {
+        self.writes.push((address, bytes.len()));
+        true
+    }
+}
+
+impl Pictures for TestDesktop {}
+
+impl Pointer for TestDesktop {
+    fn click(&mut self, _x: i64, _y: i64, _button: &str, _count: u32) -> Result<String, String> {
+        Ok(String::new())
+    }
+}
+
+impl Processes for TestDesktop {
+    fn run(&mut self, _command: &str, _window: &str) -> Result<(i32, String, String), String> {
+        Ok((0, String::new(), String::new()))
+    }
+
+    /// The environment of the machine of the test: the write is recorded,
+    /// and the answer is the empty text of the variable that was not there.
+    fn env_set(&mut self, name: &str, value: &str) -> Result<String, String> {
+        self.environment.push((name.to_string(), value.to_string()));
+        Ok(String::new())
+    }
+}
+
+impl Screen for TestDesktop {
+    fn capture(
+        &mut self,
+        _x: i64,
+        _y: i64,
+        _width: i64,
+        _height: i64,
+        _filename: &str,
+    ) -> Result<String, String> {
+        Ok(String::new())
+    }
+    fn pixel(&mut self, _x: i64, _y: i64) -> Result<String, String> {
+        Ok("#000000".to_string())
+    }
+}
+
+impl Sound for TestDesktop {}
+impl Timers for TestDesktop {}
+impl Windows for TestDesktop {}
+impl WindowsChange for TestDesktop {}
+impl WindowsRead for TestDesktop {}
+
+/// The dialects of the family of the v1.
+const THE_V1_FAMILY: &[fn() -> &'static dyn Dialect] = &[dialect::v1, dialect::h1];
+
+/// The dialects that follow the rules of the v2.
+const THE_V2_FAMILY: &[fn() -> &'static dyn Dialect] =
+    &[dialect::v2, dialect::v2_1, dialect::h2, dialect::ks, dialect::ks_20];
+
+/// The dialects that carry the extensions of KeySharp.
+const THE_KEYSHARP: &[fn() -> &'static dyn Dialect] = &[dialect::ks, dialect::ks_20];
+
+/// The dialects of the v2 that carry the extension of the v2.1 and not the
+/// one of KeySharp.
+const THE_V2_WITHOUT_THE_EXTENSIONS: &[fn() -> &'static dyn Dialect] =
+    &[dialect::v2, dialect::v2_1, dialect::h2];
+
+/// The dialects of the v2 that carry neither extension.
+const THE_V2_AND_THE_H2: &[fn() -> &'static dyn Dialect] = &[dialect::v2, dialect::h2];
+
+/// The report of a script in a dialect, and what the desktop saw.
+fn run(source: &str, the_dialect: &'static dyn Dialect) -> (Report, TestDesktop) {
+    let statements = ahk::parse_with(source, the_dialect).expect("the script parses");
+    let mut desktop = TestDesktop::default();
+    let report = Runtime::new(&mut desktop, Duration::from_secs(10))
+        .with_dialect(the_dialect)
+        .run(&statements);
+    (report, desktop)
+}
+
+/// The text that the script wrote to the standard output.
+fn output(report: &Report) -> String {
+    report.output.concat()
+}
+
+/// Whether the dialect refuses the script when it reads it.
+fn the_load_refuses(source: &str, the_dialect: &'static dyn Dialect) -> bool {
+    ahk::parse_with(source, the_dialect).is_err()
+}
+
+/// The `i64::MIN` of a limit is no overflow: the run finishes, and a limit
+/// that does not go positive replaces every match.
+fn the_least_number_answers(the_script: &str, the_dialect: &'static dyn Dialect) {
+    let (report, _) = run(the_script, the_dialect);
+    assert!(
+        report.ok,
+        "{}: the least number: {:?}",
+        the_dialect.name(),
+        report.error
+    );
+    assert_eq!(
+        output(&report),
+        "XXX",
+        "{}: the least number replaces every match",
+        the_dialect.name()
+    );
+}
+
+/// The names of the classes of the v2, and the names that the v1 knows as a
+/// variable of the script and as nothing else.
+const THE_CLASSES_OF_THE_V2: &[&str] = &[
+    "Map", "Buffer", "Error", "File", "String", "Integer", "Float", "Func", "Class", "Array",
+    "Object",
+];
+
+/// The names of the variables that only the v2 family carries.
+const THE_VARIABLES_OF_THE_V2: &[&str] = &[
+    "A_AllowMainWindow",
+    "A_HotkeyInterval",
+    "A_HotkeyModifierTimeout",
+    "A_MaxHotkeysPerInterval",
+    "A_MenuMaskKey",
+    "A_TrayMenu",
+];
+
+// -- the positions of a regular expression -----------------------------------
+
+/// The `StartingPos` is the one of the family of the dialect.
+#[test]
+fn regex_starting_pos_is_dialect_isolated() {
+    // The v1 counts the place from the end of the text: the `-1` is the
+    // second character of "abc" and the `0` is the third, so the search
+    // starts on the "b" and on the "c".
+    let the_script = r#"
+p1 := RegExMatch("abc", ".", m1, -1)
+p2 := RegExMatch("abc", ".", m2, 0)
+s1 := RegExReplace("abc", ".", "X", , , -1)
+s2 := RegExReplace("abc", ".", "X", , , 0)
+FileAppend, % p1 . "|" . m1 . "|" . p2 . "|" . m2 . "|" . s1 . "|" . s2, *
+"#;
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the positions of the v1: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "2|b|3|c|aXX|abX",
+            "{}: the positions of the v1",
+            the_dialect.name()
+        );
+    }
+
+    // The v2 counts a positive place from the one and a negative one from
+    // the end of the text: the `-3` is the first character of "abc", the
+    // `-1` is the third, and the `0` and the `4` are past the text.
+    let the_script = r#"
+a1 := RegExMatch("abc", ".", &o, -3)
+c1 := a1 . ":" . o[0]
+a2 := RegExMatch("abc", ".", &o, -2)
+c2 := a2 . ":" . o[0]
+a3 := RegExMatch("abc", ".", &o, -1)
+c3 := a3 . ":" . o[0]
+a4 := RegExMatch("abc", ".", &o, 0)
+a5 := RegExMatch("abc", ".", &o, 1)
+c5 := a5 . ":" . o[0]
+a6 := RegExMatch("abc", ".", &o, 2)
+c6 := a6 . ":" . o[0]
+a7 := RegExMatch("abc", ".", &o, 3)
+c7 := a7 . ":" . o[0]
+a8 := RegExMatch("abc", ".", &o, 4)
+FileAppend(c1 . "|" . c2 . "|" . c3 . "|" . a4 . "|" . c5 . "|" . c6 . "|" . c7 . "|" . a8, "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the places of the match: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "1:a|2:b|3:c|0|1:a|2:b|3:c|0",
+            "{}: the places of the match",
+            the_dialect.name()
+        );
+    }
+
+    // The replacement follows the same places.
+    let the_script = r#"
+s1 := RegExReplace("abc", ".", "X", , , -3)
+s2 := RegExReplace("abc", ".", "X", , , -2)
+s3 := RegExReplace("abc", ".", "X", , , -1)
+s4 := RegExReplace("abc", ".", "X", , , 0)
+s5 := RegExReplace("abc", ".", "X", , , 1)
+s6 := RegExReplace("abc", ".", "X", , , 2)
+s7 := RegExReplace("abc", ".", "X", , , 3)
+s8 := RegExReplace("abc", ".", "X", , , 4)
+FileAppend(s1 . "|" . s2 . "|" . s3 . "|" . s4 . "|" . s5 . "|" . s6 . "|" . s7 . "|" . s8, "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the places of the replacement: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "XXX|aXX|abX|abc|XXX|aXX|abX|abc",
+            "{}: the places of the replacement",
+            the_dialect.name()
+        );
+    }
+
+    // The end of the text is the place four whatever the place that is
+    // asked for is, and the place that is past the end of the text is the
+    // end of the text and not a refusal.
+    let the_script = r#"
+m := RegExMatch("abc", "$", &o1, -4) . RegExMatch("abc", "$", &o2, -1)
+m := m . RegExMatch("abc", "$", &o3, 0) . RegExMatch("abc", "$", &o4, 1)
+m := m . RegExMatch("abc", "$", &o5, 3) . RegExMatch("abc", "$", &o6, 4)
+m := m . RegExMatch("abc", "$", &o7, 5)
+r := RegExReplace("abc", "$", "X", , , -4) . RegExReplace("abc", "$", "X", , , -1)
+r := r . RegExReplace("abc", "$", "X", , , 0) . RegExReplace("abc", "$", "X", , , 1)
+r := r . RegExReplace("abc", "$", "X", , , 3) . RegExReplace("abc", "$", "X", , , 4)
+r := r . RegExReplace("abc", "$", "X", , , 5)
+FileAppend(m . "|" . r, "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the end of the text: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            format!("4444444|{}", "abcX".repeat(7)),
+            "{}: the end of the text",
+            the_dialect.name()
+        );
+    }
+
+    // The number of a replacement is `i64::MIN`: the arithmetic of the tree
+    // must not overflow, and a number that does not go negative replaces
+    // every match. The two families write the same call in their own
+    // grammar: the command form of the v1, and the call of the v2.
+    let the_call = "RegExReplace(\"abc\", \".\", \"X\", , -9223372036854775808)";
+    for build in THE_V1_FAMILY {
+        let the_script = format!("FileAppend, % {the_call}, *\n");
+        the_least_number_answers(&the_script, build());
+    }
+    for build in THE_V2_FAMILY {
+        let the_script = format!("FileAppend({the_call}, \"*\")\n");
+        the_least_number_answers(&the_script, build());
+    }
+}
+
+// -- the target of a native call ---------------------------------------------
+
+/// The target of a `DllCall` that is a numeric string is an address of the
+/// machine in the v1 family, and the v2 family takes the number alone.
+#[test]
+fn dllcall_numeric_string_target_is_v1_only() {
+    // The v1 reads a text that is a number of at least 65536 as an address
+    // of the machine, in the decimal and in the hex spelling, with or
+    // without the spaces around it. The text that is a smaller number is
+    // not an address: it is a name of a function that no library carries,
+    // and the v1 answers the -4 of the `ErrorLevel`.
+    let the_script = r#"
+r1 := DllCall("70000", "UInt")
+e1 := ErrorLevel
+r2 := DllCall("0x11170", "UInt")
+e2 := ErrorLevel
+r3 := DllCall("  0x11170  ", "UInt")
+e3 := ErrorLevel
+r4 := DllCall("100", "UInt")
+e4 := ErrorLevel
+FileAppend, % "[" . r1 . "]" . e1 . "[" . r2 . "]" . e2 . "[" . r3 . "]" . e3 . "[" . r4 . "]" . e4, *
+"#;
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, desktop) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the address of a `DllCall`: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "[42]0[42]0[42]0[]-4",
+            "{}: the address of a `DllCall`",
+            the_dialect.name()
+        );
+        assert_eq!(
+            desktop.addresses,
+            [70000, 70000, 70000],
+            "{}: the addresses the machine was called at",
+            the_dialect.name()
+        );
+    }
+
+    // The v2 takes a text that is a number as the name of a function that
+    // no library carries: the call fails, and the machine is not asked for
+    // an address.
+    for text in ["70000", "0x11170"] {
+        let the_script = format!("DllCall(\"{text}\", \"UInt\")\n");
+        for build in THE_V2_FAMILY {
+            let the_dialect = build();
+            let (report, desktop) = run(&the_script, the_dialect);
+            assert!(
+                !report.ok,
+                "{}: the text {text} is not an address of this dialect",
+                the_dialect.name()
+            );
+            assert!(
+                desktop.addresses.is_empty(),
+                "{}: the text {text} is not an address of this dialect",
+                the_dialect.name()
+            );
+        }
+    }
+
+    // The number itself is an address of the v2 family.
+    let the_script = r#"
+r := DllCall(70000, "UInt")
+FileAppend(r, "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, desktop) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the number of a `DllCall`: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(output(&report), "42", "{}", the_dialect.name());
+        assert_eq!(
+            desktop.addresses,
+            [70000],
+            "{}: the address the machine was called at",
+            the_dialect.name()
+        );
+    }
+}
+
+// -- the two writers of a name -----------------------------------------------
+
+/// The `SetEnv` of the v1 family writes a variable of the script, and the
+/// `EnvSet` of the same family writes the environment of the machine.
+#[test]
+fn v1_setenv_writes_script_variable_not_os_env() {
+    let the_script = r#"
+SetEnv, MyLocalVar, hello world
+SetEnv, EmptyVar
+FileAppend, % "[" . MyLocalVar . "][" . EmptyVar . "]", *
+"#;
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, desktop) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the `SetEnv` of the script: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "[hello world][]",
+            "{}: the variable of the script that the `SetEnv` writes",
+            the_dialect.name()
+        );
+        assert!(
+            desktop.environment.is_empty(),
+            "{}: the `SetEnv` writes no variable of the machine",
+            the_dialect.name()
+        );
+    }
+
+    let the_script = r#"
+EnvSet, RealEnvVar, val
+FileAppend, % "done", *
+"#;
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, desktop) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the `EnvSet` of the machine: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            desktop.environment,
+            [("RealEnvVar".to_string(), "val".to_string())],
+            "{}: the variable of the machine that the `EnvSet` writes",
+            the_dialect.name()
+        );
+    }
+}
+
+// -- the error level ---------------------------------------------------------
+
+/// The v2 family has no `ErrorLevel`: a name that a built-in writes inside
+/// itself is not a variable of the script.
+#[test]
+fn v2_family_never_pollutes_errorlevel() {
+    // The `KeyWait` of the test desktop fails, because the desktop cannot
+    // tell which keys are down, and the `try` takes the failure: what is
+    // asked here is what the failure left behind.
+    let the_script = r#"
+try {
+    KeyWait("Shift", "T0.01")
+}
+FileAppend(IsSet(ErrorLevel), "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the `ErrorLevel` of a failure: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "0",
+            "{}: the v2 has no `ErrorLevel`",
+            the_dialect.name()
+        );
+    }
+}
+
+// -- the names of the classes ------------------------------------------------
+
+/// The classes of the v2 are not names of the v1: an unassigned one is the
+/// empty text of a variable, and the class of the script is still a class.
+#[test]
+fn v1_does_not_leak_v2_builtin_classes() {
+    let mut the_script = String::from("class MyV1Class {\n    static x := 7\n}\nout := \"\"\n");
+    for name in THE_CLASSES_OF_THE_V2 {
+        the_script.push_str(&format!("out := out . \"[\" . {name} . \"]\"\n"));
+    }
+    the_script.push_str("out := out . \"|\"\n");
+    for name in THE_CLASSES_OF_THE_V2 {
+        the_script.push_str(&format!("out := out . ({name} ? 1 : 0)\n"));
+    }
+    the_script.push_str("out := out . \"|\" . MyV1Class.x\n");
+    the_script.push_str("FileAppend, % out, *\n");
+
+    let the_answer = format!(
+        "{}|{}|7",
+        "[]".repeat(THE_CLASSES_OF_THE_V2.len()),
+        "0".repeat(THE_CLASSES_OF_THE_V2.len())
+    );
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(&the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the classes of the v2 in the v1: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            the_answer,
+            "{}: the classes of the v2 in the v1",
+            the_dialect.name()
+        );
+    }
+
+    // The v2 answers the class of every one of them.
+    let the_script = r#"
+FileAppend(Type(Map) . "|" . Type(Buffer) . "|" . Type(Error), "*")
+"#;
+    for build in THE_V2_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the classes of the v2: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            "Class|Class|Class",
+            "{}: the classes of the v2",
+            the_dialect.name()
+        );
+    }
+}
+
+// -- the names of the variables ----------------------------------------------
+
+/// The built-in variables of one family are not names of the other.
+#[test]
+fn v1_does_not_leak_v2_only_builtin_variables_or_bare_names() {
+    // The names of the v2 are variables of the script in the v1: the read
+    // of one that was not assigned is the empty text, and the write of one
+    // is the write of a variable.
+    let mut the_script = String::new();
+    for name in THE_VARIABLES_OF_THE_V2 {
+        the_script.push_str(&format!("out := out . \"[\" . {name} . \"]\"\n"));
+    }
+    the_script.push_str("A_TrayMenu := \"custom\"\n");
+    the_script.push_str(
+        "out := out . \"|\" . IsSet(temp) . IsSet(index) . IsSet(space) . IsSet(now)\n",
+    );
+    the_script.push_str("temp := 123\n");
+    the_script.push_str("out := out . \"|\" . A_TrayMenu . \"|\" . temp\n");
+    let the_script = format!("out := \"\"\n{the_script}FileAppend, % out, *\n");
+
+    let the_answer = format!(
+        "{}|0000|custom|123",
+        "[]".repeat(THE_VARIABLES_OF_THE_V2.len())
+    );
+    for build in THE_V1_FAMILY {
+        let the_dialect = build();
+        let (report, _) = run(&the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the variables of the v2 in the v1: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(
+            output(&report),
+            the_answer,
+            "{}: the variables of the v2 in the v1",
+            the_dialect.name()
+        );
+    }
+
+    // The variables the v2.1 carries are there, and the bare names that
+    // look like them are not.
+    let the_script = r#"
+FileAppend(IsSet(A_HotIf) . IsSet(A_KeybdHookInstalled) . IsSet(A_MouseHookInstalled), "*")
+"#;
+    let (report, _) = run(the_script, dialect::v2_1());
+    assert!(
+        report.ok,
+        "the v2.1 of the variables: {:?}",
+        report.error
+    );
+    assert_eq!(output(&report), "111", "the variables of the v2.1");
+
+    let the_script = r#"
+FileAppend(IsSet(keybdhookinstalled) . IsSet(mousehookinstalled) . Type(hotif), "*")
+"#;
+    let (report, _) = run(the_script, dialect::v2_1());
+    assert!(
+        report.ok,
+        "the v2.1 of the bare names: {:?}",
+        report.error
+    );
+    // `HotIf` is the built-in function (Type == "Func"), never the `A_HotIf` variable.
+    assert_eq!(output(&report), "00Func", "the bare names of the v2.1");
+
+    // The bare name is not a variable at all: the read of it throws.
+    for name in ["keybdhookinstalled", "mousehookinstalled"] {
+        let the_script = format!("x := {name}\n");
+        let (report, _) = run(&the_script, dialect::v2_1());
+        assert!(
+            !report.ok,
+            "the v2.1 reads the unassigned `{name}` as a value"
+        );
+    }
+
+    // The KeySharp dialects carry the separator and the newline, and not
+    // the bare names that the tree keeps for them.
+    for build in THE_KEYSHARP {
+        let the_dialect = build();
+        let (report, _) = run(
+            "FileAppend(IsSet(A_DirSeparator) . IsSet(A_NewLine), \"*\")\n",
+            the_dialect,
+        );
+        assert!(
+            report.ok,
+            "{}: the variables of the separator: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(output(&report), "11", "{}", the_dialect.name());
+
+        let (report, _) = run(
+            concat!(
+                "FileAppend(IsSet(dirseparator) . IsSet(newline) . IsSet(timers)",
+                " . IsSet(modules), \"*\")\n"
+            ),
+            the_dialect,
+        );
+        assert!(
+            report.ok,
+            "{}: the bare names of the separator: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(output(&report), "0000", "{}", the_dialect.name());
+    }
+}
+
+// -- the directives ----------------------------------------------------------
+
+/// The directives that the v2 carries, and the v1 refuses when it reads the
+/// script.
+const THE_V2_ONLY_DIRECTIVES: &[&str] = &[
+    "#DllLoad \"kernel32.dll\"",
+    "#HotIf",
+    "#HotIfTimeout 1000",
+    "#SuspendExempt",
+];
+
+/// A directive of the v2 is refused by the v1 when the script loads.
+#[test]
+fn v1_rejects_v2_only_directives() {
+    for directive in THE_V2_ONLY_DIRECTIVES {
+        let the_script = format!("{directive}\nFileAppend(\"ok\", \"*\")\n");
+        for build in THE_V1_FAMILY {
+            let the_dialect = build();
+            assert!(
+                the_load_refuses(&the_script, the_dialect),
+                "{}: the directive {directive} is not a directive of this dialect",
+                the_dialect.name()
+            );
+        }
+        let (report, _) = run(&the_script, dialect::v2());
+        assert!(report.ok, "v2: the directive {directive}: {:?}", report.error);
+        assert_eq!(output(&report), "ok", "v2: the directive {directive}");
+    }
+}
+
+// -- the methods and the classes of the extensions ---------------------------
+
+/// The methods and the classes that one dialect adds are not names of the
+/// dialects that do not carry them.
+#[test]
+fn dialect_extension_methods_and_classes_do_not_leak() {
+    // The `Show` of an `Error` is of the v2.1.
+    let the_script = r#"
+e := Error("x")
+e.Show()
+FileAppend("shown", "*")
+"#;
+    let (report, _) = run(the_script, dialect::v2_1());
+    assert!(
+        report.ok,
+        "the v2.1 shows an error: {:?}",
+        report.error
+    );
+    // `e.Show()` writes the error message to the report output in headless mode.
+    assert_eq!(output(&report), "xshown", "the v2.1 shows an error");
+    for build in THE_V2_AND_THE_H2 {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            !report.ok,
+            "{}: the `Show` of an `Error` is a method of the v2.1",
+            the_dialect.name()
+        );
+    }
+
+    // The `StartsWith` and the `EndsWith` of a text are of the KeySharp
+    // dialects.
+    let the_script = r#"
+FileAppend("hello".StartsWith("he") . "|" . "hello".EndsWith("lo"), "*")
+"#;
+    for build in THE_KEYSHARP {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the methods of a text: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(output(&report), "1|1", "{}", the_dialect.name());
+    }
+    for build in THE_V2_WITHOUT_THE_EXTENSIONS {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            !report.ok,
+            "{}: the methods of a text are of the KeySharp dialects",
+            the_dialect.name()
+        );
+    }
+
+    // The members that KeySharp adds to the `InputHook` are of its dialects.
+    let the_script = r#"
+ih := InputHook()
+FileAppend(ih.BufferLengthMax, "*")
+"#;
+    for build in THE_KEYSHARP {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            report.ok,
+            "{}: the length of the buffer of the `InputHook`: {:?}",
+            the_dialect.name(),
+            report.error
+        );
+        assert_eq!(output(&report), "1023", "{}", the_dialect.name());
+    }
+    for build in THE_V2_WITHOUT_THE_EXTENSIONS {
+        let the_dialect = build();
+        let (report, _) = run(the_script, the_dialect);
+        assert!(
+            !report.ok,
+            "{}: the length of the buffer of the `InputHook` is a member of the KeySharp dialects",
+            the_dialect.name()
+        );
+    }
+
+    // The number of the KeySharp is a typed scalar class (`Int32(77)` -> `.Value`),
+    // the number of the v2.1 is a struct class (rejecting KeySharp's `Int32.At`),
+    // and the v2 has no `Int32` class at all.
+    let ks_script = r#"
+n := Int32(77)
+FileAppend(Type(Int32) . "|" . Type(n) . "|" . n.Size, "*")
+"#;
+    let (report, _) = run(ks_script, dialect::ks());
+    assert!(
+        report.ok,
+        "the KeySharp number: {:?}",
+        report.error
+    );
+    assert_eq!(
+        output(&report),
+        "Class|Int32|4",
+        "the KeySharp number constructs a typed scalar class"
+    );
+
+    let (report, _) = run("FileAppend(Type(Int32), \"*\")\n", dialect::v2_1());
+    assert!(report.ok, "the v2.1 number: {:?}", report.error);
+    assert_eq!(output(&report), "Class", "the v2.1 carries Int32 as a struct class");
+
+    let (report, _) = run("x := Int32.At(1)\n", dialect::v2_1());
+    assert!(
+        !report.ok,
+        "the v2.1 Int32.At(1) fails as a struct lookup, not KeySharp's scalar class"
+    );
+    assert!(
+        report
+            .error
+            .as_deref()
+            .is_some_and(|e| e.contains("no struct at address")),
+        "expected v2.1 struct-at-address error, got: {:?}",
+        report.error
+    );
+
+    let (report, _) = run("FileAppend(Type(Int32), \"*\")\n", dialect::v2());
+    assert!(
+        !report.ok,
+        "the v2 carries no class of the numbers of the two extensions"
+    );
+
+    // The ks dialect carries the names of both extensions: the `Throw` of
+    // the function of KeySharp, and the `Type` of the v2.1 that takes no
+    // parameter at all.
+    let the_script = r#"
+caught := "none"
+try {
+    Throw("boom")
+} catch Any {
+    caught := "thrown"
+}
+FileAppend(caught . "|" . Type(), "*")
+"#;
+    let (report, _) = run(the_script, dialect::ks());
+    assert!(report.ok, "the ks dialect of both: {:?}", report.error);
+    assert!(
+        output(&report).starts_with("thrown|"),
+        "the ks dialect carries the `Throw` of KeySharp and the `Type` of the v2.1: {}",
+        output(&report)
+    );
+
+    // The `#Requires` of the two forks names the fork.
+    for name in ["h1", "h2"] {
+        let source = format!("#Requires {name}\n");
+        let asked = ahk::dialect::the_dialect_of_the_source(&source);
+        let asked = asked.unwrap_or_else(|| panic!("#Requires {name} names a dialect"));
+        assert_eq!(
+            asked.the_name_to_parse_again(),
+            name,
+            "#Requires {name} selects the fork it names"
+        );
+        assert!(
+            ahk::parse_with(&source, asked).is_ok(),
+            "#Requires {name} parses in the dialect it selects"
+        );
+    }
+
+    // The names of the numbers of the structs of the v2.1 are the types of
+    // a write into the memory of an address. The v2 has no struct of them.
+    let the_script = r#"
+NumPut("Int32", 1, 0x200000000, 0)
+FileAppend("written", "*")
+"#;
+    let (report, desktop) = run(the_script, dialect::v2_1());
+    assert!(
+        report.ok,
+        "the v2.1 writes the number of a struct: {:?}",
+        report.error
+    );
+    assert_eq!(output(&report), "written", "the v2.1 writes the number of a struct");
+    assert_eq!(
+        desktop.writes,
+        [(0x2_0000_0000, 4)],
+        "the v2.1 writes the four bytes of the `Int32` at the address it was given"
+    );
+
+    let (report, desktop) = run(the_script, dialect::v2());
+    assert!(
+        !report.ok,
+        "the v2 has no struct whose number is `Int32`"
+    );
+    assert!(
+        desktop.writes.is_empty(),
+        "the v2 writes nothing at an address for a type it does not know"
+    );
+}

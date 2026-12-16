@@ -1,0 +1,143 @@
+{
+  "probe": "h2-splashimage-call.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-splashimage-call.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-33880-2082883f",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 20828,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5674,
+    "mean_interval_ms": 2.672,
+    "baseline_windows": 415,
+    "max_windows": 417,
+    "new_windows": [
+      {
+        "hwnd": 18419106,
+        "pid": 30584,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 11444.6,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2624948,
+        "pid": 30584,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 11444.6,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 6098120,
+        "pid": 20828,
+        "class": "#32770",
+        "title": "h2-splashimage-call.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "Warning in #include file \"*LIB\\SPLASHIMAGE.AHK\":\n     This variable appears to never be assigned a value.\n\nSpecifically: local SplashImage_Struct\n\n\tLine#\n\t002: Static Olive:=0x008080\n\t002: Static Yellow:=0x00FFFF\n\t002: Static Navy:=0x800000\n\t002: Static Blue:=0xFF0000\n\t002: Static Teal:=0x808000\n\t002: Static Aqua:=0xFFFF00\n\t002: Static Default:=CLR_DEFAULT\n--->\t002: Static g_SplashImage:=SplashIma"
+        ],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 15795736,
+        "pid": 20828,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 19139410,
+        "pid": 20828,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 20712174,
+        "pid": 20828,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 5180264,
+        "pid": 20828,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 3738928,
+        "pid": 20828,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 5836170,
+        "pid": 20828,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 19336442,
+        "pid": 20828,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 7407000,
+        "pid": 20828,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.4
+      }
+    ]
+  },
+  "violations": []
+}

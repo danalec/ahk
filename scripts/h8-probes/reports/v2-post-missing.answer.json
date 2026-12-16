@@ -1,0 +1,79 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-post-missing",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569942.2073877,
+  "steps": [
+    {
+      "label": "ahkPostFunction of a function that is not there",
+      "at_ms": 2.6,
+      "note": "ahkPostFunction of a function that is not there"
+    },
+    {
+      "label": "NewThread",
+      "at_ms": 3.3,
+      "call": "NewThread",
+      "args": [
+        "; The thread of the v2-H the probes of the exports start: a script that\n; stays alive on a timer, so that the exports that are sent to the window of\n; the thread are served.\nSetTimer(() => 0, 500)\nmyvar := \"hello\"\ntouched := 0\nf(a, b) => a \"|\" b\nk(a, b, c) => a \"/\" b \"/\" c\nsetit() {\n    global posted\n    posted := 1\n}\nmylabel:\n    touched += 1\n",
+        "",
+        "probe"
+      ],
+      "answer": {
+        "value": 42484
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 18.5,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady of the thread",
+      "at_ms": 1519.8,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkPostFunction nosuchfunc",
+      "at_ms": 1520.4,
+      "call": "ahkPostFunction",
+      "args": [
+        "nosuchfunc",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "NewThread"
+      ],
+      "answer": {
+        "value": -1
+      }
+    },
+    {
+      "label": "ahkReady after the post",
+      "at_ms": 1521.0,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

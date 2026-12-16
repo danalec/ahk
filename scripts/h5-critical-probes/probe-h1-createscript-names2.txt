@@ -1,0 +1,4 @@
+version=1.1.37.02
+lower_func len=34 [<LF>TheFunc(a, b)<LF>{<LF>	Return a + b<LF>}<CR><LF>]
+lower_span len=45 [<LF>Start:<LF>FileAppend, % "in the span`n", %out%<LF>]
+end

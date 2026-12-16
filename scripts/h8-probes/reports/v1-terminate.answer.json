@@ -1,0 +1,85 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-terminate",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569882.448335,
+  "steps": [
+    {
+      "label": "ahkTerminate on an instance, and the exports after it",
+      "at_ms": 2.5,
+      "note": "ahkTerminate on an instance, and the exports after it"
+    },
+    {
+      "label": "ahkdll",
+      "at_ms": 3.1,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 668
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 24.9,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 1526.2,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkTerminate 0",
+      "at_ms": 1527.0,
+      "call": "ahkTerminate",
+      "args": [
+        0
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkReady after the terminate",
+      "at_ms": 1640.8,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkgetvar myvar after the terminate",
+      "at_ms": 1641.4,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "null": true
+      }
+    },
+    {
+      "label": "ahkIsUnicode after the terminate",
+      "at_ms": 1642.3,
+      "call": "ahkIsUnicode",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}
