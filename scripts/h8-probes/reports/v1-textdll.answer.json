@@ -1,0 +1,56 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-textdll",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569888.2950003,
+  "steps": [
+    {
+      "label": "ahktextdll: an instance of a text instead of a file",
+      "at_ms": 2.5,
+      "note": "ahktextdll: an instance of a text instead of a file"
+    },
+    {
+      "label": "ahktextdll",
+      "at_ms": 3.1,
+      "call": "ahktextdll",
+      "args": [
+        "#Persistent\n#NoTrayIcon\nmyvar := \"from the text\"\n",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 628
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 14.7,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 1516.1,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar",
+      "at_ms": 1516.7,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "from the text"
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

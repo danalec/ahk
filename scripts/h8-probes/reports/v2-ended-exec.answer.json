@@ -1,0 +1,69 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-ended-exec",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569988.3139684,
+  "steps": [
+    {
+      "label": "ahkExec of the v2-H for a thread whose script ended (lines)",
+      "at_ms": 2.6,
+      "note": "ahkExec of the v2-H for a thread whose script ended (lines)"
+    },
+    {
+      "label": "NewThread",
+      "at_ms": 3.3,
+      "call": "NewThread",
+      "args": [
+        "; A thread of the v2-H whose script ends at once.\nmyvar := \"hello\"\n",
+        "",
+        "probe"
+      ],
+      "answer": {
+        "value": 41856
+      }
+    },
+    {
+      "label": "a moment for the script to end",
+      "at_ms": 18.5,
+      "sleep": 1200
+    },
+    {
+      "label": "ahkReady of the thread that ended",
+      "at_ms": 1219.7,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkExec of the thread that ended",
+      "at_ms": 1220.6,
+      "call": "ahkExec",
+      "args": [
+        "myvar := 1",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkReady after the call",
+      "at_ms": 1221.2,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

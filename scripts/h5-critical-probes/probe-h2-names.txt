@@ -1,0 +1,8 @@
+version=2.0-beta.1
+CriticalSection: read failed -> Variable not found.
+CriticalObject: read -> type=Func
+CreateScript: read failed -> Variable not found.
+ObjShare: read failed -> Variable not found.
+ThreadObj: read failed -> Variable not found.
+NewThread: read failed -> Variable not found.
+DynaRun: read failed -> Variable not found.

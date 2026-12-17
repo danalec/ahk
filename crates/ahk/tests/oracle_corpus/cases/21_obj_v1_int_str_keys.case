@@ -1,0 +1,15 @@
+=== META ===
+id: 21_obj_v1_int_str_keys
+category: objects
+dialects: v1
+
+=== SOURCE v1 ===
+o := {}
+o[1] := "int"
+o["1"] := "str"
+FileAppend, % o[1] "|" o["1"] "|" o.Count(), *
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+int|str|2

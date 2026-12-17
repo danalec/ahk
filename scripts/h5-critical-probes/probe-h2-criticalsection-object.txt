@@ -1,0 +1,4 @@
+version=2.0-beta.1
+call0 -> 9600288
+object failed -> This value of type "Object" has no property named "1".
+end

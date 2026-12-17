@@ -1,0 +1,16 @@
+{
+  "pid": 44760,
+  "desktop": "ahk-v1-refusal-12568-68252",
+  "box": {
+    "title": "noaction-then-directive-continuation.ahk",
+    "at_ms": 21.9
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 2.\n\nLine Text: #NoSuchDirective, x\nError: This line does not contain a recognized action.\n\nThe program will exit."
+  ],
+  "text_at_ms": 22.1,
+  "exit_code": null,
+  "killed": true
+}

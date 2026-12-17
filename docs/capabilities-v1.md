@@ -1,0 +1,688 @@
+# The capability grid of the AutoHotkey v1.1.37.02
+
+> **Generated.** The generator is `scripts/gen-capability-matrix.py`, and the facts it reads are `crates/ahk/reference/ahk_platforms.py` and the surface table of the dialect. Do not edit this page: edit the facts, or the rule, and run the generator.
+
+The grid places **472 names** of the surface -- the 474 entries of the table of the AutoHotkey v1.1.37.02, with the names that the table carries twice written once -- against **five hosts**. Every name of the tree answers `value` in the surface of the dialect on every host -- the state of the dialect is not the question of this page. The question here is the one a script asks at the run: when this name does its work, does the machine it runs on have the capability the work needs?
+
+The answer is inherited, and the inheritance is the design of the tree: a name does its work through the capabilities of the `Desktop` trait -- the twenty-three of this page are that trait, read the way a script asks for them -- and a platform carries a capability or it does not. So the page is the **capability** table first, and then every name with the capability it needs and the status it inherits.
+
+- [The legend](#the-legend)
+- [How a name inherits its status](#how-a-name-inherits-its-status)
+- [The capabilities](#the-capabilities)
+- [The summary](#the-summary)
+- [The families](#the-families)
+- [The shapes of the difference](#the-shapes-of-the-difference)
+- [The grid, name by name](#the-grid-name-by-name)
+  - [The parser and the run of a script](#the-parser-and-the-run-of-a-script)
+  - [The core of the language](#the-core-of-the-language)
+  - [The objects of the language](#the-objects-of-the-language)
+  - [The dates and the times](#the-dates-and-the-times)
+  - [The files and the drives](#the-files-and-the-drives)
+  - [The keys, the pointer and the hotkeys](#the-keys-the-pointer-and-the-hotkeys)
+  - [The windows, the GUI and the menus](#the-windows-the-gui-and-the-menus)
+  - [The screen and the pixels](#the-screen-and-the-pixels)
+  - [The native calls and the memory](#the-native-calls-and-the-memory)
+  - [The registry](#the-registry)
+  - [The object model of the session](#the-object-model-of-the-session)
+  - [The machine and the environment](#the-machine-and-the-environment)
+  - [The clipboard](#the-clipboard)
+  - [The sound](#the-sound)
+  - [The names without a family](#the-names-without-a-family)
+- [Regenerating](#regenerating)
+
+---
+
+## The legend
+
+| The mark | The status | What it means |
+|---|---|---|
+| 🟢 Full | Full | the capability is carried, and the name does its work |
+| 🟡 Partial | Partial | the capability is carried with a limit the note names: a permission, a tool of the session, or a part of the work that refuses |
+| 🟠 Planned | Planned | the capability is not carried, and the tree intends to carry it |
+| 🔴 Unsupported | Unsupported | the capability is not carried and no document intends it: the call answers the reason |
+| ⚪ Unknown | Unknown | no document of the tree measures this name on this host. The tree carries the name; what the host answers is not written down |
+
+`Unknown` is a status and not a hole. A cell that no measurement covers says so, because a grid that fills it with `Full` is a claim the tree cannot keep, and a grid that fills it with `Unsupported` is a claim that is not true either.
+
+## How a name inherits its status
+
+1. The name belongs to a family -- the files, the keys, the windows, the registry -- from `scripts/surface_areas.py`, the same table the surface pages use.
+2. The family, the class, and a rule of `ahk-platforms.py` name the capabilities the name needs. `Gui.Show` needs the GUI; `MsgBox` needs the dialogs, not the GUI; `WinMove` needs the windows of the session; `PostMessage` needs the windows and the messaging.
+3. The name takes the **weakest** status of its capabilities on each host. One capability the host does not carry is enough to make the name unsupported there.
+
+A name that no rule places is not guessed: the generator fails with the name, so a name added to the surface is a name the grid knows.
+
+## The capabilities
+
+The twenty-three capabilities and what each host answers. The measurement column is the document behind the row: an `Unknown` is a row whose hosts the documents do not cover.
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | How it is done | The measurement |
+|---|---|---|---|---|---|---|---|
+| Keyboard | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `SendInput` and `WH_JOURNALPLAYBACK` (`SendPlay`) + `BlockInput` of user32 on Windows; XTEST and `XGetKeyboardControl` (lock LEDs) through Xlib; a uinput device of its own; CoreGraphics events (`CGEventPost`) with Accessibility plus Carbon TIS (`TISCopyCurrentKeyboardInputSource`) for layout on macOS | platforms.md#the-map; pending.md#2.2 |
+| Pointer | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `SendInput` of user32; an absolute uinput device; XTEST + XFixes cursor shape on X11/FreeBSD; CoreGraphics events (`CGEventPost`) with Accessibility plus AppKit `NSCursor` (`currentSystemCursor`) for cursor shape on macOS | platforms.md#the-map; pending.md#2.2 |
+| Screen and monitors | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `BitBlt` / `GetDIBits`; `XGetImage`, `XDisplayWidth`/`XDisplayWidthMM` (DPI), and RandR through Xlib; `grim`; `screencapture` and CoreGraphics | platforms.md#the-map; pending.md#2.2; freebsd-macos-audit.md#2 |
+| The reading of a window | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `EnumWindows` and the criteria of user32; the Xlib toplevel list; `ext_foreign_toplevel_list_v1` with `zcosmic_toplevel_info_v1`; the listing of a Wayland carries the pid out of the listing of the compositor, and it carries no exe and no text; `CGWindowListCopyWindowInfo` for the listing and the pid, and the children of the Accessibility for the text and the controls | platforms.md#the-map; platforms.md#macos; pending.md#2.2 |
+| The window of the script | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the windows of user32; the GTK3 helper (`ahk-gui.py`, auto-discovering `python3` / `python3.13`..`python3.9` on Linux and FreeBSD); the PyObjC AppKit helper on macOS (`ahk-gui-mac.py`, 64/64 ops carried, 0 refused) | platforms.md#the-map; platforms.md#macos; pending.md#2.2 |
+| The change of a window of another program | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `EnumWindows` and user32 on Windows; Xlib + EWMH on X11/FreeBSD; Wayland compositor protocols; Accessibility (`AXPosition`, `AXSize`, `AXTitle`, `AXRaise`, `AXMinimized`, `AXHidden`, close/minimize/zoom buttons) on macOS (foreign window always-on-top/alpha/shape refuse where the OS compositor or Accessibility does not expose them) | platforms.md#the-map; platforms.md#macos; pending.md#2.2 |
+| Clipboard | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the clipboard of user32; the selections of the X server (`XConvertSelection`); `wl-paste` / `wl-copy`; `pbpaste` / `pbcopy` | platforms.md#the-map; platforms.md#macos |
+| Sound | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | WASAPI endpoint volume on Windows; `pactl` / `paplay` on Linux; native FreeBSD base `/usr/sbin/mixer` plus `paplay`/`pw-play`/`play`/`aplay`; CoreAudio multi-device volume (`vmvc`/`volm`) & mute (`mute`) with AppleScript fallback and `afplay` on macOS | platforms.md#the-map; platforms.md#macos |
+| Dialogs | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `IFileDialog` / `MessageBoxW` on Windows; `zenity` / `notify-send` on Linux and FreeBSD; `osascript` (open/save files, folder open, folder save/name via `choose file name`, input box, notifications) and PyObjC `NSAlert` with custom/option icons on macOS | platforms.md#the-map; platforms.md#macos |
+| Hotkeys and hotstrings | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `RegisterHotKey` + `WH_KEYBOARD_LL` hotstrings and `InputHook` on Windows; Linux `/dev/input/eventN` hotkeys, hotstrings, and per-key selective `InputHook` capture (`EVIOCGRAB` + `/dev/uinput` pass-through + shared watcher) on X11 and Wayland; X11 `XGrabKey` + XInput2 (`libXi.so.6` `XI_RawKey*`/`XI_RawButton*`) hotstrings, hook hotkeys, and `XGrabKeyboard` selective `InputHook` on FreeBSD and X11 without `evdev`; Carbon `RegisterEventHotKey` + CoreGraphics `CGEventTap` hotstrings and selective `InputHook` on macOS | platforms.md#the-map; platforms.md#macos; freebsd-macos-audit.md#5 |
+| The processes | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the processes of kernel32; `sh -c` on the hosts of Unix | platforms.md#the-map; platforms.md#macos |
+| Files and directories | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the filesystem of the host, plus `open` on macOS and `xdg-open` on Linux/FreeBSD desktops | platforms.md#the-map; platforms.md#macos |
+| The drives | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `DeviceIoControl` on Windows; `df` + `lsblk`/`eject`/`udisksctl` on Linux; `getfsstat` + `diskutil` (`list`, `info`, `rename`, `eject`, `apfs lockVolume`/`unlockVolume`, `unmount`/`mount`) on macOS; `mount` + `sysctl`/`glabel`/`geom`/`tunefs`/`cdcontrol` + `CDIOCPREVENT`/`CDIOCALLOW` ioctls on FreeBSD | pending.md#2.2; platforms.md#the-map; desktop.rs `drive_eject` |
+| The network | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `curl` on every host, including the Windows 10 1803 and later | platforms.md#the-map |
+| Native calls (DllCall) | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `LoadLibraryW` / `GetProcAddress`; `dlopen` / `dlsym` on Linux (x86-64 & AArch64, with `SIGSEGV` guard), on macOS and on FreeBSD (x86-64), and the name of a library is resolved by its extension, its `lib` prefix and the frameworks of a Mac | platforms.md#the-map; platforms.md#freebsd; platforms.md#macos; freebsd-macos-audit.md#2 |
+| The machine and the environment | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the environment (`USERNAME`, `COMPUTERNAME`) and the Unix calls (`getuid`, `gethostname`) | platforms.md#the-map; platforms.md#macos |
+| Pictures | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `png` for a file, and the capture of the screen for the screen; `png` is there and the capture of the screen is not | platforms.md#the-map |
+| Timers | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | modelled by the runtime, and not a timer of the system, on every host | platforms.md#the-map |
+| The registry | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the hives of `advapi32`; `$XDG_CONFIG_HOME` store (plus optional Wine `user.reg`/`system.reg` bridge on Linux), and `~/Library/Application Support` on the Mac; the registry of the tree is a file store -- under `$XDG_CONFIG_HOME` on Linux and FreeBSD, and under `~/Library/Application Support` on the Mac -- and not the hives of Windows | platforms.md#the-map (its prose, after the table) |
+| GUI and menus | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the windows and menus of user32; the GTK3 helper (`ahk-gui.py`, 63/63 ops, auto-discovering `python3` / `python3.13`..`python3.9` on Linux and FreeBSD); the PyObjC AppKit helper on macOS (`ahk-gui-mac.py`, 64/64 ops, 0 refused) | platforms.md#the-map; platforms.md#macos; freebsd-macos-audit.md#5 |
+| The object model of the session | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | COM (`ComObject`) on Windows; native COM shims plus session D-Bus (`DBusObject` via `busctl` with `dbus-send`/`dbus-monitor` fallback) on Linux and FreeBSD; native COM shims plus `NSAppleScript` (with `ComObjQuery` sub-target scoping and `ComObjConnect`) on macOS | platforms.md#the-map; platforms.md#macos; reference/en/com/ComObject.md |
+| Messaging and the events of a window | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `SendMessage` / `PostMessage` / `OnMessage` on Windows; X11 `ClientMessage` (`XSendEvent`) + event queue on X11/FreeBSD; script window & broadcast queue on Wayland; script window & broadcast queue plus native Win32 message translation (`WM_CLOSE`, `WM_QUIT`, `WM_ACTIVATE`, `WM_SYSCOMMAND`, `WM_CHAR` via Accessibility & `CGEventPostToPid`) on macOS | platforms.md#the-map |
+| The memory of a process | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | `ReadProcessMemory`; `/proc/self/mem`; `mach_vm_read_overwrite` and `mach_vm_write` on the task of the process; the memory of another process on a Mac needs the right of the debugger; the procfs of a FreeBSD is a mount that the host needs (`procfs /proc procfs rw 0 0` in `/etc/fstab`), and without it the read says why | platforms.md#the-map; freebsd-macos-audit.md#2.1 |
+
+## The summary
+
+How the 472 names of the dialect fall on each host. The `Full` row is the share of the surface that does its work with no limit on that machine.
+
+| The status | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD |
+|---|---|---|---|---|---|
+| 🟢 Full | 472 | 472 | 472 | 472 | 472 |
+| 🟡 Partial | 0 | 0 | 0 | 0 | 0 |
+| 🟠 Planned | 0 | 0 | 0 | 0 | 0 |
+| 🔴 Unsupported | 0 | 0 | 0 | 0 | 0 |
+| ⚪ Unknown | 0 | 0 | 0 | 0 | 0 |
+| **The names** | 472 | 472 | 472 | 472 | 472 |
+
+## The families
+
+The same names, by family. `all` means every name of the family is `Full` on that host; a number is the names that are `Full` out of the family.
+
+| The family | Names | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD |
+|---|---|---|---|---|---|---|
+| The parser and the run of a script | 90 | all | all | all | all | all |
+| The core of the language | 60 | all | all | all | all | all |
+| The objects of the language | 3 | all | all | all | all | all |
+| The dates and the times | 13 | all | all | all | all | all |
+| The files and the drives | 37 | all | all | all | all | all |
+| The keys, the pointer and the hotkeys | 60 | all | all | all | all | all |
+| The windows, the GUI and the menus | 89 | all | all | all | all | all |
+| The screen and the pixels | 7 | all | all | all | all | all |
+| The native calls and the memory | 3 | all | all | all | all | all |
+| The registry | 6 | all | all | all | all | all |
+| The object model of the session | 13 | all | all | all | all | all |
+| The machine and the environment | 47 | all | all | all | all | all |
+| The clipboard | 4 | all | all | all | all | all |
+| The sound | 6 | all | all | all | all | all |
+| The names without a family | 34 | all | all | all | all | all |
+
+## The shapes of the difference
+
+The names that are not `Full` on every host, grouped by the shape of their difference: the same status on the same hosts, for the same reason, is one row. The table of the family of a name, below, carries the name itself.
+
+| The hosts that differ | Names | The names | The reason |
+|---|---|---|---|
+
+## The grid, name by name
+
+Every name of the surface, in the family it belongs to, with the capability it needs and the status it inherits on each host.
+
+The last family is the one of the surface pages: the names that the area table does not place. They are not without a capability -- the grid knows the one they need -- and they are without a family of the page.
+
+### The parser and the run of a script
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `#CommentFlag` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#ErrorStdOut` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#EscapeChar` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#HotkeyInterval` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#HotkeyModifierTimeout` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#Hotstring` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#If` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#IfTimeout` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#IfWinActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#Include` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#InputLevel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#InstallKeybdHook` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#InstallMouseHook` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#KeyHistory` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MaxHotkeysPerInterval` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MaxMem` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MaxThreads` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MaxThreadsBuffer` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MaxThreadsPerHotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#MenuMaskKey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#NoEnv` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#NoTrayIcon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#Persistent` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#Requires` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#SingleInstance` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#UseHook` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#Warn` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `#WinActivateForce` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_AhkPath` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_AhkVersion` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_AutoTrim` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_BatchLines` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_DefaultGui` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_DefaultListView` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_DefaultTreeView` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_EndChar` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ExitReason` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Index` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_InitialWorkingDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Is64bitOS` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsAdmin` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsCompiled` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsCritical` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsPaused` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsSuspended` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IsUnicode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_LastError` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_LineFile` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_LineNumber` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ListLines` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_NumBatchLines` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_OSType` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_OSVersion` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_PtrSize` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ScriptDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ScriptFullPath` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ScriptHwnd` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ScriptName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Space` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Tab` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisFunc` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisLabel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisMenu` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisMenuItem` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisMenuItemPos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_WorkingDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `CoordMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Critical` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Else` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `EnvGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `EnvSet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ErrorLevel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Exit` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ExitApp` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfInString` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfMsgBox` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfNotInString` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IsFunc` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IsSet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `OnError` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `OnExit` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `OnMessage` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Messaging and the events of a window |  |
+| `Pause` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Reload` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SetBatchLines` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SetTimer` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Timers |  |
+| `SetWorkingDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Sleep` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Suspend` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Thread` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The core of the language
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `ACos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ASin` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ATan` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_FormatFloat` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_FormatInteger` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_StringCaseSense` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Abs` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Asc` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `AutoTrim` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Ceil` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Chr` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ComObj` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ComObjMissing` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ComObjParameter` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Cos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Exp` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Floor` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Format` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `InStr` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IsByRef` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IsObject` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `LTrim` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Ln` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Log` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Max` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Mod` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ObjRawGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ObjRawSet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Ord` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `RTrim` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Random` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `RegExMatch` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `RegExReplace` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Round` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SetFormat` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Sin` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Sort` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Sqrt` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StrGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StrLen` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StrPut` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StrReplace` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StrSplit` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringCaseSense` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringLeft` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringLen` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringLower` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringMid` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringReplace` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringRight` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringSplit` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringTrimLeft` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringTrimRight` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `StringUpper` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SubStr` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Tan` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Transform` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Trim` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `VarSetCapacity` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `VerCompare` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The objects of the language
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `Func` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ObjAddRef` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Object` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The dates and the times
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_Hour` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_MSec` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Min` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Mon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Now` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_NowUTC` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Sec` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_WDay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_YDay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_YYYY` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Year` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `FormatTime` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Min` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The files and the drives
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_DD` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `A_DDD` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `A_DDDD` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `A_LoopField` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `A_LoopFileName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `A_LoopReadLine` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileAppend` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileCopy` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileCopyDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileCreateDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileCreateShortcut` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileDelete` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileEncoding` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileGetAttrib` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileGetShortcut` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileGetSize` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileGetTime` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileGetVersion` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileInstall` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `FileMove` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileMoveDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileOpen` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileRead` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileReadLine` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileRecycle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileRecycleEmpty` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileRemoveDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileSelectFile` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileSelectFolder` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileSetAttrib` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `FileSetTime` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `IniDelete` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `IniRead` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `IniWrite` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `SplitPath` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `StringGetPos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+
+### The keys, the pointer and the hotkeys
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_CaretX` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CaretY` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CoordModeCaret` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CoordModeMenu` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CoordModeMouse` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CoordModePixel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_CoordModeToolTip` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Cursor` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_KeyDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_KeyDelayPlay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_KeyDuration` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_KeyDurationPlay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_MouseDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_MouseDelayPlay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_PriorHotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_PriorKey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_SendLevel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_SendMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_StoreCapsLockMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_ThisHotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_TimeIdle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_TimeIdleKeyboard` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_TimeIdleMouse` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_TimeIdlePhysical` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_TimeSincePriorHotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_TimeSinceThisHotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `BlockInput` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `Click` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `ClipWait` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Clipboard |  |
+| `ControlGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `GetKeyName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `GetKeySC` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `GetKeyState` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `GetKeyVK` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `Hotkey` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `Hotstring` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `Input` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `InputHook` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `IsLabel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `KeyHistory` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `KeyWait` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `ListHotkeys` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `MouseClick` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Pointer |  |
+| `MouseClickDrag` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Pointer |  |
+| `MouseGetPos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Pointer |  |
+| `MouseMove` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Pointer |  |
+| `Send` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SendEvent` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SendInput` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SendLevel` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `SendMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `SendPlay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SendRaw` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SetCapsLockState` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `SetDefaultMouseSpeed` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SetKeyDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SetMouseDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Keyboard |  |
+| `SetNumLockState` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `SetScrollLockState` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+| `SetStoreCapsLockMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Hotkeys and hotstrings |  |
+
+### The windows, the GUI and the menus
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_ControlDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_DetectHiddenText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_DetectHiddenWindows` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_Gui` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiControl` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiControlEvent` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiEvent` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiHeight` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiWidth` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiX` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_GuiY` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IconFile` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IconHidden` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IconNumber` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_IconTip` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_TitleMatchMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_TitleMatchModeSpeed` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_WinDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `A_WinDir` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Control` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlClick` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlFocus` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlGetFocus` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `ControlGetPos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `ControlGetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `ControlMove` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlSend` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlSendRaw` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ControlSetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `DetectHiddenText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `DetectHiddenWindows` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `Edit` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `GroupActivate` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `GroupAdd` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `GroupClose` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `GroupDeactivate` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `Gui` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `GuiControl` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `GuiControlGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `IL_Add` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `IL_Create` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `IL_Destroy` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `InputBox` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Dialogs |  |
+| `ListLines` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `ListVars` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `Menu` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `MenuGetHandle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `MenuGetName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `MsgBox` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Dialogs |  |
+| `PostMessage` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program, Messaging and the events of a window |  |
+| `Progress` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `RegisterCallback` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Native calls (DllCall) |  |
+| `SendMessage` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program, Messaging and the events of a window |  |
+| `SetControlDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SetTitleMatchMode` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SetWinDelay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SplashTextOn` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `StatusBarGetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `StatusBarWait` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `ToolTip` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `TrayTip` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `WinActivate` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinActivateBottom` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinClose` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetActiveStats` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetActiveTitle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetClass` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetPos` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinGetTitle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinHide` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinKill` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMaximize` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMenuSelectItem` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMinimize` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMinimizeAll` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMinimizeAllUndo` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinMove` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinRestore` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinSet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinSetTitle` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinShow` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `WinWait` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinWaitActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinWaitClose` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `WinWaitNotActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+
+### The screen and the pixels
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_ScreenDPI` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `A_ScreenHeight` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `A_ScreenWidth` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `ImageSearch` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `LoadPicture` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `PixelGetColor` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `PixelSearch` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+
+### The native calls and the memory
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `DllCall` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Native calls (DllCall) |  |
+| `NumGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `NumPut` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The registry
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_LoopRegName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+| `A_RegView` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+| `RegDelete` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+| `RegRead` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+| `RegWrite` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+| `SetRegView` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The registry |  |
+
+### The object model of the session
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `ComObjActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjArray` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjConnect` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjCreate` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjError` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjFlags` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjQuery` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjType` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObjValue` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ComObject` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The object model of the session |  |
+| `ObjBindMethod` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `ObjRelease` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+
+### The machine and the environment
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `A_AppData` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_AppDataCommon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Args` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_ComSpec` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_ComputerName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_DefaultMouseSpeed` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Desktop` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_DesktopCommon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_EventInfo` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_FileEncoding` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_IPAddress1` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Language` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_MDay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_MM` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_MMM` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_MMMM` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_MyDocuments` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_ProgramFiles` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Programs` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_ProgramsCommon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_StartMenu` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_StartMenuCommon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Startup` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_StartupCommon` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_Temp` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_TickCount` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_UserName` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `A_YWeek` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `ComSpec` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `Drive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `DriveGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `DriveSpaceFree` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `EnvAdd` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `EnvDiv` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `EnvMult` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `EnvSub` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `EnvUpdate` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `OutputDebug` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `Process` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The processes |  |
+| `ProgramFiles` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `Run` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The processes |  |
+| `RunAs` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `RunWait` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The processes |  |
+| `SetEnv` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+| `Shutdown` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `SysGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Screen and monitors |  |
+| `URLDownloadToFile` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The machine and the environment |  |
+
+### The clipboard
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `#ClipboardTimeout` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Clipboard |  |
+| `A_Clipboard` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Clipboard |  |
+| `Clipboard` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Clipboard |  |
+| `OnClipboardChange` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Clipboard |  |
+
+### The sound
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `SoundBeep` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+| `SoundGet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+| `SoundGetWaveVolume` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+| `SoundPlay` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+| `SoundSet` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+| `SoundSetWaveVolume` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Sound |  |
+
+### The names without a family
+
+| The capability | Windows | Linux (X11) | Linux (Wayland) | macOS | FreeBSD | The capability it needs | The notes |
+|---|---|---|---|---|---|---|---|
+| `Exception` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfEqual` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `IfGreater` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfGreaterOrEqual` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfLess` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfLessOrEqual` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfNotEqual` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | the language |  |
+| `IfNotExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | Files and directories |  |
+| `IfWinActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `IfWinExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `IfWinNotActive` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `IfWinNotExist` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `LV_Add` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `LV_Delete` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `LV_GetCount` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `LV_GetNext` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `LV_GetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `LV_Modify` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `LV_ModifyCol` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `LV_SetImageList` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `SB_SetParts` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `SB_SetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `SplashTextOff` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | GUI and menus |  |
+| `TV_Add` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `TV_Delete` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+| `TV_Get` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetChild` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetCount` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetNext` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetParent` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetSelection` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_GetText` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The reading of a window |  |
+| `TV_Modify` | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | 🟢 Full | The change of a window of another program |  |
+
+## Regenerating
+
+```sh
+python scripts/gen-capability-matrix.py            # v2, and the v1
+python scripts/gen-capability-matrix.py --check    # the drift gate
+```
+
+The page is a reading of `crates/ahk/reference/ahk-platforms.py`. A capability that the tree gains, loses or moves on a host is one cell of that file; a name that needs a different capability is one rule of it. The generator writes both pages from the one file, so the v1 and the v2 cannot disagree about a host.
+

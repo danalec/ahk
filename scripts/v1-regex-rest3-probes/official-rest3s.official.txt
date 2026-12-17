@@ -1,0 +1,11 @@
+crlf-dot-pair|TAKEN|pos=0|ov=[]
+crlf-dot-pair-b|TAKEN|pos=3|ov=[b]
+crlf-dot-after-cr|TAKEN|pos=1|ov=[
+]
+cr-dot-pair|TAKEN|pos=2|ov=[
+]
+lf-dot-pair|TAKEN|pos=1|ov=[]
+plain-dot-pair|TAKEN|pos=0|ov=[]
+crlf-lf|TAKEN|pos=2|ov=[
+]
+END
