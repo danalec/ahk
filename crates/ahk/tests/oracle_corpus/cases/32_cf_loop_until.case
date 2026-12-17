@@ -1,0 +1,46 @@
+=== META ===
+id: 32_cf_loop_until
+category: control_flow
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+i := 0
+out := ""
+Loop {
+    i += 1
+    out .= i
+} Until (i >= 4)
+FileAppend, % out, *
+
+=== SOURCE v2 ===
+i := 0
+out := ""
+Loop {
+    i += 1
+    out .= i
+} Until (i >= 4)
+FileAppend(out, "*")
+
+=== SOURCE v2.1 ===
+i := 0
+out := ""
+Loop {
+    i += 1
+    out .= i
+} Until (i >= 4)
+FileAppend(out, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+1234
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+1234
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+1234

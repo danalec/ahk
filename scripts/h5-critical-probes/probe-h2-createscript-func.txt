@@ -1,0 +1,13 @@
+version=2.0-beta.1
+func=[
+TheFunc(a, b) {
+    return a + b
+}
+
+
+]
+span=[
+Start:
+log("in the span")
+]
+end
