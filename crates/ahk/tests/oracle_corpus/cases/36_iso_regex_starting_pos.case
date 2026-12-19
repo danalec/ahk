@@ -1,0 +1,31 @@
+=== META ===
+id: 36_iso_regex_starting_pos
+category: isolation
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+p := RegExMatch("abc123def", "(\d+)", m, 0)
+FileAppend, % p "|" m1, *
+
+=== SOURCE v2 ===
+p := RegExMatch("abc123def", "(\d+)", &m, -6)
+FileAppend(p "|" m[1], "*")
+
+=== SOURCE v2.1 ===
+p := RegExMatch("abc123def", "(\d+)", &m, -6)
+FileAppend(p "|" m[1], "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+0|
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+4|123
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+4|123

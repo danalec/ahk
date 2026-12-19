@@ -1,0 +1,139 @@
+{
+  "probe": "probe-h2-createscript-lines.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h2-createscript-lines.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-34784-3d749eab",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 9876,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5528,
+    "mean_interval_ms": 2.744,
+    "baseline_windows": 433,
+    "max_windows": 433,
+    "new_windows": [],
+    "foreground_changes": [
+      {
+        "at_ms": 1028.0,
+        "from": 34409442,
+        "to": 0,
+        "pid": 0,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 1030.5,
+        "from": 0,
+        "to": 67734,
+        "pid": 27896,
+        "of_the_probe": false
+      }
+    ]
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 17501774,
+        "pid": 9876,
+        "class": "#32770",
+        "title": "probe-h2-createscript-lines.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Warning:  This line will never execute, due to Return preceeding it.\n\n\tLine#\n\t004: {\n\t005: Return a * b\n\t006: }\n\t009: x := SpanFunc(2, 3)\n\t011: Return\n--->\t006: out := A_ScriptDir \"\\probe-h2-createscript-lines.txt\"\n\t007: If FileExist(out)\n\t008: FileDelete(out)\n\t009: {\n\t009: Return FileAppend(s \"\n\", out)\n\t009: }\n\t010: {\n\t011: t := StrReplace(s, \"\r\", \"<CR>\")\n\nFor more details, read the documentation"
+        ],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 134860,
+        "pid": 9876,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 200350,
+        "pid": 9876,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 3541922,
+        "pid": 9876,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 134902,
+        "pid": 9876,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 265960,
+        "pid": 9876,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 462500,
+        "pid": 9876,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 134918,
+        "pid": 9876,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 101.8
+      },
+      {
+        "hwnd": 134916,
+        "pid": 9876,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 101.9
+      }
+    ]
+  },
+  "violations": []
+}
