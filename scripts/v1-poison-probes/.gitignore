@@ -1,0 +1,7 @@
+# What a run of `measure.py` writes beside the probes: the answer of the
+# probe, the standard error of the official, and the report of the launcher.
+# The answer and the report of a run are transient -- `results.json` is the
+# one record that is kept, and the probes themselves are written by the run.
+answer.txt
+stderr.txt
+report.json

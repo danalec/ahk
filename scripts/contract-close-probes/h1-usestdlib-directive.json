@@ -1,0 +1,161 @@
+{
+  "probe": "h1-usestdlib-directive.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h1-usestdlib-directive.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-38360-c374d2eb",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 12760,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5706,
+    "mean_interval_ms": 2.658,
+    "baseline_windows": 415,
+    "max_windows": 419,
+    "new_windows": [
+      {
+        "hwnd": 1183282,
+        "pid": 13332,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 8659.1,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 4001316,
+        "pid": 13332,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 8659.1,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 11275246,
+        "pid": 43796,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 14789.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 8850780,
+        "pid": 43796,
+        "class": "WerFaultWndClass",
+        "title": "WER Fault",
+        "visible": false,
+        "at_ms": 14801.9,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 2951954,
+        "pid": 12760,
+        "class": "#32770",
+        "title": "h1-usestdlib-directive.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 3.\n\nLine Text: #UseStdLib\nError: This line does not contain a recognized action.\n\nThe program will exit."
+        ],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 4655996,
+        "pid": 12760,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 4852990,
+        "pid": 12760,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 19334676,
+        "pid": 12760,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 20385042,
+        "pid": 12760,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 11013046,
+        "pid": 12760,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 2820968,
+        "pid": 12760,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.9
+      },
+      {
+        "hwnd": 3411382,
+        "pid": 12760,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.2
+      },
+      {
+        "hwnd": 921012,
+        "pid": 12760,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.3
+      }
+    ]
+  },
+  "violations": []
+}

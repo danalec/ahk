@@ -1,0 +1,8 @@
+dot-after-cr|TAKEN|pos=2|ov=[
+]
+dot-after-cr-vt|TAKEN|pos=2|ov=[]
+dot-in-pair-start|TAKEN|pos=0|ov=[]
+dot-star-pair|TAKEN|pos=0|ov=[]
+class-crlf-dot|TAKEN|pos=0|ov=[]
+neg-class-dot|TAKEN|pos=1|ov=[a]
+END

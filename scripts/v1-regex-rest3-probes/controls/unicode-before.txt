@@ -1,0 +1,58 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests\v1_regex_unicode.rs (target\debug\build\ahk/b09b3c26869d69a8\out\v1_regex_unicode-b09b3c26869d69a8.exe)
+
+running 8 tests
+test a_property_that_does_not_exist_is_refused ... ok
+test the_negation_and_the_short_spellings ... FAILED
+test the_categories_are_the_tables_of_the_unicode_seven ... FAILED
+test the_properties_of_pcre_that_are_not_categories_are_there ... FAILED
+test the_scripts_are_read_by_the_name_of_pcre ... FAILED
+test the_separator_holds_the_one_that_the_core_does_not ... FAILED
+test the_ucp_that_is_not_at_the_start_is_refused ... ok
+test the_ucp_turns_the_classes_into_the_ones_of_the_unicode ... FAILED
+
+failures:
+
+---- the_negation_and_the_short_spellings stdout ----
+
+thread 'the_negation_and_the_short_spellings' (24124) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+\P{L}: the engine carries the plain groups and the ones with a colon, and not the others.
+
+---- the_categories_are_the_tables_of_the_unicode_seven stdout ----
+
+thread 'the_categories_are_the_tables_of_the_unicode_seven' (37284) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+\p{L}: the engine carries the plain groups and the ones with a colon, and not the others.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_properties_of_pcre_that_are_not_categories_are_there stdout ----
+
+thread 'the_properties_of_pcre_that_are_not_categories_are_there' (18184) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+\p{Xan}: the engine carries the plain groups and the ones with a colon, and not the others.
+
+---- the_scripts_are_read_by_the_name_of_pcre stdout ----
+
+thread 'the_scripts_are_read_by_the_name_of_pcre' (45388) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+\p{Greek}: the engine carries the plain groups and the ones with a colon, and not the others.
+
+---- the_separator_holds_the_one_that_the_core_does_not stdout ----
+
+thread 'the_separator_holds_the_one_that_the_core_does_not' (20820) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+\p{Z}: the engine carries the plain groups and the ones with a colon, and not the others.
+
+---- the_ucp_turns_the_classes_into_the_ones_of_the_unicode stdout ----
+
+thread 'the_ucp_turns_the_classes_into_the_ones_of_the_unicode' (7460) panicked at crates\ahk\tests\v1_regex_unicode.rs:18:61:
+(*UCP)\d: the engine does not carry the PCRE verb (*UCP).
+
+
+failures:
+    the_categories_are_the_tables_of_the_unicode_seven
+    the_negation_and_the_short_spellings
+    the_properties_of_pcre_that_are_not_categories_are_there
+    the_scripts_are_read_by_the_name_of_pcre
+    the_separator_holds_the_one_that_the_core_does_not
+    the_ucp_turns_the_classes_into_the_ones_of_the_unicode
+
+test result: FAILED. 2 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p ahk --test v1_regex_unicode`

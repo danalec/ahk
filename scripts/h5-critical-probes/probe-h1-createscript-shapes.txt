@@ -1,0 +1,9 @@
+version=1.1.37.02
+empty len=0 []
+one len=7 [x := 1<LF>]
+one_nl len=7 [x := 1<LF>]
+two len=14 [x := 1<LF>y := 2<LF>]
+two_nl len=14 [x := 1<LF>y := 2<LF>]
+span len=45 [<LF>Start:<LF>FileAppend, % "in the span`n", %out%<LF>]
+func len=35 [<LF>TheFunc(a, b)<LF>{<LF>	Return a + b<LF>}<LF><CR><LF>]
+end
