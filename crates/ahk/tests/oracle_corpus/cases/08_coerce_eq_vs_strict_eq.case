@@ -1,0 +1,40 @@
+=== META ===
+id: 08_coerce_eq_vs_strict_eq
+category: coercion
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+a := ("abc" = "ABC")
+b := ("abc" == "ABC")
+c := ("010" = 10)
+d := ("010" == 10)
+FileAppend, % a "|" b "|" c "|" d, *
+
+=== SOURCE v2 ===
+a := ("abc" = "ABC")
+b := ("abc" == "ABC")
+c := ("010" = 10)
+d := ("010" == 10)
+FileAppend(a "|" b "|" c "|" d, "*")
+
+=== SOURCE v2.1 ===
+a := ("abc" = "ABC")
+b := ("abc" == "ABC")
+c := ("010" = 10)
+d := ("010" == 10)
+FileAppend(a "|" b "|" c "|" d, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+1|0|0|0
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+1|0|1|1
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+1|0|1|1

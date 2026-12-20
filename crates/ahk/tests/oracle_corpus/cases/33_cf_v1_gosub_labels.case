@@ -1,0 +1,20 @@
+=== META ===
+id: 33_cf_v1_gosub_labels
+category: control_flow
+dialects: v1
+
+=== SOURCE v1 ===
+out := "start|"
+Gosub, SubA
+out .= "end"
+FileAppend, % out, *
+ExitApp
+SubA:
+SubB:
+out .= "sub|"
+return
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+start|sub|end

@@ -1,0 +1,154 @@
+# The contract of the AHK_H dialects, read out of the two releases.
+#
+# kind      function, variable or directive
+# class     the class a member belongs to, empty here
+# name      the name of the row
+# dialect   h1, h2 or both
+#
+# One row per name that a release adds to the base of its fork: the pages
+# of the CHM of the release that the table of the base does not carry, and
+# the names of the export tables of the x64w binaries.
+#
+# Written by scripts/measure-ahk-h.py; the releases it reads are the two
+# directories beside the tree (`ahkdll-v1-release`, `ahkdll-v2-release`),
+# and the CHM and the two x64w binaries of each one are what it reads. Do
+# not edit the rows by hand: a phase of the plan moves the state of a name
+# in the parity test, not the row here.
+kind	class	name	dialect
+class		JSON	h2
+directive		#AllowSameLineComments	h1
+directive		#CriticalObjectSleepTime	h2
+directive		#CriticalObjectTimeOut	h2
+directive		#DefineDefaultObjectValue	h2
+directive		#DllImport	both
+directive		#TargetControlError	h2
+directive		#TargetWindowError	h2
+directive		#UseStdLib	h2
+directive		#WarnContinuableException	h1
+directive		#WindowClassGui	both
+directive		#WindowClassMain	both
+function		addFile	h1
+function		addScript	both
+function		ahkassign	both
+function		ahkdll	h1
+function		ahkExec	both
+function		ahkExecuteLine	both
+function		AhkExported	h1
+function		ahkFindFunc	both
+function		ahkFindLabel	both
+function		ahkFunction	both
+function		ahkgetvar	both
+function		ahkisunicode	h1
+function		ahkLabel	both
+function		ahkPause	both
+function		ahkPostFunction	both
+function		ahkReady	both
+function		ahkReload	h1
+function		ahkTerminate	h1
+function		ahktextdll	h1
+function		AhkThread	h1
+function		Alias	both
+function		Between	h2
+function		BinRun	both
+function		BinToHex	both
+function		Cast	h2
+function		ComObjDll	both
+function		CreateScript	both
+function		CriticalObject	both
+function		CriticalSection	both
+function		CryptAES	both
+function		DirGetParent	both
+function		DynaCall	both
+function		DynaRun	both
+function		EnvUpdate	h2
+function		ErrorMessage	both
+function		FileReplace	both
+function		FindFunc	both
+function		FindLabel	both
+function		GetEnv	both
+function		GetProcessParameter	h2
+function		GetVar	both
+function		HexToBin	both
+function		HIBYTE	both
+function		HIWORD	both
+function		IsBom	both
+function		LOBYTE	both
+function		LOWORD	both
+function		Macro	h2
+function		MAKELANGID	both
+function		MAKELCID	both
+function		MAKELONG	both
+function		MAKELPARAM	both
+function		MAKELRESULT	both
+function		MAKEWORD	both
+function		MAKEWPARAM	both
+function		MCodeH	both
+function		MemoryFindResource	both
+function		MemoryFreeLibrary	both
+function		MemoryGetProcAddress	both
+function		MemoryLoadLibrary	both
+function		MemoryLoadResource	both
+function		MemoryLoadString	both
+function		MemorySizeofResource	both
+function		NewThread	h2
+function		ObjByRef	both
+function		ObjDump	both
+function		ObjLoad	both
+function		ObjShare	both
+function		Progress	h2
+function		ResDelete	both
+function		ResDllCreate	both
+function		ResExist	both
+function		ResGet	both
+function		ResourceLoadLibrary	h1
+function		ResPut	both
+function		ResPutFile	both
+function		SetNumScrollCapsLockState	h1
+function		SevenZip	both
+function		sizeof	both
+function		SplashImage	h2
+function		SplashTextOn	h2
+function		StrBuf	h2
+function		StrPutVar	h1
+function		Struct	both
+function		Swap	h2
+function		ThreadObj	h2
+function		ToChar	both
+function		ToInt	both
+function		ToShort	both
+function		ToUChar	both
+function		ToUInt	both
+function		ToUShort	both
+function		UArray	h2
+function		UMap	h2
+function		UnZip	both
+function		UnZipBuffer	both
+function		UnZipRawMemory	both
+function		UObject	h2
+function		WinApi	both
+function		WinGetPIDList	h2
+function		ZipAddBuffer	both
+function		ZipAddFile	both
+function		ZipAddFolder	both
+function		ZipCloseBuffer	both
+function		ZipCloseFile	both
+function		ZipCompressionLevel	h1
+function		ZipCreateBuffer	both
+function		ZipCreateFile	both
+function		ZipInfo	both
+function		ZipOptions	both
+function		ZipRawMemory	both
+variable		A_AhkDir	both
+variable		A_ArgsMap	h2
+variable		A_DllDir	both
+variable		A_DllPath	both
+variable		A_GlobalStruct	both
+variable		A_IsDll	both
+variable		A_IsMini	h1
+variable		A_MainThreadID	h2
+variable		A_MemoryModule	h1
+variable		A_ModuleHandle	both
+variable		A_ScriptStruct	both
+variable		A_ThreadID	h2
+variable		A_ZipCompressionLevel	h2
+variable		Null	both

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- The field of the original (#121216), as the rounded square of the icon of the
+       vanilla: the corner radius is 32% of the side (20.4 px of the 64 px frame). -->
+  <rect x="0" y="0" width="200" height="200" rx="64" fill="#121216" />
+
+  <!-- The glyph is the central square of `original.jpg` (1536 px of the 2752x1536
+       image, 200 units here), so every number below is a measurement of the
+       original: the thickness of a bar is 112.8 px (14.688 units), the tip of a
+       bar is 435.65 px from the centre (56.725 units), the tip of a leg is
+       441.45 px from it (57.481 units), and a gap is 46.1 px (6.002 units). -->
+
+  <!-- Top horizontal bar (dark burnt orange, gap right of left vertical bar).
+       The piece on the left ends inside the left vertical bar, where the
+       original shows no dark fringe on the edge of the bar. -->
+  <path d="M50.619 69.619 H74.733 V84.307 H50.619 A7.344 7.344 0 0 1 50.619 69.619 Z" fill="#823C14" />
+  <path d="M88.079 69.619 H149.381 A7.344 7.344 0 0 1 149.381 84.307 H88.079 Z" fill="#823C14" />
+
+  <!-- Bottom horizontal bar (dark burnt orange, gap left of right vertical bar).
+       The piece on the right begins inside the right vertical bar, for the
+       same reason. -->
+  <path d="M50.619 115.693 H111.921 V130.381 H50.619 A7.344 7.344 0 0 1 50.619 115.693 Z" fill="#823C14" />
+  <path d="M125.267 115.693 H149.381 A7.344 7.344 0 0 1 149.381 130.381 H125.267 Z" fill="#823C14" />
+
+  <!-- Bright orange foreground bars (two verticals + middle horizontal) -->
+  <rect x="67.389" y="42.519" width="14.688" height="114.962" rx="7.344" fill="#CE6524" />
+  <rect x="117.923" y="42.519" width="14.688" height="114.962" rx="7.344" fill="#CE6524" />
+  <rect x="43.275" y="92.656" width="113.45" height="14.688" rx="7.344" fill="#CE6524" />
+</svg>

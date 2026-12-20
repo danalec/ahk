@@ -1,0 +1,16 @@
+{
+  "pid": 23564,
+  "desktop": "ahk-v1-refusal-46296-95897",
+  "box": {
+    "title": "marker-then-directive.ahk",
+    "at_ms": 21.2
+  },
+  "exited": false,
+  "children": [
+    "OK",
+    "Error at line 2.\n\nLine Text: #NoSuchDirective\nError: This line does not contain a recognized action.\n\nThe program will exit."
+  ],
+  "text_at_ms": 21.6,
+  "exit_code": null,
+  "killed": true
+}
