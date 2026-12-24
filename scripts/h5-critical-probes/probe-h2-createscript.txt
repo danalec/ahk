@@ -1,0 +1,6 @@
+version=2.0-beta.1
+len -> 7 text=[x := 1
+]
+len2 -> 14 text2=[x := 1
+y := 2
+]

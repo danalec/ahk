@@ -1,0 +1,64 @@
+=== META ===
+id: 30_cf_try_finally_break_continue
+category: control_flow
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+trace := ""
+Loop, 4 {
+    try {
+        if (A_Index = 2)
+            continue
+        if (A_Index = 3)
+            break
+        trace .= "b" A_Index "|"
+    } finally {
+        trace .= "f" A_Index "|"
+    }
+}
+FileAppend, % trace, *
+
+=== SOURCE v2 ===
+trace := ""
+Loop 4 {
+    try {
+        if (A_Index = 2)
+            continue
+        if (A_Index = 3)
+            break
+        trace .= "b" A_Index "|"
+    } finally {
+        trace .= "f" A_Index "|"
+    }
+}
+FileAppend(trace, "*")
+
+=== SOURCE v2.1 ===
+trace := ""
+Loop 4 {
+    try {
+        if (A_Index = 2)
+            continue
+        if (A_Index = 3)
+            break
+        trace .= "b" A_Index "|"
+    } finally {
+        trace .= "f" A_Index "|"
+    }
+}
+FileAppend(trace, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+b1|f1|f2|f3|
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+b1|f1|f2|f3|
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+b1|f1|f2|f3|

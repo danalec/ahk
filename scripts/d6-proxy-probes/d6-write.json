@@ -1,0 +1,94 @@
+{
+  "probe": "d6-write.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-write.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 20000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-41752-9aadf569",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 41944,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 531,
+    "mean_interval_ms": 2.664,
+    "baseline_windows": 383,
+    "max_windows": 384,
+    "new_windows": [
+      {
+        "hwnd": 6817294,
+        "pid": 12156,
+        "class": "XamlExplorerHostIslandWindow",
+        "title": "",
+        "visible": false,
+        "at_ms": 1121.7,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": [
+      {
+        "at_ms": 1019.7,
+        "from": 65782,
+        "to": 67734,
+        "pid": 27896,
+        "of_the_probe": false
+      }
+    ]
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 2293930,
+        "pid": 41944,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-write.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 1638430,
+        "pid": 41944,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 4785160,
+        "pid": 41944,
+        "class": "AutoHotkey",
+        "title": "The Title Of The Write AutoHotkey v2.0-beta.1 - 12188",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 2622872,
+        "pid": 41944,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      }
+    ]
+  },
+  "violations": []
+}

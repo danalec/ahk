@@ -1,0 +1,4 @@
+version=2.0-beta.1
+lower_func len=37 [<LF>TheFunc(a, b) {<LF>    return a + b<LF>}<LF><LF>]
+lower_span len=27 [<LF>Start:<LF>log("in the span")<LF>]
+end

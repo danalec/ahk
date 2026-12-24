@@ -1,0 +1,4 @@
+version=2.0-beta.1
+call0 -> 10827488
+delete -> type=Integer value=10827488 same=1
+end
