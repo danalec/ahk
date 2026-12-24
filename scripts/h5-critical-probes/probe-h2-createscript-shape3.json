@@ -1,0 +1,58 @@
+{
+  "probe": "probe-h2-createscript-shape3.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h2-createscript-shape3.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-40256-b3df5368",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 37412,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 76,
+    "mean_interval_ms": 2.656,
+    "baseline_windows": 433,
+    "max_windows": 433,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 16059740,
+        "pid": 37412,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h2-createscript-shape3.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 18877840,
+        "pid": 37412,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      }
+    ]
+  },
+  "violations": []
+}

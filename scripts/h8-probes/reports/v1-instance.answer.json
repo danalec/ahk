@@ -1,0 +1,489 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-instance",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569822.6920056,
+  "steps": [
+    {
+      "label": "the exports of the v1-H on an instance that runs a script of a file",
+      "at_ms": 6.0,
+      "note": "the exports of the v1-H on an instance that runs a script of a file"
+    },
+    {
+      "label": "ahkdll",
+      "at_ms": 6.9,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 688
+      }
+    },
+    {
+      "label": "ahkReady at once",
+      "at_ms": 25.6,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 26.6,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 1527.8,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkIsUnicode",
+      "at_ms": 1528.5,
+      "call": "ahkIsUnicode",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar",
+      "at_ms": 1529.2,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "hello"
+      }
+    },
+    {
+      "label": "ahkgetvar A_AhkVersion",
+      "at_ms": 1529.9,
+      "call": "ahkgetvar",
+      "args": [
+        "A_AhkVersion",
+        0
+      ],
+      "answer": {
+        "text": "1.1.37.02"
+      }
+    },
+    {
+      "label": "ahkgetvar myvar by address",
+      "at_ms": 1530.6,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        1
+      ],
+      "answer": {
+        "text": "1930214892824"
+      }
+    },
+    {
+      "label": "ahkgetvar A_AhkVersion by address",
+      "at_ms": 1531.2,
+      "call": "ahkgetvar",
+      "args": [
+        "A_AhkVersion",
+        1
+      ],
+      "answer": {
+        "text": ""
+      }
+    },
+    {
+      "label": "ahkgetvar nosuchvar",
+      "at_ms": 1531.9,
+      "call": "ahkgetvar",
+      "args": [
+        "nosuchvar",
+        0
+      ],
+      "answer": {
+        "text": ""
+      }
+    },
+    {
+      "label": "ahkgetvar 1abc",
+      "at_ms": 1532.6,
+      "call": "ahkgetvar",
+      "args": [
+        "1abc",
+        0
+      ],
+      "answer": {
+        "text": ""
+      }
+    },
+    {
+      "label": "ahkgetvar touched",
+      "at_ms": 1533.3,
+      "call": "ahkgetvar",
+      "args": [
+        "touched",
+        0
+      ],
+      "answer": {
+        "text": "1"
+      }
+    },
+    {
+      "label": "ahkassign myvar",
+      "at_ms": 1534.1,
+      "call": "ahkassign",
+      "args": [
+        "myvar",
+        "world"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkgetvar myvar after the assign",
+      "at_ms": 1534.8,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "world"
+      }
+    },
+    {
+      "label": "ahkassign A_AhkVersion",
+      "at_ms": 1535.6,
+      "call": "ahkassign",
+      "args": [
+        "A_AhkVersion",
+        "x"
+      ],
+      "answer": {
+        "value": -1
+      }
+    },
+    {
+      "label": "ahkassign 1abc",
+      "at_ms": 1536.5,
+      "call": "ahkassign",
+      "args": [
+        "1abc",
+        "x"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkFunction f 1 2",
+      "at_ms": 1537.3,
+      "call": "ahkFunction",
+      "args": [
+        "f",
+        "1",
+        "2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "text": "1|2"
+      }
+    },
+    {
+      "label": "ahkFunction k 1",
+      "at_ms": 1538.1,
+      "call": "ahkFunction",
+      "args": [
+        "k",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "text": "1//"
+      }
+    },
+    {
+      "label": "ahkFunction k 1 empty 3",
+      "at_ms": 1538.9,
+      "call": "ahkFunction",
+      "args": [
+        "k",
+        "1",
+        "",
+        "3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "text": "1//3"
+      }
+    },
+    {
+      "label": "ahkFunction nosuchfunc",
+      "at_ms": 1539.8,
+      "call": "ahkFunction",
+      "args": [
+        "nosuchfunc",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "text": ""
+      }
+    },
+    {
+      "label": "ahkLabel mylabel now",
+      "at_ms": 1540.7,
+      "call": "ahkLabel",
+      "args": [
+        "mylabel",
+        0
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar touched after the label",
+      "at_ms": 1541.5,
+      "call": "ahkgetvar",
+      "args": [
+        "touched",
+        0
+      ],
+      "answer": {
+        "text": "2"
+      }
+    },
+    {
+      "label": "ahkLabel mylabel posted",
+      "at_ms": 1542.5,
+      "call": "ahkLabel",
+      "args": [
+        "mylabel",
+        1
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "a moment for the posted label",
+      "at_ms": 1543.5,
+      "sleep": 300
+    },
+    {
+      "label": "ahkgetvar touched after the posted label",
+      "at_ms": 1844.8,
+      "call": "ahkgetvar",
+      "args": [
+        "touched",
+        0
+      ],
+      "answer": {
+        "text": "3"
+      }
+    },
+    {
+      "label": "ahkLabel nolabel",
+      "at_ms": 1845.8,
+      "call": "ahkLabel",
+      "args": [
+        "nolabel",
+        0
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkFindFunc f",
+      "at_ms": 1846.8,
+      "call": "ahkFindFunc",
+      "args": [
+        "f"
+      ],
+      "answer": {
+        "value": 1930214893160,
+        "hex": "0x1c169c5e668"
+      }
+    },
+    {
+      "label": "ahkFindFunc nosuchfunc",
+      "at_ms": 1847.8,
+      "call": "ahkFindFunc",
+      "args": [
+        "nosuchfunc"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "ahkFindLabel mylabel",
+      "at_ms": 1848.8,
+      "call": "ahkFindLabel",
+      "args": [
+        "mylabel"
+      ],
+      "answer": {
+        "value": 1930214896240,
+        "hex": "0x1c169c5f270"
+      }
+    },
+    {
+      "label": "ahkFindLabel nolabel",
+      "at_ms": 1849.8,
+      "call": "ahkFindLabel",
+      "args": [
+        "nolabel"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "addScript that runs",
+      "at_ms": 1850.8,
+      "call": "addScript",
+      "args": [
+        "global zz := 5",
+        1
+      ],
+      "answer": {
+        "value": 1930214898144,
+        "hex": "0x1c169c5f9e0"
+      }
+    },
+    {
+      "label": "ahkgetvar zz",
+      "at_ms": 1877.8,
+      "call": "ahkgetvar",
+      "args": [
+        "zz",
+        0
+      ],
+      "answer": {
+        "text": "5"
+      }
+    },
+    {
+      "label": "ahkExec",
+      "at_ms": 1878.9,
+      "call": "ahkExec",
+      "args": [
+        "global yy := 7"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar yy",
+      "at_ms": 1909.8,
+      "call": "ahkgetvar",
+      "args": [
+        "yy",
+        0
+      ],
+      "answer": {
+        "text": "7"
+      }
+    },
+    {
+      "label": "ahkExecuteLine of NULL",
+      "at_ms": 1910.9,
+      "call": "ahkExecuteLine",
+      "args": [
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "value": 1930214892888,
+        "hex": "0x1c169c5e558"
+      }
+    },
+    {
+      "label": "ahkExecuteLine of the first line",
+      "at_ms": 1912.0,
+      "call": "ahkExecuteLine",
+      "args": [
+        "ahkExecuteLine of NULL",
+        0,
+        0
+      ],
+      "answer": {
+        "value": 1930214893088,
+        "hex": "0x1c169c5e620"
+      }
+    },
+    {
+      "label": "ahkPause the empty text",
+      "at_ms": 1913.1,
+      "call": "ahkPause",
+      "args": [
+        ""
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkPause 0",
+      "at_ms": 1914.2,
+      "call": "ahkPause",
+      "args": [
+        "0"
+      ],
+      "answer": {
+        "value": 0
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

@@ -1,0 +1,12 @@
+180e-Z|TAKEN|pos=1
+180e-Cf|TAKEN|pos=0
+061c-Cf|TAKEN|pos=0
+037f-Lu|TAKEN|pos=0
+20bd-Sc|TAKEN|pos=0
+0c80-Lo|TAKEN|pos=0
+1f32d-So|TAKEN|pos=0
+08b6-Lo|TAKEN|pos=0
+1c80-Ll|TAKEN|pos=0
+1e94b-Lm|TAKEN|pos=0
+1f6f7-So|TAKEN|pos=0
+END

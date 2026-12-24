@@ -1,0 +1,15 @@
+call1|TAKEN|pos=1|ov=[abab]
+call-named|TAKEN|pos=1|ov=[abab]
+call-relative|REFUSED|Compile error 58 at offset 8: a numbered reference must not be zero
+call-recursion|REFUSED|Compile error 40 at offset 3: recursive call could loop indefinitely
+call-infinite|TAKEN|pos=1|ov=[aaa]
+cond-group|TAKEN|pos=1|ov=[ab]
+cond-named|TAKEN|pos=1|ov=[ab]
+cond-look|TAKEN|pos=1|ov=[ab]
+cond-recursion|TAKEN|pos=0|ov=[]
+cond-define|TAKEN|pos=1|ov=[ab]
+callout1|TAKEN|pos=1|ov=[]
+callout-bare|TAKEN|pos=1|ov=[]
+callout99|TAKEN|pos=1|ov=[]
+callout-in-group|TAKEN|pos=1|ov=[]
+END

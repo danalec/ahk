@@ -1,0 +1,124 @@
+{
+  "probe": "h1-resdllcreate-run.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h1-resdllcreate-run.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-19708-96a32319",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 28480,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5708,
+    "mean_interval_ms": 2.656,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 2624274,
+        "pid": 28480,
+        "class": "#32770",
+        "title": "h1-resdllcreate-run.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error:  Too few parameters passed to function.\n\nSpecifically: ResDllCreate()\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h1-resdllcreate-run.txt\"\n\t004: FileDelete,%out%\n\t005: FileAppend,before the call\n,%out%\n--->\t006: x := ResDllCreate()\n\t007: FileAppend,after the call\n,%out%\n\t008: ExitApp\n\t009: Exit\n\t001: {\n\t003: if !hex  \n\t004: VarSetCapacity(Trg,112,0),hex:=\"504B0304A443DDC85C0000000004000000000000F38D"
+        ],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 5439670,
+        "pid": 28480,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 16517970,
+        "pid": 28480,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 2493288,
+        "pid": 28480,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 18941460,
+        "pid": 28480,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 4459774,
+        "pid": 28480,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.7
+      },
+      {
+        "hwnd": 3673636,
+        "pid": 28480,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 2428334,
+        "pid": 28480,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 75.9
+      },
+      {
+        "hwnd": 4262780,
+        "pid": 28480,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 75.9
+      }
+    ]
+  },
+  "violations": []
+}

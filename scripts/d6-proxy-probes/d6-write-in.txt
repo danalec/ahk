@@ -1,0 +1,10 @@
+thread: A_LineNumber=12
+thread: before the write
+thread: the write of A_ParentThread.pzz := 9 was made
+thread: A_ParentThread.pzz after the write -> 9
+thread: the write of A_ParentThread.pnew failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	
+thread: the read of A_ParentThread.pnew failed -> (0x80020009) Exception occurred.
+Variable not found.
+Source:	

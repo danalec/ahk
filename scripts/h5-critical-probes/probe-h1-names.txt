@@ -1,0 +1,8 @@
+version=1.1.37.02
+CriticalSection: isfunc=0
+CriticalObject: isfunc=1
+CreateScript: isfunc=0
+ObjShare: isfunc=0
+AhkThread: isfunc=0
+AhkExported: isfunc=0
+DynaRun: isfunc=0

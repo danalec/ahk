@@ -1,0 +1,568 @@
+# The AutoIt v3.3.18.0 surface, measured from official Au3Check.dat and SciTE properties.
+#
+# Regenerate with: python3 scripts/measure-au3.py
+#
+# kind      function, macro, variable, directive, or option
+# class     empty for all AutoIt top-level entries
+# name      canonical AutoIt 3.3.18.0 spelling
+# handler   reserved (empty for AutoIt)
+# min       minimum parameter count (functions only)
+# max       maximum parameter count (functions only)
+# variant   reserved
+# flag      reserved
+kind	class	name	handler	min	max	variant	flag
+directive		#ce					
+directive		#comments-end					
+directive		#comments-start					
+directive		#cs					
+directive		#EndRegion					
+directive		#forcedef					
+directive		#forceref					
+directive		#ignorefunc					
+directive		#include					
+directive		#include-once					
+directive		#NoTrayIcon					
+directive		#OnAutoItStartRegister					
+directive		#pragma					
+directive		#Region					
+directive		#RequireAdmin					
+function		Abs		1	1		
+function		ACos		1	1		
+function		AdlibRegister		1	2		
+function		AdlibUnRegister		0	1		
+function		Asc		1	1		
+function		AscW		1	1		
+function		ASin		1	1		
+function		Assign		2	3		
+function		ATan		1	1		
+function		AutoItSetOption		1	2		
+function		AutoItWinGetTitle		0	0		
+function		AutoItWinSetTitle		1	1		
+function		Beep		0	2		
+function		Binary		1	1		
+function		BinaryLen		1	1		
+function		BinaryMid		2	3		
+function		BinaryToString		1	2		
+function		BitAND		2	255		
+function		BitNOT		1	1		
+function		BitOR		2	255		
+function		BitRotate		1	3		
+function		BitShift		2	2		
+function		BitXOR		2	255		
+function		BlockInput		1	1		
+function		Break		1	1		
+function		Call		1	255		
+function		CDTray		2	2		
+function		Ceiling		1	1		
+function		Chr		1	1		
+function		ChrW		1	1		
+function		ClipGet		0	0		
+function		ClipPut		1	1		
+function		ConsoleRead		0	2		
+function		ConsoleWrite		1	1		
+function		ConsoleWriteError		1	1		
+function		ControlClick		3	7		
+function		ControlCommand		4	5		
+function		ControlDisable		3	3		
+function		ControlEnable		3	3		
+function		ControlFocus		3	3		
+function		ControlGetFocus		1	2		
+function		ControlGetHandle		3	3		
+function		ControlGetPos		3	3		
+function		ControlGetText		3	3		
+function		ControlHide		3	3		
+function		ControlListView		4	6		
+function		ControlMove		5	7		
+function		ControlSend		4	5		
+function		ControlSetText		4	5		
+function		ControlShow		3	3		
+function		ControlTreeView		4	5		
+function		Cos		1	1		
+function		Dec		1	2		
+function		DirCopy		2	3		
+function		DirCreate		1	1		
+function		DirGetSize		1	2		
+function		DirMove		2	3		
+function		DirRemove		1	2		
+function		DllCall		3	67		
+function		DllCallAddress		2	66		
+function		DllCallbackFree		1	1		
+function		DllCallbackGetPtr		1	1		
+function		DllCallbackRegister		3	3		
+function		DllClose		1	1		
+function		DllOpen		1	1		
+function		DllStructCreate		1	2		
+function		DllStructGetData		2	3		
+function		DllStructGetPtr		1	2		
+function		DllStructGetSize		1	1		
+function		DllStructSetData		3	4		
+function		DriveGetDrive		1	1		
+function		DriveGetFileSystem		1	1		
+function		DriveGetLabel		1	1		
+function		DriveGetSerial		1	1		
+function		DriveGetType		1	2		
+function		DriveMapAdd		2	5		
+function		DriveMapDel		1	1		
+function		DriveMapGet		1	1		
+function		DriveSetLabel		2	2		
+function		DriveSpaceFree		1	1		
+function		DriveSpaceTotal		1	1		
+function		DriveStatus		1	1		
+function		EnvGet		1	1		
+function		EnvSet		1	2		
+function		EnvUpdate		0	0		
+function		Eval		1	1		
+function		Execute		1	1		
+function		Exp		1	1		
+function		FileChangeDir		1	1		
+function		FileClose		1	1		
+function		FileCopy		2	3		
+function		FileCreateNTFSLink		2	3		
+function		FileCreateShortcut		2	9		
+function		FileDelete		1	1		
+function		FileExists		1	1		
+function		FileFindFirstFile		1	1		
+function		FileFindNextFile		1	2		
+function		FileFlush		1	1		
+function		FileGetAttrib		1	1		
+function		FileGetEncoding		1	2		
+function		FileGetLongName		1	2		
+function		FileGetPos		1	1		
+function		FileGetShortcut		1	1		
+function		FileGetShortName		1	2		
+function		FileGetSize		1	1		
+function		FileGetTime		1	3		
+function		FileGetVersion		1	2		
+function		FileInstall		2	3		
+function		FileMove		2	3		
+function		FileOpen		1	2		
+function		FileOpenDialog		3	6		
+function		FileRead		1	2		
+function		FileReadLine		1	2		
+function		FileReadToArray		1	1		
+function		FileRecycle		1	1		
+function		FileRecycleEmpty		0	1		
+function		FileSaveDialog		3	6		
+function		FileSelectFolder		2	5		
+function		FileSetAttrib		2	3		
+function		FileSetEnd		1	1		
+function		FileSetPos		3	3		
+function		FileSetTime		2	4		
+function		FileWrite		2	2		
+function		FileWriteLine		2	2		
+function		Floor		1	1		
+function		FtpSetProxy		1	4		
+function		FuncName		1	1		
+function		GUICreate		1	8		
+function		GUICtrlCreateAvi		4	8		
+function		GUICtrlCreateButton		3	7		
+function		GUICtrlCreateCheckbox		3	7		
+function		GUICtrlCreateCombo		3	7		
+function		GUICtrlCreateContextMenu		0	1		
+function		GUICtrlCreateDate		3	7		
+function		GUICtrlCreateDummy		0	0		
+function		GUICtrlCreateEdit		3	7		
+function		GUICtrlCreateGraphic		2	5		
+function		GUICtrlCreateGroup		3	7		
+function		GUICtrlCreateIcon		4	8		
+function		GUICtrlCreateInput		3	7		
+function		GUICtrlCreateLabel		3	7		
+function		GUICtrlCreateList		3	7		
+function		GUICtrlCreateListView		3	7		
+function		GUICtrlCreateListViewItem		2	2		
+function		GUICtrlCreateMenu		1	3		
+function		GUICtrlCreateMenuItem		2	4		
+function		GUICtrlCreateMonthCal		3	7		
+function		GUICtrlCreateObj		3	5		
+function		GUICtrlCreatePic		3	7		
+function		GUICtrlCreateProgress		2	6		
+function		GUICtrlCreateRadio		3	7		
+function		GUICtrlCreateSlider		2	6		
+function		GUICtrlCreateTab		2	6		
+function		GUICtrlCreateTabItem		1	1		
+function		GUICtrlCreateTreeView		2	6		
+function		GUICtrlCreateTreeViewItem		2	2		
+function		GUICtrlCreateUpdown		1	2		
+function		GUICtrlDelete		1	1		
+function		GUICtrlGetHandle		1	1		
+function		GUICtrlGetState		1	1		
+function		GUICtrlRead		1	2		
+function		GUICtrlRecvMsg		2	4		
+function		GUICtrlRegisterListViewSort		2	2		
+function		GUICtrlSendMsg		4	4		
+function		GUICtrlSendToDummy		1	2		
+function		GUICtrlSetBkColor		2	2		
+function		GUICtrlSetColor		2	2		
+function		GUICtrlSetCursor		2	2		
+function		GUICtrlSetData		2	3		
+function		GUICtrlSetDefBkColor		1	2		
+function		GUICtrlSetDefColor		1	2		
+function		GUICtrlSetFont		2	6		
+function		GUICtrlSetGraphic		2	8		
+function		GUICtrlSetImage		2	4		
+function		GUICtrlSetLimit		2	3		
+function		GUICtrlSetOnEvent		2	2		
+function		GUICtrlSetPos		2	5		
+function		GUICtrlSetResizing		2	2		
+function		GUICtrlSetState		2	2		
+function		GUICtrlSetStyle		2	3		
+function		GUICtrlSetTip		2	5		
+function		GUIDelete		0	1		
+function		GUIGetCursorInfo		0	1		
+function		GUIGetMsg		0	1		
+function		GUIGetStyle		0	1		
+function		GUIRegisterMsg		2	2		
+function		GUISetAccelerators		1	2		
+function		GUISetBkColor		1	2		
+function		GUISetCoord		2	5		
+function		GUISetCursor		0	3		
+function		GUISetFont		1	6		
+function		GUISetHelp		1	2		
+function		GUISetIcon		1	3		
+function		GUISetOnEvent		2	3		
+function		GUISetState		0	2		
+function		GUISetStyle		1	3		
+function		GUIStartGroup		0	1		
+function		GUISwitch		1	2		
+function		Hex		1	2		
+function		HotKeySet		1	2		
+function		HttpSetProxy		1	4		
+function		HttpSetUserAgent		1	1		
+function		HWnd		1	1		
+function		InetClose		1	1		
+function		InetGet		2	4		
+function		InetGetInfo		0	2		
+function		InetGetSize		1	2		
+function		InetRead		1	2		
+function		IniDelete		2	3		
+function		IniRead		4	4		
+function		IniReadSection		2	2		
+function		IniReadSectionNames		1	1		
+function		IniRenameSection		3	4		
+function		IniWrite		4	4		
+function		IniWriteSection		3	4		
+function		InputBox		2	10		
+function		Int		1	2		
+function		IsAdmin		0	0		
+function		IsArray		1	1		
+function		IsBinary		1	1		
+function		IsBool		1	1		
+function		IsDeclared		1	1		
+function		IsDllStruct		1	1		
+function		IsFloat		1	1		
+function		IsFunc		1	1		
+function		IsHWnd		1	1		
+function		IsInt		1	1		
+function		IsKeyword		1	1		
+function		IsMap		1	1		
+function		IsNumber		1	1		
+function		IsObj		1	1		
+function		IsPtr		1	1		
+function		IsString		1	1		
+function		Log		1	1		
+function		MapAppend		2	2		
+function		MapExists		2	2		
+function		MapKeys		1	1		
+function		MapRemove		2	2		
+function		MemGetStats		0	0		
+function		Mod		2	2		
+function		MouseClick		1	5		
+function		MouseClickDrag		5	6		
+function		MouseDown		1	1		
+function		MouseGetCursor		0	0		
+function		MouseGetPos		0	1		
+function		MouseMove		2	3		
+function		MouseUp		1	1		
+function		MouseWheel		1	2		
+function		MsgBox		3	5		
+function		Number		1	2		
+function		ObjCreate		1	4		
+function		ObjCreateInterface		2	4		
+function		ObjEvent		1	3		
+function		ObjGet		1	3		
+function		ObjName		1	2		
+function		OnAutoItExitRegister		1	1		
+function		OnAutoItExitUnRegister		1	1		
+function		Opt		1	2		
+function		Ping		1	2		
+function		PixelChecksum		4	7		
+function		PixelGetColor		2	3		
+function		PixelSearch		5	8		
+function		ProcessClose		1	1		
+function		ProcessExists		1	1		
+function		ProcessGetStats		0	2		
+function		ProcessList		0	1		
+function		ProcessSetPriority		2	2		
+function		ProcessWait		1	2		
+function		ProcessWaitClose		1	2		
+function		ProgressOff		0	0		
+function		ProgressOn		2	6		
+function		ProgressSet		1	3		
+function		Ptr		1	1		
+function		Random		0	3		
+function		RegDelete		1	2		
+function		RegEnumKey		2	2		
+function		RegEnumVal		2	2		
+function		RegRead		2	2		
+function		RegWrite		1	4		
+function		Round		1	2		
+function		Run		1	4		
+function		RunAs		5	8		
+function		RunAsWait		5	8		
+function		RunWait		1	4		
+function		Send		1	2		
+function		SendKeepActive		1	2		
+function		SetError		1	3		
+function		SetExtended		1	2		
+function		ShellExecute		1	5		
+function		ShellExecuteWait		1	5		
+function		Shutdown		1	1		
+function		Sin		1	1		
+function		Sleep		1	1		
+function		SoundPlay		1	2		
+function		SoundSetWaveVolume		1	1		
+function		SplashImageOn		2	7		
+function		SplashOff		0	0		
+function		SplashTextOn		2	10		
+function		Sqrt		1	1		
+function		SRandom		1	1		
+function		StatusbarGetText		1	3		
+function		StderrRead		1	3		
+function		StdinWrite		1	2		
+function		StdioClose		1	1		
+function		StdoutRead		1	3		
+function		String		1	1		
+function		StringAddCR		1	1		
+function		StringCompare		2	3		
+function		StringFormat		1	33		
+function		StringFromASCIIArray		1	4		
+function		StringInStr		2	6		
+function		StringIsAlNum		1	1		
+function		StringIsAlpha		1	1		
+function		StringIsASCII		1	1		
+function		StringIsDigit		1	1		
+function		StringIsFloat		1	1		
+function		StringIsInt		1	1		
+function		StringIsLower		1	1		
+function		StringIsSpace		1	1		
+function		StringIsUpper		1	1		
+function		StringIsXDigit		1	1		
+function		StringLeft		2	2		
+function		StringLen		1	1		
+function		StringLower		1	1		
+function		StringMid		2	3		
+function		StringRegExp		2	4		
+function		StringRegExpReplace		3	4		
+function		StringReplace		3	5		
+function		StringReverse		1	2		
+function		StringRight		2	2		
+function		StringSplit		2	3		
+function		StringStripCR		1	1		
+function		StringStripWS		2	2		
+function		StringToASCIIArray		1	4		
+function		StringToBinary		1	2		
+function		StringTrimLeft		2	2		
+function		StringTrimRight		2	2		
+function		StringUpper		1	1		
+function		Tan		1	1		
+function		TCPAccept		1	1		
+function		TCPCloseSocket		1	1		
+function		TCPConnect		2	2		
+function		TCPListen		2	3		
+function		TCPNameToIP		1	1		
+function		TCPRecv		2	3		
+function		TCPSend		2	2		
+function		TCPShutdown		0	0		
+function		TCPStartup		0	0		
+function		TimerDiff		1	1		
+function		TimerInit		0	0		
+function		ToolTip		1	6		
+function		TrayCreateItem		1	4		
+function		TrayCreateMenu		1	3		
+function		TrayGetMsg		0	0		
+function		TrayItemDelete		1	1		
+function		TrayItemGetHandle		1	1		
+function		TrayItemGetState		0	1		
+function		TrayItemGetText		1	1		
+function		TrayItemSetOnEvent		2	2		
+function		TrayItemSetState		2	2		
+function		TrayItemSetText		2	2		
+function		TraySetClick		1	1		
+function		TraySetIcon		0	2		
+function		TraySetOnEvent		2	2		
+function		TraySetPauseIcon		0	2		
+function		TraySetState		0	1		
+function		TraySetToolTip		0	1		
+function		TrayTip		3	4		
+function		UBound		1	2		
+function		UDPBind		2	2		
+function		UDPCloseSocket		1	1		
+function		UDPOpen		2	3		
+function		UDPRecv		2	3		
+function		UDPSend		2	2		
+function		UDPShutdown		0	0		
+function		UDPStartup		0	0		
+function		VarGetType		1	1		
+function		WinActivate		1	2		
+function		WinActive		1	2		
+function		WinClose		1	2		
+function		WinExists		1	2		
+function		WinFlash		1	4		
+function		WinGetCaretPos		0	0		
+function		WinGetClassList		1	2		
+function		WinGetClientSize		1	2		
+function		WinGetHandle		1	2		
+function		WinGetPos		1	2		
+function		WinGetProcess		1	2		
+function		WinGetState		1	2		
+function		WinGetText		1	2		
+function		WinGetTitle		1	2		
+function		WinKill		1	2		
+function		WinList		0	2		
+function		WinMenuSelectItem		3	9		
+function		WinMinimizeAll		0	0		
+function		WinMinimizeAllUndo		0	0		
+function		WinMove		4	7		
+function		WinSetOnTop		3	3		
+function		WinSetState		3	3		
+function		WinSetTitle		3	3		
+function		WinSetTrans		3	3		
+function		WinWait		1	3		
+function		WinWaitActive		1	3		
+function		WinWaitClose		1	3		
+function		WinWaitNotActive		1	3		
+macro		@AppDataCommonDir					
+macro		@AppDataDir					
+macro		@AutoItExe					
+macro		@AutoItPID					
+macro		@AutoItVersion					
+macro		@AutoItX64					
+macro		@COM_EventObj					
+macro		@CommonFilesDir					
+macro		@Compiled					
+macro		@ComputerName					
+macro		@ComSpec					
+macro		@CPUArch					
+macro		@CR					
+macro		@CRLF					
+macro		@DesktopCommonDir					
+macro		@DesktopDepth					
+macro		@DesktopDir					
+macro		@DesktopHeight					
+macro		@DesktopRefresh					
+macro		@DesktopWidth					
+macro		@DocumentsCommonDir					
+macro		@error					
+macro		@exitCode					
+macro		@exitMethod					
+macro		@extended					
+macro		@FavoritesCommonDir					
+macro		@FavoritesDir					
+macro		@GUI_CtrlHandle					
+macro		@GUI_CtrlId					
+macro		@GUI_DragFile					
+macro		@GUI_DragId					
+macro		@GUI_DropId					
+macro		@GUI_WinHandle					
+macro		@HomeDrive					
+macro		@HomePath					
+macro		@HomeShare					
+macro		@HotKeyPressed					
+macro		@HOUR					
+macro		@IPAddress1					
+macro		@IPAddress2					
+macro		@IPAddress3					
+macro		@IPAddress4					
+macro		@KBLayout					
+macro		@LF					
+macro		@LocalAppDataDir					
+macro		@LogonDNSDomain					
+macro		@LogonDomain					
+macro		@LogonServer					
+macro		@MDAY					
+macro		@MIN					
+macro		@MON					
+macro		@MSEC					
+macro		@MUILang					
+macro		@MyDocumentsDir					
+macro		@NumParams					
+macro		@OSArch					
+macro		@OSBuild					
+macro		@OSLang					
+macro		@OSServicePack					
+macro		@OSType					
+macro		@OSVersion					
+macro		@ProgramFilesDir					
+macro		@ProgramsCommonDir					
+macro		@ProgramsDir					
+macro		@ScriptDir					
+macro		@ScriptFullPath					
+macro		@ScriptLineNumber					
+macro		@ScriptName					
+macro		@SEC					
+macro		@StartMenuCommonDir					
+macro		@StartMenuDir					
+macro		@StartupCommonDir					
+macro		@StartupDir					
+macro		@SW_DISABLE					
+macro		@SW_ENABLE					
+macro		@SW_HIDE					
+macro		@SW_LOCK					
+macro		@SW_MAXIMIZE					
+macro		@SW_MINIMIZE					
+macro		@SW_RESTORE					
+macro		@SW_SHOW					
+macro		@SW_SHOWDEFAULT					
+macro		@SW_SHOWMAXIMIZED					
+macro		@SW_SHOWMINIMIZED					
+macro		@SW_SHOWMINNOACTIVE					
+macro		@SW_SHOWNA					
+macro		@SW_SHOWNOACTIVATE					
+macro		@SW_SHOWNORMAL					
+macro		@SW_UNLOCK					
+macro		@SystemDir					
+macro		@TAB					
+macro		@TempDir					
+macro		@TRAY_ID					
+macro		@TrayIconFlashing					
+macro		@TrayIconVisible					
+macro		@UserName					
+macro		@UserProfileDir					
+macro		@WDAY					
+macro		@WindowsDir					
+macro		@WorkingDir					
+macro		@YDAY					
+macro		@YEAR					
+option		CaretCoordMode					
+option		ExpandEnvStrings					
+option		ExpandVarStrings					
+option		GUICloseOnESC					
+option		GUICoordMode					
+option		GUIDataSeparatorChar					
+option		GUIEventOptions					
+option		GUIOnEventMode					
+option		GUIResizeMode					
+option		MouseClickDelay					
+option		MouseClickDownDelay					
+option		MouseClickDragDelay					
+option		MouseCoordMode					
+option		MustDeclareVars					
+option		PixelCoordMode					
+option		SendAttachMode					
+option		SendCapslockMode					
+option		SendKeyDelay					
+option		SendKeyDownDelay					
+option		SetExitCode					
+option		TCPTimeout					
+option		TrayAutoPause					
+option		TrayIconDebug					
+option		TrayIconHide					
+option		TrayMenuMode					
+option		TrayOnEventMode					
+option		WinDetectHiddenText					
+option		WinSearchChildren					
+option		WinTextMatchMode					
+option		WinTitleMatchMode					
+option		WinWaitDelay					
+variable		$CmdLine					
+variable		$CmdLineRaw					

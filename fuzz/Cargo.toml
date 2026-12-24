@@ -1,0 +1,43 @@
+[package]
+name = "ahk-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ahk = { path = "../crates/ahk" }
+
+[[bin]]
+name = "fuzz_lexer_parser"
+path = "fuzz_targets/fuzz_lexer_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_regex"
+path = "fuzz_targets/fuzz_regex.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_binary_decoders"
+path = "fuzz_targets/fuzz_binary_decoders.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_fast_loop"
+path = "fuzz_targets/fuzz_fast_loop.rs"
+test = false
+doc = false
+bench = false
