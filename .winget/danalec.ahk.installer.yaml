@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# SPDX-License-Identifier: AGPL-3.0-only
+# The portable Windows archives were built and smoked on CI runners, and their
+# real SHA-256 digests and release date come from SHA256SUMS. Each ZIP packs its
+# files inside a versioned subfolder (`ahk-v<version>-<arch>-windows\ahk.exe`),
+# so NestedInstallerFiles carries the per-architecture RelativeFilePath.
+PackageIdentifier: danalec.ahk
+PackageVersion: 0.9.15
+MinimumOSVersion: 10.0.17763.0
+InstallerType: zip
+NestedInstallerType: portable
+InstallModes:
+  - silent
+  - interactive
+UpgradeBehavior: uninstallPrevious
+ReleaseDate: 2026-12-20
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.15/ahk-v0.9.15-x86_64-windows.zip
+    InstallerSha256: D909C912131F20F1723984171C3EEFF4E916EF3FD9B527D6A751896C41AD81FE
+    NestedInstallerFiles:
+      - RelativeFilePath: ahk-v0.9.15-x86_64-windows\ahk.exe
+        PortableCommandAlias: ahk
+  - Architecture: arm64
+    InstallerUrl: https://github.com/danalec/ahk/releases/download/v0.9.15/ahk-v0.9.15-aarch64-windows.zip
+    InstallerSha256: BED9FB150E402DE39EE379D65C9402C5FA5F52B21F3EE72731765FB06DE42E2F
+    NestedInstallerFiles:
+      - RelativeFilePath: ahk-v0.9.15-aarch64-windows\ahk.exe
+        PortableCommandAlias: ahk
+ManifestType: installer
+ManifestVersion: 1.28.0

@@ -1,0 +1,26 @@
+Commercial License Terms for ahk
+=================================
+
+Copyright (c) Dan Alec <danalec@gmail.com>
+
+This software is dual-licensed:
+
+1. **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**
+   You may use, study, modify, and redistribute this software under the terms
+   of the GNU Affero General Public License, Version 3, as published by the
+   Free Software Foundation. See the full license text in `LICENSE`.
+
+   Under AGPL-3.0-only, if you distribute modified or unmodified versions, or
+   run a modified version as a network service accessible to users, you must
+   provide the complete corresponding source code under AGPL-3.0-only.
+
+2. **Commercial License**
+   If you wish to use, embed, distribute, or offer this software (or derived
+   works) in proprietary, closed-source, or commercial products or services
+   without complying with the copyleft obligations of AGPL-3.0-only, you must
+   obtain a separate written commercial license from the copyright holder.
+
+   For commercial licensing inquiries, contact:
+
+       Dan Alec <danalec@gmail.com>
+       Repository: https://github.com/danalec/ahk

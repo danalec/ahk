@@ -1,0 +1,49 @@
+=== META ===
+id: 27_fn_byref_varref
+category: closures
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+Swap(ByRef a, ByRef b) {
+    t := a
+    a := b
+    b := t
+}
+x := "left", y := "right"
+Swap(x, y)
+FileAppend, % x "|" y, *
+
+=== SOURCE v2 ===
+Swap(&a, &b) {
+    t := a
+    a := b
+    b := t
+}
+x := "left", y := "right"
+Swap(&x, &y)
+FileAppend(x "|" y, "*")
+
+=== SOURCE v2.1 ===
+Swap(&a, &b) {
+    t := a
+    a := b
+    b := t
+}
+x := "left", y := "right"
+Swap(&x, &y)
+FileAppend(x "|" y, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+right|left
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+right|left
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+right|left
