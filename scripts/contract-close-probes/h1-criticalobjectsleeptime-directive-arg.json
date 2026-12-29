@@ -1,0 +1,124 @@
+{
+  "probe": "h1-criticalobjectsleeptime-directive-arg.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h1-criticalobjectsleeptime-directive-arg.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-5536-58431a2c",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 4640,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5712,
+    "mean_interval_ms": 2.655,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 11209654,
+        "pid": 4640,
+        "class": "#32770",
+        "title": "h1-criticalobjectsleeptime-directive-arg.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 3.\n\nLine Text: #CriticalObjectSleepTime 1\nError: This line does not contain a recognized action.\n\nThe program will exit."
+        ],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 20647186,
+        "pid": 4640,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 3083534,
+        "pid": 4640,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 26.0
+      },
+      {
+        "hwnd": 5963958,
+        "pid": 4640,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 26.1
+      },
+      {
+        "hwnd": 2952622,
+        "pid": 4640,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.6
+      },
+      {
+        "hwnd": 3149208,
+        "pid": 4640,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.6
+      },
+      {
+        "hwnd": 9309584,
+        "pid": 4640,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.7
+      },
+      {
+        "hwnd": 921144,
+        "pid": 4640,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 1707528,
+        "pid": 4640,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.7
+      }
+    ]
+  },
+  "violations": []
+}

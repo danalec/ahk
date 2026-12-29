@@ -1,0 +1,146 @@
+{
+  "probe": "host.py",
+  "exe": "C:\\Users\\danalec\\scoop\\apps\\python\\current\\python.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\host.py",
+  "args": [
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+    "v1-function-eleven",
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\reports\\v1-function-eleven.answer.json"
+  ],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-9244-32f621bb",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 3416,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5634,
+    "mean_interval_ms": 2.692,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 19729234,
+        "pid": 3416,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk - AutoHotkey v1.1.37.02",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 24972598,
+        "pid": 3416,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.1
+      },
+      {
+        "hwnd": 6360458,
+        "pid": 3416,
+        "class": "#32770",
+        "title": "instance-v1.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "Error:  Too few parameters passed to function.\n\nSpecifically: m\n\n\tLine#\n\t014: {\n\t015: Return,\"eleven\"\n\t016: }\n\t017: {\n\t019: posted := 1\n\t020: }\n\t022: touched += 1\n--->\t023: Exit\n\t024: Exit\n\t024: Exit\n\nThe current thread will exit."
+        ],
+        "at_ms": 1590.5
+      },
+      {
+        "hwnd": 7605116,
+        "pid": 3416,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 1590.5
+      },
+      {
+        "hwnd": 15272886,
+        "pid": 3416,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 1615.9
+      },
+      {
+        "hwnd": 4853216,
+        "pid": 3416,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 1615.9
+      },
+      {
+        "hwnd": 19858964,
+        "pid": 3416,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 1615.9
+      },
+      {
+        "hwnd": 7736504,
+        "pid": 3416,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 1615.9
+      },
+      {
+        "hwnd": 6424784,
+        "pid": 3416,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 1641.1
+      },
+      {
+        "hwnd": 16779258,
+        "pid": 3416,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 1641.1
+      },
+      {
+        "hwnd": 12715410,
+        "pid": 3416,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 1641.1
+      }
+    ]
+  },
+  "violations": []
+}

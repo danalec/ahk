@@ -1,0 +1,189 @@
+{
+  "probe": "h2-macro-run-nowarn.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-macro-run-nowarn.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-42260-14fe925f",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 38104,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5660,
+    "mean_interval_ms": 2.679,
+    "baseline_windows": 413,
+    "max_windows": 415,
+    "new_windows": [
+      {
+        "hwnd": 17370038,
+        "pid": 30660,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 236.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 20384166,
+        "pid": 30660,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 236.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 17501110,
+        "pid": 39064,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 4450.5,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 20449702,
+        "pid": 39064,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 4450.5,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 17566646,
+        "pid": 36400,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 7315.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 20515238,
+        "pid": 36400,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 7315.4,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 47450938,
+        "pid": 38104,
+        "class": "#32770",
+        "title": "h2-macro-run-nowarn.ahk",
+        "visible": false,
+        "children": [
+          "&Yes",
+          "&No",
+          "Error:  This variable has not been assigned a value.\n\nSpecifically: global Macro\n\n\tLine#\n\t004: out := A_ScriptDir \"\\h2-macro-run-nowarn.txt\"\n\t005: If FileExist(out)\n\t006: FileDelete(out)\n\t007: FileAppend(\"before the call\n\", out)\n--->\t008: x := Macro()\n\t009: FileAppend(\"after the call\n\", out)\n\t010: ExitApp()\n\t011: Exit\n\nTry to continue anyway?"
+        ],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 919494,
+        "pid": 38104,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-macro-run-nowarn.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 18024930,
+        "pid": 38104,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 25299930,
+        "pid": 38104,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 7605656,
+        "pid": 38104,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 11013304,
+        "pid": 38104,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 9767894,
+        "pid": 38104,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 6098440,
+        "pid": 38104,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 19598780,
+        "pid": 38104,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.6
+      },
+      {
+        "hwnd": 11931036,
+        "pid": 38104,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.6
+      }
+    ]
+  },
+  "violations": []
+}

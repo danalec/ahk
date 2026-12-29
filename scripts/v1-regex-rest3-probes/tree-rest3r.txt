@@ -1,0 +1,15 @@
+strlen=4|instr=4
+start-0|TAKEN|pos=0|ov=[]
+start-1|TAKEN|pos=4|ov=[b]
+start-2|TAKEN|pos=4|ov=[b]
+start-3|TAKEN|pos=4|ov=[b]
+start-4|TAKEN|pos=0|ov=[]
+start-5|TAKEN|pos=0|ov=[]
+start-6|TAKEN|pos=0|ov=[]
+start-neg-1|TAKEN|pos=4|ov=[b]
+start-neg-2|TAKEN|pos=4|ov=[b]
+start-neg-3|TAKEN|pos=4|ov=[b]
+start-neg-4|TAKEN|pos=4|ov=[b]
+p-b-start-4|TAKEN|pos=4|ov=[1]
+p-b-start-2|TAKEN|pos=4|ov=[1]
+END

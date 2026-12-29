@@ -1,0 +1,36 @@
+=== META ===
+id: 24_fn_nested_closure
+category: closures
+dialects: v2,v2.1
+
+=== SOURCE v2 ===
+Outer(x) {
+    Middle(y) {
+        Inner(z) => x * 100 + y * 10 + z
+        return Inner
+    }
+    return Middle
+}
+f := Outer(1)(2)
+FileAppend(f(3) "|" Outer(4)(5)(6), "*")
+
+=== SOURCE v2.1 ===
+Outer(x) {
+    Middle(y) {
+        Inner(z) => x * 100 + y * 10 + z
+        return Inner
+    }
+    return Middle
+}
+f := Outer(1)(2)
+FileAppend(f(3) "|" Outer(4)(5)(6), "*")
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+123|456
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+123|456

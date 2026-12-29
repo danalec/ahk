@@ -1,0 +1,124 @@
+{
+  "probe": "probe-h1-createscript-matrix.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h1-createscript-matrix.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-29440-0f145889",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 42044,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5550,
+    "mean_interval_ms": 2.732,
+    "baseline_windows": 433,
+    "max_windows": 433,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 17436128,
+        "pid": 42044,
+        "class": "#32770",
+        "title": "probe-h1-createscript-matrix.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error at line 1 in #include file \"C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\shape2-v1.ahk\".\n\nLine Text: E1\nError: A label must not point to a function.\n\nThe program will exit."
+        ],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 7211828,
+        "pid": 42044,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 8850368,
+        "pid": 42044,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 3345902,
+        "pid": 42044,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 2362972,
+        "pid": 42044,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 77.0
+      },
+      {
+        "hwnd": 11144598,
+        "pid": 42044,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 77.1
+      },
+      {
+        "hwnd": 9046250,
+        "pid": 42044,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 77.2
+      },
+      {
+        "hwnd": 28706252,
+        "pid": 42044,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.7
+      },
+      {
+        "hwnd": 9506414,
+        "pid": 42044,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 102.9
+      }
+    ]
+  },
+  "violations": []
+}

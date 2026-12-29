@@ -1,0 +1,10 @@
+[package]
+name = "ahk-testkit"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic in-memory StatefulTestDesktop and ManualClock for ahk integration tests"
+
+[dependencies]
+ahk = { path = "../ahk" }

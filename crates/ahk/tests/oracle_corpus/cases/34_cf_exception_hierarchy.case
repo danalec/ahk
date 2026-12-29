@@ -1,0 +1,40 @@
+=== META ===
+id: 34_cf_exception_hierarchy
+category: control_flow
+dialects: v2,v2.1
+
+=== SOURCE v2 ===
+out := ""
+for item in [ValueError("bad"), TypeError("t"), ZeroDivisionError("z"), Error("e")] {
+    try {
+        throw item
+    } catch ValueError as e {
+        out .= "V:" Type(e) "|"
+    } catch Error as e {
+        out .= "E:" Type(e) "|"
+    }
+}
+FileAppend(out, "*")
+
+=== SOURCE v2.1 ===
+out := ""
+for item in [ValueError("bad"), TypeError("t"), ZeroDivisionError("z"), Error("e")] {
+    try {
+        throw item
+    } catch ValueError as e {
+        out .= "V:" Type(e) "|"
+    } catch Error as e {
+        out .= "E:" Type(e) "|"
+    }
+}
+FileAppend(out, "*")
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+V:ValueError|E:TypeError|E:ZeroDivisionError|E:Error|
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+V:ValueError|E:TypeError|E:ZeroDivisionError|E:Error|

@@ -1,0 +1,38 @@
+# The hook of the input on Windows: the measurements against the official.
+#
+# The official is the binary of the v2.0.33 that is installed on the machine
+# and the tree is the runner of the release 0.7.1 (target/release/ahk.exe).
+# The script of each measurement is the one that is named in the comment of
+# the row.
+#
+# The defaults of a fresh InputHook: the script reads the four properties and
+# writes them (scripts/hook-defaults.ahk).
+property	official	v2.0.33	tree
+VisibleText	0	0
+VisibleNonText	1	1
+NotifyNonText	0	0
+MinSendLevel	0	0
+#
+# The keys that a program injects: the script installs the hook, sends a
+# Shift and an F24, and waits for the hook to end (scripts/hook-own-send.ahk).
+# Neither the official nor the tree sees them: the flag LLKHF_INJECTED of the
+# hook says it, and the official does not see its own Send either.
+what	the official	the tree
+the events of the injected keys	none	none
+the reason of the end	Timeout	Timeout
+#
+# The key that a person presses: the probe installs the hook and waits
+# (scripts/hook-physical.ahk). It was run six times -- ninety seconds, ten
+# minutes four times, and an hour once -- and no key was pressed in any of
+# those windows, so the observation of the key of a person is not done.
+#
+# A click of the mouse does not count: the `InputHook` of the v2.0.33 is the
+# keyboard alone, and the tree installs the keyboard alone too -- the hook of
+# the mouse is a thing of the `ks` dialect, whose members the v2.0.33 does
+# not have.
+#
+# What stands in for it: the delivery of the hook is the same code of the
+# callback for a key of a person and for a key that a program injects, and
+# the flag LLKHF_INJECTED is the only difference between them; the unit
+# tests of crates/ahk-box/src/windows/inputhook.rs pin the rules of the
+# capture and the judgement of the key.

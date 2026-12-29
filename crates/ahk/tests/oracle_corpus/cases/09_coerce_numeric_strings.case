@@ -1,0 +1,40 @@
+=== META ===
+id: 09_coerce_numeric_strings
+category: coercion
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+FileAppend, % ("10" > "2") "|" ("10" > 2) "|" ("abc" < "abd") "|" (010 + 5), *
+
+=== SOURCE v2 ===
+try {
+    z := ("abc" < "abd")
+    s := String(z)
+} catch as e {
+    s := Type(e)
+}
+FileAppend(("10" > "2") "|" ("10" > 2) "|" s "|" (Integer("010") + 5), "*")
+
+=== SOURCE v2.1 ===
+try {
+    z := ("abc" < "abd")
+    s := String(z)
+} catch as e {
+    s := Type(e)
+}
+FileAppend(("10" > "2") "|" ("10" > 2) "|" s "|" (Integer("010") + 5), "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+0|0|1|15
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+1|1|TypeError|15
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+1|1|TypeError|15

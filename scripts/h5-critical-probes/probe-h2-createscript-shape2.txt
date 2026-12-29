@@ -1,0 +1,4 @@
+version=2.0-beta.1
+f len=26 [<LF>F2(a) {<LF>    return a<LF>}<LF><LF><LF>]
+s len=5 [<LF>S2:<LF>]
+end

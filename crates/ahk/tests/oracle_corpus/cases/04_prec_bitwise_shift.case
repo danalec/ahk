@@ -1,0 +1,36 @@
+=== META ===
+id: 04_prec_bitwise_shift
+category: precedence
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+a := (0xF0 & 0x3C) | (0x05 ^ 0x03)
+b := (1 << 4) + (64 >> 2)
+FileAppend, % a "|" b, *
+
+=== SOURCE v2 ===
+a := (0xF0 & 0x3C) | (0x05 ^ 0x03)
+b := (1 << 4) + (64 >> 2)
+c := (-1 >>> 60)
+FileAppend(a "|" b "|" c, "*")
+
+=== SOURCE v2.1 ===
+a := (0xF0 & 0x3C) | (0x05 ^ 0x03)
+b := (1 << 4) + (64 >> 2)
+c := (-1 >>> 60)
+FileAppend(a "|" b "|" c, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+54|32
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+54|32|15
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+54|32|15

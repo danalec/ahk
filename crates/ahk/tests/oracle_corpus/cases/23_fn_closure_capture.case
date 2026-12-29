@@ -1,0 +1,32 @@
+=== META ===
+id: 23_fn_closure_capture
+category: closures
+dialects: v2,v2.1
+
+=== SOURCE v2 ===
+MakeAcc(start) {
+    val := start
+    Inc(d := 1) => (val += d)
+    return Inc
+}
+a := MakeAcc(10)
+FileAppend(a() "|" a(4) "|" a(), "*")
+
+=== SOURCE v2.1 ===
+MakeAcc(start) {
+    val := start
+    Inc(d := 1) => (val += d)
+    return Inc
+}
+a := MakeAcc(10)
+FileAppend(a() "|" a(4) "|" a(), "*")
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+11|15|16
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+11|15|16

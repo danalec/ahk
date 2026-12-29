@@ -1,0 +1,26 @@
+main: version=2.0-beta.1
+ObjShare: read -> type=Func
+ThreadObj: read failed -> Variable not found.
+NewThread: read failed -> Variable not found.
+getvar: read -> type=Func
+ahkExec: read failed -> Variable not found.
+addScript: read failed -> Variable not found.
+FindFunc: read failed -> Variable not found.
+FindLabel: read failed -> Variable not found.
+CriticalSection: read failed -> Variable not found.
+A_ParentThread: read failed -> Variable not found.
+A_ThreadID: read -> type=Integer
+A_MainThreadID: read -> type=Integer
+main: A_ThreadID=27928 A_MainThreadID=27928
+ObjShare(object) -> type=Integer isobject=0 number=49343
+ObjShare(number) -> type=ComObject isobject=1
+  the proxy reads .zz -> 5
+  the proxy read of .nosuch failed -> This value of type "ComObject" has no property named "nosuch".
+  the proxy calls .Call(1,2) -> called 1|2
+  the proxy calls .Add(3) -> 8
+  the proxy wrote .zz := 9 and the object reads 9
+  the proxy concatenated failed -> Expected a String but got a ComObject.
+  the proxy type -> ComObject
+  the keys of the proxy failed -> (0x80020009) Exception occurred.
+Expected a String but got a VarRef.
+Source:	

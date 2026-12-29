@@ -1,0 +1,210 @@
+{
+  "probe": "d6-objshare-text.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-objshare-text.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 12000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-27740-de32d9a9",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 33572,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 4559,
+    "mean_interval_ms": 2.667,
+    "baseline_windows": 383,
+    "max_windows": 385,
+    "new_windows": [
+      {
+        "hwnd": 19204974,
+        "pid": 15332,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 1660.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 13765368,
+        "pid": 39140,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 1670.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 13830904,
+        "pid": 27000,
+        "class": "Cua.AgentCursorOverlay",
+        "title": "Cua.AgentCursorOverlay.default",
+        "visible": true,
+        "at_ms": 5042.3,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 19270510,
+        "pid": 27000,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 5042.3,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2819468,
+        "pid": 41416,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 11069.2,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 19401582,
+        "pid": 41416,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 11069.2,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": [
+      {
+        "at_ms": 4146.7,
+        "from": 67734,
+        "to": 131500,
+        "pid": 6456,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 5544.1,
+        "from": 131500,
+        "to": 0,
+        "pid": 0,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 5546.6,
+        "from": 0,
+        "to": 67734,
+        "pid": 27896,
+        "of_the_probe": false
+      }
+    ]
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 21299620,
+        "pid": 33572,
+        "class": "#32770",
+        "title": "d6-objshare-text.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "ObjShare: LResult Object could not be created"
+        ],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 2491402,
+        "pid": 33572,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-objshare-text.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 2752690,
+        "pid": 33572,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 4916232,
+        "pid": 33572,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 17304292,
+        "pid": 33572,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 52.1
+      },
+      {
+        "hwnd": 2032646,
+        "pid": 33572,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 52.2
+      },
+      {
+        "hwnd": 7801020,
+        "pid": 33572,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 52.3
+      },
+      {
+        "hwnd": 7734844,
+        "pid": 33572,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 52.3
+      },
+      {
+        "hwnd": 14224518,
+        "pid": 33572,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 77.9
+      },
+      {
+        "hwnd": 6360374,
+        "pid": 33572,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 77.9
+      }
+    ]
+  },
+  "violations": []
+}

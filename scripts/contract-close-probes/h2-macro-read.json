@@ -1,0 +1,161 @@
+{
+  "probe": "h2-macro-read.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-macro-read.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-32144-1f0c7ccc",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 10168,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5666,
+    "mean_interval_ms": 2.677,
+    "baseline_windows": 415,
+    "max_windows": 419,
+    "new_windows": [
+      {
+        "hwnd": 4066742,
+        "pid": 37752,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 10833.0,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 5901610,
+        "pid": 37752,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 10833.0,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 3607982,
+        "pid": 21600,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 10859.0,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 5246500,
+        "pid": 31384,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 10859.0,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18942802,
+        "pid": 10168,
+        "class": "#32770",
+        "title": "h2-macro-read.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "Warning:  This variable appears to never be assigned a value.\n\nSpecifically: global Macro\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h2-macro-read.txt\"\n\t004: If FileExist(out)\n\t005: FileDelete(out)\n\t006: Try\n\t006: {\n--->\t007: v := %Macro%\n\t008: FileAppend(\"Macro: read -> \" Type(v) \"\n\", out)\n\t009: }\n\t009: Catch as e\n\t009: {\n\t010: FileAppend(\"Macro: read failed -> \" e.Message \"\n\", out)\n\t011: }\n\t012: ExitApp"
+        ],
+        "at_ms": 25.7
+      },
+      {
+        "hwnd": 6753148,
+        "pid": 10168,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 7210392,
+        "pid": 10168,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 5770634,
+        "pid": 10168,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 6819070,
+        "pid": 10168,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 23924022,
+        "pid": 10168,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 18943226,
+        "pid": 10168,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 25824732,
+        "pid": 10168,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.4
+      },
+      {
+        "hwnd": 2559412,
+        "pid": 10168,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.4
+      }
+    ]
+  },
+  "violations": []
+}

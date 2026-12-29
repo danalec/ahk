@@ -1,0 +1,134 @@
+{
+  "probe": "h2-binrun-run.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-binrun-run.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-42180-f0ee1a62",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 32548,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5650,
+    "mean_interval_ms": 2.684,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18287442,
+        "pid": 32548,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-binrun-run.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 6032252,
+        "pid": 32548,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.4
+      },
+      {
+        "hwnd": 12192694,
+        "pid": 32548,
+        "class": "#32770",
+        "title": "h2-binrun-run.ahk",
+        "visible": false,
+        "children": [
+          "&Yes",
+          "&No",
+          "Error:  Missing a required parameter.\n\nSpecifically: pData\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h2-binrun-run.txt\"\n\t004: If FileExist(out)\n\t005: FileDelete(out)\n\t006: FileAppend(\"before the call\n\", out)\n--->\t007: x := BinRun()\n\t008: FileAppend(\"after the call\n\", out)\n\t009: ExitApp()\n\t001: {\n\t002: Static IMAGE_DOS_HEADER :=\"WORD e_magic;WORD e_cblp;WORD e_cp;WORD e_crlc;WORD e_cparhdr;WORD e_minalloc"
+        ],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 5311882,
+        "pid": 32548,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 4132248,
+        "pid": 32548,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 10292624,
+        "pid": 32548,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 3018032,
+        "pid": 32548,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 4918820,
+        "pid": 32548,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 2231864,
+        "pid": 32548,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.7
+      },
+      {
+        "hwnd": 2100660,
+        "pid": 32548,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.8
+      }
+    ]
+  },
+  "violations": []
+}

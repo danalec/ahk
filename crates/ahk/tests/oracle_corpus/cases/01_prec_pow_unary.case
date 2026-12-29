@@ -1,0 +1,37 @@
+=== META ===
+id: 01_prec_pow_unary
+category: precedence
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+a := 2 ** 3 ** 2
+b := -2 ** 2
+c := (-2) ** 2
+FileAppend, % a "|" b "|" c, *
+
+=== SOURCE v2 ===
+a := 2 ** 3 ** 2
+b := -2 ** 2
+c := (-2) ** 2
+FileAppend(a "|" b "|" c, "*")
+
+=== SOURCE v2.1 ===
+a := 2 ** 3 ** 2
+b := -2 ** 2
+c := (-2) ** 2
+FileAppend(a "|" b "|" c, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+64|-4|4
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+512|-4|4
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+512|-4|4

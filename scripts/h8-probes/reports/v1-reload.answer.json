@@ -1,0 +1,93 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-reload",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569884.6280162,
+  "steps": [
+    {
+      "label": "ahkReload on an instance, and the exports after it",
+      "at_ms": 2.6,
+      "note": "ahkReload on an instance, and the exports after it"
+    },
+    {
+      "label": "ahkdll",
+      "at_ms": 3.1,
+      "call": "ahkdll",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": 632
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 22.8,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 1524.2,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar",
+      "at_ms": 1524.8,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "hello"
+      }
+    },
+    {
+      "label": "ahkReload 0",
+      "at_ms": 1525.5,
+      "call": "ahkReload",
+      "args": [
+        0
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "a moment for the script to load again",
+      "at_ms": 1633.7,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady after the reload",
+      "at_ms": 3135.0,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar after the reload",
+      "at_ms": 3135.7,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "text": "hello"
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

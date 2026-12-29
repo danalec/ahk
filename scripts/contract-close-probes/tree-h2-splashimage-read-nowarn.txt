@@ -1,0 +1,1 @@
+SplashImage: read failed -> This global variable has not been assigned a value.

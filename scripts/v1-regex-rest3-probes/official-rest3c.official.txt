@@ -1,0 +1,5 @@
+lt|TAKEN|pos=1
+lt-a|TAKEN|pos=0
+eq|TAKEN|pos=1
+gt|TAKEN|pos=1
+pL-of-a|TAKEN|pos=1

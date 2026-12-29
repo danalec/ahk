@@ -1,0 +1,234 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v1-nothing",
+  "kind": "v1",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569822.1013968,
+  "steps": [
+    {
+      "label": "the exports of the v1-H with no instance: the dll is loaded and no script was started",
+      "at_ms": 2.7,
+      "note": "the exports of the v1-H with no instance: the dll is loaded and no script was started"
+    },
+    {
+      "label": "ahkIsUnicode",
+      "at_ms": 3.3,
+      "call": "ahkIsUnicode",
+      "args": [],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkReady",
+      "at_ms": 3.9,
+      "call": "ahkReady",
+      "args": [],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkgetvar myvar",
+      "at_ms": 4.5,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0
+      ],
+      "answer": {
+        "null": true
+      }
+    },
+    {
+      "label": "ahkgetvar A_AhkVersion",
+      "at_ms": 5.2,
+      "call": "ahkgetvar",
+      "args": [
+        "A_AhkVersion",
+        0
+      ],
+      "answer": {
+        "null": true
+      }
+    },
+    {
+      "label": "ahkgetvar myvar by address",
+      "at_ms": 5.7,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        1
+      ],
+      "answer": {
+        "null": true
+      }
+    },
+    {
+      "label": "ahkassign myvar",
+      "at_ms": 6.5,
+      "call": "ahkassign",
+      "args": [
+        "myvar",
+        "hello"
+      ],
+      "answer": {
+        "value": -1
+      }
+    },
+    {
+      "label": "ahkExec",
+      "at_ms": 7.2,
+      "call": "ahkExec",
+      "args": [
+        "global zz := 5"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkFunction f",
+      "at_ms": 7.9,
+      "call": "ahkFunction",
+      "args": [
+        "f",
+        "1",
+        "2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "null": true
+      }
+    },
+    {
+      "label": "ahkPostFunction f",
+      "at_ms": 8.7,
+      "call": "ahkPostFunction",
+      "args": [
+        "f",
+        "1",
+        "2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "answer": {
+        "value": -1
+      }
+    },
+    {
+      "label": "ahkLabel mylabel",
+      "at_ms": 9.3,
+      "call": "ahkLabel",
+      "args": [
+        "mylabel",
+        0
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkPause the empty text",
+      "at_ms": 10.1,
+      "call": "ahkPause",
+      "args": [
+        ""
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkPause 0",
+      "at_ms": 10.9,
+      "call": "ahkPause",
+      "args": [
+        "0"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkFindFunc f",
+      "at_ms": 11.7,
+      "call": "ahkFindFunc",
+      "args": [
+        "f"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "ahkFindLabel mylabel",
+      "at_ms": 12.5,
+      "call": "ahkFindLabel",
+      "args": [
+        "mylabel"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "addScript",
+      "at_ms": 13.3,
+      "call": "addScript",
+      "args": [
+        "global zz := 5",
+        0
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "addFile",
+      "at_ms": 14.0,
+      "call": "addFile",
+      "args": [
+        "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\added-v1.ahk",
+        0
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "ahkExecuteLine of NULL",
+      "at_ms": 14.8,
+      "call": "ahkExecuteLine",
+      "args": [
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    }
+  ],
+  "ended": true,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}

@@ -1,0 +1,143 @@
+{
+  "probe": "h2-macro-run.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-macro-run.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-19708-847b7fb1",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 35460,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5749,
+    "mean_interval_ms": 2.637,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [
+      {
+        "hwnd": 4001206,
+        "pid": 33664,
+        "class": "ConsoleWindowClass",
+        "title": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "visible": false,
+        "at_ms": 8571.9,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 5836074,
+        "pid": 33664,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 8571.9,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18811730,
+        "pid": 35460,
+        "class": "#32770",
+        "title": "h2-macro-run.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Warning:  This variable appears to never be assigned a value.\n\nSpecifically: global Macro\n\n\tLine#\n\t003: out := A_ScriptDir \"\\h2-macro-run.txt\"\n\t004: If FileExist(out)\n\t005: FileDelete(out)\n\t006: FileAppend(\"before the call\n\", out)\n--->\t007: x := Macro()\n\t008: FileAppend(\"after the call\n\", out)\n\t009: ExitApp()\n\t010: Exit\n\nFor more details, read the documentation for #Warn."
+        ],
+        "at_ms": 25.8
+      },
+      {
+        "hwnd": 7079320,
+        "pid": 35460,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 4721512,
+        "pid": 35460,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.9
+      },
+      {
+        "hwnd": 5639562,
+        "pid": 35460,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 6622462,
+        "pid": 35460,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 23792950,
+        "pid": 35460,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 12585910,
+        "pid": 35460,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.0
+      },
+      {
+        "hwnd": 25693660,
+        "pid": 35460,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.1
+      },
+      {
+        "hwnd": 2428340,
+        "pid": 35460,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.1
+      }
+    ]
+  },
+  "violations": []
+}

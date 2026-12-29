@@ -1,0 +1,124 @@
+{
+  "probe": "h2-splashimage-read.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-splashimage-read.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-43168-7fd365fa",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 2816,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5644,
+    "mean_interval_ms": 2.686,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 6294728,
+        "pid": 2816,
+        "class": "#32770",
+        "title": "h2-splashimage-read.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "Warning in #include file \"*LIB\\SPLASHIMAGE.AHK\":\n     This variable appears to never be assigned a value.\n\nSpecifically: local SplashImage_Struct\n\n\tLine#\n\t002: Static Olive:=0x008080\n\t002: Static Yellow:=0x00FFFF\n\t002: Static Navy:=0x800000\n\t002: Static Blue:=0xFF0000\n\t002: Static Teal:=0x808000\n\t002: Static Aqua:=0xFFFF00\n\t002: Static Default:=CLR_DEFAULT\n--->\t002: Static g_SplashImage:=SplashIma"
+        ],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 7603608,
+        "pid": 2816,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 6491434,
+        "pid": 2816,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 7408894,
+        "pid": 2816,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.1
+      },
+      {
+        "hwnd": 19533050,
+        "pid": 2816,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 8323254,
+        "pid": 2816,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.2
+      },
+      {
+        "hwnd": 11013520,
+        "pid": 2816,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 6032778,
+        "pid": 2816,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.5
+      },
+      {
+        "hwnd": 4001072,
+        "pid": 2816,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.5
+      }
+    ]
+  },
+  "violations": []
+}

@@ -1,0 +1,3 @@
+version=2.0-beta.1
+f len=26 [<LF>FF(a) {<LF>    return a<LF>}<LF><LF><LF>]
+end

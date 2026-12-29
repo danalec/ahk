@@ -1,0 +1,7 @@
+fold-e|TAKEN|pos=1
+fold-sharp|TAKEN|pos=1
+fold-kelvin|TAKEN|pos=0
+fold-kelvin-pattern|TAKEN|pos=1
+fold-dz|TAKEN|pos=0
+fold-final-sigma|TAKEN|pos=0
+END

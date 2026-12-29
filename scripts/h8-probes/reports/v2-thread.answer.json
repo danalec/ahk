@@ -1,0 +1,249 @@
+{
+  "dll": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+  "scenario": "v2-thread",
+  "kind": "v2",
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "started": 1796569932.851111,
+  "steps": [
+    {
+      "label": "the exports of the v2-H on a thread made by NewThread",
+      "at_ms": 2.6,
+      "note": "the exports of the v2-H on a thread made by NewThread"
+    },
+    {
+      "label": "NewThread",
+      "at_ms": 3.1,
+      "call": "NewThread",
+      "args": [
+        "; The thread of the v2-H the probes of the exports start: a script that\n; stays alive on a timer, so that the exports that are sent to the window of\n; the thread are served.\nSetTimer(() => 0, 500)\nmyvar := \"hello\"\ntouched := 0\nf(a, b) => a \"|\" b\nk(a, b, c) => a \"/\" b \"/\" c\nsetit() {\n    global posted\n    posted := 1\n}\nmylabel:\n    touched += 1\n",
+        "",
+        "probe"
+      ],
+      "answer": {
+        "value": 5732
+      }
+    },
+    {
+      "label": "g_FirstThreadID after NewThread",
+      "at_ms": 18.6,
+      "data": "g_FirstThreadID",
+      "answer": {
+        "value": 31056,
+        "hex": "0x7950"
+      }
+    },
+    {
+      "label": "ahkReady of 0",
+      "at_ms": 19.2,
+      "call": "ahkReady",
+      "args": [
+        0
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "a moment for the script to load",
+      "at_ms": 19.8,
+      "sleep": 1500
+    },
+    {
+      "label": "ahkReady of the thread",
+      "at_ms": 1521.3,
+      "call": "ahkReady",
+      "args": [
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar myvar",
+      "at_ms": 1521.9,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "text": "hello"
+      }
+    },
+    {
+      "label": "ahkgetvar myvar by address",
+      "at_ms": 1522.6,
+      "call": "ahkgetvar",
+      "args": [
+        "myvar",
+        1,
+        "NewThread"
+      ],
+      "answer": {
+        "text": "2439555620768"
+      }
+    },
+    {
+      "label": "ahkFindFunc f",
+      "at_ms": 1523.2,
+      "call": "ahkFindFunc",
+      "args": [
+        "f",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 2439555617776,
+        "hex": "0x23800d893f0"
+      }
+    },
+    {
+      "label": "ahkFindFunc nosuchfunc",
+      "at_ms": 1523.9,
+      "call": "ahkFindFunc",
+      "args": [
+        "nosuchfunc",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "ahkFindLabel mylabel",
+      "at_ms": 1524.5,
+      "call": "ahkFindLabel",
+      "args": [
+        "mylabel",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 2439555620344,
+        "hex": "0x23800d89df8"
+      }
+    },
+    {
+      "label": "ahkFindLabel nolabel",
+      "at_ms": 1525.2,
+      "call": "ahkFindLabel",
+      "args": [
+        "nolabel",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0,
+        "hex": "0x0"
+      }
+    },
+    {
+      "label": "ahkLabel mylabel now",
+      "at_ms": 1526.0,
+      "call": "ahkLabel",
+      "args": [
+        "mylabel",
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar touched",
+      "at_ms": 1526.8,
+      "call": "ahkgetvar",
+      "args": [
+        "touched",
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "text": "2"
+      }
+    },
+    {
+      "label": "ahkLabel nolabel",
+      "at_ms": 1527.6,
+      "call": "ahkLabel",
+      "args": [
+        "nolabel",
+        0,
+        "NewThread"
+      ],
+      "answer": {
+        "value": 0
+      }
+    },
+    {
+      "label": "ahkFunction f 1 2",
+      "at_ms": 1528.3,
+      "call": "ahkFunction",
+      "args": [
+        "f",
+        "1",
+        "2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "NewThread"
+      ],
+      "answer": {
+        "text": "1|2"
+      }
+    },
+    {
+      "label": "ahkFunction k 1",
+      "at_ms": 1529.1,
+      "call": "ahkFunction",
+      "args": [
+        "k",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "NewThread"
+      ],
+      "answer": {
+        "text": "1//"
+      }
+    },
+    {
+      "label": "ahkExec",
+      "at_ms": 1530.0,
+      "call": "ahkExec",
+      "args": [
+        "yy := 7",
+        "NewThread"
+      ],
+      "answer": {
+        "value": 1
+      }
+    },
+    {
+      "label": "ahkgetvar yy",
+      "at_ms": 1530.9,
+      "call": "ahkgetvar",
+      "args": [
+        "yy",
+        0,
+        "NewThread"
+      ]
+    }
+  ],
+  "ended": false,
+  "wer_no_ui": "no: FileNotFoundError(\"Could not find module 'werapi' (or one of its dependencies). Try using the full path with constructor syntax.\")",
+  "vectored_handler": "installed"
+}
