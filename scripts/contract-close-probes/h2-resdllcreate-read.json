@@ -1,0 +1,58 @@
+{
+  "probe": "h2-resdllcreate-read.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-resdllcreate-read.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-41552-7638fdab",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 40908,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 74,
+    "mean_interval_ms": 2.564,
+    "baseline_windows": 417,
+    "max_windows": 417,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 18680658,
+        "pid": 40908,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-contract-close\\scripts\\contract-close-probes\\h2-resdllcreate-read.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      },
+      {
+        "hwnd": 4590440,
+        "pid": 40908,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.6
+      }
+    ]
+  },
+  "violations": []
+}

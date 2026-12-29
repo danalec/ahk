@@ -1,0 +1,36 @@
+=== META ===
+id: 25_fn_bind_omitted_args
+category: closures
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+Join3(a := "d1", b := "d2", c := "d3") {
+    return a "-" b "-" c
+}
+f := Func("Join3").Bind("x", , "z")
+FileAppend, % f.Call() "|" f.Call("y"), *
+
+=== SOURCE v2 ===
+Join3(a := "d1", b := "d2", c := "d3") => a "-" b "-" c
+f := Join3.Bind("x", , "z")
+FileAppend(f() "|" f("y"), "*")
+
+=== SOURCE v2.1 ===
+Join3(a := "d1", b := "d2", c := "d3") => a "-" b "-" c
+f := Join3.Bind("x", , "z")
+FileAppend(f() "|" f("y"), "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+x-d2-z|x-d2-z
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+x-d2-z|x-y-z
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+x-d2-z|x-y-z

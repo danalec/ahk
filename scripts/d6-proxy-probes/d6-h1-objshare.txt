@@ -1,0 +1,5 @@
+before
+ObjShare(object) isobject=0
+ObjShare(number) isobject=1
+o.zz=5
+o.nosuch=

@@ -1,0 +1,84 @@
+{
+  "probe": "host.py",
+  "exe": "C:\\Users\\danalec\\scoop\\apps\\python\\current\\python.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\host.py",
+  "args": [
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.dll",
+    "v1-executeline-number",
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\reports\\v1-executeline-number.answer.json"
+  ],
+  "switches": [],
+  "timeout_ms": 12000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-37328-b6bb5806",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 39768,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 3221226505,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 685,
+    "mean_interval_ms": 2.665,
+    "baseline_windows": 417,
+    "max_windows": 419,
+    "new_windows": [
+      {
+        "hwnd": 7539580,
+        "pid": 29492,
+        "class": "WerFaultWndClass",
+        "title": "WER Fault",
+        "visible": false,
+        "at_ms": 1653.8,
+        "of_the_probe": true
+      },
+      {
+        "hwnd": 21301998,
+        "pid": 29492,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "at_ms": 1653.8,
+        "of_the_probe": true
+      }
+    ],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 7736574,
+        "pid": 39768,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\instance-v1.ahk - AutoHotkey v1.1.37.02",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      },
+      {
+        "hwnd": 24841526,
+        "pid": 39768,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.0
+      }
+    ]
+  },
+  "violations": [
+    "a window of the probe appeared on the interactive desktop: {'hwnd': 7539580, 'pid': 29492, 'class': 'WerFaultWndClass', 'title': 'WER Fault', 'visible': False, 'at_ms': 1653.8, 'of_the_probe': True}",
+    "a window of the probe appeared on the interactive desktop: {'hwnd': 21301998, 'pid': 29492, 'class': 'IME', 'title': 'Default IME', 'visible': False, 'at_ms': 1653.8, 'of_the_probe': True}"
+  ]
+}

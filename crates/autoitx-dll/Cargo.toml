@@ -1,0 +1,18 @@
+[package]
+name = "autoitx-dll"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Clean-room AutoItX v3 C ABI (`AU3_*`) backed by ahk and ahk-box"
+repository.workspace = true
+keywords = ["autoit", "autoitx", "automation", "ffi", "dll"]
+categories = ["api-bindings", "external-ffi-bindings"]
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+ahk = { workspace = true }
+ahk-box = { workspace = true }

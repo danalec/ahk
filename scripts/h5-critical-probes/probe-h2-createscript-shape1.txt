@@ -1,0 +1,4 @@
+version=2.0-beta.1
+f len=25 [<LF>F1(a) {<LF>    return a<LF>}<LF><LF>]
+s len=12 [<LF>S1:<LF>x := 1<LF>]
+end

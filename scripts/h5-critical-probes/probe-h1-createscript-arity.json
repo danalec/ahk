@@ -1,0 +1,176 @@
+{
+  "probe": "probe-h1-createscript-arity.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h1-createscript-arity.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-37076-b9368120",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 31060,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 6058,
+    "mean_interval_ms": 2.781,
+    "baseline_windows": 423,
+    "max_windows": 425,
+    "new_windows": [
+      {
+        "hwnd": 17763310,
+        "pid": 12156,
+        "class": "Xaml_WindowedPopupClass",
+        "title": "PopupHost",
+        "visible": false,
+        "at_ms": 731.4,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 12913920,
+        "pid": 12156,
+        "class": "DragVisualWnd",
+        "title": "",
+        "visible": false,
+        "at_ms": 1378.0,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 2428300,
+        "pid": 17324,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "at_ms": 5655.7,
+        "of_the_probe": false
+      },
+      {
+        "hwnd": 3608058,
+        "pid": 17324,
+        "class": "#32768",
+        "title": "",
+        "visible": true,
+        "at_ms": 5668.7,
+        "of_the_probe": false
+      }
+    ],
+    "foreground_changes": [
+      {
+        "at_ms": 3623.7,
+        "from": 197216,
+        "to": 65782,
+        "pid": 12156,
+        "of_the_probe": false
+      },
+      {
+        "at_ms": 5631.0,
+        "from": 65782,
+        "to": 11602658,
+        "pid": 17324,
+        "of_the_probe": false
+      }
+    ]
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 16977382,
+        "pid": 31060,
+        "class": "#32770",
+        "title": "probe-h1-createscript-arity.ahk",
+        "visible": false,
+        "children": [
+          "OK",
+          "Error:  Too many parameters passed to function.\n\nSpecifically: CreateScript(\"x := 1\", A_ScriptFullPath, \"secret\")\n\n\tLine#\n\t004: out := A_ScriptDir \"\\probe-h1-createscript-arity.txt\"\n\t005: FileDelete,%out%\n\t006: {\n\t008: FileAppend,%s%\n,%out%\n\t009: }\n\t011: log(\"version=\" A_AhkVersion)  \n--->\t012: s := CreateScript(\"x := 1\", A_ScriptFullPath, \"secret\")\n\t013: log(\"three=\" StrLen(s))  \n\t014: t := Creat"
+        ],
+        "at_ms": 51.3
+      },
+      {
+        "hwnd": 10815166,
+        "pid": 31060,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.4
+      },
+      {
+        "hwnd": 1969746,
+        "pid": 31060,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 51.4
+      },
+      {
+        "hwnd": 19925786,
+        "pid": 31060,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.8
+      },
+      {
+        "hwnd": 9899324,
+        "pid": 31060,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.0
+      },
+      {
+        "hwnd": 6163744,
+        "pid": 31060,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 102.1
+      },
+      {
+        "hwnd": 10161084,
+        "pid": 31060,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.2
+      },
+      {
+        "hwnd": 17501032,
+        "pid": 31060,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.3
+      },
+      {
+        "hwnd": 3870280,
+        "pid": 31060,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 102.4
+      }
+    ]
+  },
+  "violations": []
+}

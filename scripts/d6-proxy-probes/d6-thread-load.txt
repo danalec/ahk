@@ -1,0 +1,13 @@
+load: A_LineNumber=9
+load: A_ThreadID=30660 A_MainThreadID=30660
+load: A_ScriptName=[d6-thread-load.ahk]
+load: ObjShare read failed -> Variable not found.
+load: ThreadObj read failed -> Variable not found.
+load: getvar read -> type=Func
+load: FindFunc read failed -> Variable not found.
+load: FindLabel read failed -> Variable not found.
+load: ahkExec read failed -> Variable not found.
+load: addScript read failed -> Variable not found.
+load: ahkLabel read failed -> Variable not found.
+load: A_ParentThread read failed -> Variable not found.
+load: the label ran 1

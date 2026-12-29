@@ -1,0 +1,75 @@
+=== META ===
+id: 16_obj_new_init_lifecycle
+category: objects
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+class Base {
+    static trace := ""
+    __New(v) {
+        Base.trace .= "Base:" v "|"
+    }
+}
+class Child extends Base {
+    __New(v) {
+        base.__New(v)
+        Base.trace .= "Child:" v
+    }
+}
+c := new Child(7)
+FileAppend, % Base.trace, *
+
+=== SOURCE v2 ===
+trace := ""
+class Base {
+    x := (trace .= "BaseField|", 1)
+    __New(v) {
+        global trace
+        trace .= "BaseNew:" v "|"
+    }
+}
+class Child extends Base {
+    y := (trace .= "ChildField|", 2)
+    __New(v) {
+        global trace
+        super.__New(v)
+        trace .= "ChildNew:" v
+    }
+}
+c := Child(7)
+FileAppend(trace, "*")
+
+=== SOURCE v2.1 ===
+trace := ""
+class Base {
+    x := (trace .= "BaseField|", 1)
+    __New(v) {
+        global trace
+        trace .= "BaseNew:" v "|"
+    }
+}
+class Child extends Base {
+    y := (trace .= "ChildField|", 2)
+    __New(v) {
+        global trace
+        super.__New(v)
+        trace .= "ChildNew:" v
+    }
+}
+c := Child(7)
+FileAppend(trace, "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+Base:7|Child:7
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+BaseNew:7|ChildNew:7
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+BaseNew:7|ChildNew:7

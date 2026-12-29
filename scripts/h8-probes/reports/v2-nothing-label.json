@@ -1,0 +1,43 @@
+{
+  "probe": "host.py",
+  "exe": "C:\\Users\\danalec\\scoop\\apps\\python\\current\\python.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\host.py",
+  "args": [
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.dll",
+    "v2-nothing-label",
+    "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes\\reports\\v2-nothing-label.answer.json"
+  ],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-h8-exports\\scripts\\h8-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-21564-1f841ac9",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 31948,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 3221225477,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 82,
+    "mean_interval_ms": 2.562,
+    "baseline_windows": 415,
+    "max_windows": 415,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": []
+  },
+  "violations": []
+}

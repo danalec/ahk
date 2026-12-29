@@ -1,0 +1,4 @@
+# AutoIt v3.3.18.0 surface entries not yet implemented in crates/ahk/src/au3/.
+# All 555 measured surface rows (405 built-ins, 102 @macros, 2 special vars, 15 directives, 31 Opt options) are implemented.
+#
+# kind	class	name	reason

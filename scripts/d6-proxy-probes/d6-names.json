@@ -1,0 +1,58 @@
+{
+  "probe": "d6-names.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v2-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-names.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-8332-6f9b80cf",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 5820,
+  "timed_out": false,
+  "killed": false,
+  "exit_code": 0,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 74,
+    "mean_interval_ms": 2.588,
+    "baseline_windows": 382,
+    "max_windows": 382,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 21891438,
+        "pid": 5820,
+        "class": "AutoHotkey",
+        "title": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-d6-proxy\\scripts\\d6-proxy-probes\\d6-names.ahk - AutoHotkey v2.0-beta.1",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      },
+      {
+        "hwnd": 2293938,
+        "pid": 5820,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 25.5
+      }
+    ]
+  },
+  "violations": []
+}

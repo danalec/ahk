@@ -1,0 +1,24 @@
+propL|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propGreek|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propLu|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propNd|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propNd-b2|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propZ-tab|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propZ-180e|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propXan-a|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propLamp|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propNeg|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propSingle|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+propClass|REFUSED|the engine carries the plain groups and the ones with a colon, and not the others.
+ucp|REFUSED|the engine does not carry the PCRE verb (*UCP).
+ucpd-663|REFUSED|the engine does not carry the PCRE verb (*UCP).
+ucpz|REFUSED|the engine does not carry the PCRE verb (*UCP).
+ucpw-e9|REFUSED|the engine does not carry the PCRE verb (*UCP).
+nl-keeps|TAKEN|pos=0|ov=[]
+nl-multiline|TAKEN|pos=3|ov=[]
+nl-crlf-multiline|TAKEN|pos=4|ov=[]
+fold-e|TAKEN|pos=0|ov=[]
+fold-kelvin|TAKEN|pos=0|ov=[]
+fold-sharp|TAKEN|pos=0|ov=[]
+fold-dz|TAKEN|pos=0|ov=[]
+ovunits|TAKEN|pos=1|len=1|len1=|pos1=

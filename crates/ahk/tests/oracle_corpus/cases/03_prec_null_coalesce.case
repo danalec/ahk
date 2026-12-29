@@ -1,0 +1,30 @@
+=== META ===
+id: 03_prec_null_coalesce
+category: precedence
+dialects: v2,v2.1
+
+=== SOURCE v2 ===
+u := unset
+a := u ?? 1 + 2
+b := (u ?? 4) * 3
+FileAppend(a "|" b, "*")
+
+=== SOURCE v2.1 ===
+u := unset
+a := u ?? 1 + 2
+o := {x: {y: 9}}
+b := o.x?.y ?? 0
+c := o.missing?.y ?? 7
+d := 1
+e := o.z ??= 42
+FileAppend(a "|" b "|" c "|" e "|" o.z, "*")
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+3|12
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+3|9|7|42|42

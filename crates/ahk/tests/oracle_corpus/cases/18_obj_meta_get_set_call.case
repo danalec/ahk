@@ -1,0 +1,47 @@
+=== META ===
+id: 18_obj_meta_get_set_call
+category: objects
+dialects: v1,v2,v2.1
+
+=== SOURCE v1 ===
+class Box {
+    __Get(k) {
+        return "get:" k
+    }
+    __Call(n, p*) {
+        return "call:" n ":" p.Length()
+    }
+}
+b := new Box()
+FileAppend, % b.foo "|" b.Bar(1, 2), *
+
+=== SOURCE v2 ===
+class Box {
+    __Get(k, p) => "get:" k
+    __Call(n, p) => "call:" n ":" p.Length
+}
+b := Box()
+FileAppend(b.foo "|" b.Bar(1, 2), "*")
+
+=== SOURCE v2.1 ===
+class Box {
+    __Get(k, p) => "get:" k
+    __Call(n, p) => "call:" n ":" p.Length
+}
+b := Box()
+FileAppend(b.foo "|" b.Bar(1, 2), "*")
+
+=== ORACLE v1 (1.1.37.02) ===
+status: OK
+stdout:
+get:foo|call:Bar:2
+
+=== ORACLE v2 (2.0.33) ===
+status: OK
+stdout:
+get:foo|call:Bar:2
+
+=== ORACLE v2.1 (2.1-alpha.40) ===
+status: OK
+stdout:
+get:foo|call:Bar:2

@@ -1,0 +1,2 @@
+loaded
+IsWindowVisible(0) -> 0

@@ -1,0 +1,8 @@
+# The data files of the Unicode 6.0.0 are the input of
+# `make-unicode-tables.py`, which downloads them from the Unicode site when
+# they are not here. They are a megabyte and a half of the data that the
+# script fetches, so they are not committed: run the script with `--dir`
+# pointing at this folder after downloading them here.
+UnicodeData.txt
+Scripts.txt
+PropertyValueAliases.txt

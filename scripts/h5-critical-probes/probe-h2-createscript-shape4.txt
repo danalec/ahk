@@ -1,0 +1,4 @@
+version=2.0-beta.1
+f4 len=25 [<LF>F4(a) {<LF>    return a<LF>}<LF><LF>]
+f5 len=27 [<LF>F5(b) {<LF>    return b<LF>}<LF><LF><LF><LF>]
+end

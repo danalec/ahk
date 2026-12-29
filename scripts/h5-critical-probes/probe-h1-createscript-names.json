@@ -1,0 +1,124 @@
+{
+  "probe": "probe-h1-createscript-names.ahk",
+  "exe": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahkdll-v1-release\\x64w\\AutoHotkey.exe",
+  "script": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes\\probe-h1-createscript-names.ahk",
+  "args": [],
+  "switches": [],
+  "timeout_ms": 15000,
+  "stdout_file": null,
+  "stderr_file": null,
+  "cwd": "C:\\Users\\danalec\\Documents\\src\\ahk-project\\ahk\\.worktrees\\feat-critical-object\\scripts\\h5-critical-probes",
+  "desktop": {
+    "name": "ahk-h5-probe-36264-e8ea5863",
+    "created": true,
+    "existed": false,
+    "error": null
+  },
+  "ran": true,
+  "pid": 43948,
+  "timed_out": true,
+  "killed": true,
+  "exit_code": 1,
+  "job": true,
+  "killed_after": [],
+  "leftovers": [],
+  "watcher": {
+    "ticks": 5508,
+    "mean_interval_ms": 2.755,
+    "baseline_windows": 433,
+    "max_windows": 433,
+    "new_windows": [],
+    "foreground_changes": []
+  },
+  "probe_desktop": {
+    "watched": true,
+    "error": null,
+    "windows": [
+      {
+        "hwnd": 25233890,
+        "pid": 43948,
+        "class": "#32770",
+        "title": "probe-h1-createscript-names.ahk",
+        "visible": true,
+        "children": [
+          "OK",
+          "Error:  Too few parameters passed to function.\n\nSpecifically: CreateScript())\n\n\tLine#\n\t007: }\n\t008: {\n\t010: t := StrReplace(s, \"\r\", \"<CR>\")\n\t011: t := StrReplace(t, \"\n\", \"<LF>\")\n\t012: FileAppend,name \" len=\" StrLen(s) \" [\" t \"]\n\",%out%\n\t013: }\n\t014: log(\"version=\" A_AhkVersion)  \n--->\t015: show(\"noarg\", CreateScript())  \n\t016: show(\"lower_func\", CreateScript(\"thefunc{}\"))  \n\t017: show(\"lower_span\""
+        ],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 12782716,
+        "pid": 43948,
+        "class": "CicLoaderWndClass",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.8
+      },
+      {
+        "hwnd": 18353466,
+        "pid": 43948,
+        "class": "MSCTFIME UI",
+        "title": "MSCTFIME UI",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.9
+      },
+      {
+        "hwnd": 19729808,
+        "pid": 43948,
+        "class": "IME",
+        "title": "Default IME",
+        "visible": false,
+        "children": [],
+        "at_ms": 50.9
+      },
+      {
+        "hwnd": 9177322,
+        "pid": 43948,
+        "class": "Touch Tooltip Window",
+        "title": "Tooltip",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.2
+      },
+      {
+        "hwnd": 9046976,
+        "pid": 43948,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "title": "",
+        "visible": true,
+        "children": [],
+        "at_ms": 76.2
+      },
+      {
+        "hwnd": 7342900,
+        "pid": 43948,
+        "class": "UAC Input Indicator",
+        "title": "",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.3
+      },
+      {
+        "hwnd": 17567200,
+        "pid": 43948,
+        "class": "CiceroUIWndFrame",
+        "title": "CiceroUIWndFrame",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.3
+      },
+      {
+        "hwnd": 6557134,
+        "pid": 43948,
+        "class": "CiceroUIWndFrame",
+        "title": "TF_FloatingLangBar_WndTitle",
+        "visible": false,
+        "children": [],
+        "at_ms": 76.3
+      }
+    ]
+  },
+  "violations": []
+}

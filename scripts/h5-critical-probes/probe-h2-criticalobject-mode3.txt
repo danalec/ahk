@@ -1,0 +1,4 @@
+version=2.0-beta.1
+mode3 -> type=Object isobject=1
+mode3_read=5 orig=5
+end

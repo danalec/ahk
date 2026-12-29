@@ -1,0 +1,401 @@
+[
+  {
+    "shape": "collapse",
+    "name": "three-statements",
+    "script": "probe-collapse-three-statements.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=9 q=1 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=9 q=1 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "member-target",
+    "script": "probe-collapse-member-target.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=5 p=7]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=5 p=7]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "item-target",
+    "script": "probe-collapse-item-target.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=5 a1=7]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=5 a1=7]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "first-target-is-an-item",
+    "script": "probe-collapse-first-target-is-an-item.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[a1=5 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[a1=5 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "first-statement-is-a-call",
+    "script": "probe-collapse-first-statement-is-a-call.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "hole-inside-a-call-argument",
+    "script": "probe-collapse-hole-inside-a-call-argument.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=k x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=k x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "the-line-of-a-try",
+    "script": "probe-collapse-the-line-of-a-try.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=9 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=9 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "collapse",
+    "name": "a-line-under-an-if",
+    "script": "probe-collapse-a-line-under-an-if.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[y=9 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[y=9 x=9]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "dynamic",
+    "name": "a-value-of-func-is-called",
+    "script": "probe-dynamic-a-value-of-func-is-called.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=f]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "refusal",
+      "answer": "",
+      "refusal": "Too many parameters passed to function. (line 27)",
+      "exit_code": 1,
+      "violations": []
+    },
+    "agree": false
+  },
+  {
+    "shape": "dynamic",
+    "name": "the-name-of-a-function-is-not-called",
+    "script": "probe-dynamic-the-name-of-a-function-is-not-called.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "refusal",
+      "answer": "",
+      "refusal": "This value of type \"String\" has no method named \"Call\". (line 27)",
+      "exit_code": 1,
+      "violations": []
+    },
+    "agree": false
+  },
+  {
+    "shape": "dynamic",
+    "name": "a-value-of-func-called-with-no-argument",
+    "script": "probe-dynamic-a-value-of-func-called-with-no-argument.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=f]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=f]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "dynamic",
+    "name": "a-value-of-func-called-with-a-hole",
+    "script": "probe-dynamic-a-value-of-func-called-with-a-hole.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "builtin",
+    "name": "strlen-of-a-hole",
+    "script": "probe-builtin-strlen-of-a-hole.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "builtin",
+    "name": "strlen-of-an-item-of-a-list",
+    "script": "probe-builtin-strlen-of-an-item-of-a-list.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "builtin",
+    "name": "func-of-strlen-of-a-hole",
+    "script": "probe-builtin-func-of-strlen-of-a-hole.ahk",
+    "recorded": "6 func-of-builtin-hole x=[1]",
+    "official": {
+      "kind": "answer",
+      "answer": "[x=1]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=1]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "spread",
+    "name": "hole-before-a-spread",
+    "script": "probe-spread-hole-before-a-spread.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "spread",
+    "name": "spread-alone",
+    "script": "probe-spread-spread-alone.ahk",
+    "recorded": null,
+    "official": {
+      "kind": "answer",
+      "answer": "[x=f]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": false
+  },
+  {
+    "shape": "spread",
+    "name": "hole-after-a-spread",
+    "script": "probe-spread-hole-after-a-spread.ahk",
+    "recorded": "8 call-spread-and-a-hole x=[]",
+    "official": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": true
+  },
+  {
+    "shape": "spread",
+    "name": "call-spread-made",
+    "script": "probe-spread-call-spread-made.ahk",
+    "recorded": "2 call-spread x=[f]",
+    "official": {
+      "kind": "answer",
+      "answer": "[x=f]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "tree": {
+      "kind": "answer",
+      "answer": "[x=]\n",
+      "refusal": "",
+      "exit_code": 0,
+      "violations": []
+    },
+    "agree": false
+  }
+]

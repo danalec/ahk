@@ -1,0 +1,4 @@
+version=2.0-beta.1
+call0 -> type=Integer value=9837296
+call1 -> type=Integer value=9836048
+same -> 0

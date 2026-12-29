@@ -1,0 +1,556 @@
+symbol	kind	class	family	min	max	status	oracle	test_ref	handler_sha	notes
+#ce	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	11e97cfc8b37	
+#comments-end	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	279bc07d91e3	
+#comments-start	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ebbdd4ba87df	
+#cs	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	626dc3c383c3	
+#EndRegion	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b45d5b2f6366	
+#forcedef	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	14353ea6b862	
+#forceref	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9a3c85821e2a	
+#ignorefunc	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d81dc71079e4	
+#include	directive		directive			host-only	autoit:3.3.18.0		9dc6e37c1f49	requires elevated/file/startup host context
+#include-once	directive		directive			host-only	autoit:3.3.18.0		2974290a3f96	requires elevated/file/startup host context
+#NoTrayIcon	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1e13db3a0915	
+#OnAutoItStartRegister	directive		directive			host-only	autoit:3.3.18.0		9a5f9279aaf8	requires elevated/file/startup host context
+#pragma	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fb1736be785a	
+#Region	directive		directive			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	335be744783a	
+#RequireAdmin	directive		directive			host-only	autoit:3.3.18.0		bfe0bf4a2b07	requires elevated/file/startup host context
+Abs	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f0cd17357f47	
+ACos	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cc44d988b6e9	
+AdlibRegister	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a6088a501800	
+AdlibUnRegister	function		core	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8c3b5ff3584e	
+Asc	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	847db4469241	
+AscW	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	44f998ab4ff0	
+ASin	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1bfadfcde113	
+Assign	function		core	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2234225b611a	
+ATan	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e4ffbb897fff	
+AutoItSetOption	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	afffbdd5624f	
+AutoItWinGetTitle	function		core	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ac4a2f9afec9	
+AutoItWinSetTitle	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5c707cba2bd2	
+Beep	function		sound	0	2	host-only	autoit:3.3.18.0		b3a0b03b4a00	context-only or host/destructive/interactive AutoIt API
+Binary	function		binary	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b883f4daccf5	
+BinaryLen	function		binary	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5fed5f923808	
+BinaryMid	function		binary	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	57aa0a3f11cc	
+BinaryToString	function		binary	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1cd9ea3f8ea0	
+BitAND	function		bitwise	2	255	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	42d9f0d976c4	
+BitNOT	function		bitwise	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1eabeef38966	
+BitOR	function		bitwise	2	255	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	748c58a4648a	
+BitRotate	function		bitwise	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e93175c15599	
+BitShift	function		bitwise	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ee52bf774652	
+BitXOR	function		bitwise	2	255	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e1d82023f048	
+BlockInput	function		core	1	1	host-only	autoit:3.3.18.0		acf7aabb1682	context-only or host/destructive/interactive AutoIt API
+Break	function		core	1	1	host-only	autoit:3.3.18.0		ace518701310	context-only or host/destructive/interactive AutoIt API
+Call	function		core	1	255	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1362d0e5c573	
+CDTray	function		core	2	2	host-only	autoit:3.3.18.0		4a11e7ddbff9	context-only or host/destructive/interactive AutoIt API
+Ceiling	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8f3d7cdb7e83	
+Chr	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c53ab4df6bc4	
+ChrW	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2e00adf966c4	
+ClipGet	function		clipboard	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bb5d2f9e5ac0	
+ClipPut	function		clipboard	1	1	host-only	autoit:3.3.18.0		b0a7742dde93	context-only or host/destructive/interactive AutoIt API
+ConsoleRead	function		core	0	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fc67f27eee6d	
+ConsoleWrite	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	276d0ec1c996	
+ConsoleWriteError	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1cb8332c984c	
+ControlClick	function		controls	3	7	host-only	autoit:3.3.18.0		dd1f151d1f67	context-only or host/destructive/interactive AutoIt API
+ControlCommand	function		controls	4	5	host-only	autoit:3.3.18.0		a664c1c1c121	context-only or host/destructive/interactive AutoIt API
+ControlDisable	function		controls	3	3	host-only	autoit:3.3.18.0		bb62a982c115	context-only or host/destructive/interactive AutoIt API
+ControlEnable	function		controls	3	3	host-only	autoit:3.3.18.0		5acbeb694d29	context-only or host/destructive/interactive AutoIt API
+ControlFocus	function		controls	3	3	host-only	autoit:3.3.18.0		c0376c53b496	context-only or host/destructive/interactive AutoIt API
+ControlGetFocus	function		controls	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	095496aa24e6	
+ControlGetHandle	function		controls	3	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	229db729d129	
+ControlGetPos	function		controls	3	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	715814ca1d69	
+ControlGetText	function		controls	3	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	56e1b52cab8e	
+ControlHide	function		controls	3	3	host-only	autoit:3.3.18.0		8bea8949803c	context-only or host/destructive/interactive AutoIt API
+ControlListView	function		controls	4	6	host-only	autoit:3.3.18.0		a3667dba44a1	context-only or host/destructive/interactive AutoIt API
+ControlMove	function		controls	5	7	host-only	autoit:3.3.18.0		d5a16f606732	context-only or host/destructive/interactive AutoIt API
+ControlSend	function		controls	4	5	host-only	autoit:3.3.18.0		e6062d49f164	context-only or host/destructive/interactive AutoIt API
+ControlSetText	function		controls	4	5	host-only	autoit:3.3.18.0		56186aec0b9a	context-only or host/destructive/interactive AutoIt API
+ControlShow	function		controls	3	3	host-only	autoit:3.3.18.0		d97ad13018b0	context-only or host/destructive/interactive AutoIt API
+ControlTreeView	function		controls	4	5	host-only	autoit:3.3.18.0		40e3a661a018	context-only or host/destructive/interactive AutoIt API
+Cos	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4f9c9dcd7ec0	
+Dec	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	23eee51be46d	
+DirCopy	function		files	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	292a1356d4c9	
+DirCreate	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	50c9f9f75448	
+DirGetSize	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1451eed51e8a	
+DirMove	function		files	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	881325f37df3	
+DirRemove	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ae0af55e8cde	
+DllCall	function		ffi	3	67	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	881c4f7e5bda	
+DllCallAddress	function		ffi	2	66	host-only	autoit:3.3.18.0		ab30b8f003cb	context-only or host/destructive/interactive AutoIt API
+DllCallbackFree	function		ffi	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	80854b2feb19	
+DllCallbackGetPtr	function		ffi	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	869c09c2c75b	
+DllCallbackRegister	function		ffi	3	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	72b8d1a0962c	
+DllClose	function		ffi	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	700627741db0	
+DllOpen	function		ffi	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	501b69e50ba3	
+DllStructCreate	function		ffi	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e1c960d23bce	
+DllStructGetData	function		ffi	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d31522fda744	
+DllStructGetPtr	function		ffi	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c8b755236743	
+DllStructGetSize	function		ffi	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0bd59bb5d7e2	
+DllStructSetData	function		ffi	3	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	83decc1c22dd	
+DriveGetDrive	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1ecdee09a46c	
+DriveGetFileSystem	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	032403c84e7c	
+DriveGetLabel	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2a08efd90e67	
+DriveGetSerial	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d21776787b64	
+DriveGetType	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c3bd1b66d295	
+DriveMapAdd	function		files	2	5	host-only	autoit:3.3.18.0		d11f7806385c	context-only or host/destructive/interactive AutoIt API
+DriveMapDel	function		files	1	1	host-only	autoit:3.3.18.0		5b960c6bb46b	context-only or host/destructive/interactive AutoIt API
+DriveMapGet	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7edff68aecbb	
+DriveSetLabel	function		files	2	2	host-only	autoit:3.3.18.0		611222c61bb5	context-only or host/destructive/interactive AutoIt API
+DriveSpaceFree	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5a622d5cf0fb	
+DriveSpaceTotal	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b0b451a7e7a8	
+DriveStatus	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e86786ac8779	
+EnvGet	function		environment	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b2c2382e92eb	
+EnvSet	function		environment	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	72cd38a858c3	
+EnvUpdate	function		environment	0	0	host-only	autoit:3.3.18.0		c526cd4d55b9	context-only or host/destructive/interactive AutoIt API
+Eval	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8fd7e4c4f5ea	
+Execute	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	881e498fd961	
+Exp	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	75024ae00310	
+FileChangeDir	function		files	1	1	host-only	autoit:3.3.18.0		9d122e0c9d25	context-only or host/destructive/interactive AutoIt API
+FileClose	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3950c9493a37	
+FileCopy	function		files	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4ae916eda54a	
+FileCreateNTFSLink	function		files	2	3	host-only	autoit:3.3.18.0		494e21fa1015	needs targeted stateful/GUI/file fixture
+FileCreateShortcut	function		files	2	9	host-only	autoit:3.3.18.0		be2d79002189	needs targeted stateful/GUI/file fixture
+FileDelete	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b30a3c82eaa8	
+FileExists	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dddfac60b2a3	
+FileFindFirstFile	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ef58bdb9de2f	
+FileFindNextFile	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f02b47d7bd70	
+FileFlush	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7d76a0b2ea28	
+FileGetAttrib	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3b5ef6a950ba	
+FileGetEncoding	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5c901bbf3b76	
+FileGetLongName	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ceff76ea7df4	
+FileGetPos	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dcf03b2332e0	
+FileGetShortcut	function		files	1	1	host-only	autoit:3.3.18.0		483b2fbe6343	needs targeted stateful/GUI/file fixture
+FileGetShortName	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5e7d3ec2838f	
+FileGetSize	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fb075b584324	
+FileGetTime	function		files	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c7d3670d9222	
+FileGetVersion	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d0e473a42fb0	
+FileInstall	function		files	2	3	host-only	autoit:3.3.18.0		b73955fd1a4c	context-only or host/destructive/interactive AutoIt API
+FileMove	function		files	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	deb40fdcf6ab	
+FileOpen	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d41b43172afa	
+FileOpenDialog	function		files	3	6	host-only	autoit:3.3.18.0		eefd71fa9768	needs targeted stateful/GUI/file fixture
+FileRead	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7b68bed0b699	
+FileReadLine	function		files	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f859c722eaa0	
+FileReadToArray	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bead63deb08a	
+FileRecycle	function		files	1	1	host-only	autoit:3.3.18.0		31821514b837	context-only or host/destructive/interactive AutoIt API
+FileRecycleEmpty	function		files	0	1	host-only	autoit:3.3.18.0		2465b8ab7e6d	context-only or host/destructive/interactive AutoIt API
+FileSaveDialog	function		files	3	6	host-only	autoit:3.3.18.0		3d193a266e3b	needs targeted stateful/GUI/file fixture
+FileSelectFolder	function		files	2	5	host-only	autoit:3.3.18.0		e7eba908bfc9	needs targeted stateful/GUI/file fixture
+FileSetAttrib	function		files	2	3	host-only	autoit:3.3.18.0		07c8a99dd9ef	context-only or host/destructive/interactive AutoIt API
+FileSetEnd	function		files	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	aa0e7a50dc14	
+FileSetPos	function		files	3	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	15c12a53a562	
+FileSetTime	function		files	2	4	host-only	autoit:3.3.18.0		ff724a061da7	context-only or host/destructive/interactive AutoIt API
+FileWrite	function		files	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3195b159c649	
+FileWriteLine	function		files	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	78af6e61d03c	
+Floor	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3b09e9fc566b	
+FtpSetProxy	function		network	1	4	host-only	autoit:3.3.18.0		170eb61d0296	context-only or host/destructive/interactive AutoIt API
+FuncName	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ddcdbcd9da6b	
+GUICreate	function		gui	1	8	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3c59fdd7b710	
+GUICtrlCreateAvi	function		gui	4	8	host-only	autoit:3.3.18.0		1476170946a6	needs targeted stateful/GUI/file fixture
+GUICtrlCreateButton	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	147e8eb75bcd	
+GUICtrlCreateCheckbox	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fd7bd10e952b	
+GUICtrlCreateCombo	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9d0ef28967c1	
+GUICtrlCreateContextMenu	function		gui	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4352d4aac366	
+GUICtrlCreateDate	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c340844f2f79	
+GUICtrlCreateDummy	function		gui	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	73a6b7a6d889	
+GUICtrlCreateEdit	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e7ed87e37220	
+GUICtrlCreateGraphic	function		gui	2	5	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	12336a176862	
+GUICtrlCreateGroup	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9d7985a7df2b	
+GUICtrlCreateIcon	function		gui	4	8	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2fd39aa7c7ae	
+GUICtrlCreateInput	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	28a05765dd26	
+GUICtrlCreateLabel	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cf5966929d83	
+GUICtrlCreateList	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a80629b7f269	
+GUICtrlCreateListView	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	51cb1f68e1ee	
+GUICtrlCreateListViewItem	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ca730e1319ec	
+GUICtrlCreateMenu	function		gui	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	57e4c8b9497a	
+GUICtrlCreateMenuItem	function		gui	2	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e90f55d57e13	
+GUICtrlCreateMonthCal	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2457e08f622c	
+GUICtrlCreateObj	function		gui	3	5	host-only	autoit:3.3.18.0		b71b3cef1621	needs targeted stateful/GUI/file fixture
+GUICtrlCreatePic	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	de81614e0421	
+GUICtrlCreateProgress	function		gui	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9ec4b460e70b	
+GUICtrlCreateRadio	function		gui	3	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5abdcb39e4c5	
+GUICtrlCreateSlider	function		gui	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c6af040dc182	
+GUICtrlCreateTab	function		gui	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	76165a1de89c	
+GUICtrlCreateTabItem	function		gui	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1656eb3908ee	
+GUICtrlCreateTreeView	function		gui	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	18e939e355b0	
+GUICtrlCreateTreeViewItem	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d05a37fb3678	
+GUICtrlCreateUpdown	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f9ec0110cf77	
+GUICtrlDelete	function		gui	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4a8e82ef51cb	
+GUICtrlGetHandle	function		gui	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8ce2cd2aab8a	
+GUICtrlGetState	function		gui	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ffdf5945da16	
+GUICtrlRead	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2e74ff419b5c	
+GUICtrlRecvMsg	function		gui	2	4	host-only	autoit:3.3.18.0		f6e0db4c6595	needs targeted stateful/GUI/file fixture
+GUICtrlRegisterListViewSort	function		gui	2	2	host-only	autoit:3.3.18.0		ad260dd6a45a	needs targeted stateful/GUI/file fixture
+GUICtrlSendMsg	function		gui	4	4	host-only	autoit:3.3.18.0		0fd1bc1bfee2	needs targeted stateful/GUI/file fixture
+GUICtrlSendToDummy	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ce34f1ef8d1c	
+GUICtrlSetBkColor	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2c543770a647	
+GUICtrlSetColor	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fc500a49f1fd	
+GUICtrlSetCursor	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	53b9ea3afcca	
+GUICtrlSetData	function		gui	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9e1c8b9229b1	
+GUICtrlSetDefBkColor	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ed5486cdae3f	
+GUICtrlSetDefColor	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6676bb26259f	
+GUICtrlSetFont	function		gui	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9dbf31e7e920	
+GUICtrlSetGraphic	function		gui	2	8	host-only	autoit:3.3.18.0		c624d74e2746	needs targeted stateful/GUI/file fixture
+GUICtrlSetImage	function		gui	2	4	host-only	autoit:3.3.18.0		c577b07f15e4	needs targeted stateful/GUI/file fixture
+GUICtrlSetLimit	function		gui	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	62e5af8afef9	
+GUICtrlSetOnEvent	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fa91a3aa3d69	
+GUICtrlSetPos	function		gui	2	5	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	095f7edc8b1f	
+GUICtrlSetResizing	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8a7cdc88957b	
+GUICtrlSetState	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9dc9074cce69	
+GUICtrlSetStyle	function		gui	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5fbf61a2e0e1	
+GUICtrlSetTip	function		gui	2	5	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	73e45101c9a5	
+GUIDelete	function		gui	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	320190f3aeb2	
+GUIGetCursorInfo	function		gui	0	1	host-only	autoit:3.3.18.0		6b2256944e2f	needs targeted stateful/GUI/file fixture
+GUIGetMsg	function		gui	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6eb8c42a189a	
+GUIGetStyle	function		gui	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	665bdb142409	
+GUIRegisterMsg	function		gui	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	89b3c477e360	
+GUISetAccelerators	function		gui	1	2	host-only	autoit:3.3.18.0		09566f9b2ad7	needs targeted stateful/GUI/file fixture
+GUISetBkColor	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	63eb4ec10ad2	
+GUISetCoord	function		gui	2	5	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bf81c1be063a	
+GUISetCursor	function		gui	0	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e38a6a9b25a4	
+GUISetFont	function		gui	1	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	14e9ef50fa16	
+GUISetHelp	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8296fbb217e2	
+GUISetIcon	function		gui	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	10fc13b8ac6a	
+GUISetOnEvent	function		gui	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	be55b28fa24e	
+GUISetState	function		gui	0	2	host-only	autoit:3.3.18.0		646cd8af07c0	needs targeted stateful/GUI/file fixture
+GUISetStyle	function		gui	1	3	host-only	autoit:3.3.18.0		27f7755e5933	needs targeted stateful/GUI/file fixture
+GUIStartGroup	function		gui	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	729055959c48	
+GUISwitch	function		gui	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b513946d6909	
+Hex	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c016a1594a33	
+HotKeySet	function		input	1	2	host-only	autoit:3.3.18.0		5f5d085f0091	context-only or host/destructive/interactive AutoIt API
+HttpSetProxy	function		network	1	4	host-only	autoit:3.3.18.0		30fdc94f3e8f	context-only or host/destructive/interactive AutoIt API
+HttpSetUserAgent	function		network	1	1	host-only	autoit:3.3.18.0		9fb13cbdb2ed	context-only or host/destructive/interactive AutoIt API
+HWnd	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5c887470e30a	
+InetClose	function		network	1	1	host-only	autoit:3.3.18.0		a7413455a8d4	context-only or host/destructive/interactive AutoIt API
+InetGet	function		network	2	4	host-only	autoit:3.3.18.0		7998b63c08d3	context-only or host/destructive/interactive AutoIt API
+InetGetInfo	function		network	0	2	host-only	autoit:3.3.18.0		c4e733a908b1	context-only or host/destructive/interactive AutoIt API
+InetGetSize	function		network	1	2	host-only	autoit:3.3.18.0		45cf83132f5c	context-only or host/destructive/interactive AutoIt API
+InetRead	function		network	1	2	host-only	autoit:3.3.18.0		f3e0ee1e204c	context-only or host/destructive/interactive AutoIt API
+IniDelete	function		ini	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	af8c14928b6a	
+IniRead	function		ini	4	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	af6a0a81ad2a	
+IniReadSection	function		ini	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2c4a55c22230	
+IniReadSectionNames	function		ini	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9e1a7d07c64a	
+IniRenameSection	function		ini	3	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	027e1763170b	
+IniWrite	function		ini	4	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f8d3d840fc04	
+IniWriteSection	function		ini	3	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	56c4872bbd89	
+InputBox	function		dialogs	2	10	host-only	autoit:3.3.18.0		f52bbeb6bf2c	context-only or host/destructive/interactive AutoIt API
+Int	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cc0e7b62638c	
+IsAdmin	function		types	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e741577c410d	
+IsArray	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	879b4a637f1f	
+IsBinary	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9825165d5dce	
+IsBool	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	81c35d8b3d7a	
+IsDeclared	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	46807102e4d7	
+IsDllStruct	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2d76e7763c7d	
+IsFloat	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	53b0c40ddf37	
+IsFunc	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bddfaa3c7670	
+IsHWnd	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	85e90d8e9530	
+IsInt	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d7d372b0826e	
+IsKeyword	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	26050a905d56	
+IsMap	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a24cabff7585	
+IsNumber	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3b15d5e07ff1	
+IsObj	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	032a97c0c630	
+IsPtr	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c3b42979de2e	
+IsString	function		types	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ef9b2f6e1361	
+Log	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fecc66a16156	
+MapAppend	function		maps	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ba84214db667	
+MapExists	function		maps	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a9e78d266e1d	
+MapKeys	function		maps	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	409f76091069	
+MapRemove	function		maps	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8b15fd17758c	
+MemGetStats	function		core	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	eeeeac9449aa	
+Mod	function		core	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ee671e1248fa	
+MouseClick	function		input	1	5	host-only	autoit:3.3.18.0		2fda1f530da6	context-only or host/destructive/interactive AutoIt API
+MouseClickDrag	function		input	5	6	host-only	autoit:3.3.18.0		f9947eb17d96	context-only or host/destructive/interactive AutoIt API
+MouseDown	function		input	1	1	host-only	autoit:3.3.18.0		59ecd13ea084	context-only or host/destructive/interactive AutoIt API
+MouseGetCursor	function		input	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6b8af9000d1b	
+MouseGetPos	function		input	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f89781bb5aa5	
+MouseMove	function		input	2	3	host-only	autoit:3.3.18.0		9718c4461b7f	context-only or host/destructive/interactive AutoIt API
+MouseUp	function		input	1	1	host-only	autoit:3.3.18.0		0687764cbf8e	context-only or host/destructive/interactive AutoIt API
+MouseWheel	function		input	1	2	host-only	autoit:3.3.18.0		be3e302ea372	context-only or host/destructive/interactive AutoIt API
+MsgBox	function		dialogs	3	5	host-only	autoit:3.3.18.0		18d6b76b5106	context-only or host/destructive/interactive AutoIt API
+Number	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	853295df2209	
+ObjCreate	function		com	1	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	670bed2c895a	
+ObjCreateInterface	function		com	2	4	host-only	autoit:3.3.18.0		41c209dd5a55	context-only or host/destructive/interactive AutoIt API
+ObjEvent	function		com	1	3	host-only	autoit:3.3.18.0		83b99f0746ca	context-only or host/destructive/interactive AutoIt API
+ObjGet	function		com	1	3	host-only	autoit:3.3.18.0		4345590e1b36	context-only or host/destructive/interactive AutoIt API
+ObjName	function		com	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	952b1cea3ead	
+OnAutoItExitRegister	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	79692322dc5b	
+OnAutoItExitUnRegister	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7d8bb64cbe73	
+Opt	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5b94bdf0a5f7	
+Ping	function		network	1	2	host-only	autoit:3.3.18.0		711c65dc003f	context-only or host/destructive/interactive AutoIt API
+PixelChecksum	function		screen	4	7	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ae0324e6b921	
+PixelGetColor	function		screen	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	912f19c0aca4	
+PixelSearch	function		screen	5	8	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5004a29ff3bf	
+ProcessClose	function		process	1	1	host-only	autoit:3.3.18.0		f19f55212ce6	context-only or host/destructive/interactive AutoIt API
+ProcessExists	function		process	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	acc6012318f5	
+ProcessGetStats	function		process	0	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e4e28ef23211	
+ProcessList	function		process	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	98ca945d6eab	
+ProcessSetPriority	function		process	2	2	host-only	autoit:3.3.18.0		abc064b224dc	context-only or host/destructive/interactive AutoIt API
+ProcessWait	function		process	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7bb429145acb	
+ProcessWaitClose	function		process	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	73d6b074388a	
+ProgressOff	function		dialogs	0	0	host-only	autoit:3.3.18.0		61426ec44fd0	context-only or host/destructive/interactive AutoIt API
+ProgressOn	function		dialogs	2	6	host-only	autoit:3.3.18.0		2d8818f323f1	context-only or host/destructive/interactive AutoIt API
+ProgressSet	function		dialogs	1	3	host-only	autoit:3.3.18.0		f817057d0732	context-only or host/destructive/interactive AutoIt API
+Ptr	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e7a2c8c4a3be	
+Random	function		core	0	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	448e1ecefd8d	
+RegDelete	function		registry	1	2	host-only	autoit:3.3.18.0		9710721dce46	context-only or host/destructive/interactive AutoIt API
+RegEnumKey	function		registry	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bf43221d8475	
+RegEnumVal	function		registry	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b26b96103b8f	
+RegRead	function		registry	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	26bcba1b8ab5	
+RegWrite	function		registry	1	4	host-only	autoit:3.3.18.0		fe12498b7da9	context-only or host/destructive/interactive AutoIt API
+Round	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	de5b7b2d24c7	
+Run	function		process	1	4	host-only	autoit:3.3.18.0		6b1ad0bab6f2	context-only or host/destructive/interactive AutoIt API
+RunAs	function		process	5	8	host-only	autoit:3.3.18.0		16affc88162c	context-only or host/destructive/interactive AutoIt API
+RunAsWait	function		process	5	8	host-only	autoit:3.3.18.0		c251096c064d	context-only or host/destructive/interactive AutoIt API
+RunWait	function		process	1	4	host-only	autoit:3.3.18.0		585869a56491	context-only or host/destructive/interactive AutoIt API
+Send	function		input	1	2	host-only	autoit:3.3.18.0		1d4d5141228b	context-only or host/destructive/interactive AutoIt API
+SendKeepActive	function		input	1	2	host-only	autoit:3.3.18.0		e4c238ab7841	context-only or host/destructive/interactive AutoIt API
+SetError	function		core	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1a0ce3e554d1	
+SetExtended	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dbc658b5634a	
+ShellExecute	function		process	1	5	host-only	autoit:3.3.18.0		fc3f36f5bda7	context-only or host/destructive/interactive AutoIt API
+ShellExecuteWait	function		process	1	5	host-only	autoit:3.3.18.0		30cd7f186017	context-only or host/destructive/interactive AutoIt API
+Shutdown	function		core	1	1	host-only	autoit:3.3.18.0		18d084cc4f77	context-only or host/destructive/interactive AutoIt API
+Sin	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cd4cd6d3e9f4	
+Sleep	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	690b5275a072	
+SoundPlay	function		sound	1	2	host-only	autoit:3.3.18.0		c21d6eae92f6	context-only or host/destructive/interactive AutoIt API
+SoundSetWaveVolume	function		sound	1	1	host-only	autoit:3.3.18.0		c309947da917	context-only or host/destructive/interactive AutoIt API
+SplashImageOn	function		dialogs	2	7	host-only	autoit:3.3.18.0		d47e038c866b	context-only or host/destructive/interactive AutoIt API
+SplashOff	function		dialogs	0	0	host-only	autoit:3.3.18.0		eab161998b46	context-only or host/destructive/interactive AutoIt API
+SplashTextOn	function		dialogs	2	10	host-only	autoit:3.3.18.0		27ff1f71777a	context-only or host/destructive/interactive AutoIt API
+Sqrt	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5fdad991ad5c	
+SRandom	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cec926146f0a	
+StatusbarGetText	function		controls	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	82b181e9eb19	
+StderrRead	function		process	1	3	host-only	autoit:3.3.18.0		0b788d709046	context-only or host/destructive/interactive AutoIt API
+StdinWrite	function		process	1	2	host-only	autoit:3.3.18.0		b6072b8ddc45	context-only or host/destructive/interactive AutoIt API
+StdioClose	function		process	1	1	host-only	autoit:3.3.18.0		a9ba566b07a1	context-only or host/destructive/interactive AutoIt API
+StdoutRead	function		process	1	3	host-only	autoit:3.3.18.0		ca72cecc0fd1	context-only or host/destructive/interactive AutoIt API
+String	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e77716b70e11	
+StringAddCR	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	222b1c894c8b	
+StringCompare	function		strings	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fdad1c34501d	
+StringFormat	function		strings	1	33	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	221127465e74	
+StringFromASCIIArray	function		strings	1	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d2066f7e9a07	
+StringInStr	function		strings	2	6	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f857e53cad9e	
+StringIsAlNum	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9f83f2894fa7	
+StringIsAlpha	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	641c131db356	
+StringIsASCII	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3e47b9ddda6c	
+StringIsDigit	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	103044101fb6	
+StringIsFloat	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	70f66a92922d	
+StringIsInt	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	969c32ce5675	
+StringIsLower	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3712a8f40fb8	
+StringIsSpace	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	18244b49d4ce	
+StringIsUpper	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8f5614dc653a	
+StringIsXDigit	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7760d0791cee	
+StringLeft	function		strings	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8cc3a5aa5229	
+StringLen	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8b321d4b7ccd	
+StringLower	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2460da93aca9	
+StringMid	function		strings	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	726f2f9fecbf	
+StringRegExp	function		strings	2	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	edb535d0bed4	
+StringRegExpReplace	function		strings	3	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d48c2b0d5a13	
+StringReplace	function		strings	3	5	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ae92c1724bcd	
+StringReverse	function		strings	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0db4abc19a86	
+StringRight	function		strings	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	96be22591d9b	
+StringSplit	function		strings	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d83c69755f0e	
+StringStripCR	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	edd0f6d9ba09	
+StringStripWS	function		strings	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a24f5fe77f4c	
+StringToASCIIArray	function		strings	1	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c3a2db445c92	
+StringToBinary	function		strings	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	698ceea73cb7	
+StringTrimLeft	function		strings	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	152035f2d037	
+StringTrimRight	function		strings	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4ba6f09810b5	
+StringUpper	function		strings	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	faa79398a0ab	
+Tan	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	be2cef09eeb7	
+TCPAccept	function		network	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1bed7bf8e1d0	
+TCPCloseSocket	function		network	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	12c6beea32b7	
+TCPConnect	function		network	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9180393c0028	
+TCPListen	function		network	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cf7f76b2bf06	
+TCPNameToIP	function		network	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d109d346fd8b	
+TCPRecv	function		network	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	216694be6621	
+TCPSend	function		network	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	600c31993835	
+TCPShutdown	function		network	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	025931feb107	
+TCPStartup	function		network	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	86ef66a1c915	
+TimerDiff	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e390b6850ddc	
+TimerInit	function		core	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d6d18023efd8	
+ToolTip	function		dialogs	1	6	host-only	autoit:3.3.18.0		88c9873ffa34	context-only or host/destructive/interactive AutoIt API
+TrayCreateItem	function		tray	1	4	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	10d3763d2cda	
+TrayCreateMenu	function		tray	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	faeaa36e03cf	
+TrayGetMsg	function		tray	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	91396e6c4bce	
+TrayItemDelete	function		tray	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	68bf8fe8f80d	
+TrayItemGetHandle	function		tray	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	458303d99768	
+TrayItemGetState	function		tray	0	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c2d33c554ab8	
+TrayItemGetText	function		tray	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	066a995762ef	
+TrayItemSetOnEvent	function		tray	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a376878193a0	
+TrayItemSetState	function		tray	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6b2a047158fd	
+TrayItemSetText	function		tray	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a6dc7aedd06b	
+TraySetClick	function		tray	1	1	host-only	autoit:3.3.18.0		3ad207f79ec6	context-only or host/destructive/interactive AutoIt API
+TraySetIcon	function		tray	0	2	host-only	autoit:3.3.18.0		fb2c941c55f4	context-only or host/destructive/interactive AutoIt API
+TraySetOnEvent	function		tray	2	2	host-only	autoit:3.3.18.0		bd7fccdaac51	context-only or host/destructive/interactive AutoIt API
+TraySetPauseIcon	function		tray	0	2	host-only	autoit:3.3.18.0		70bd41b03992	context-only or host/destructive/interactive AutoIt API
+TraySetState	function		tray	0	1	host-only	autoit:3.3.18.0		146a8fcb74d3	context-only or host/destructive/interactive AutoIt API
+TraySetToolTip	function		tray	0	1	host-only	autoit:3.3.18.0		903deac80fea	context-only or host/destructive/interactive AutoIt API
+TrayTip	function		tray	3	4	host-only	autoit:3.3.18.0		c8684de80de8	context-only or host/destructive/interactive AutoIt API
+UBound	function		core	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	67e796fd97d5	
+UDPBind	function		network	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a40fdaebd5de	
+UDPCloseSocket	function		network	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f5fe6b7bbb4f	
+UDPOpen	function		network	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a2ab257e5376	
+UDPRecv	function		network	2	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7ad0a5ff2c7c	
+UDPSend	function		network	2	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	03072131b1dc	
+UDPShutdown	function		network	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dd89f06ff966	
+UDPStartup	function		network	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	104e20bb2744	
+VarGetType	function		core	1	1	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1a039da0e221	
+WinActivate	function		windows	1	2	host-only	autoit:3.3.18.0		4bd49aabfefe	context-only or host/destructive/interactive AutoIt API
+WinActive	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	109003a1fb58	
+WinClose	function		windows	1	2	host-only	autoit:3.3.18.0		868ca5eaf759	context-only or host/destructive/interactive AutoIt API
+WinExists	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9c5e0cda068f	
+WinFlash	function		windows	1	4	host-only	autoit:3.3.18.0		27f5e9707307	context-only or host/destructive/interactive AutoIt API
+WinGetCaretPos	function		windows	0	0	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fc8b8d1742a9	
+WinGetClassList	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f1ac721d7985	
+WinGetClientSize	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	936ba3906816	
+WinGetHandle	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8bbef33cb7fc	
+WinGetPos	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c7f4be5631f8	
+WinGetProcess	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	00600fb7241b	
+WinGetState	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f2e43df8b86e	
+WinGetText	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2773e7b0e248	
+WinGetTitle	function		windows	1	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	eebb74b62b63	
+WinKill	function		windows	1	2	host-only	autoit:3.3.18.0		0cf46d41e8e6	context-only or host/destructive/interactive AutoIt API
+WinList	function		windows	0	2	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	065a35bbb0a8	
+WinMenuSelectItem	function		windows	3	9	host-only	autoit:3.3.18.0		3baf17fccc14	context-only or host/destructive/interactive AutoIt API
+WinMinimizeAll	function		windows	0	0	host-only	autoit:3.3.18.0		7c941a137b00	context-only or host/destructive/interactive AutoIt API
+WinMinimizeAllUndo	function		windows	0	0	host-only	autoit:3.3.18.0		50d62835c680	context-only or host/destructive/interactive AutoIt API
+WinMove	function		windows	4	7	host-only	autoit:3.3.18.0		9cbadd4e3919	context-only or host/destructive/interactive AutoIt API
+WinSetOnTop	function		windows	3	3	host-only	autoit:3.3.18.0		063a498c0d7d	context-only or host/destructive/interactive AutoIt API
+WinSetState	function		windows	3	3	host-only	autoit:3.3.18.0		ac7e279c5517	context-only or host/destructive/interactive AutoIt API
+WinSetTitle	function		windows	3	3	host-only	autoit:3.3.18.0		14d9b118bfa5	context-only or host/destructive/interactive AutoIt API
+WinSetTrans	function		windows	3	3	host-only	autoit:3.3.18.0		0dfdc955c262	context-only or host/destructive/interactive AutoIt API
+WinWait	function		windows	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ec17105c9990	
+WinWaitActive	function		windows	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	52d2aaf20374	
+WinWaitClose	function		windows	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5063e2f6c8fe	
+WinWaitNotActive	function		windows	1	3	verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5b1f14d7aed9	
+@AppDataCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	906a00ba3233	
+@AppDataDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4f997e5aca71	
+@AutoItExe	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	20ebe6dc02cb	
+@AutoItPID	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	aec9f73c9650	
+@AutoItVersion	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	31ae243b0eda	
+@AutoItX64	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c42b425beafe	
+@COM_EventObj	macro		macro			host-only	autoit:3.3.18.0		4e1253c4beb6	context-only or host/destructive/interactive AutoIt API
+@CommonFilesDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bd4f21040347	
+@Compiled	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e4b1e38b1d45	
+@ComputerName	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dad474856f0b	
+@ComSpec	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	56d2aaeaf8e8	
+@CPUArch	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e6eeabecbd6d	
+@CR	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1b273250f657	
+@CRLF	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4d7bc98bf48f	
+@DesktopCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1e19cc9f9883	
+@DesktopDepth	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8f821d71215d	
+@DesktopDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b9b06fc370f7	
+@DesktopHeight	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	878d46bf51d3	
+@DesktopRefresh	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ca7d79d54cb3	
+@DesktopWidth	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2588f4a1292d	
+@DocumentsCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6fcf6c007bc6	
+@error	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0ea310a555db	
+@exitCode	macro		macro			host-only	autoit:3.3.18.0		c0e6abcc2c5e	context-only or host/destructive/interactive AutoIt API
+@exitMethod	macro		macro			host-only	autoit:3.3.18.0		c27b75eaeedb	context-only or host/destructive/interactive AutoIt API
+@extended	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b3463205420a	
+@FavoritesCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	62be23fb6f2f	
+@FavoritesDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	bf403fe71c85	
+@GUI_CtrlHandle	macro		macro			host-only	autoit:3.3.18.0		7df62ff3440d	context-only or host/destructive/interactive AutoIt API
+@GUI_CtrlId	macro		macro			host-only	autoit:3.3.18.0		779e8fc25fc6	context-only or host/destructive/interactive AutoIt API
+@GUI_DragFile	macro		macro			host-only	autoit:3.3.18.0		287675561e3c	context-only or host/destructive/interactive AutoIt API
+@GUI_DragId	macro		macro			host-only	autoit:3.3.18.0		131a540f0449	context-only or host/destructive/interactive AutoIt API
+@GUI_DropId	macro		macro			host-only	autoit:3.3.18.0		9f1e1c2ccab2	context-only or host/destructive/interactive AutoIt API
+@GUI_WinHandle	macro		macro			host-only	autoit:3.3.18.0		7a4a15028dc6	context-only or host/destructive/interactive AutoIt API
+@HomeDrive	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5dbbb25ee28d	
+@HomePath	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	472a8c264801	
+@HomeShare	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ef0bef863d85	
+@HotKeyPressed	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	659f9cf16722	
+@HOUR	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f104a158a929	
+@IPAddress1	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	08b9590104ad	
+@IPAddress2	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	1067ea2a531a	
+@IPAddress3	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f6e77e940c33	
+@IPAddress4	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	db804dc66de3	
+@KBLayout	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0f250a2dff95	
+@LF	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	87e4a28c199c	
+@LocalAppDataDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	73d49678d04b	
+@LogonDNSDomain	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4e2580a4e65c	
+@LogonDomain	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4dbc8c428042	
+@LogonServer	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	a43f83265e90	
+@MDAY	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ac6c7856b2ae	
+@MIN	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	dc62c09f13cc	
+@MON	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	74dfad020c6f	
+@MSEC	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	870d144bd633	
+@MUILang	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cfcca6bc9b29	
+@MyDocumentsDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e25460f9c067	
+@NumParams	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	314f8df80a11	
+@OSArch	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4e41ba4b7ee2	
+@OSBuild	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	b768eb9f3b38	
+@OSLang	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c6aa2ecdbe5e	
+@OSServicePack	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	96fca487ddb0	
+@OSType	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fa530a270c9f	
+@OSVersion	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	ffde36bd4472	
+@ProgramFilesDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8514852d1889	
+@ProgramsCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	165bbcb7a33c	
+@ProgramsDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	15b28a8a757a	
+@ScriptDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	70234171d01c	
+@ScriptFullPath	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	44f1e0670988	
+@ScriptLineNumber	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2fdab2c65d1b	
+@ScriptName	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5dae507e841c	
+@SEC	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	fb81bfd17189	
+@StartMenuCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0ea4b4e2473b	
+@StartMenuDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f88b680220ad	
+@StartupCommonDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2ac8c70aa6ed	
+@StartupDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d708428afb12	
+@SW_DISABLE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4277e07aad3b	
+@SW_ENABLE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e4aa82166567	
+@SW_HIDE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0ab045bc42bf	
+@SW_LOCK	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cc94c38f9101	
+@SW_MAXIMIZE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	43a90a99a7d8	
+@SW_MINIMIZE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	849ecc1b5dfd	
+@SW_RESTORE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4b5440f22a20	
+@SW_SHOW	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	9ff1fe554e2a	
+@SW_SHOWDEFAULT	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5ad984002404	
+@SW_SHOWMAXIMIZED	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0f2d602c30e2	
+@SW_SHOWMINIMIZED	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	40e4b84a7fcd	
+@SW_SHOWMINNOACTIVE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	aea55e870e11	
+@SW_SHOWNA	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	490d042f8495	
+@SW_SHOWNOACTIVATE	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d04d8e570744	
+@SW_SHOWNORMAL	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4b362a0f0122	
+@SW_UNLOCK	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	6edd1dfd90c2	
+@SystemDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	02cc665d089b	
+@TAB	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8841c10bfea4	
+@TempDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4e8eaef2b84e	
+@TRAY_ID	macro		macro			host-only	autoit:3.3.18.0		52c320ccd3c4	context-only or host/destructive/interactive AutoIt API
+@TrayIconFlashing	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4a87639cf3c6	
+@TrayIconVisible	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	092b91c20313	
+@UserName	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0d30c46b9fb4	
+@UserProfileDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5a61a529823f	
+@WDAY	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5ca9c8089027	
+@WindowsDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5b3d43a08720	
+@WorkingDir	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c54fe8f9c8b8	
+@YDAY	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	09b5a89c7a1d	
+@YEAR	macro		macro			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	628054f3277f	
+CaretCoordMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	357508119eb7	
+ExpandEnvStrings	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	441115859af7	
+ExpandVarStrings	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	7365df8a08b9	
+GUICloseOnESC	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d1dd104a6cdd	
+GUICoordMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f98ffd29ccc4	
+GUIDataSeparatorChar	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	eafbca2bbcc9	
+GUIEventOptions	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f797f394c686	
+GUIOnEventMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	31f36d59e593	
+GUIResizeMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	90237186515c	
+MouseClickDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	5dddc6bdf534	
+MouseClickDownDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d0ef94d6add9	
+MouseClickDragDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	0239238437e6	
+MouseCoordMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f415f84bc835	
+MustDeclareVars	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	40b4f06cafdb	
+PixelCoordMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	209a908b8b42	
+SendAttachMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	f72d94e7b861	
+SendCapslockMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c06916c2008b	
+SendKeyDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	2a498dc59028	
+SendKeyDownDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d316ade1c0ab	
+SetExitCode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	87fa6124ad37	
+TCPTimeout	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	3ad6e9859aab	
+TrayAutoPause	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cf66add434f6	
+TrayIconDebug	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	8d574442559c	
+TrayIconHide	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d125d10dc38a	
+TrayMenuMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	4da3d82b941a	
+TrayOnEventMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	e2d65882a666	
+WinDetectHiddenText	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	cc2bb1b4b89a	
+WinSearchChildren	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	245b92ab5722	
+WinTextMatchMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	565fe53e0b4e	
+WinTitleMatchMode	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	c6552c599f82	
+WinWaitDelay	option		option			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	082c722d7afc	
+$CmdLine	variable		variable			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	911eb2461a60	
+$CmdLineRaw	variable		variable			verified	autoit:3.3.18.0	scripts/bug-hunt/au3_audit_sweep.py	d75a804a9b5f	

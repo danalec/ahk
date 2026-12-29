@@ -1,0 +1,5 @@
+# `scripts/check-docs-i18n.py` verifies UTF-8 without BOM and CRLF line endings
+# across every translated page under installs/, changes/, and design/.
+docs/installs/**/*.md text eol=crlf
+docs/changes/**/*.md text eol=crlf
+docs/design/**/*.md text eol=crlf
